@@ -196,6 +196,24 @@ _EXTRA_KEY_ALIASES: "dict[str, tuple[str, ...]]" = {
 }
 
 
+#: Keys foley reads that belong to no source (#319): ``{provider: (env vars, unlocks, note)}``.
+#: ``FOLEY_LLM_API_KEY`` goes to the OpenAI-compatible endpoint the SELECT rungs use
+#: (:mod:`foley.agent.local_llm`), which may be a remote one that bills;
+#: ``FOLEY_MCP_TOKEN`` is the bearer token(s) ``foley-mcp --http`` requires of clients.
+_OWN_KEYS: "dict[str, tuple[tuple[str, ...], str, str]]" = {
+    "foley-llm": (
+        ("FOLEY_LLM_API_KEY",),
+        "foley: the OpenAI-compatible LLM endpoint of FOLEY_LLM_BASE_URL (SELECT rungs)",
+        "Only for an endpoint that wants a key; a remote one may bill.",
+    ),
+    "foley-mcp": (
+        ("FOLEY_MCP_TOKEN",),
+        "foley: the bearer token(s) foley-mcp --http requires of clients",
+        "Whitespace-separated, so a rotation can list the old and the new token.",
+    ),
+}
+
+
 def provider_key_env_vars() -> "tuple[str, ...]":
     """Every env var that holds a provider credential (the sources' keys + Anthropic's).
 
@@ -225,6 +243,8 @@ def declared_keys() -> "list[dict]":
     ['FAL_KEY', 'FAL_API_KEY']
     >>> rows["ANTHROPIC_API_KEY"]["provider"], rows["FAL_KEY"]["provider"]
     ('anthropic', 'fal')
+    >>> rows["FOLEY_LLM_API_KEY"]["provider"], rows["FOLEY_MCP_TOKEN"]["provider"]
+    ('foley-llm', 'foley-mcp')
     """
     from ocracy.kit.credentials import credential_rows
 
@@ -245,6 +265,10 @@ def declared_keys() -> "list[dict]":
         env_vars[provider] = list(dict.fromkeys(names))
         guidance[provider] = {"get_key_url": req.url}
         unlocks[provider] = f"foley: {req.purpose}"
+    for provider, (names, purpose, note) in _OWN_KEYS.items():  # read, but no source's
+        env_vars[provider] = list(names)
+        guidance[provider] = {"note": note}
+        unlocks[provider] = purpose
     return credential_rows(env_vars, guidance, unlocks=unlocks)
 
 

@@ -34,3 +34,11 @@ def test_the_installed_entry_point_loads_when_installed():
     eps = [ep for ep in entry_points(group="ocracy.credentials.v1") if ep.name == "foley"]
     if eps:  # present once foley is (re)installed with this metadata
         assert eps[0].load() is declared_keys or callable(eps[0].load())
+
+
+def test_foleys_own_keys_are_declared_and_so_scrubbed_in_tests():
+    # #319: read by foley (a remote LLM endpoint may bill; the MCP server's tokens)
+    rows = {n: r for r in declared_keys() for n in r["env_vars"]}
+    assert rows["FOLEY_LLM_API_KEY"]["provider"] == "foley-llm"
+    assert rows["FOLEY_MCP_TOKEN"]["provider"] == "foley-mcp"
+    assert {"FOLEY_LLM_API_KEY", "FOLEY_MCP_TOKEN"} <= set(provider_key_env_vars())

@@ -115,8 +115,11 @@ class WikimediaCommonsAdapter:
             page: The results page (1-based, ``k`` per page), sent as an offset.
             provider_params: Native search params merged over the translated ones
                 (#61); the per-item licence check still applies.
-            include_pronunciations: Keep recordings of a person saying a word
-                (Lingua Libre, ``<lang>-<word>.ogg``); dropped by default (#295).
+            include_pronunciations: Keep recordings of a person saying a word, which
+                are dropped by default (#295): Lingua Libre's ``LL-Q…`` files, and any
+                file in a pronunciation category (``En-us-stumble.ogg`` is dropped by
+                its category, not its name; a ``<lang>-<word>.ogg`` with no such
+                category is kept).
         """
         wanted = wanted_license_ids(self.config, license)
         if wanted == []:  # a licence this source does not accept: nothing can match

@@ -49,7 +49,16 @@ SOURCE_CONFIG = {
         "include_explicit",
         "sources",
         "kind",
+        "include_pronunciations",
     ],
+    # A person *saying* a word is not a sound effect (#295, #319): the Lingua Libre
+    # files Commons drops reach Openverse too (provider ``wikimedia_audio``). A row is
+    # dropped when its title matches ``pronunciation_title`` or Openverse files it under
+    # the ``pronunciation_category``; ``include_pronunciations=True`` keeps them.
+    "exclude": {
+        "pronunciation_title": r"^(File:)?LL-Q\d+ ",
+        "pronunciation_category": "pronunciation",
+    },
     "on_unsupported_param": "warn",
     "api": {
         "base_url": "https://api.openverse.org/v1",

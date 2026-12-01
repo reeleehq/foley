@@ -187,7 +187,9 @@ def score(
         **weave_kwargs: Forwarded to :func:`foley.weave` (e.g. ``language``, ``aligner``,
             ``sign_cert``, ``watermark``, or ``sfx_gain_db=-6.0`` to sit the sound
             design 6 dB further under the voice before mastering, #292). Checked against ``weave``'s signature before
-            anything runs, so a typo costs nothing.
+            anything runs, so a typo costs nothing. When nothing is woven,
+            ``sfx_gain_db`` is kept on the returned timeline, so a later
+            ``foley.weave(audio, result.timeline)`` renders at that level (#319).
 
     Returns:
         A :class:`ScoreResult` (``timeline`` + ``events`` rationale; ``weave`` when woven).
@@ -345,6 +347,13 @@ def score(
             library=library,
         )
         woven = None
+        if not do_weave and weave_kwargs.get("sfx_gain_db") is not None:
+            # plan now, weave later: the level rides on the timeline weave reads (#319)
+            from dataclasses import replace
+
+            timeline = replace(
+                timeline, sfx_gain_db=float(weave_kwargs["sfx_gain_db"])
+            )
         if do_weave:
             wk = {
                 "master": master,

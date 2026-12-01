@@ -235,3 +235,13 @@ def test_foley_score_tool_threads_allow_generate(mcp_wired, monkeypatch):
 def test_ai_first_surface_is_exported():
     for name in ("score", "ScoreResult", "install_agent_kit", "make_http_app"):
         assert hasattr(foley, name) and name in foley.__all__
+
+
+def test_score_keeps_the_level_on_a_planned_timeline():
+    # plan now, weave later (#319): the level must reach the later weave
+    res = foley.score("The heavy oak door creaked.", library=_demo_lib(), sfx_gain_db=-12)
+    assert res.weave is None
+    assert res.timeline.sfx_gain_db == -12.0
+    assert res.timeline.to_dict()["sfx_gain_db"] == -12.0
+    plain = foley.score("The heavy oak door creaked.", library=_demo_lib())
+    assert plain.timeline.sfx_gain_db == 0.0  # unchanged without it

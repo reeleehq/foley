@@ -832,3 +832,32 @@ def test_commons_drops_pronunciation_recordings_unless_asked():
     ad, _ = _commons()
     ids = {c.sound.id for c in ad.search("whoosh", license=None, include_pronunciations=True)}
     assert {"wikimedia_commons:10", "wikimedia_commons:11"} <= ids
+
+
+def test_include_pronunciations_reaches_commons_through_add_from(library):
+    # #319: it was dropped as "not a parameter of wikimedia_commons"
+    import warnings
+
+    from foley.sources import add_from
+
+    ad, _ = _commons()
+    seen = []
+    search = ad.search
+    ad.search = lambda *a, **kw: seen.append(kw) or search(*a, **kw)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", UserWarning)  # no "dropped" warning
+        add_from("wikimedia_commons", query="whoosh", license="any",
+                 include_pronunciations=True, library=library, adapter=ad)  # fmt: skip
+    assert seen and seen[0].get("include_pronunciations") is True
+
+
+def test_openverse_drops_lingua_libre_and_pronunciation_rows_unless_asked():
+    rows = [_row("a", "cc0"), _row("ll", "cc0", title="LL-Q1860 (eng)-Nattes-whoosh.wav"),
+            _row("p", "cc0", category="pronunciation"), _row("en", "cc0", title="En-us-stumble.ogg")]  # fmt: skip
+    http = Fake(("/audio/", Resp({"results": rows})))
+    ids = {c.sound.id for c in OpenverseAdapter(http=http).search("whoosh", license="cc0")}
+    assert ids == {"openverse:a", "openverse:en"}  # no category, no LL-Q title: kept
+    http = Fake(("/audio/", Resp({"results": rows})))
+    ad = OpenverseAdapter(http=http)
+    ids = {c.sound.id for c in ad.search("whoosh", license="cc0", include_pronunciations=True)}
+    assert {"openverse:ll", "openverse:p"} <= ids
