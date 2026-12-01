@@ -357,3 +357,31 @@ def test_whisperx_gets_local_files_only_offline(monkeypatch):
     with foley.offline(), pytest.raises(OSError):
         align.WhisperXAligner().word_timeline(np.zeros(1600, dtype=np.float32), 16000)
     assert seen == {"local_files_only": True}
+
+
+def test_an_offline_load_arms_the_gate_and_stops_the_conversion_thread(monkeypatch):
+    # huggingface_hub >= 1 and transformers 5 make requests around a local-only load
+    # (#327): the gate is armed for the calling context, and transformers' safetensors
+    # auto-conversion (a thread the gate cannot follow) is switched off for the call
+    import os
+    import socket
+
+    from foley.runtime import load_pretrained
+
+    monkeypatch.delenv("DISABLE_SAFETENSORS_CONVERSION", raising=False)
+    seen = {}
+
+    def loader(model_id, **kw):
+        seen["kw"] = kw
+        seen["switch"] = os.environ.get("DISABLE_SAFETENSORS_CONVERSION")
+        try:
+            socket.create_connection(("192.0.2.31", 443), timeout=0.01)
+        except OSError as exc:
+            seen["refused"] = type(exc).__name__
+        return "model"
+
+    with foley.offline():
+        assert load_pretrained(loader, "some/model") == "model"
+    assert seen["kw"] == {"local_files_only": True} and seen["switch"] == "1"
+    assert seen["refused"] == "_OfflineBlocked"  # foley's gate, not the test guard
+    assert "DISABLE_SAFETENSORS_CONVERSION" not in os.environ  # restored
