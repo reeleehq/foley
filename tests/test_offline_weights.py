@@ -320,7 +320,9 @@ def test_pooled_hub_connections_are_dropped_on_entry(monkeypatch):
     from foley.runtime import no_download
 
     calls = []
-    monkeypatch.setattr(hub_utils, "reset_sessions", lambda: calls.append(1))
+    # huggingface_hub < 1: reset_sessions; >= 1 (httpx): close_session
+    name = "reset_sessions" if hasattr(hub_utils, "reset_sessions") else "close_session"
+    monkeypatch.setattr(hub_utils, name, lambda: calls.append(1))
     with foley.offline(), no_download("a model", how_to_fetch="..."):
         pass
     assert calls == [1]

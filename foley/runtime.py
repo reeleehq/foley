@@ -341,10 +341,16 @@ def _drop_pooled_hub_connections() -> None:
     back to its cache instead of spawning download workers.
     """
     try:
-        from huggingface_hub.utils import reset_sessions
+        from huggingface_hub import utils as hub_utils
     except ImportError:  # pragma: no cover - no hub, nothing pooled
         return
-    reset_sessions()
+    # huggingface_hub < 1 (requests): reset_sessions; >= 1 (httpx): close_session,
+    # after which the next request opens a new client
+    drop = getattr(hub_utils, "reset_sessions", None) or getattr(
+        hub_utils, "close_session", None
+    )
+    if drop is not None:
+        drop()
 
 
 def runtime_scope(config: "RuntimeConfig"):
