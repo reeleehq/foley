@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=e35d3ea8"></script>
+    <script src="../../_static/documentation_options.js?v=4725bab1"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.156" />
+  <meta name="docsearch:version" content="0.0.157" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -738,6 +738,7 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">threading</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">contextlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">contextmanager</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">contextvars</span><span class="w"> </span><span class="kn">import</span> <span class="n">ContextVar</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">field</span>
@@ -852,8 +853,9 @@ window.runMermaid = runMermaid;</script>
 <span class="w">    </span><span class="sd">"""Call ``loader(model_id, **kwargs)`` — a ``from_pretrained`` — honouring the posture.</span>
 
 <span class="sd">    Online, it is a plain call. Under :func:`offline` it passes</span>
-<span class="sd">    ``local_files_only=True`` (no Hub request at all) and turns a cache miss (an</span>
-<span class="sd">    ``OSError``) into :class:`ModelNotCached`; any other error passes through as is.</span>
+<span class="sd">    ``local_files_only=True`` inside :func:`no_download` (so no request leaves, even</span>
+<span class="sd">    one the hub makes on its own) and turns a cache miss (an ``OSError``) into</span>
+<span class="sd">    :class:`ModelNotCached`; any other error passes through as is.</span>
 <span class="sd">    foley's ``from_pretrained`` loads (CLAP, Stable Audio) go through here; loaders</span>
 <span class="sd">    with no local-only switch (AudioSeal, whisperX) go through :func:`no_download`.</span>
 
@@ -866,14 +868,22 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">current_runtime</span><span class="p">()</span><span class="o">.</span><span class="n">allows</span><span class="p">(</span><span class="n">EXTERNAL</span><span class="p">):</span>
         <span class="k">return</span> <span class="n">loader</span><span class="p">(</span><span class="n">model_id</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+    <span class="n">fetch</span> <span class="o">=</span> <span class="n">how_to_fetch</span> <span class="ow">or</span> <span class="sa">f</span><span class="s2">"huggingface-cli download </span><span class="si">{</span><span class="n">model_id</span><span class="si">}</span><span class="s2">"</span>
     <span class="k">try</span><span class="p">:</span>
-        <span class="k">return</span> <span class="n">loader</span><span class="p">(</span><span class="n">model_id</span><span class="p">,</span> <span class="n">local_files_only</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+        <span class="c1"># local_files_only is not enough on its own. The socket gate is armed too (the</span>
+        <span class="c1"># hub may make requests of its own around a local-only load), and transformers'</span>
+        <span class="c1"># safetensors auto-conversion, which it starts in a thread of its own for a</span>
+        <span class="c1"># .bin checkpoint whatever local_files_only says (a thread the gate cannot</span>
+        <span class="c1"># follow), is switched off for the call.</span>
+        <span class="k">with</span> <span class="n">no_download</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"model </span><span class="si">{</span><span class="n">model_id</span><span class="si">!r}</span><span class="s2">"</span><span class="p">,</span> <span class="n">how_to_fetch</span><span class="o">=</span><span class="sa">f</span><span class="s2">"`</span><span class="si">{</span><span class="n">fetch</span><span class="si">}</span><span class="s2">`"</span>
+        <span class="p">),</span> <span class="n">_env_set</span><span class="p">(</span><span class="n">DISABLE_SAFETENSORS_CONVERSION</span><span class="o">=</span><span class="s2">"1"</span><span class="p">):</span>
+            <span class="k">return</span> <span class="n">loader</span><span class="p">(</span><span class="n">model_id</span><span class="p">,</span> <span class="n">local_files_only</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
     <span class="k">except</span> <span class="ne">OSError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 
         <span class="k">if</span> <span class="n">Path</span><span class="p">(</span><span class="n">model_id</span><span class="p">)</span><span class="o">.</span><span class="n">expanduser</span><span class="p">()</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
             <span class="k">raise</span>  <span class="c1"># a local directory: no download involved, keep the real error</span>
-        <span class="n">fetch</span> <span class="o">=</span> <span class="n">how_to_fetch</span> <span class="ow">or</span> <span class="sa">f</span><span class="s2">"huggingface-cli download </span><span class="si">{</span><span class="n">model_id</span><span class="si">}</span><span class="s2">"</span>
         <span class="k">if</span> <span class="n">_is_cache_miss</span><span class="p">(</span><span class="n">exc</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">_repo_in_hf_cache</span><span class="p">(</span><span class="n">model_id</span><span class="p">):</span>
             <span class="k">raise</span> <span class="n">ModelNotCached</span><span class="p">(</span>
                 <span class="sa">f</span><span class="s2">"model </span><span class="si">{</span><span class="n">model_id</span><span class="si">!r}</span><span class="s2"> is not in the local cache, and the offline posture "</span>
@@ -889,6 +899,40 @@ window.runMermaid = runMermaid;</script>
             <span class="sa">f</span><span class="s2">"and fetch it again)."</span>
         <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span></div>
 
+
+
+<span class="c1">#: How many blocks hold each variable :func:`_env_set` set, and what it held before the</span>
+<span class="c1">#: first: overlapping blocks (two offline loads in two threads) restore it once, last.</span>
+<span class="n">_ENV_HOLDS</span><span class="p">:</span> <span class="s2">"dict[str, list]"</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="n">_ENV_LOCK</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Lock</span><span class="p">()</span>
+
+
+<span class="nd">@contextmanager</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_env_set</span><span class="p">(</span><span class="o">**</span><span class="n">values</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Set environment variables for the block, then restore what was there.</span>
+
+<span class="sd">    Process-wide, as the environment is: used only for switches a library reads in the</span>
+<span class="sd">    calling thread before it starts work elsewhere. Overlapping blocks share the</span>
+<span class="sd">    setting, and the last one out restores the variable.</span>
+<span class="sd">    """</span>
+    <span class="k">with</span> <span class="n">_ENV_LOCK</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">values</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="n">hold</span> <span class="o">=</span> <span class="n">_ENV_HOLDS</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">)])</span>
+            <span class="n">hold</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">value</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">yield</span>
+    <span class="k">finally</span><span class="p">:</span>
+        <span class="k">with</span> <span class="n">_ENV_LOCK</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">values</span><span class="p">:</span>
+                <span class="n">hold</span> <span class="o">=</span> <span class="n">_ENV_HOLDS</span><span class="p">[</span><span class="n">name</span><span class="p">]</span>
+                <span class="n">hold</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-=</span> <span class="mi">1</span>
+                <span class="k">if</span> <span class="n">hold</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                    <span class="k">del</span> <span class="n">_ENV_HOLDS</span><span class="p">[</span><span class="n">name</span><span class="p">]</span>
+                    <span class="k">if</span> <span class="n">hold</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                        <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+                    <span class="k">else</span><span class="p">:</span>
+                        <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">hold</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
 
 
 <span class="c1">#: Exception types (anywhere in the chain) and message fragments that mean "the file</span>
@@ -1080,15 +1124,22 @@ window.runMermaid = runMermaid;</script>
 <span class="w">    </span><span class="sd">"""Close huggingface_hub's pooled HTTP sessions so the next request must connect.</span>
 
 <span class="sd">    A keep-alive connection opened earlier (online) would be reused without a new</span>
-<span class="sd">    ``connect`` and slip past the gate. Resetting only forces a reconnect, which is</span>
-<span class="sd">    harmless to any other thread; once the hub's first request is refused it falls</span>
-<span class="sd">    back to its cache instead of spawning download workers.</span>
+<span class="sd">    ``connect`` and slip past the gate. Resetting forces a reconnect; with</span>
+<span class="sd">    huggingface_hub &gt;= 1 (``close_session``) a request another thread has in flight on</span>
+<span class="sd">    the closed client fails and the hub retries it. Once the hub's first request is</span>
+<span class="sd">    refused it falls back to its cache instead of spawning download workers.</span>
 <span class="sd">    """</span>
     <span class="k">try</span><span class="p">:</span>
-        <span class="kn">from</span><span class="w"> </span><span class="nn">huggingface_hub.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">reset_sessions</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">huggingface_hub</span><span class="w"> </span><span class="kn">import</span> <span class="n">utils</span> <span class="k">as</span> <span class="n">hub_utils</span>
     <span class="k">except</span> <span class="ne">ImportError</span><span class="p">:</span>  <span class="c1"># pragma: no cover - no hub, nothing pooled</span>
         <span class="k">return</span>
-    <span class="n">reset_sessions</span><span class="p">()</span>
+    <span class="c1"># huggingface_hub &lt; 1 (requests): reset_sessions; &gt;= 1 (httpx): close_session,</span>
+    <span class="c1"># after which the next request opens a new client</span>
+    <span class="n">drop</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">hub_utils</span><span class="p">,</span> <span class="s2">"reset_sessions"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">or</span> <span class="nb">getattr</span><span class="p">(</span>
+        <span class="n">hub_utils</span><span class="p">,</span> <span class="s2">"close_session"</span><span class="p">,</span> <span class="kc">None</span>
+    <span class="p">)</span>
+    <span class="k">if</span> <span class="n">drop</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">drop</span><span class="p">()</span>
 
 
 <div class="viewcode-block" id="runtime_scope">

@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=e35d3ea8"></script>
+    <script src="../../../_static/documentation_options.js?v=4725bab1"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.156" />
+  <meta name="docsearch:version" content="0.0.157" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -937,7 +937,10 @@ window.runMermaid = runMermaid;</script>
 <div class="viewcode-block" id="publishable_reason">
 <a class="viewcode-back" href="../../../_autosummary/foley.eval.external_toolkit.html#foley.eval.external_toolkit.publishable_reason">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">publishable_reason</span><span class="p">(</span>
-    <span class="n">exc</span><span class="p">:</span> <span class="ne">BaseException</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">prefixes</span><span class="p">:</span> <span class="s2">"Iterable[str]"</span> <span class="o">=</span> <span class="p">(),</span> <span class="n">max_chars</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">REASON_MAX_CHARS</span>
+    <span class="n">exc</span><span class="p">:</span> <span class="ne">BaseException</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">prefixes</span><span class="p">:</span> <span class="s2">"Iterable[str]"</span> <span class="o">=</span> <span class="p">(),</span>
+    <span class="n">max_chars</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">REASON_MAX_CHARS</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""``exc`` as a short, publishable reason: its type, first and last line, no absolute path.</span>
 
@@ -978,7 +981,10 @@ window.runMermaid = runMermaid;</script>
         <span class="k">return</span> <span class="n">scored</span><span class="p">(</span><span class="n">scores</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">scorer</span><span class="p">)</span>
     <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>  <span class="c1"># noqa: BLE001 - a score that cannot be had is "unchecked"</span>
         <span class="n">prefixes</span> <span class="o">=</span> <span class="n">scorer</span><span class="o">.</span><span class="n">local_paths</span><span class="p">()</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">scorer</span><span class="p">,</span> <span class="n">ExternalToolkit</span><span class="p">)</span> <span class="k">else</span> <span class="p">()</span>
-        <span class="k">return</span> <span class="p">{</span><span class="s2">"status"</span><span class="p">:</span> <span class="n">UNCHECKED</span><span class="p">,</span> <span class="s2">"reason"</span><span class="p">:</span> <span class="n">publishable_reason</span><span class="p">(</span><span class="n">exc</span><span class="p">,</span> <span class="n">prefixes</span><span class="o">=</span><span class="n">prefixes</span><span class="p">)}</span></div>
+        <span class="k">return</span> <span class="p">{</span>
+            <span class="s2">"status"</span><span class="p">:</span> <span class="n">UNCHECKED</span><span class="p">,</span>
+            <span class="s2">"reason"</span><span class="p">:</span> <span class="n">publishable_reason</span><span class="p">(</span><span class="n">exc</span><span class="p">,</span> <span class="n">prefixes</span><span class="o">=</span><span class="n">prefixes</span><span class="p">),</span>
+        <span class="p">}</span></div>
 
 </pre></div>
 

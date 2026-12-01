@@ -138,8 +138,9 @@ Whether an offline runtime scope is currently active.
 Call `loader(model_id, **kwargs)` — a `from_pretrained` — honouring the posture.
 
 Online, it is a plain call. Under [`offline()`](#foley.runtime.offline) it passes
-`local_files_only=True` (no Hub request at all) and turns a cache miss (an
-`OSError`) into [`ModelNotCached`](#foley.runtime.ModelNotCached); any other error passes through as is.
+`local_files_only=True` inside [`no_download()`](#foley.runtime.no_download) (so no request leaves, even
+one the hub makes on its own) and turns a cache miss (an `OSError`) into
+[`ModelNotCached`](#foley.runtime.ModelNotCached); any other error passes through as is.
 foley’s `from_pretrained` loads (CLAP, Stable Audio) go through here; loaders
 with no local-only switch (AudioSeal, whisperX) go through [`no_download()`](#foley.runtime.no_download).
 
