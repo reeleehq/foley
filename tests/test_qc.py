@@ -174,10 +174,17 @@ def test_true_peak_dbtp_nyquist_tone_not_over_reported():
     fade = np.ones(len(x), dtype=np.float32)
     ramp = SR // 100
     fade[:ramp], fade[-ramp:] = np.linspace(0, 1, ramp), np.linspace(1, 0, ramp)
-    assert true_peak_dbtp(x * fade, SR) <= 0.5  # ~0 dBFS; was ~+6 dBFS before the fix
+    # mixing's default meter became its long filter (reeleehq/mixing#119, 0.0.13x), which
+    # reads this faded tone at about +0.9 dBTP where the deprecated short one read 0.0:
+    # an amplitude-modulated Nyquist tone overshoots near its fade corners, so the
+    # reading depends on the filter's length. The bound guards what this test is for,
+    # the doubled-bin bug (about +6 dBFS), with room for either filter.
+    assert true_peak_dbtp(x * fade, SR) <= 2.0  # not the doubled bin's ~+6 dBFS
     # Started abruptly from silence it really overshoots at its edges (what a DAC
-    # plays), still well under the doubled-bin bug (#197).
-    assert 0.0 < true_peak_dbtp(x, SR) < 6.0
+    # plays, #197). How far depends on the filter: the edge of a Nyquist tone's
+    # band-limited reconstruction grows with the interpolation length, about +3.6 dB with
+    # the short filter and +9 dB with mixing's long one (mixing#119). Read, and finite.
+    assert 0.0 < true_peak_dbtp(x, SR) < 12.0
 
 
 def test_true_peak_dbtp_does_not_wrap_around_the_edges():
