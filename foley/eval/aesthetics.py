@@ -100,11 +100,9 @@ AES_BATCH_SIZE = 10
 #: first run's 415 MB download and model load; a scored clip otherwise takes seconds.
 AES_TIMEOUT_S = 300.0
 
-#: The longest ``reason`` an ``unchecked`` verdict records (it is stored on the record).
+#: The longest ``reason`` an ``unchecked`` verdict records (it is stored on the record):
+#: the cap every per-clip verdict shares (:data:`~foley.eval.external_toolkit.REASON_MAX_CHARS`).
 AES_REASON_MAX_CHARS = REASON_MAX_CHARS
-
-#: :func:`aesthetics_verdict` statuses: scored with no floors, at or above every floor,
-#: below one, or not scored (with the reason).
 
 
 @dataclass(frozen=True)
@@ -258,11 +256,6 @@ def resolve_aesthetics(aesthetics):
     return scorer
 
 
-def _reason(exc: BaseException, *, prefixes: "Iterable[str]" = ()) -> str:
-    """``exc`` as a short, publishable reason (:func:`~foley.eval.external_toolkit.publishable_reason`)."""
-    return publishable_reason(exc, prefixes=prefixes, max_chars=AES_REASON_MAX_CHARS)
-
-
 def _finite_or_none(value) -> Optional[float]:
     value = float(value)
     return value if math.isfinite(value) else None
@@ -306,12 +299,12 @@ def aesthetics_verdict(audio_bytes: bytes, *, scorer) -> dict:
     >>> aesthetics_verdict(clip, scorer=lambda wavs, *, sr: [])["reason"]
     'ValueError: the scorer returned 0 scores for 1 clip'
     """
+    try:  # bad floors are refused before the model runs
+        floors = _check_floors(getattr(scorer, "floors", None))
+    except Exception as exc:  # noqa: BLE001 - an unusable scorer is "unchecked"
+        return {"status": UNCHECKED, "reason": publishable_reason(exc)}
     return clip_verdict(
-        audio_bytes,
-        scorer=scorer,
-        scored=lambda score, sc: _scored(
-            score, _check_floors(getattr(sc, "floors", None))
-        ),
+        audio_bytes, scorer=scorer, scored=lambda score, sc: _scored(score, floors)
     )
 
 

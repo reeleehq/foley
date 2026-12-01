@@ -276,8 +276,9 @@ def test_resolve_pam(monkeypatch):
     assert resolve_pam(scorer) is scorer
     with pytest.raises(TypeError, match="pam= takes"):
         resolve_pam("yes")
-    with pytest.raises(ValueError, match="floor"):
-        Pam(python=sys.executable, floor=2)
+    for bad in (2, -0.1, True, float("nan")):
+        with pytest.raises(ValueError, match="floor"):
+            Pam(python=sys.executable, floor=bad)
 
 
 def test_generate_records_pam_beside_aesthetics_on_the_stored_clip(library):
@@ -315,7 +316,7 @@ def test_pam_true_without_an_interpreter_fails_before_the_spend(library, monkeyp
     adapter = StableAudioAdapter(pipeline=pipeline, make_generator=fake_generator)
     with pytest.raises(FileNotFoundError, match=PAM_PYTHON_ENV):
         foley.generate("creak", backend="stable_audio", library=library, adapter=adapter, pam=True)
-    assert len(library) == 0
+    assert pipeline.calls == [] and len(library) == 0  # refused before the generation
 
 
 def test_a_duplicate_scores_its_unscored_twin_once_per_scorer(library):

@@ -49,6 +49,7 @@ from .external_toolkit import (
     UNCHECKED,
     ExternalToolkit,
     clip_verdict,
+    publishable_reason,
     write_set,
 )
 
@@ -209,6 +210,8 @@ class Pam(ExternalToolkit):
 def _check_floor(floor) -> Optional[float]:
     if floor is None:
         return None
+    if isinstance(floor, bool):
+        raise ValueError(f"a PAM floor is a probability in [0, 1], not {floor!r}")
     floor = float(floor)
     if not 0.0 <= floor <= 1.0:
         raise ValueError(f"a PAM floor is a probability in [0, 1], not {floor}")
@@ -258,10 +261,12 @@ def pam_verdict(audio_bytes: bytes, *, scorer) -> dict:
     >>> pam_verdict(clip, scorer=lambda wavs, *, sr: [one])["status"]
     'scored'
     """
+    try:  # a bad floor is refused before the model runs
+        floor = _check_floor(getattr(scorer, "floor", None))
+    except Exception as exc:  # noqa: BLE001 - an unusable scorer is "unchecked"
+        return {"status": UNCHECKED, "reason": publishable_reason(exc)}
     return clip_verdict(
-        audio_bytes,
-        scorer=scorer,
-        scored=lambda score, sc: _scored(score, _check_floor(getattr(sc, "floor", None))),
+        audio_bytes, scorer=scorer, scored=lambda score, sc: _scored(score, floor)
     )
 
 

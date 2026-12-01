@@ -5,7 +5,8 @@ no prompt), run in its own interpreter: Audiobox Aesthetics (``aesthetics=``,
 :mod:`foley.eval.aesthetics`) and PAM (``pam=``, :mod:`foley.eval.pam`). ``generate``
 resolves the ones asked for before it spends anything, then records each verdict in
 ``qc[name]`` and a note, the same way for all of them: a record, never a quarantine,
-``unchecked`` with a scrubbed reason when it cannot run. A new scorer is one more row.
+``unchecked`` with a scrubbed reason when it cannot run. A new scorer is a row here
+plus its keyword on ``generate`` (and ``foley.generate``), which hands it to the table.
 
 >>> sorted(clip_checks())
 ['aesthetics', 'pam']
