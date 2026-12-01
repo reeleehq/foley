@@ -161,9 +161,13 @@ class ClapEmbedder:
 
     @staticmethod
     def _l2(features) -> "ndarray":
+        """``features`` L2-normalized as float32 numpy. transformers 5 returns a model
+        output from ``get_text_features`` / ``get_audio_features``, with the projected
+        features in ``pooler_output``; 4.x returns the tensor itself."""
         import numpy as np
         import torch
 
+        features = getattr(features, "pooler_output", features)
         normed = torch.nn.functional.normalize(features, p=2, dim=-1)
         return normed.detach().cpu().numpy().astype(np.float32)
 

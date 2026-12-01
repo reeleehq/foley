@@ -132,3 +132,18 @@ def test_cross_modal_ordering_is_sane():
     prompts = emb.embed_text(["a continuous electronic tone beep", "a dog barking"])
     sims = prompts @ audio_vec
     assert sims[0] > sims[1]  # the tone is nearer the 'tone' prompt than 'dog'
+
+
+def test_l2_accepts_the_model_output_of_transformers_5():
+    # transformers 5: get_text_features / get_audio_features return a model output
+    # whose pooler_output holds the projected features; 4.x returns the tensor
+    torch = pytest.importorskip("torch")
+    from types import SimpleNamespace
+
+    from foley.index.embedders import ClapEmbedder
+
+    feats = torch.tensor([[3.0, 4.0]])
+    expected = [0.6, 0.8]
+    assert ClapEmbedder._l2(feats)[0].tolist() == pytest.approx(expected)
+    wrapped = SimpleNamespace(pooler_output=feats, last_hidden_state=None)
+    assert ClapEmbedder._l2(wrapped)[0].tolist() == pytest.approx(expected)
