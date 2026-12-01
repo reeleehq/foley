@@ -299,8 +299,8 @@ def true_peak_dbtp(
     windowed-sinc ``oversample``x interpolation (default ``None``: mixing's own 4x,
     raised for rates under 48 kHz, the factor its limiter uses too),
     chunked, so it costs little memory on a long programme, with the signal taken as
-    silent outside its span (no wrap-around over-read at the edges). Content between
-    about 0.47 fs and Nyquist reads up to ~0.5 dB low.
+    silent outside its span (no wrap-around over-read at the edges). Its accuracy near
+    Nyquist is mixing's: its default (long) filter is flat to about 0.497 fs.
 
     Lazy dependency: ``mixing[loudness]`` (``foley[audio]``).
     """

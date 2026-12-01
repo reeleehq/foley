@@ -167,24 +167,22 @@ def test_true_peak_dbtp_silence_is_neg_inf():
 
 
 def test_true_peak_dbtp_nyquist_tone_not_over_reported():
-    # End-to-end: the public metric must not report a Nyquist tone as > +6 dBFS (a
-    # doubled Nyquist bin, the old FFT meter's bug). The meter takes a clip as played
-    # from silence (#190), so the tone is faded in and out: its own true peak is read.
+    # End-to-end: the public metric must not report a Nyquist tone above its true peak
+    # (a doubled Nyquist bin, the old FFT meter's bug). The meter takes a clip as played
+    # from silence (#190), and a Nyquist tone's band-limited reconstruction overshoots
+    # by a log term of its length over its fade length (a short linear fade: +6 dB to an
+    # exact sinc), so the tone is faded with a Hann window over its whole length: its
+    # true peak is then 0 dBFS for any meter, short filter, long filter or an exact sinc,
+    # while the doubled-bin bug reads it at about +3.5 dBFS.
     x = np.array([1.0, -1.0] * (SR // 2), dtype=np.float32)  # 1 s Nyquist tone
-    fade = np.ones(len(x), dtype=np.float32)
-    ramp = SR // 100
-    fade[:ramp], fade[-ramp:] = np.linspace(0, 1, ramp), np.linspace(1, 0, ramp)
-    # mixing's default meter became its long filter (reeleehq/mixing#119, 0.0.13x), which
-    # reads this faded tone at about +0.9 dBTP where the deprecated short one read 0.0:
-    # an amplitude-modulated Nyquist tone overshoots near its fade corners, so the
-    # reading depends on the filter's length. The bound guards what this test is for,
-    # the doubled-bin bug (about +6 dBFS), with room for either filter.
-    assert true_peak_dbtp(x * fade, SR) <= 2.0  # not the doubled bin's ~+6 dBFS
+    hann = np.hanning(len(x)).astype(np.float32)
+    assert abs(true_peak_dbtp(x * hann, SR)) <= 0.5
     # Started abruptly from silence it really overshoots at its edges (what a DAC
-    # plays, #197). How far depends on the filter: the edge of a Nyquist tone's
-    # band-limited reconstruction grows with the interpolation length, about +3.6 dB with
-    # the short filter and +9 dB with mixing's long one (mixing#119). Read, and finite.
-    assert 0.0 < true_peak_dbtp(x, SR) < 12.0
+    # plays). How much a meter reads grows with its interpolation length (+3.6 dB with
+    # mixing's short filter, +9 dB with its long default since mixing#119, about +12 dB
+    # to an exact sinc): read, and finite.
+    tp = true_peak_dbtp(x, SR)
+    assert 0.0 < tp and np.isfinite(tp)
 
 
 def test_true_peak_dbtp_does_not_wrap_around_the_edges():
