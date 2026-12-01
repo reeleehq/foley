@@ -21,6 +21,7 @@ keeps ``import foley`` dol-only.
 from __future__ import annotations
 
 import os
+import threading
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass, field
@@ -159,23 +160,38 @@ def load_pretrained(
         ) from exc
 
 
+#: How many blocks hold each variable :func:`_env_set` set, and what it held before the
+#: first: overlapping blocks (two offline loads in two threads) restore it once, last.
+_ENV_HOLDS: "dict[str, list]" = {}
+_ENV_LOCK = threading.Lock()
+
+
 @contextmanager
 def _env_set(**values: str):
     """Set environment variables for the block, then restore what was there.
 
     Process-wide, as the environment is: used only for switches a library reads in the
-    calling thread before it starts work elsewhere.
+    calling thread before it starts work elsewhere. Overlapping blocks share the
+    setting, and the last one out restores the variable.
     """
-    before = {name: os.environ.get(name) for name in values}
-    os.environ.update(values)
+    with _ENV_LOCK:
+        for name, value in values.items():
+            hold = _ENV_HOLDS.setdefault(name, [0, os.environ.get(name)])
+            hold[0] += 1
+            os.environ[name] = value
     try:
         yield
     finally:
-        for name, value in before.items():
-            if value is None:
-                os.environ.pop(name, None)
-            else:
-                os.environ[name] = value
+        with _ENV_LOCK:
+            for name in values:
+                hold = _ENV_HOLDS[name]
+                hold[0] -= 1
+                if hold[0] == 0:
+                    del _ENV_HOLDS[name]
+                    if hold[1] is None:
+                        os.environ.pop(name, None)
+                    else:
+                        os.environ[name] = hold[1]
 
 
 #: Exception types (anywhere in the chain) and message fragments that mean "the file

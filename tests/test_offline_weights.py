@@ -385,3 +385,16 @@ def test_an_offline_load_arms_the_gate_and_stops_the_conversion_thread(monkeypat
     assert seen["kw"] == {"local_files_only": True} and seen["switch"] == "1"
     assert seen["refused"] == "_OfflineBlocked"  # foley's gate, not the test guard
     assert "DISABLE_SAFETENSORS_CONVERSION" not in os.environ  # restored
+
+
+def test_overlapping_env_switches_restore_once_last(monkeypatch):
+    import os
+
+    from foley.runtime import _env_set
+
+    monkeypatch.setenv("FOLEY_TEST_SWITCH", "before")
+    with _env_set(FOLEY_TEST_SWITCH="1"):
+        with _env_set(FOLEY_TEST_SWITCH="1"):  # another load, overlapping
+            pass
+        assert os.environ["FOLEY_TEST_SWITCH"] == "1"  # still held by the first
+    assert os.environ["FOLEY_TEST_SWITCH"] == "before"
