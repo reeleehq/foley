@@ -629,7 +629,7 @@ adapter class, see `_declared_configs()`). Flat modules (bulk-corpus adapters
       over every declaration before anything is registered, so the outcome does
       not depend on the order the packages are walked in).
 
-### foley.sources.generate(prompt, , backend=None, library=None, store=True, adapter=None, watermark=None, on_flagged='refuse', watermarker=None, provenance_store=None, on_unsupported=None, reuse_cached=True, generations_cache=None, repair=True, level=None, check_prompt=True, aesthetics=None, provider_params=None, variation=0, derived_from=None, takes=1, \*\*affordances)
+### foley.sources.generate(prompt, , backend=None, library=None, store=True, adapter=None, watermark=None, on_flagged='refuse', watermarker=None, provenance_store=None, on_unsupported=None, reuse_cached=True, generations_cache=None, repair=True, level=None, check_prompt=True, aesthetics=None, pam=None, provider_params=None, variation=0, derived_from=None, takes=1, \*\*affordances)
 
 Generate a sound via `backend` and ingest it (by-value) into `library`.
 
@@ -727,6 +727,16 @@ Disclosure/safety (#9b), all optional and degrading gracefully:
     yet. `None` (default) skips it: each scored clip, so each take of
     [`foley.variations()`](foley.html.md#foley.variations), runs the model in its own process (a 415 MB
     checkpoint loaded per take, seconds a clip).
+  * **pam** – Score each stored clip with PAM ([`foley.eval.pam.Pam`](foley.eval.pam.html.md#foley.eval.pam.Pam), the
+    probability that “the sound is clear and clean.”, in `[0, 1]`) and put it
+    in `qc['pam']` and the notes, as `aesthetics=` does (#277): `True`
+    uses [`Pam`](foley.eval.pam.html.md#foley.eval.pam.Pam) (its interpreter from
+    `$FOLEY_PAM_PYTHON`); an instance (with `floor=` to flag a low score)
+    is used as is. A record, never a quarantine; `'unchecked'` with the
+    reason when it cannot run (`True` without an interpreter raises before
+    anything is paid for). No floor is calibrated for SFX (silence scores 0.35),
+    so Tier-0 QC stays the gate. `None` (default) skips it: it loads a
+    690 MB model per clip.
   * **provider_params** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]) – Vendor-native params foley has no unified affordance for
     (#61), e.g. `{"num_inference_steps": 50}`. Merged by the backend over
     its translated native params (a provider param wins), recorded in the

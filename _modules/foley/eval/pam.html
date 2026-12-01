@@ -737,9 +737,13 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    tone, noise = pam([tone_wav, noise_wav], sr=48000)</span>
 <span class="sd">    tone.score      # 0.68 (a 3 s 440 Hz sine); noise.score 0.04 (white noise)</span>
 
-<span class="sd">It is an eval-side scorer for any set of clips; it is not wired into ``generate`` (as</span>
-<span class="sd">``generate(aesthetics=)`` is) yet. It raises rather than storing anything, so no</span>
-<span class="sd">failure text of its own reaches a record.</span>
+<span class="sd">It scores any set of clips eval-side, and ``generate(pam=True)`` records it per stored</span>
+<span class="sd">clip (#277), as ``generate(aesthetics=)`` records Audiobox Aesthetics:</span>
+<span class="sd">:func:`pam_verdict` turns a score into the JSON-safe ``qc['pam']`` (``scored``, or</span>
+<span class="sd">``ok`` / ``low`` against an optional :attr:`Pam.floor`, or ``unchecked`` with a</span>
+<span class="sd">scrubbed reason) and never raises. It is a record, not a gate: no floor is calibrated</span>
+<span class="sd">for SFX (a tone scores 0.68, white noise 0.04, digital silence 0.35, see</span>
+<span class="sd">``misc/docs/fidelity.md``), so silence is not caught, and Tier-0 QC stays the gate.</span>
 
 <span class="sd">Licences: PAM's and msclap's code are MIT; the CLAP weights</span>
 <span class="sd">(``microsoft/msclap``, ``CLAP_weights_2023.pth``, 690 MB) are tagged MS-PL on Hugging</span>
@@ -749,17 +753,35 @@ window.runMermaid = runMermaid;</script>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">field</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span><span class="p">,</span> <span class="n">Iterable</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Sequence</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">.external_toolkit</span><span class="w"> </span><span class="kn">import</span> <span class="n">ExternalToolkit</span><span class="p">,</span> <span class="n">write_set</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.external_toolkit</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">LOW</span><span class="p">,</span>
+    <span class="n">OK</span><span class="p">,</span>
+    <span class="n">SCORED</span><span class="p">,</span>
+    <span class="n">UNCHECKED</span><span class="p">,</span>
+    <span class="n">ExternalToolkit</span><span class="p">,</span>
+    <span class="n">clip_verdict</span><span class="p">,</span>
+    <span class="n">publishable_reason</span><span class="p">,</span>
+    <span class="n">write_set</span><span class="p">,</span>
+<span class="p">)</span>
 
 <span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>  <span class="c1"># pragma: no cover - typing only</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="kn">import</span> <span class="n">ndarray</span>
 
-<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"PAM_PROMPTS"</span><span class="p">,</span> <span class="s2">"PAM_PYTHON_ENV"</span><span class="p">,</span> <span class="s2">"Pam"</span><span class="p">,</span> <span class="s2">"PamScore"</span><span class="p">]</span>
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s2">"PAM_PROMPTS"</span><span class="p">,</span>
+    <span class="s2">"PAM_PYTHON_ENV"</span><span class="p">,</span>
+    <span class="s2">"Pam"</span><span class="p">,</span>
+    <span class="s2">"PamScore"</span><span class="p">,</span>
+    <span class="s2">"note_for"</span><span class="p">,</span>
+    <span class="s2">"pam_verdict"</span><span class="p">,</span>
+    <span class="s2">"resolve_pam"</span><span class="p">,</span>
+<span class="p">]</span>
 
 <span class="c1">#: PAM's antonym prompts; the score is the probability of the first.</span>
 <span class="n">PAM_PROMPTS</span><span class="p">:</span> <span class="s2">"tuple[str, ...]"</span> <span class="o">=</span> <span class="p">(</span>
@@ -822,6 +844,9 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">            give a PAM-style score, not PAM's).</span>
 <span class="sd">        batch_size: Windows a forward pass.</span>
 <span class="sd">        device: Where the model runs (``'cpu'``, ``'cuda'``, ``'mps'``).</span>
+<span class="sd">        floor: The lowest acceptable score in ``[0, 1]``, read by :func:`pam_verdict`</span>
+<span class="sd">            (a clip below it is flagged ``low``, never quarantined). Default none: the</span>
+<span class="sd">            verdict only records (no floor is calibrated for SFX).</span>
 <span class="sd">    """</span>
 
     <span class="n">toolkit</span> <span class="o">=</span> <span class="s2">"msclap"</span>
@@ -836,9 +861,11 @@ window.runMermaid = runMermaid;</script>
         <span class="n">prompts</span><span class="p">:</span> <span class="s2">"Sequence[str]"</span> <span class="o">=</span> <span class="n">PAM_PROMPTS</span><span class="p">,</span>
         <span class="n">batch_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">PAM_BATCH_SIZE</span><span class="p">,</span>
         <span class="n">device</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"cpu"</span><span class="p">,</span>
+        <span class="n">floor</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
     <span class="p">):</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">floor</span> <span class="o">=</span> <span class="n">_check_floor</span><span class="p">(</span><span class="n">floor</span><span class="p">)</span>
         <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">prompts</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"PAM needs at least two prompts, the clean one first"</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">batch_size</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
@@ -906,6 +933,120 @@ window.runMermaid = runMermaid;</script>
             <span class="p">)</span>
             <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">rows</span>
         <span class="p">]</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_check_floor</span><span class="p">(</span><span class="n">floor</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
+    <span class="k">if</span> <span class="n">floor</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">floor</span><span class="p">,</span> <span class="nb">bool</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"a PAM floor is a probability in [0, 1], not </span><span class="si">{</span><span class="n">floor</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">floor</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">floor</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="mf">0.0</span> <span class="o">&lt;=</span> <span class="n">floor</span> <span class="o">&lt;=</span> <span class="mf">1.0</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"a PAM floor is a probability in [0, 1], not </span><span class="si">{</span><span class="n">floor</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">floor</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_finite_or_none</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
+    <span class="n">value</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">value</span> <span class="k">if</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="k">else</span> <span class="kc">None</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_scored</span><span class="p">(</span><span class="n">score</span><span class="p">,</span> <span class="n">floor</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The verdict of one score (raises on a malformed one)."""</span>
+    <span class="n">pam</span> <span class="o">=</span> <span class="n">_finite_or_none</span><span class="p">(</span><span class="n">score</span><span class="o">.</span><span class="n">score</span><span class="p">)</span>  <span class="c1"># NaN -&gt; None</span>
+    <span class="k">if</span> <span class="n">floor</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">status</span> <span class="o">=</span> <span class="n">SCORED</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">status</span> <span class="o">=</span> <span class="n">LOW</span> <span class="k">if</span> <span class="n">pam</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">pam</span> <span class="o">&lt;</span> <span class="n">floor</span> <span class="k">else</span> <span class="n">OK</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">"status"</span><span class="p">:</span> <span class="n">status</span><span class="p">,</span>
+        <span class="s2">"pam"</span><span class="p">:</span> <span class="n">pam</span><span class="p">,</span>
+        <span class="s2">"segments"</span><span class="p">:</span> <span class="p">[</span><span class="n">_finite_or_none</span><span class="p">(</span><span class="n">s</span><span class="p">)</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">score</span><span class="o">.</span><span class="n">segments</span><span class="p">],</span>
+        <span class="s2">"model"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">score</span><span class="o">.</span><span class="n">model</span><span class="p">),</span>
+        <span class="s2">"toolkit"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">score</span><span class="o">.</span><span class="n">toolkit</span><span class="p">),</span>
+        <span class="s2">"version"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">score</span><span class="o">.</span><span class="n">version</span><span class="p">),</span>
+    <span class="p">}</span>
+    <span class="k">if</span> <span class="n">floor</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">result</span><span class="p">[</span><span class="s2">"floor"</span><span class="p">]</span> <span class="o">=</span> <span class="n">floor</span>
+    <span class="k">return</span> <span class="n">result</span>
+
+
+<div class="viewcode-block" id="pam_verdict">
+<a class="viewcode-back" href="../../../_autosummary/foley.eval.pam.html#foley.eval.pam_verdict">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">pam_verdict</span><span class="p">(</span><span class="n">audio_bytes</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">scorer</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Score ``audio_bytes`` with ``scorer`` and compare with its ``floor``; never raises.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        A strict-JSON dict: ``status`` (``scored`` | ``ok`` | ``low`` | ``unchecked``),</span>
+<span class="sd">        and ``pam`` (``None`` when not finite), its window ``segments``, ``model``,</span>
+<span class="sd">        ``toolkit`` and ``version`` when scored, plus ``floor`` when the scorer has one;</span>
+<span class="sd">        or a short ``reason`` (no paths, no program output) when not scored.</span>
+
+<span class="sd">    &gt;&gt;&gt; import numpy as np</span>
+<span class="sd">    &gt;&gt;&gt; from foley.audio import encode</span>
+<span class="sd">    &gt;&gt;&gt; clip = encode(np.zeros(1600), 16000)</span>
+<span class="sd">    &gt;&gt;&gt; pam_verdict(clip, scorer=lambda wavs, *, sr: [])["reason"]</span>
+<span class="sd">    'ValueError: the scorer returned 0 scores for 1 clip'</span>
+<span class="sd">    &gt;&gt;&gt; one = PamScore(score=0.68, segments=(0.68,), model="m", version="v")</span>
+<span class="sd">    &gt;&gt;&gt; pam_verdict(clip, scorer=lambda wavs, *, sr: [one])["status"]</span>
+<span class="sd">    'scored'</span>
+<span class="sd">    """</span>
+    <span class="k">try</span><span class="p">:</span>  <span class="c1"># a bad floor is refused before the model runs</span>
+        <span class="n">floor</span> <span class="o">=</span> <span class="n">_check_floor</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">scorer</span><span class="p">,</span> <span class="s2">"floor"</span><span class="p">,</span> <span class="kc">None</span><span class="p">))</span>
+    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>  <span class="c1"># noqa: BLE001 - an unusable scorer is "unchecked"</span>
+        <span class="k">return</span> <span class="p">{</span><span class="s2">"status"</span><span class="p">:</span> <span class="n">UNCHECKED</span><span class="p">,</span> <span class="s2">"reason"</span><span class="p">:</span> <span class="n">publishable_reason</span><span class="p">(</span><span class="n">exc</span><span class="p">)}</span>
+    <span class="k">return</span> <span class="n">clip_verdict</span><span class="p">(</span>
+        <span class="n">audio_bytes</span><span class="p">,</span> <span class="n">scorer</span><span class="o">=</span><span class="n">scorer</span><span class="p">,</span> <span class="n">scored</span><span class="o">=</span><span class="k">lambda</span> <span class="n">score</span><span class="p">,</span> <span class="n">sc</span><span class="p">:</span> <span class="n">_scored</span><span class="p">(</span><span class="n">score</span><span class="p">,</span> <span class="n">floor</span><span class="p">)</span>
+    <span class="p">)</span></div>
+
+
+
+<span class="c1">#: The note of a duplicate generation whose stored twin already has a PAM verdict.</span>
+<span class="n">DUPLICATE_NOTE</span> <span class="o">=</span> <span class="s2">"pam: unchecked (duplicate of a stored clip; its recorded verdict stands)"</span>
+
+
+<div class="viewcode-block" id="note_for">
+<a class="viewcode-back" href="../../../_autosummary/foley.eval.pam.html#foley.eval.note_for">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">note_for</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""The one-line candidate note for a :func:`pam_verdict` result."""</span>
+    <span class="n">status</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"status"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">status</span> <span class="o">==</span> <span class="n">UNCHECKED</span><span class="p">:</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"pam: unchecked (</span><span class="si">{</span><span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'reason'</span><span class="p">)</span><span class="si">}</span><span class="s2">)"</span>
+    <span class="k">if</span> <span class="n">status</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="n">SCORED</span><span class="p">,</span> <span class="n">OK</span><span class="p">,</span> <span class="n">LOW</span><span class="p">):</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="n">value</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"pam"</span><span class="p">)</span>
+    <span class="n">shown</span> <span class="o">=</span> <span class="s2">"n/a"</span> <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">value</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span>
+    <span class="k">if</span> <span class="n">status</span> <span class="o">==</span> <span class="n">LOW</span><span class="p">:</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"pam: LOW (</span><span class="si">{</span><span class="n">shown</span><span class="si">}</span><span class="s2"> &lt; </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'floor'</span><span class="p">]</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2">); listen before using it"</span>
+    <span class="k">return</span> <span class="sa">f</span><span class="s2">"pam: </span><span class="si">{</span><span class="n">status</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">shown</span><span class="si">}</span><span class="s2">)"</span></div>
+
+
+
+<div class="viewcode-block" id="resolve_pam">
+<a class="viewcode-back" href="../../../_autosummary/foley.eval.pam.html#foley.eval.resolve_pam">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">resolve_pam</span><span class="p">(</span><span class="n">pam</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""``generate(pam=)`` as a scorer: ``None``/``False`` none, ``True`` the default</span>
+<span class="sd">    :class:`Pam` (its interpreter from ``$FOLEY_PAM_PYTHON``), a scorer</span>
+<span class="sd">    (``(wavs, *, sr) -&gt; [PamScore]``) as is.</span>
+
+<span class="sd">    An external-toolkit scorer's interpreter is resolved here, so an explicit opt-in</span>
+<span class="sd">    without one fails before anything is paid for.</span>
+
+<span class="sd">    Raises:</span>
+<span class="sd">        FileNotFoundError: If the scorer's interpreter is not given or not found.</span>
+<span class="sd">        TypeError: For any other value.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">pam</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">pam</span> <span class="ow">is</span> <span class="kc">False</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="n">scorer</span> <span class="o">=</span> <span class="n">Pam</span><span class="p">()</span> <span class="k">if</span> <span class="n">pam</span> <span class="ow">is</span> <span class="kc">True</span> <span class="k">else</span> <span class="n">pam</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">callable</span><span class="p">(</span><span class="n">scorer</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"pam= takes True, False, None or a scorer, not </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">pam</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">"</span>
+        <span class="p">)</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">scorer</span><span class="p">,</span> <span class="n">ExternalToolkit</span><span class="p">):</span>
+        <span class="n">scorer</span><span class="o">.</span><span class="n">resolve_python</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">scorer</span></div>
 
 </pre></div>
 

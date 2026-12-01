@@ -1205,6 +1205,7 @@ window.runMermaid = runMermaid;</script>
     <span class="n">level</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
     <span class="n">check_prompt</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
     <span class="n">aesthetics</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+    <span class="n">pam</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
     <span class="n">provider_params</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">dict</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">variation</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
     <span class="n">derived_from</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
@@ -1305,6 +1306,16 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">            yet. ``None`` (default) skips it: each scored clip, so each take of</span>
 <span class="sd">            :func:`foley.variations`, runs the model in its own process (a 415 MB</span>
 <span class="sd">            checkpoint loaded per take, seconds a clip).</span>
+<span class="sd">        pam: Score each stored clip with PAM (:class:`foley.eval.pam.Pam`, the</span>
+<span class="sd">            probability that "the sound is clear and clean.", in ``[0, 1]``) and put it</span>
+<span class="sd">            in ``qc['pam']`` and the notes, as ``aesthetics=`` does (#277): ``True``</span>
+<span class="sd">            uses :class:`~foley.eval.pam.Pam` (its interpreter from</span>
+<span class="sd">            ``$FOLEY_PAM_PYTHON``); an instance (with ``floor=`` to flag a low score)</span>
+<span class="sd">            is used as is. A record, never a quarantine; ``'unchecked'`` with the</span>
+<span class="sd">            reason when it cannot run (``True`` without an interpreter raises before</span>
+<span class="sd">            anything is paid for). No floor is calibrated for SFX (silence scores 0.35),</span>
+<span class="sd">            so Tier-0 QC stays the gate. ``None`` (default) skips it: it loads a</span>
+<span class="sd">            690 MB model per clip.</span>
 <span class="sd">        provider_params: Vendor-native params foley has no unified affordance for</span>
 <span class="sd">            (#61), e.g. ``{"num_inference_steps": 50}``. Merged by the backend over</span>
 <span class="sd">            its translated native params (a provider param wins), recorded in the</span>
@@ -1386,7 +1397,8 @@ window.runMermaid = runMermaid;</script>
     <span class="c1"># Resolve the watermarker fail-fast: watermark=True without foley[provenance]</span>
     <span class="c1"># errors BEFORE spending on generation.</span>
     <span class="n">wm</span> <span class="o">=</span> <span class="n">disclosure</span><span class="o">.</span><span class="n">resolve_watermarker</span><span class="p">(</span><span class="n">watermark</span><span class="p">,</span> <span class="n">watermarker</span><span class="p">)</span>
-    <span class="n">aesthetics</span> <span class="o">=</span> <span class="n">_resolve_aesthetics</span><span class="p">(</span><span class="n">aesthetics</span><span class="p">)</span>  <span class="c1"># a bad value fails before the spend</span>
+    <span class="c1"># per-clip scorers (#277): a bad value or a missing interpreter fails before the spend</span>
+    <span class="n">scorers</span> <span class="o">=</span> <span class="n">_resolve_clip_scorers</span><span class="p">({</span><span class="s2">"aesthetics"</span><span class="p">:</span> <span class="n">aesthetics</span><span class="p">,</span> <span class="s2">"pam"</span><span class="p">:</span> <span class="n">pam</span><span class="p">})</span>
 
     <span class="k">if</span> <span class="n">level</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>  <span class="c1"># a bad level= must fail before anything is paid for</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">..level</span><span class="w"> </span><span class="kn">import</span> <span class="n">require_loudness_meter</span><span class="p">,</span> <span class="n">resolve_target_lufs</span>
@@ -1481,7 +1493,7 @@ window.runMermaid = runMermaid;</script>
             <span class="n">lib</span><span class="o">=</span><span class="n">lib</span><span class="p">,</span>
             <span class="n">generations_cache</span><span class="o">=</span><span class="n">generations_cache</span><span class="p">,</span>
             <span class="n">check_prompt</span><span class="o">=</span><span class="n">check_prompt</span><span class="p">,</span>
-            <span class="n">aesthetics</span><span class="o">=</span><span class="n">aesthetics</span><span class="p">,</span>
+            <span class="n">scorers</span><span class="o">=</span><span class="n">scorers</span><span class="p">,</span>
         <span class="p">)</span>
     <span class="k">return</span> <span class="n">report</span>
 
@@ -1533,7 +1545,7 @@ window.runMermaid = runMermaid;</script>
     <span class="n">lib</span><span class="p">,</span>
     <span class="n">generations_cache</span><span class="p">,</span>
     <span class="n">check_prompt</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span>
-    <span class="n">aesthetics</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+    <span class="n">scorers</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">dict</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Take one generated clip through the safety screen of the prompt used, the repair,</span>
 <span class="sd">    the level, the watermark, the content credential and :func:`ingest_one`; record its</span>
@@ -1674,14 +1686,12 @@ window.runMermaid = runMermaid;</script>
             <span class="n">post_qc</span><span class="p">[</span><span class="s2">"prompt_match"</span><span class="p">]</span> <span class="o">=</span> <span class="n">_prompt_verdict</span><span class="p">(</span>
                 <span class="n">prompt</span><span class="p">,</span> <span class="n">audio_bytes</span><span class="p">,</span> <span class="n">lib</span><span class="p">,</span> <span class="n">clip</span><span class="o">.</span><span class="n">notes</span>
             <span class="p">)</span>
-        <span class="k">if</span> <span class="n">aesthetics</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">post_qc</span><span class="p">[</span><span class="s2">"aesthetics"</span><span class="p">]</span> <span class="o">=</span> <span class="n">_aesthetics_verdict</span><span class="p">(</span>
-                <span class="n">audio_bytes</span><span class="p">,</span> <span class="n">aesthetics</span><span class="p">,</span> <span class="n">clip</span><span class="o">.</span><span class="n">notes</span>
-            <span class="p">)</span>
+        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">scorer</span> <span class="ow">in</span> <span class="p">(</span><span class="n">scorers</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="n">post_qc</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">_clip_verdict</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">audio_bytes</span><span class="p">,</span> <span class="n">scorer</span><span class="p">,</span> <span class="n">clip</span><span class="o">.</span><span class="n">notes</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">post_qc</span><span class="p">:</span>
             <span class="n">_stamp_qc</span><span class="p">(</span><span class="n">res</span><span class="p">,</span> <span class="n">post_qc</span><span class="p">,</span> <span class="n">clip</span><span class="o">.</span><span class="n">notes</span><span class="p">,</span> <span class="n">library</span><span class="o">=</span><span class="n">lib</span><span class="p">,</span> <span class="n">stored</span><span class="o">=</span><span class="n">store</span><span class="p">)</span>
-    <span class="k">elif</span> <span class="n">res</span><span class="o">.</span><span class="n">status</span> <span class="o">==</span> <span class="s2">"skipped_dup"</span> <span class="ow">and</span> <span class="n">aesthetics</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">_score_duplicate</span><span class="p">(</span><span class="n">res</span><span class="p">,</span> <span class="n">audio_bytes</span><span class="p">,</span> <span class="n">aesthetics</span><span class="p">,</span> <span class="n">clip</span><span class="o">.</span><span class="n">notes</span><span class="p">,</span> <span class="n">library</span><span class="o">=</span><span class="n">lib</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="n">res</span><span class="o">.</span><span class="n">status</span> <span class="o">==</span> <span class="s2">"skipped_dup"</span> <span class="ow">and</span> <span class="n">scorers</span><span class="p">:</span>
+        <span class="n">_score_duplicate</span><span class="p">(</span><span class="n">res</span><span class="p">,</span> <span class="n">audio_bytes</span><span class="p">,</span> <span class="n">scorers</span><span class="p">,</span> <span class="n">clip</span><span class="o">.</span><span class="n">notes</span><span class="p">,</span> <span class="n">library</span><span class="o">=</span><span class="n">lib</span><span class="p">)</span>
 
     <span class="k">if</span> <span class="n">plan</span><span class="o">.</span><span class="n">affordances</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"sample_rate"</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>  <span class="c1"># kept: the backend takes it</span>
         <span class="n">_note_rate</span><span class="p">(</span>
@@ -2094,6 +2104,7 @@ window.runMermaid = runMermaid;</script>
         <span class="s2">"level"</span><span class="p">,</span>
         <span class="s2">"check_prompt"</span><span class="p">,</span>
         <span class="s2">"aesthetics"</span><span class="p">,</span>
+        <span class="s2">"pam"</span><span class="p">,</span>
         <span class="s2">"provider_params"</span><span class="p">,</span>
         <span class="s2">"variation"</span><span class="p">,</span>
         <span class="s2">"derived_from"</span><span class="p">,</span>
@@ -2276,49 +2287,56 @@ window.runMermaid = runMermaid;</script>
     <span class="k">return</span> <span class="n">match</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_resolve_aesthetics</span><span class="p">(</span><span class="n">aesthetics</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""``aesthetics=`` as a scorer or ``None`` (:func:`foley.eval.aesthetics.resolve_aesthetics`)."""</span>
-    <span class="k">if</span> <span class="n">aesthetics</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">aesthetics</span> <span class="ow">is</span> <span class="kc">False</span><span class="p">:</span>
-        <span class="k">return</span> <span class="kc">None</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">..eval.aesthetics</span><span class="w"> </span><span class="kn">import</span> <span class="n">resolve_aesthetics</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_resolve_clip_scorers</span><span class="p">(</span><span class="n">options</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""``{name: scorer}`` for the per-clip scorers asked for</span>
+<span class="sd">    (:func:`foley.eval.clip_checks.resolve_clip_scorers`); nothing imported when none is."""</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">any</span><span class="p">(</span><span class="n">v</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">v</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">False</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">options</span><span class="o">.</span><span class="n">values</span><span class="p">()):</span>
+        <span class="k">return</span> <span class="p">{}</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">..eval.clip_checks</span><span class="w"> </span><span class="kn">import</span> <span class="n">resolve_clip_scorers</span>
 
-    <span class="k">return</span> <span class="n">resolve_aesthetics</span><span class="p">(</span><span class="n">aesthetics</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">resolve_clip_scorers</span><span class="p">(</span><span class="n">options</span><span class="p">)</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_aesthetics_verdict</span><span class="p">(</span><span class="n">audio_bytes</span><span class="p">,</span> <span class="n">scorer</span><span class="p">,</span> <span class="n">notes</span><span class="p">:</span> <span class="nb">list</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""The aesthetics verdict for the clip (:func:`foley.eval.aesthetics.aesthetics_verdict`), noted."""</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">..eval.aesthetics</span><span class="w"> </span><span class="kn">import</span> <span class="n">aesthetics_verdict</span><span class="p">,</span> <span class="n">note_for</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_clip_verdict</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">audio_bytes</span><span class="p">,</span> <span class="n">scorer</span><span class="p">,</span> <span class="n">notes</span><span class="p">:</span> <span class="nb">list</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The ``name`` scorer's verdict for the clip (never raises), noted."""</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">..eval.clip_checks</span><span class="w"> </span><span class="kn">import</span> <span class="n">clip_checks</span>
 
-    <span class="n">verdict</span> <span class="o">=</span> <span class="n">aesthetics_verdict</span><span class="p">(</span><span class="n">audio_bytes</span><span class="p">,</span> <span class="n">scorer</span><span class="o">=</span><span class="n">scorer</span><span class="p">)</span>
-    <span class="n">note</span> <span class="o">=</span> <span class="n">note_for</span><span class="p">(</span><span class="n">verdict</span><span class="p">)</span>
+    <span class="n">check</span> <span class="o">=</span> <span class="n">clip_checks</span><span class="p">()[</span><span class="n">name</span><span class="p">]</span>
+    <span class="n">verdict</span> <span class="o">=</span> <span class="n">check</span><span class="o">.</span><span class="n">verdict</span><span class="p">(</span><span class="n">audio_bytes</span><span class="p">,</span> <span class="n">scorer</span><span class="o">=</span><span class="n">scorer</span><span class="p">)</span>
+    <span class="n">note</span> <span class="o">=</span> <span class="n">check</span><span class="o">.</span><span class="n">note_for</span><span class="p">(</span><span class="n">verdict</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">note</span><span class="p">:</span>
         <span class="n">notes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">note</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">verdict</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_score_duplicate</span><span class="p">(</span><span class="n">res</span><span class="p">,</span> <span class="n">audio_bytes</span><span class="p">,</span> <span class="n">scorer</span><span class="p">,</span> <span class="n">notes</span><span class="p">:</span> <span class="nb">list</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">library</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Score a duplicate's stored twin if it has no aesthetics score yet (none, or</span>
-<span class="sd">    ``unchecked``), else say why not.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_score_duplicate</span><span class="p">(</span><span class="n">res</span><span class="p">,</span> <span class="n">audio_bytes</span><span class="p">,</span> <span class="n">scorers</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">notes</span><span class="p">:</span> <span class="nb">list</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">library</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Score a duplicate's stored twin with each scorer it has no verdict of yet (none,</span>
+<span class="sd">    or ``unchecked``), else say why not; the twin is re-stored once.</span>
 
 <span class="sd">    The twin has the same content id, so it is the same audio: scoring these bytes</span>
 <span class="sd">    scores it.</span>
 <span class="sd">    """</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">..eval.aesthetics</span><span class="w"> </span><span class="kn">import</span> <span class="n">DUPLICATE_NOTE</span><span class="p">,</span> <span class="n">UNCHECKED</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">..eval.clip_checks</span><span class="w"> </span><span class="kn">import</span> <span class="n">clip_checks</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">..eval.external_toolkit</span><span class="w"> </span><span class="kn">import</span> <span class="n">UNCHECKED</span>
 
     <span class="k">try</span><span class="p">:</span>
         <span class="n">rec</span> <span class="o">=</span> <span class="n">library</span><span class="p">[</span><span class="n">res</span><span class="o">.</span><span class="n">id</span><span class="p">]</span>
     <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>  <span class="c1"># noqa: BLE001 - no stored twin to read: nothing to stamp</span>
         <span class="n">rec</span> <span class="o">=</span> <span class="kc">None</span>
-    <span class="n">known</span> <span class="o">=</span> <span class="p">((</span><span class="n">rec</span><span class="o">.</span><span class="n">qc</span> <span class="ow">or</span> <span class="p">{})</span> <span class="k">if</span> <span class="n">rec</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"aesthetics"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{}</span>
-    <span class="k">if</span> <span class="n">rec</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">known</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"status"</span><span class="p">,</span> <span class="n">UNCHECKED</span><span class="p">)</span> <span class="o">!=</span> <span class="n">UNCHECKED</span><span class="p">:</span>
-        <span class="n">notes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">DUPLICATE_NOTE</span><span class="p">)</span>
+    <span class="n">checks</span><span class="p">,</span> <span class="n">facts</span> <span class="o">=</span> <span class="n">clip_checks</span><span class="p">(),</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">scorer</span> <span class="ow">in</span> <span class="n">scorers</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">known</span> <span class="o">=</span> <span class="p">((</span><span class="n">rec</span><span class="o">.</span><span class="n">qc</span> <span class="ow">or</span> <span class="p">{})</span> <span class="k">if</span> <span class="n">rec</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{}</span>
+        <span class="k">if</span> <span class="n">rec</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">known</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"status"</span><span class="p">,</span> <span class="n">UNCHECKED</span><span class="p">)</span> <span class="o">!=</span> <span class="n">UNCHECKED</span><span class="p">:</span>
+            <span class="n">notes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">checks</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">duplicate_note</span><span class="p">)</span>
+            <span class="k">continue</span>
+        <span class="n">facts</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">_clip_verdict</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">audio_bytes</span><span class="p">,</span> <span class="n">scorer</span><span class="p">,</span> <span class="n">notes</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">facts</span><span class="p">:</span>
         <span class="k">return</span>
-    <span class="n">verdict</span> <span class="o">=</span> <span class="n">_aesthetics_verdict</span><span class="p">(</span><span class="n">audio_bytes</span><span class="p">,</span> <span class="n">scorer</span><span class="p">,</span> <span class="n">notes</span><span class="p">)</span>
-    <span class="n">res</span><span class="o">.</span><span class="n">qc</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">qc</span> <span class="ow">or</span> <span class="p">{}),</span> <span class="s2">"aesthetics"</span><span class="p">:</span> <span class="n">verdict</span><span class="p">}</span>
-    <span class="n">rec</span><span class="o">.</span><span class="n">qc</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="p">(</span><span class="n">rec</span><span class="o">.</span><span class="n">qc</span> <span class="ow">or</span> <span class="p">{}),</span> <span class="s2">"aesthetics"</span><span class="p">:</span> <span class="n">verdict</span><span class="p">}</span>
+    <span class="n">res</span><span class="o">.</span><span class="n">qc</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">qc</span> <span class="ow">or</span> <span class="p">{}),</span> <span class="o">**</span><span class="n">facts</span><span class="p">}</span>
+    <span class="n">rec</span><span class="o">.</span><span class="n">qc</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="p">(</span><span class="n">rec</span><span class="o">.</span><span class="n">qc</span> <span class="ow">or</span> <span class="p">{}),</span> <span class="o">**</span><span class="n">facts</span><span class="p">}</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="n">library</span><span class="o">.</span><span class="n">update_record</span><span class="p">(</span><span class="n">rec</span><span class="p">)</span>
-    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>  <span class="c1"># noqa: BLE001 - the verdict is still on the result</span>
+    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>  <span class="c1"># noqa: BLE001 - the verdicts are still on the result</span>
         <span class="n">notes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"qc facts not saved on the stored record (</span><span class="si">{</span><span class="n">exc</span><span class="si">!r}</span><span class="s2">)"</span><span class="p">)</span>
 
 

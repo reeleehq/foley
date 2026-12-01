@@ -1,0 +1,19 @@
+foley.eval.clip\_checks
+=======================
+
+.. automodule:: foley.eval.clip_checks
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      clip_checks
+      resolve_clip_scorers
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+   
+      ClipCheck
+   

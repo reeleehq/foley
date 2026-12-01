@@ -39,6 +39,7 @@ foley.eval
       kernel_audio_distance
       generation_fidelity
       aesthetics_verdict
+      pam_verdict
       run_taste_eval
       score_designer
       load_passages
@@ -75,6 +76,7 @@ foley.eval
    panel
    aesthetics
    baseline
+   clip_checks
    embedder
    external_fidelity
    external_toolkit

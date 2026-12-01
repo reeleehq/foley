@@ -53,30 +53,31 @@ default). All numpy imports are function-local so `import foley` stays dol-only.
 | [`kernel_audio_distance`](#foley.eval.kernel_audio_distance)(x_ref, x_gen, \*[, ...])     | Kernel Audio Distance — the unbiased RBF-MMD² between two embedding sets.                                                                                |
 | [`generation_fidelity`](#foley.eval.generation_fidelity)(ref_wavs, gen_wavs, \*, ...)   | Embed two wav sets through an injected embedder and compute FAD or KAD.                                                                                  |
 | [`aesthetics_verdict`](#foley.eval.aesthetics_verdict)(audio_bytes, \*, scorer)        | Score `audio_bytes` with `scorer` and compare with its `floors`; never raises.                                                                           |
+| [`pam_verdict`](#foley.eval.pam_verdict)(audio_bytes, \*, scorer)               | Score `audio_bytes` with `scorer` and compare with its `floor`; never raises.                                                                            |
 | [`run_taste_eval`](#foley.eval.run_taste_eval)([passages, designer, ...])          | Run `designer` over `passages` and report restraint / licence / placement / loudness.                                                                    |
 | [`score_designer`](#foley.eval.score_designer)(\*[, library, intended_use, ...])   | A designer that is `foley.score` on a passage's segments (and audio, when it has some).                                                                  |
 | [`load_passages`](#foley.eval.load_passages)([path])                              | Load a passage set: a JSON list of `{id, segments, audio?}`.                                                                                             |
 
 ### Classes
 
-| [`RetrievalReport`](#foley.eval.RetrievalReport)([per_query, mean, ranks, k])       | Per-query + mean Tier-1 metrics over a golden set (JSON-friendly).                             |
-|-----------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------|
-| [`GoldenItem`](#foley.eval.GoldenItem)(id, context, expected_events, ...)      | One frozen `(context → expected sounds)` judgment (report 08 §1.3).                            |
-| [`HashingBowEmbedder`](#foley.eval.HashingBowEmbedder)(\*[, dim])                      | Deterministic hashing bag-of-words text embedder (L2-normalized).                              |
-| [`FitReport`](#foley.eval.FitReport)([per_item, fit_precision, ...])          | Tier-2 fit metrics over a stratified golden sample (JSON-friendly, mirrors `RetrievalReport`). |
-| [`AlphaResult`](#foley.eval.AlphaResult)(alpha, level, n_units, n_raters, ...)  | A judge-vs-human calibration record (surfaced as `FitReport.calibration`).                     |
-| [`FidelityStamp`](#foley.eval.FidelityStamp)(embedding, toolkit, version, ...)    | Mandatory provenance for a FAD/KAD score — it is meaningless without it.                       |
-| [`AestheticsScore`](#foley.eval.AestheticsScore)(axes, model, version[, toolkit])   | One clip's Audiobox Aesthetics scores, stamped with the model and toolkit version.             |
-| [`AudioboxAesthetics`](#foley.eval.AudioboxAesthetics)(\*[, checkpoint, ...])          | Per-clip Audiobox Aesthetics scores computed in a separate interpreter.                        |
-| [`FadtkFidelity`](#foley.eval.FadtkFidelity)(\*[, model, models, workers])        | Set-level FAD computed by `fadtk` in a separate interpreter.                                   |
-| [`KadtkFidelity`](#foley.eval.KadtkFidelity)(\*[, bandwidth, device, ...])        | Set-level KAD computed by `kadtk` in a separate interpreter.                                   |
-| [`Pam`](#foley.eval.Pam)(\*[, checkpoint, prompts, batch_size, device]) | Per-clip PAM scores computed by `msclap` in a separate interpreter.                            |
-| [`PamScore`](#foley.eval.PamScore)(score, segments, model, version[, ...])   | One clip's PAM score, its per-window scores, and the model and toolkit version.                |
-| [`FidelityResult`](#foley.eval.FidelityResult)(metric, value, stamp[, params])     | A stamped set-level fidelity score (attached to `FitReport.fidelity`).                         |
-| [`Passage`](#foley.eval.Passage)(id, segments[, audio])                     | One narration passage: its segments (what `foley.score` takes) and optional audio.             |
-| [`PassageTaste`](#foley.eval.PassageTaste)(passage_id[, restraint, ...])         | The four measurements for one passage (JSON-safe via `to_dict()`).                             |
-| [`TasteReport`](#foley.eval.TasteReport)(designer, passages[, thresholds])      | The tasteful-weave eval over a passage set: per passage + aggregated, plus thresholds.         |
-| [`TasteThresholds`](#foley.eval.TasteThresholds)([sounds_per_sentence, ...])        | The eval's thresholds in one place (defaults: the module constants).                           |
+| [`RetrievalReport`](#foley.eval.RetrievalReport)([per_query, mean, ranks, k])      | Per-query + mean Tier-1 metrics over a golden set (JSON-friendly).                             |
+|----------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------|
+| [`GoldenItem`](#foley.eval.GoldenItem)(id, context, expected_events, ...)     | One frozen `(context → expected sounds)` judgment (report 08 §1.3).                            |
+| [`HashingBowEmbedder`](#foley.eval.HashingBowEmbedder)(\*[, dim])                     | Deterministic hashing bag-of-words text embedder (L2-normalized).                              |
+| [`FitReport`](#foley.eval.FitReport)([per_item, fit_precision, ...])         | Tier-2 fit metrics over a stratified golden sample (JSON-friendly, mirrors `RetrievalReport`). |
+| [`AlphaResult`](#foley.eval.AlphaResult)(alpha, level, n_units, n_raters, ...) | A judge-vs-human calibration record (surfaced as `FitReport.calibration`).                     |
+| [`FidelityStamp`](#foley.eval.FidelityStamp)(embedding, toolkit, version, ...)   | Mandatory provenance for a FAD/KAD score — it is meaningless without it.                       |
+| [`AestheticsScore`](#foley.eval.AestheticsScore)(axes, model, version[, toolkit])  | One clip's Audiobox Aesthetics scores, stamped with the model and toolkit version.             |
+| [`AudioboxAesthetics`](#foley.eval.AudioboxAesthetics)(\*[, checkpoint, ...])         | Per-clip Audiobox Aesthetics scores computed in a separate interpreter.                        |
+| [`FadtkFidelity`](#foley.eval.FadtkFidelity)(\*[, model, models, workers])       | Set-level FAD computed by `fadtk` in a separate interpreter.                                   |
+| [`KadtkFidelity`](#foley.eval.KadtkFidelity)(\*[, bandwidth, device, ...])       | Set-level KAD computed by `kadtk` in a separate interpreter.                                   |
+| [`Pam`](#foley.eval.Pam)(\*[, checkpoint, prompts, batch_size, ...])   | Per-clip PAM scores computed by `msclap` in a separate interpreter.                            |
+| [`PamScore`](#foley.eval.PamScore)(score, segments, model, version[, ...])  | One clip's PAM score, its per-window scores, and the model and toolkit version.                |
+| [`FidelityResult`](#foley.eval.FidelityResult)(metric, value, stamp[, params])    | A stamped set-level fidelity score (attached to `FitReport.fidelity`).                         |
+| [`Passage`](#foley.eval.Passage)(id, segments[, audio])                    | One narration passage: its segments (what `foley.score` takes) and optional audio.             |
+| [`PassageTaste`](#foley.eval.PassageTaste)(passage_id[, restraint, ...])        | The four measurements for one passage (JSON-safe via `to_dict()`).                             |
+| [`TasteReport`](#foley.eval.TasteReport)(designer, passages[, thresholds])     | The tasteful-weave eval over a passage set: per passage + aggregated, plus thresholds.         |
+| [`TasteThresholds`](#foley.eval.TasteThresholds)([sounds_per_sentence, ...])       | The eval's thresholds in one place (defaults: the module constants).                           |
 
 ### *class* foley.eval.AestheticsScore(axes, model, version, toolkit='audiobox_aesthetics')
 
@@ -333,7 +334,7 @@ kadtk’s bandwidth and device.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### *class* foley.eval.Pam(, checkpoint=None, prompts=('the sound is clear and clean.', 'the sound is noisy and with artifacts.'), batch_size=10, device='cpu', \*\*kwargs)
+### *class* foley.eval.Pam(, checkpoint=None, prompts=('the sound is clear and clean.', 'the sound is noisy and with artifacts.'), batch_size=10, device='cpu', floor=None, \*\*kwargs)
 
 Bases: [`ExternalToolkit`](foley.eval.external_toolkit.html.md#foley.eval.external_toolkit.ExternalToolkit)
 
@@ -354,6 +355,9 @@ Per-clip PAM scores computed by `msclap` in a separate interpreter.
     give a PAM-style score, not PAM’s).
   * **batch_size** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – Windows a forward pass.
   * **device** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – Where the model runs (`'cpu'`, `'cuda'`, `'mps'`).
+  * **floor** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]) – The lowest acceptable score in `[0, 1]`, read by [`pam_verdict()`](#foley.eval.pam_verdict)
+    (a clip below it is flagged `low`, never quarantined). Default none: the
+    verdict only records (no floor is calibrated for SFX).
 
 #### check_clip(clip, , sr, name)
 
@@ -735,6 +739,29 @@ Normalized DCG at `k` with linear gains (0.0 when no graded answer).
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
+### foley.eval.pam_verdict(audio_bytes, , scorer)
+
+Score `audio_bytes` with `scorer` and compare with its `floor`; never raises.
+
+* **Returns:**
+  `status` (`scored` | `ok` | `low` | `unchecked`),
+  and `pam` (`None` when not finite), its window `segments`, `model`,
+  `toolkit` and `version` when scored, plus `floor` when the scorer has one;
+  or a short `reason` (no paths, no program output) when not scored.
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
+
+```pycon
+>>> import numpy as np
+>>> from foley.audio import encode
+>>> clip = encode(np.zeros(1600), 16000)
+>>> pam_verdict(clip, scorer=lambda wavs, *, sr: [])["reason"]
+'ValueError: the scorer returned 0 scores for 1 clip'
+>>> one = PamScore(score=0.68, segments=(0.68,), model="m", version="v")
+>>> pam_verdict(clip, scorer=lambda wavs, *, sr: [one])["status"]
+'scored'
+```
+
 ### foley.eval.percent_agreement(reliability_data)
 
 Raw pairwise percent agreement, reported ALONGSIDE α (report 08 §2.3).
@@ -929,6 +956,7 @@ once its numbers are stable, which records that judge in `run`.
 | [`panel`](foley.eval.panel.html.md#module-foley.eval.panel)                         | Human-panel infrastructure: blind tasks, a listening page, responses, and the calibration feed (#49).                                                                                    |
 | [`aesthetics`](foley.eval.aesthetics.html.md#module-foley.eval.aesthetics)               | Per-clip generation quality from Meta's Audiobox Aesthetics, run in its own interpreter (#262).                                                                                          |
 | [`baseline`](foley.eval.baseline.html.md#module-foley.eval.baseline)                   | The committed nDCG baseline — the PR gate's SSOT + staleness stamps.                                                                                                                     |
+| [`clip_checks`](foley.eval.clip_checks.html.md#module-foley.eval.clip_checks)             | The per-clip scorers `foley.generate` can run on each stored clip: one table (#277).                                                                                                     |
 | [`embedder`](foley.eval.embedder.html.md#module-foley.eval.embedder)                   | A deterministic, numpy-only text embedder for the retrieval eval gate.                                                                                                                   |
 | [`external_fidelity`](foley.eval.external_fidelity.html.md#module-foley.eval.external_fidelity) | Set-level fidelity from a reference toolkit run in its own interpreter (#48, #262).                                                                                                      |
 | [`external_toolkit`](foley.eval.external_toolkit.html.md#module-foley.eval.external_toolkit)   | A reference toolkit run in its own interpreter: the part every adapter shares (#48, #262).                                                                                               |

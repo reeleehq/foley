@@ -376,6 +376,7 @@
 <li class="toctree-l3"><a class="reference internal" href="foley.eval.panel.html">foley.eval.panel</a></li>
 <li class="toctree-l3"><a class="reference internal" href="foley.eval.aesthetics.html">foley.eval.aesthetics</a></li>
 <li class="toctree-l3"><a class="reference internal" href="foley.eval.baseline.html">foley.eval.baseline</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.eval.clip_checks.html">foley.eval.clip_checks</a></li>
 <li class="toctree-l3"><a class="reference internal" href="foley.eval.embedder.html">foley.eval.embedder</a></li>
 <li class="toctree-l3"><a class="reference internal" href="foley.eval.external_fidelity.html">foley.eval.external_fidelity</a></li>
 <li class="toctree-l3"><a class="reference internal" href="foley.eval.external_toolkit.html">foley.eval.external_toolkit</a></li>
@@ -530,9 +531,13 @@ Aesthetics:</p>
 <span class="n">tone</span><span class="o">.</span><span class="n">score</span>      <span class="c1"># 0.68 (a 3 s 440 Hz sine); noise.score 0.04 (white noise)</span>
 </pre></div>
 </div>
-<p>It is an eval-side scorer for any set of clips; it is not wired into <code class="docutils literal notranslate"><span class="pre">generate</span></code> (as
-<code class="docutils literal notranslate"><span class="pre">generate(aesthetics=)</span></code> is) yet. It raises rather than storing anything, so no
-failure text of its own reaches a record.</p>
+<p>It scores any set of clips eval-side, and <code class="docutils literal notranslate"><span class="pre">generate(pam=True)</span></code> records it per stored
+clip (#277), as <code class="docutils literal notranslate"><span class="pre">generate(aesthetics=)</span></code> records Audiobox Aesthetics:
+<a class="reference internal" href="#foley.eval.pam.pam_verdict" title="foley.eval.pam.pam_verdict"><code class="xref py py-func docutils literal notranslate"><span class="pre">pam_verdict()</span></code></a> turns a score into the JSON-safe <code class="docutils literal notranslate"><span class="pre">qc['pam']</span></code> (<code class="docutils literal notranslate"><span class="pre">scored</span></code>, or
+<code class="docutils literal notranslate"><span class="pre">ok</span></code> / <code class="docutils literal notranslate"><span class="pre">low</span></code> against an optional <code class="xref py py-attr docutils literal notranslate"><span class="pre">Pam.floor</span></code>, or <code class="docutils literal notranslate"><span class="pre">unchecked</span></code> with a
+scrubbed reason) and never raises. It is a record, not a gate: no floor is calibrated
+for SFX (a tone scores 0.68, white noise 0.04, digital silence 0.35, see
+<code class="docutils literal notranslate"><span class="pre">misc/docs/fidelity.md</span></code>), so silence is not caught, and Tier-0 QC stays the gate.</p>
 <p>Licences: PAM’s and msclap’s code are MIT; the CLAP weights
 (<code class="docutils literal notranslate"><span class="pre">microsoft/msclap</span></code>, <code class="docutils literal notranslate"><span class="pre">CLAP_weights_2023.pth</span></code>, 690 MB) are tagged MS-PL on Hugging
 Face; the GPT-2 tokenizer files it fetches (3 MB) are MIT. The scores are metadata about
@@ -549,10 +554,25 @@ a clip, so they do not change its licence.</p>
 </tbody>
 </table>
 </div>
+<p class="rubric">Functions</p>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#foley.eval.pam.note_for" title="foley.eval.pam.note_for"><code class="xref py py-obj docutils literal notranslate"><span class="pre">note_for</span></code></a>(result)</p></td>
+<td><p>The one-line candidate note for a <a class="reference internal" href="#foley.eval.pam.pam_verdict" title="foley.eval.pam.pam_verdict"><code class="xref py py-func docutils literal notranslate"><span class="pre">pam_verdict()</span></code></a> result.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#foley.eval.pam.pam_verdict" title="foley.eval.pam.pam_verdict"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pam_verdict</span></code></a>(audio_bytes, *, scorer)</p></td>
+<td><p>Score <code class="docutils literal notranslate"><span class="pre">audio_bytes</span></code> with <code class="docutils literal notranslate"><span class="pre">scorer</span></code> and compare with its <code class="docutils literal notranslate"><span class="pre">floor</span></code>; never raises.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#foley.eval.pam.resolve_pam" title="foley.eval.pam.resolve_pam"><code class="xref py py-obj docutils literal notranslate"><span class="pre">resolve_pam</span></code></a>(pam)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">generate(pam=)</span></code> as a scorer: <code class="docutils literal notranslate"><span class="pre">None</span></code>/<code class="docutils literal notranslate"><span class="pre">False</span></code> none, <code class="docutils literal notranslate"><span class="pre">True</span></code> the default <a class="reference internal" href="#foley.eval.pam.Pam" title="foley.eval.pam.Pam"><code class="xref py py-class docutils literal notranslate"><span class="pre">Pam</span></code></a> (its interpreter from <code class="docutils literal notranslate"><span class="pre">$FOLEY_PAM_PYTHON</span></code>), a scorer (<code class="docutils literal notranslate"><span class="pre">(wavs,</span> <span class="pre">*,</span> <span class="pre">sr)</span> <span class="pre">-&gt;</span> <span class="pre">[PamScore]</span></code>) as is.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
 <p class="rubric">Classes</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="#foley.eval.pam.Pam" title="foley.eval.pam.Pam"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Pam</span></code></a>(*[, checkpoint, prompts, batch_size, device])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#foley.eval.pam.Pam" title="foley.eval.pam.Pam"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Pam</span></code></a>(*[, checkpoint, prompts, batch_size, ...])</p></td>
 <td><p>Per-clip PAM scores computed by <code class="docutils literal notranslate"><span class="pre">msclap</span></code> in a separate interpreter.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#foley.eval.pam.PamScore" title="foley.eval.pam.PamScore"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PamScore</span></code></a>(score, segments, model, version[, ...])</p></td>
@@ -575,7 +595,7 @@ a clip, so they do not change its licence.</p>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="foley.eval.pam.Pam">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">foley.eval.pam.</span></span><span class="sig-name descname"><span class="pre">Pam</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">checkpoint</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prompts</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">('the</span> <span class="pre">sound</span> <span class="pre">is</span> <span class="pre">clear</span> <span class="pre">and</span> <span class="pre">clean.',</span> <span class="pre">'the</span> <span class="pre">sound</span> <span class="pre">is</span> <span class="pre">noisy</span> <span class="pre">and</span> <span class="pre">with</span> <span class="pre">artifacts.')</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">batch_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">device</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'cpu'</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/foley/eval/pam.html#Pam"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#foley.eval.pam.Pam" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">foley.eval.pam.</span></span><span class="sig-name descname"><span class="pre">Pam</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">checkpoint</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prompts</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">('the</span> <span class="pre">sound</span> <span class="pre">is</span> <span class="pre">clear</span> <span class="pre">and</span> <span class="pre">clean.',</span> <span class="pre">'the</span> <span class="pre">sound</span> <span class="pre">is</span> <span class="pre">noisy</span> <span class="pre">and</span> <span class="pre">with</span> <span class="pre">artifacts.')</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">batch_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">device</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'cpu'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">floor</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/foley/eval/pam.html#Pam"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#foley.eval.pam.Pam" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="foley.eval.external_toolkit.html#foley.eval.external_toolkit.ExternalToolkit" title="foley.eval.external_toolkit.ExternalToolkit"><code class="xref py py-class docutils literal notranslate"><span class="pre">ExternalToolkit</span></code></a></p>
 <p>Per-clip PAM scores computed by <code class="docutils literal notranslate"><span class="pre">msclap</span></code> in a separate interpreter.</p>
 <p>:param those of <a class="reference internal" href="foley.eval.external_toolkit.html#foley.eval.external_toolkit.ExternalToolkit" title="foley.eval.external_toolkit.ExternalToolkit"><code class="xref py py-class docutils literal notranslate"><span class="pre">ExternalToolkit</span></code></a> (<code class="docutils literal notranslate"><span class="pre">python</span></code>:
@@ -596,6 +616,9 @@ a clip, so they do not change its licence.</p>
 give a PAM-style score, not PAM’s).</p></li>
 <li><p><strong>batch_size</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Windows a forward pass.</p></li>
 <li><p><strong>device</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – Where the model runs (<code class="docutils literal notranslate"><span class="pre">'cpu'</span></code>, <code class="docutils literal notranslate"><span class="pre">'cuda'</span></code>, <code class="docutils literal notranslate"><span class="pre">'mps'</span></code>).</p></li>
+<li><p><strong>floor</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>]</span>) – The lowest acceptable score in <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">1]</span></code>, read by <a class="reference internal" href="#foley.eval.pam.pam_verdict" title="foley.eval.pam.pam_verdict"><code class="xref py py-func docutils literal notranslate"><span class="pre">pam_verdict()</span></code></a>
+(a clip below it is flagged <code class="docutils literal notranslate"><span class="pre">low</span></code>, never quarantined). Default none: the
+verdict only records (no floor is calibrated for SFX).</p></li>
 </ul>
 </dd>
 </dl>
@@ -637,6 +660,62 @@ give a PAM-style score, not PAM’s).</p></li>
 </dl>
 </dd></dl>
 
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="foley.eval.pam.note_for">
+<span class="sig-prename descclassname"><span class="pre">foley.eval.pam.</span></span><span class="sig-name descname"><span class="pre">note_for</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">result</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/foley/eval/pam.html#note_for"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#foley.eval.pam.note_for" title="Link to this definition">#</a></dt>
+<dd><p>The one-line candidate note for a <a class="reference internal" href="#foley.eval.pam.pam_verdict" title="foley.eval.pam.pam_verdict"><code class="xref py py-func docutils literal notranslate"><span class="pre">pam_verdict()</span></code></a> result.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="foley.eval.pam.pam_verdict">
+<span class="sig-prename descclassname"><span class="pre">foley.eval.pam.</span></span><span class="sig-name descname"><span class="pre">pam_verdict</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">audio_bytes</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">scorer</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/foley/eval/pam.html#pam_verdict"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#foley.eval.pam.pam_verdict" title="Link to this definition">#</a></dt>
+<dd><p>Score <code class="docutils literal notranslate"><span class="pre">audio_bytes</span></code> with <code class="docutils literal notranslate"><span class="pre">scorer</span></code> and compare with its <code class="docutils literal notranslate"><span class="pre">floor</span></code>; never raises.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">status</span></code> (<code class="docutils literal notranslate"><span class="pre">scored</span></code> | <code class="docutils literal notranslate"><span class="pre">ok</span></code> | <code class="docutils literal notranslate"><span class="pre">low</span></code> | <code class="docutils literal notranslate"><span class="pre">unchecked</span></code>),
+and <code class="docutils literal notranslate"><span class="pre">pam</span></code> (<code class="docutils literal notranslate"><span class="pre">None</span></code> when not finite), its window <code class="docutils literal notranslate"><span class="pre">segments</span></code>, <code class="docutils literal notranslate"><span class="pre">model</span></code>,
+<code class="docutils literal notranslate"><span class="pre">toolkit</span></code> and <code class="docutils literal notranslate"><span class="pre">version</span></code> when scored, plus <code class="docutils literal notranslate"><span class="pre">floor</span></code> when the scorer has one;
+or a short <code class="docutils literal notranslate"><span class="pre">reason</span></code> (no paths, no program output) when not scored.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a></span></p>
+</dd>
+</dl>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">foley.audio</span><span class="w"> </span><span class="kn">import</span> <span class="n">encode</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">clip</span> <span class="o">=</span> <span class="n">encode</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">1600</span><span class="p">),</span> <span class="mi">16000</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">pam_verdict</span><span class="p">(</span><span class="n">clip</span><span class="p">,</span> <span class="n">scorer</span><span class="o">=</span><span class="k">lambda</span> <span class="n">wavs</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">sr</span><span class="p">:</span> <span class="p">[])[</span><span class="s2">"reason"</span><span class="p">]</span>
+<span class="go">'ValueError: the scorer returned 0 scores for 1 clip'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">one</span> <span class="o">=</span> <span class="n">PamScore</span><span class="p">(</span><span class="n">score</span><span class="o">=</span><span class="mf">0.68</span><span class="p">,</span> <span class="n">segments</span><span class="o">=</span><span class="p">(</span><span class="mf">0.68</span><span class="p">,),</span> <span class="n">model</span><span class="o">=</span><span class="s2">"m"</span><span class="p">,</span> <span class="n">version</span><span class="o">=</span><span class="s2">"v"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">pam_verdict</span><span class="p">(</span><span class="n">clip</span><span class="p">,</span> <span class="n">scorer</span><span class="o">=</span><span class="k">lambda</span> <span class="n">wavs</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">sr</span><span class="p">:</span> <span class="p">[</span><span class="n">one</span><span class="p">])[</span><span class="s2">"status"</span><span class="p">]</span>
+<span class="go">'scored'</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="foley.eval.pam.resolve_pam">
+<span class="sig-prename descclassname"><span class="pre">foley.eval.pam.</span></span><span class="sig-name descname"><span class="pre">resolve_pam</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pam</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/foley/eval/pam.html#resolve_pam"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#foley.eval.pam.resolve_pam" title="Link to this definition">#</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">generate(pam=)</span></code> as a scorer: <code class="docutils literal notranslate"><span class="pre">None</span></code>/<code class="docutils literal notranslate"><span class="pre">False</span></code> none, <code class="docutils literal notranslate"><span class="pre">True</span></code> the default
+<a class="reference internal" href="#foley.eval.pam.Pam" title="foley.eval.pam.Pam"><code class="xref py py-class docutils literal notranslate"><span class="pre">Pam</span></code></a> (its interpreter from <code class="docutils literal notranslate"><span class="pre">$FOLEY_PAM_PYTHON</span></code>), a scorer
+(<code class="docutils literal notranslate"><span class="pre">(wavs,</span> <span class="pre">*,</span> <span class="pre">sr)</span> <span class="pre">-&gt;</span> <span class="pre">[PamScore]</span></code>) as is.</p>
+<p>An external-toolkit scorer’s interpreter is resolved here, so an explicit opt-in
+without one fails before anything is paid for.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#FileNotFoundError" title="(in Python v3.15)"><strong>FileNotFoundError</strong></a> – If the scorer’s interpreter is not given or not found.</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError" title="(in Python v3.15)"><strong>TypeError</strong></a> – For any other value.</p></li>
+</ul>
+</dd>
+</dl>
 </dd></dl>
 
 </section>
@@ -699,6 +778,9 @@ give a PAM-style score, not PAM’s).</p></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.eval.pam.PamScore.to_dict"><code class="docutils literal notranslate"><span class="pre">PamScore.to_dict()</span></code></a></li>
 </ul>
 </li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.eval.pam.note_for"><code class="docutils literal notranslate"><span class="pre">note_for()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.eval.pam.pam_verdict"><code class="docutils literal notranslate"><span class="pre">pam_verdict()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.eval.pam.resolve_pam"><code class="docutils literal notranslate"><span class="pre">resolve_pam()</span></code></a></li>
 </ul>
   </nav></div>
 

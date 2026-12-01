@@ -10,12 +10,19 @@ foley.eval.external\_toolkit
    
       DRIVER
       MAX_CHANNELS
+      SCORED
+      OK
+      LOW
+      UNCHECKED
+      REASON_MAX_CHARS
    
    .. rubric:: Functions
 
    .. autosummary::
    
       as_frames_channels
+      clip_verdict
+      publishable_reason
       write_set
    
    .. rubric:: Classes

@@ -1488,6 +1488,7 @@ window.runMermaid = runMermaid;</script>
     <span class="n">level</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
     <span class="n">check_prompt</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
     <span class="n">aesthetics</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+    <span class="n">pam</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
     <span class="n">intended_use</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
     <span class="n">provider_params</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
     <span class="n">variation</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
@@ -1581,6 +1582,12 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">            cannot run; an explicit opt-in without the interpreter raises before the</span>
 <span class="sd">            spend. Default ``None``: off (it loads a 415 MB model per clip, so per take</span>
 <span class="sd">            of :func:`variations`).</span>
+<span class="sd">        pam: Score the stored clip with PAM (the probability, in ``[0, 1]``, that "the</span>
+<span class="sd">            sound is clear and clean.") and record it in ``sound.qc['pam']`` and the</span>
+<span class="sd">            notes, as ``aesthetics`` does: ``True`` for :class:`foley.eval.Pam` in the</span>
+<span class="sd">            interpreter ``$FOLEY_PAM_PYTHON`` names, or a configured instance</span>
+<span class="sd">            (``floor=`` flags a low score). Never a quarantine; no floor is calibrated</span>
+<span class="sd">            for SFX. Default ``None``: off (a 690 MB model per clip).</span>
 <span class="sd">        intended_use: The :class:`IntendedUse` the clip must serve when an order is</span>
 <span class="sd">            walked (default: commercial): a backend whose licence cannot serve it is</span>
 <span class="sd">            skipped before anything is paid for. A single named backend is used as</span>
@@ -1662,6 +1669,7 @@ window.runMermaid = runMermaid;</script>
         <span class="n">level</span><span class="o">=</span><span class="n">level</span><span class="p">,</span>
         <span class="n">check_prompt</span><span class="o">=</span><span class="n">check_prompt</span><span class="p">,</span>
         <span class="n">aesthetics</span><span class="o">=</span><span class="n">aesthetics</span><span class="p">,</span>
+        <span class="n">pam</span><span class="o">=</span><span class="n">pam</span><span class="p">,</span>
         <span class="n">variation</span><span class="o">=</span><span class="n">variation</span><span class="p">,</span>
         <span class="n">derived_from</span><span class="o">=</span><span class="n">derived_from</span><span class="p">,</span>
         <span class="o">**</span><span class="n">affordances</span><span class="p">,</span>

@@ -11,6 +11,14 @@ foley.eval.pam
       PAM_PROMPTS
       PAM_PYTHON_ENV
    
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      note_for
+      pam_verdict
+      resolve_pam
+   
    .. rubric:: Classes
 
    .. autosummary::

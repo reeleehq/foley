@@ -1,4 +1,4 @@
-> built 2026-12-01 16:53 UTC from 24c782d (main) · foley 0.0.156. Details: build_info.json
+> built 2026-12-01 16:58 UTC from 9c3b6b0 (main) · foley 0.0.156. Details: build_info.json
 
 # index.html.md
 
@@ -5059,6 +5059,99 @@ Fit Bradley-Terry strengths to `(winner, loser)` comparisons.
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis)], [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]]]
 
 
+# _autosummary/foley.eval.clip_checks.html.md
+
+# foley.eval.clip_checks
+
+The per-clip scorers `foley.generate` can run on each stored clip: one table (#277).
+
+Each [`ClipCheck`](_autosummary/foley.eval.clip_checks.html.md#foley.eval.clip_checks.ClipCheck) is a model that scores one clip on its own (no reference set,
+no prompt), run in its own interpreter: Audiobox Aesthetics (`aesthetics=`,
+[`foley.eval.aesthetics`](_autosummary/foley.eval.aesthetics.html.md#module-foley.eval.aesthetics)) and PAM (`pam=`, [`foley.eval.pam`](_autosummary/foley.eval.pam.html.md#module-foley.eval.pam)). `generate`
+resolves the ones asked for before it spends anything, then records each verdict in
+`qc[name]` and a note, the same way for all of them: a record, never a quarantine,
+`unchecked` with a scrubbed reason when it cannot run. A new scorer is a row here
+plus its keyword on `generate` (and `foley.generate`), which hands it to the table.
+
+```pycon
+>>> sorted(clip_checks())
+['aesthetics', 'pam']
+>>> resolve_clip_scorers({"aesthetics": None, "pam": False})
+{}
+```
+
+### Functions
+
+| [`clip_checks`](_autosummary/foley.eval.clip_checks.html.md#foley.eval.clip_checks.clip_checks)()                 | The per-clip scorers, by `generate` keyword (imported on use: none is loaded unless asked for).   |
+|--------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------|
+| [`resolve_clip_scorers`](_autosummary/foley.eval.clip_checks.html.md#foley.eval.clip_checks.resolve_clip_scorers)(options) | `{name: scorer}` for each option asked for (`None` and `False` are not).                          |
+
+### Classes
+
+| [`ClipCheck`](_autosummary/foley.eval.clip_checks.html.md#foley.eval.clip_checks.ClipCheck)(name, resolve, verdict, note_for, ...)   | One per-clip scorer `generate` can run.   |
+|-----------------------------------------------------------------------------------------------------|-------------------------------------------|
+
+### *class* foley.eval.clip_checks.ClipCheck(name, resolve, verdict, note_for, duplicate_note)
+
+Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
+
+One per-clip scorer `generate` can run.
+
+#### name
+
+The `generate` keyword, and the `qc` key its verdict is stored under.
+
+* **Type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
+
+#### resolve
+
+`option -> scorer | None`; raises for a bad value or a missing
+interpreter (so before anything is paid for).
+
+* **Type:**
+  [`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)
+
+#### verdict
+
+`(audio_bytes, *, scorer) -> dict`; never raises.
+
+* **Type:**
+  [`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)
+
+#### note_for
+
+`verdict -> str | None`, the candidate note.
+
+* **Type:**
+  [`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)], [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]]
+
+#### duplicate_note
+
+The note when a duplicate’s stored twin already has a verdict.
+
+* **Type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
+
+### foley.eval.clip_checks.clip_checks()
+
+The per-clip scorers, by `generate` keyword (imported on use: none is loaded
+unless asked for).
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`ClipCheck`](_autosummary/foley.eval.clip_checks.html.md#foley.eval.clip_checks.ClipCheck)]
+
+### foley.eval.clip_checks.resolve_clip_scorers(options)
+
+`{name: scorer}` for each option asked for (`None` and `False` are not).
+
+* **Raises:**
+  * [**KeyError**](https://docs.python.org/3/builtins/exceptions.html#KeyError) – For a name that is not a [`clip_checks()`](_autosummary/foley.eval.clip_checks.html.md#foley.eval.clip_checks.clip_checks) row.
+  * [**FileNotFoundError**](https://docs.python.org/3/builtins/exceptions.html#FileNotFoundError)**,** [**TypeError**](https://docs.python.org/3/builtins/exceptions.html#TypeError) – As the check’s `resolve` does.
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`object`](https://docs.python.org/3/builtins/functions.html#object)]
+
+
 # _autosummary/foley.eval.embedder.html.md
 
 # foley.eval.embedder
@@ -5211,15 +5304,22 @@ toolkit is imported here.
 
 ### Module Attributes
 
-| [`DRIVER`](_autosummary/foley.eval.external_toolkit.html.md#foley.eval.external_toolkit.DRIVER)       | The script run inside a toolkit's interpreter.   |
-|---------------------------------------------------------------|--------------------------------------------------|
-| [`MAX_CHANNELS`](_autosummary/foley.eval.external_toolkit.html.md#foley.eval.external_toolkit.MAX_CHANNELS) | The most channels a clip may have.               |
+| [`DRIVER`](_autosummary/foley.eval.external_toolkit.html.md#foley.eval.external_toolkit.DRIVER)           | The script run inside a toolkit's interpreter.                                                                       |
+|-------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------|
+| [`MAX_CHANNELS`](_autosummary/foley.eval.external_toolkit.html.md#foley.eval.external_toolkit.MAX_CHANNELS)     | The most channels a clip may have.                                                                                   |
+| [`SCORED`](_autosummary/foley.eval.external_toolkit.html.md#foley.eval.external_toolkit.SCORED)           | scored (no floor), above (`ok`) or below (`low`) a floor, or `unchecked` (it could not be had: the reason says why). |
+| [`OK`](_autosummary/foley.eval.external_toolkit.html.md#foley.eval.external_toolkit.OK)               | scored (no floor), above (`ok`) or below (`low`) a floor, or `unchecked` (it could not be had: the reason says why). |
+| [`LOW`](_autosummary/foley.eval.external_toolkit.html.md#foley.eval.external_toolkit.LOW)              | scored (no floor), above (`ok`) or below (`low`) a floor, or `unchecked` (it could not be had: the reason says why). |
+| [`UNCHECKED`](_autosummary/foley.eval.external_toolkit.html.md#foley.eval.external_toolkit.UNCHECKED)        | scored (no floor), above (`ok`) or below (`low`) a floor, or `unchecked` (it could not be had: the reason says why). |
+| [`REASON_MAX_CHARS`](_autosummary/foley.eval.external_toolkit.html.md#foley.eval.external_toolkit.REASON_MAX_CHARS) | The longest reason an `unchecked` verdict stores.                                                                    |
 
 ### Functions
 
-| [`as_frames_channels`](_autosummary/foley.eval.external_toolkit.html.md#foley.eval.external_toolkit.as_frames_channels)(wav)                          | `wav` as foley's `(frames,)` / `(frames, channels)`; refuse other layouts.        |
-|---------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------|
-| [`write_set`](_autosummary/foley.eval.external_toolkit.html.md#foley.eval.external_toolkit.write_set)(wavs, sr, folder, \*, prefix[, check]) | Write each waveform in `wavs` as a mono 16-bit WAV in `folder`; return the count. |
+| [`as_frames_channels`](_autosummary/foley.eval.external_toolkit.html.md#foley.eval.external_toolkit.as_frames_channels)(wav)                            | `wav` as foley's `(frames,)` / `(frames, channels)`; refuse other layouts.                                                                  |
+|-----------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------|
+| [`clip_verdict`](_autosummary/foley.eval.external_toolkit.html.md#foley.eval.external_toolkit.clip_verdict)(audio_bytes, \*, scorer, scored)      | Score one clip with `scorer` (`(wavs, *, sr) -> [score]`) and turn its one score into a verdict with `scored(score, scorer)`; never raises. |
+| [`publishable_reason`](_autosummary/foley.eval.external_toolkit.html.md#foley.eval.external_toolkit.publishable_reason)(exc, \*[, prefixes, max_chars]) | `exc` as a short, publishable reason: its type, first and last line, no absolute path.                                                      |
+| [`write_set`](_autosummary/foley.eval.external_toolkit.html.md#foley.eval.external_toolkit.write_set)(wavs, sr, folder, \*, prefix[, check])   | Write each waveform in `wavs` as a mono 16-bit WAV in `folder`; return the count.                                                           |
 
 ### Classes
 
@@ -5287,10 +5387,46 @@ caller resolves it first to fail before writing any file.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
+### foley.eval.external_toolkit.LOW *= 'low'*
+
+scored (no floor), above (`ok`) or below (`low`) a
+floor, or `unchecked` (it could not be had: the reason says why).
+
+* **Type:**
+  A per-clip verdict’s status
+
 ### foley.eval.external_toolkit.MAX_CHANNELS *= 8*
 
 The most channels a clip may have. A 2-D array with at most this many rows and more
 columns than that is channel-first, and is refused ([`as_frames_channels()`](_autosummary/foley.eval.external_toolkit.html.md#foley.eval.external_toolkit.as_frames_channels)).
+
+### foley.eval.external_toolkit.OK *= 'ok'*
+
+scored (no floor), above (`ok`) or below (`low`) a
+floor, or `unchecked` (it could not be had: the reason says why).
+
+* **Type:**
+  A per-clip verdict’s status
+
+### foley.eval.external_toolkit.REASON_MAX_CHARS *= 200*
+
+The longest reason an `unchecked` verdict stores.
+
+### foley.eval.external_toolkit.SCORED *= 'scored'*
+
+scored (no floor), above (`ok`) or below (`low`) a
+floor, or `unchecked` (it could not be had: the reason says why).
+
+* **Type:**
+  A per-clip verdict’s status
+
+### foley.eval.external_toolkit.UNCHECKED *= 'unchecked'*
+
+scored (no floor), above (`ok`) or below (`low`) a
+floor, or `unchecked` (it could not be had: the reason says why).
+
+* **Type:**
+  A per-clip verdict’s status
 
 ### foley.eval.external_toolkit.as_frames_channels(wav)
 
@@ -5300,6 +5436,31 @@ A channel-first `(2, N)` array would otherwise be read as two-sample clips.
 
 * **Return type:**
   `ndarray`
+
+### foley.eval.external_toolkit.clip_verdict(audio_bytes, , scorer, scored)
+
+Score one clip with `scorer` (`(wavs, *, sr) -> [score]`) and turn its one score
+into a verdict with `scored(score, scorer)`; never raises.
+
+Anything that keeps a score from being had (no interpreter, a clip the scorer
+refuses, a timeout, a crash, a scorer answering anything but one well-formed score)
+gives `{"status": "unchecked", "reason": ...}` ([`publishable_reason()`](_autosummary/foley.eval.external_toolkit.html.md#foley.eval.external_toolkit.publishable_reason)).
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
+
+### foley.eval.external_toolkit.publishable_reason(exc, , prefixes=(), max_chars=200)
+
+`exc` as a short, publishable reason: its type, first and last line, no absolute path.
+
+A failed run’s message carries the program’s output tail and local paths, and the
+reason is stored on the record, so only its first line (what failed) and last line
+(the program’s error, or foley’s hint about it) are kept, cut, and scrubbed of
+paths by [`foley.obs.redact.redact_paths()`](_autosummary/foley.obs.redact.html.md#foley.obs.redact.redact_paths) (`prefixes`: the interpreter and
+its venv, replaced whole first).
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
 ### foley.eval.external_toolkit.write_set(wavs, sr, folder, , prefix, check=None)
 
@@ -5858,30 +6019,31 @@ default). All numpy imports are function-local so `import foley` stays dol-only.
 | [`kernel_audio_distance`](_autosummary/foley.eval.html.md#foley.eval.kernel_audio_distance)(x_ref, x_gen, \*[, ...])     | Kernel Audio Distance — the unbiased RBF-MMD² between two embedding sets.                                                                                |
 | [`generation_fidelity`](_autosummary/foley.eval.html.md#foley.eval.generation_fidelity)(ref_wavs, gen_wavs, \*, ...)   | Embed two wav sets through an injected embedder and compute FAD or KAD.                                                                                  |
 | [`aesthetics_verdict`](_autosummary/foley.eval.html.md#foley.eval.aesthetics_verdict)(audio_bytes, \*, scorer)        | Score `audio_bytes` with `scorer` and compare with its `floors`; never raises.                                                                           |
+| [`pam_verdict`](_autosummary/foley.eval.html.md#foley.eval.pam_verdict)(audio_bytes, \*, scorer)               | Score `audio_bytes` with `scorer` and compare with its `floor`; never raises.                                                                            |
 | [`run_taste_eval`](_autosummary/foley.eval.html.md#foley.eval.run_taste_eval)([passages, designer, ...])          | Run `designer` over `passages` and report restraint / licence / placement / loudness.                                                                    |
 | [`score_designer`](_autosummary/foley.eval.html.md#foley.eval.score_designer)(\*[, library, intended_use, ...])   | A designer that is `foley.score` on a passage's segments (and audio, when it has some).                                                                  |
 | [`load_passages`](_autosummary/foley.eval.html.md#foley.eval.load_passages)([path])                              | Load a passage set: a JSON list of `{id, segments, audio?}`.                                                                                             |
 
 ### Classes
 
-| [`RetrievalReport`](_autosummary/foley.eval.html.md#foley.eval.RetrievalReport)([per_query, mean, ranks, k])       | Per-query + mean Tier-1 metrics over a golden set (JSON-friendly).                             |
-|-----------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------|
-| [`GoldenItem`](_autosummary/foley.eval.html.md#foley.eval.GoldenItem)(id, context, expected_events, ...)      | One frozen `(context → expected sounds)` judgment (report 08 §1.3).                            |
-| [`HashingBowEmbedder`](_autosummary/foley.eval.html.md#foley.eval.HashingBowEmbedder)(\*[, dim])                      | Deterministic hashing bag-of-words text embedder (L2-normalized).                              |
-| [`FitReport`](_autosummary/foley.eval.html.md#foley.eval.FitReport)([per_item, fit_precision, ...])          | Tier-2 fit metrics over a stratified golden sample (JSON-friendly, mirrors `RetrievalReport`). |
-| [`AlphaResult`](_autosummary/foley.eval.html.md#foley.eval.AlphaResult)(alpha, level, n_units, n_raters, ...)  | A judge-vs-human calibration record (surfaced as `FitReport.calibration`).                     |
-| [`FidelityStamp`](_autosummary/foley.eval.html.md#foley.eval.FidelityStamp)(embedding, toolkit, version, ...)    | Mandatory provenance for a FAD/KAD score — it is meaningless without it.                       |
-| [`AestheticsScore`](_autosummary/foley.eval.html.md#foley.eval.AestheticsScore)(axes, model, version[, toolkit])   | One clip's Audiobox Aesthetics scores, stamped with the model and toolkit version.             |
-| [`AudioboxAesthetics`](_autosummary/foley.eval.html.md#foley.eval.AudioboxAesthetics)(\*[, checkpoint, ...])          | Per-clip Audiobox Aesthetics scores computed in a separate interpreter.                        |
-| [`FadtkFidelity`](_autosummary/foley.eval.html.md#foley.eval.FadtkFidelity)(\*[, model, models, workers])        | Set-level FAD computed by `fadtk` in a separate interpreter.                                   |
-| [`KadtkFidelity`](_autosummary/foley.eval.html.md#foley.eval.KadtkFidelity)(\*[, bandwidth, device, ...])        | Set-level KAD computed by `kadtk` in a separate interpreter.                                   |
-| [`Pam`](_autosummary/foley.eval.html.md#foley.eval.Pam)(\*[, checkpoint, prompts, batch_size, device]) | Per-clip PAM scores computed by `msclap` in a separate interpreter.                            |
-| [`PamScore`](_autosummary/foley.eval.html.md#foley.eval.PamScore)(score, segments, model, version[, ...])   | One clip's PAM score, its per-window scores, and the model and toolkit version.                |
-| [`FidelityResult`](_autosummary/foley.eval.html.md#foley.eval.FidelityResult)(metric, value, stamp[, params])     | A stamped set-level fidelity score (attached to `FitReport.fidelity`).                         |
-| [`Passage`](_autosummary/foley.eval.html.md#foley.eval.Passage)(id, segments[, audio])                     | One narration passage: its segments (what `foley.score` takes) and optional audio.             |
-| [`PassageTaste`](_autosummary/foley.eval.html.md#foley.eval.PassageTaste)(passage_id[, restraint, ...])         | The four measurements for one passage (JSON-safe via `to_dict()`).                             |
-| [`TasteReport`](_autosummary/foley.eval.html.md#foley.eval.TasteReport)(designer, passages[, thresholds])      | The tasteful-weave eval over a passage set: per passage + aggregated, plus thresholds.         |
-| [`TasteThresholds`](_autosummary/foley.eval.html.md#foley.eval.TasteThresholds)([sounds_per_sentence, ...])        | The eval's thresholds in one place (defaults: the module constants).                           |
+| [`RetrievalReport`](_autosummary/foley.eval.html.md#foley.eval.RetrievalReport)([per_query, mean, ranks, k])      | Per-query + mean Tier-1 metrics over a golden set (JSON-friendly).                             |
+|----------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------|
+| [`GoldenItem`](_autosummary/foley.eval.html.md#foley.eval.GoldenItem)(id, context, expected_events, ...)     | One frozen `(context → expected sounds)` judgment (report 08 §1.3).                            |
+| [`HashingBowEmbedder`](_autosummary/foley.eval.html.md#foley.eval.HashingBowEmbedder)(\*[, dim])                     | Deterministic hashing bag-of-words text embedder (L2-normalized).                              |
+| [`FitReport`](_autosummary/foley.eval.html.md#foley.eval.FitReport)([per_item, fit_precision, ...])         | Tier-2 fit metrics over a stratified golden sample (JSON-friendly, mirrors `RetrievalReport`). |
+| [`AlphaResult`](_autosummary/foley.eval.html.md#foley.eval.AlphaResult)(alpha, level, n_units, n_raters, ...) | A judge-vs-human calibration record (surfaced as `FitReport.calibration`).                     |
+| [`FidelityStamp`](_autosummary/foley.eval.html.md#foley.eval.FidelityStamp)(embedding, toolkit, version, ...)   | Mandatory provenance for a FAD/KAD score — it is meaningless without it.                       |
+| [`AestheticsScore`](_autosummary/foley.eval.html.md#foley.eval.AestheticsScore)(axes, model, version[, toolkit])  | One clip's Audiobox Aesthetics scores, stamped with the model and toolkit version.             |
+| [`AudioboxAesthetics`](_autosummary/foley.eval.html.md#foley.eval.AudioboxAesthetics)(\*[, checkpoint, ...])         | Per-clip Audiobox Aesthetics scores computed in a separate interpreter.                        |
+| [`FadtkFidelity`](_autosummary/foley.eval.html.md#foley.eval.FadtkFidelity)(\*[, model, models, workers])       | Set-level FAD computed by `fadtk` in a separate interpreter.                                   |
+| [`KadtkFidelity`](_autosummary/foley.eval.html.md#foley.eval.KadtkFidelity)(\*[, bandwidth, device, ...])       | Set-level KAD computed by `kadtk` in a separate interpreter.                                   |
+| [`Pam`](_autosummary/foley.eval.html.md#foley.eval.Pam)(\*[, checkpoint, prompts, batch_size, ...])   | Per-clip PAM scores computed by `msclap` in a separate interpreter.                            |
+| [`PamScore`](_autosummary/foley.eval.html.md#foley.eval.PamScore)(score, segments, model, version[, ...])  | One clip's PAM score, its per-window scores, and the model and toolkit version.                |
+| [`FidelityResult`](_autosummary/foley.eval.html.md#foley.eval.FidelityResult)(metric, value, stamp[, params])    | A stamped set-level fidelity score (attached to `FitReport.fidelity`).                         |
+| [`Passage`](_autosummary/foley.eval.html.md#foley.eval.Passage)(id, segments[, audio])                    | One narration passage: its segments (what `foley.score` takes) and optional audio.             |
+| [`PassageTaste`](_autosummary/foley.eval.html.md#foley.eval.PassageTaste)(passage_id[, restraint, ...])        | The four measurements for one passage (JSON-safe via `to_dict()`).                             |
+| [`TasteReport`](_autosummary/foley.eval.html.md#foley.eval.TasteReport)(designer, passages[, thresholds])     | The tasteful-weave eval over a passage set: per passage + aggregated, plus thresholds.         |
+| [`TasteThresholds`](_autosummary/foley.eval.html.md#foley.eval.TasteThresholds)([sounds_per_sentence, ...])       | The eval's thresholds in one place (defaults: the module constants).                           |
 
 ### *class* foley.eval.AestheticsScore(axes, model, version, toolkit='audiobox_aesthetics')
 
@@ -6138,7 +6300,7 @@ kadtk’s bandwidth and device.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### *class* foley.eval.Pam(, checkpoint=None, prompts=('the sound is clear and clean.', 'the sound is noisy and with artifacts.'), batch_size=10, device='cpu', \*\*kwargs)
+### *class* foley.eval.Pam(, checkpoint=None, prompts=('the sound is clear and clean.', 'the sound is noisy and with artifacts.'), batch_size=10, device='cpu', floor=None, \*\*kwargs)
 
 Bases: [`ExternalToolkit`](_autosummary/foley.eval.external_toolkit.html.md#foley.eval.external_toolkit.ExternalToolkit)
 
@@ -6159,6 +6321,9 @@ Per-clip PAM scores computed by `msclap` in a separate interpreter.
     give a PAM-style score, not PAM’s).
   * **batch_size** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – Windows a forward pass.
   * **device** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – Where the model runs (`'cpu'`, `'cuda'`, `'mps'`).
+  * **floor** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]) – The lowest acceptable score in `[0, 1]`, read by [`pam_verdict()`](_autosummary/foley.eval.html.md#foley.eval.pam_verdict)
+    (a clip below it is flagged `low`, never quarantined). Default none: the
+    verdict only records (no floor is calibrated for SFX).
 
 #### check_clip(clip, , sr, name)
 
@@ -6540,6 +6705,29 @@ Normalized DCG at `k` with linear gains (0.0 when no graded answer).
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
+### foley.eval.pam_verdict(audio_bytes, , scorer)
+
+Score `audio_bytes` with `scorer` and compare with its `floor`; never raises.
+
+* **Returns:**
+  `status` (`scored` | `ok` | `low` | `unchecked`),
+  and `pam` (`None` when not finite), its window `segments`, `model`,
+  `toolkit` and `version` when scored, plus `floor` when the scorer has one;
+  or a short `reason` (no paths, no program output) when not scored.
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
+
+```pycon
+>>> import numpy as np
+>>> from foley.audio import encode
+>>> clip = encode(np.zeros(1600), 16000)
+>>> pam_verdict(clip, scorer=lambda wavs, *, sr: [])["reason"]
+'ValueError: the scorer returned 0 scores for 1 clip'
+>>> one = PamScore(score=0.68, segments=(0.68,), model="m", version="v")
+>>> pam_verdict(clip, scorer=lambda wavs, *, sr: [one])["status"]
+'scored'
+```
+
 ### foley.eval.percent_agreement(reliability_data)
 
 Raw pairwise percent agreement, reported ALONGSIDE α (report 08 §2.3).
@@ -6734,6 +6922,7 @@ once its numbers are stable, which records that judge in `run`.
 | [`panel`](_autosummary/foley.eval.panel.html.md#module-foley.eval.panel)                         | Human-panel infrastructure: blind tasks, a listening page, responses, and the calibration feed (#49).                                                                                    |
 | [`aesthetics`](_autosummary/foley.eval.aesthetics.html.md#module-foley.eval.aesthetics)               | Per-clip generation quality from Meta's Audiobox Aesthetics, run in its own interpreter (#262).                                                                                          |
 | [`baseline`](_autosummary/foley.eval.baseline.html.md#module-foley.eval.baseline)                   | The committed nDCG baseline — the PR gate's SSOT + staleness stamps.                                                                                                                     |
+| [`clip_checks`](_autosummary/foley.eval.clip_checks.html.md#module-foley.eval.clip_checks)             | The per-clip scorers `foley.generate` can run on each stored clip: one table (#277).                                                                                                     |
 | [`embedder`](_autosummary/foley.eval.embedder.html.md#module-foley.eval.embedder)                   | A deterministic, numpy-only text embedder for the retrieval eval gate.                                                                                                                   |
 | [`external_fidelity`](_autosummary/foley.eval.external_fidelity.html.md#module-foley.eval.external_fidelity) | Set-level fidelity from a reference toolkit run in its own interpreter (#48, #262).                                                                                                      |
 | [`external_toolkit`](_autosummary/foley.eval.external_toolkit.html.md#module-foley.eval.external_toolkit)   | A reference toolkit run in its own interpreter: the part every adapter shares (#48, #262).                                                                                               |
@@ -6897,9 +7086,13 @@ tone, noise = pam([tone_wav, noise_wav], sr=48000)
 tone.score      # 0.68 (a 3 s 440 Hz sine); noise.score 0.04 (white noise)
 ```
 
-It is an eval-side scorer for any set of clips; it is not wired into `generate` (as
-`generate(aesthetics=)` is) yet. It raises rather than storing anything, so no
-failure text of its own reaches a record.
+It scores any set of clips eval-side, and `generate(pam=True)` records it per stored
+clip (#277), as `generate(aesthetics=)` records Audiobox Aesthetics:
+[`pam_verdict()`](_autosummary/foley.eval.pam.html.md#foley.eval.pam.pam_verdict) turns a score into the JSON-safe `qc['pam']` (`scored`, or
+`ok` / `low` against an optional `Pam.floor`, or `unchecked` with a
+scrubbed reason) and never raises. It is a record, not a gate: no floor is calibrated
+for SFX (a tone scores 0.68, white noise 0.04, digital silence 0.35, see
+`misc/docs/fidelity.md`), so silence is not caught, and Tier-0 QC stays the gate.
 
 Licences: PAM’s and msclap’s code are MIT; the CLAP weights
 (`microsoft/msclap`, `CLAP_weights_2023.pth`, 690 MB) are tagged MS-PL on Hugging
@@ -6912,11 +7105,18 @@ a clip, so they do not change its licence.
 |-----------------------------------------------------------------|-----------------------------------------------------------------------------------|
 | [`PAM_PYTHON_ENV`](_autosummary/foley.eval.pam.html.md#foley.eval.pam.PAM_PYTHON_ENV) | The environment variable naming msclap's interpreter when `python=` is not given. |
 
+### Functions
+
+| [`note_for`](_autosummary/foley.eval.pam.html.md#foley.eval.pam.note_for)(result)                     | The one-line candidate note for a [`pam_verdict()`](_autosummary/foley.eval.pam.html.md#foley.eval.pam.pam_verdict) result.                                                                                                               |
+|---------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`pam_verdict`](_autosummary/foley.eval.pam.html.md#foley.eval.pam.pam_verdict)(audio_bytes, \*, scorer) | Score `audio_bytes` with `scorer` and compare with its `floor`; never raises.                                                                                                                                          |
+| [`resolve_pam`](_autosummary/foley.eval.pam.html.md#foley.eval.pam.resolve_pam)(pam)                     | `generate(pam=)` as a scorer: `None`/`False` none, `True` the default [`Pam`](_autosummary/foley.eval.pam.html.md#foley.eval.pam.Pam) (its interpreter from `$FOLEY_PAM_PYTHON`), a scorer (`(wavs, *, sr) -> [PamScore]`) as is. |
+
 ### Classes
 
-| [`Pam`](_autosummary/foley.eval.pam.html.md#foley.eval.pam.Pam)(\*[, checkpoint, prompts, batch_size, device])   | Per-clip PAM scores computed by `msclap` in a separate interpreter.             |
-|-------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------|
-| [`PamScore`](_autosummary/foley.eval.pam.html.md#foley.eval.pam.PamScore)(score, segments, model, version[, ...])     | One clip's PAM score, its per-window scores, and the model and toolkit version. |
+| [`Pam`](_autosummary/foley.eval.pam.html.md#foley.eval.pam.Pam)(\*[, checkpoint, prompts, batch_size, ...])   | Per-clip PAM scores computed by `msclap` in a separate interpreter.             |
+|----------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------|
+| [`PamScore`](_autosummary/foley.eval.pam.html.md#foley.eval.pam.PamScore)(score, segments, model, version[, ...])  | One clip's PAM score, its per-window scores, and the model and toolkit version. |
 
 ### foley.eval.pam.PAM_PROMPTS *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), ...]* *= ('the sound is clear and clean.', 'the sound is noisy and with artifacts.')*
 
@@ -6926,7 +7126,7 @@ PAM’s antonym prompts; the score is the probability of the first.
 
 The environment variable naming msclap’s interpreter when `python=` is not given.
 
-### *class* foley.eval.pam.Pam(, checkpoint=None, prompts=('the sound is clear and clean.', 'the sound is noisy and with artifacts.'), batch_size=10, device='cpu', \*\*kwargs)
+### *class* foley.eval.pam.Pam(, checkpoint=None, prompts=('the sound is clear and clean.', 'the sound is noisy and with artifacts.'), batch_size=10, device='cpu', floor=None, \*\*kwargs)
 
 Bases: [`ExternalToolkit`](_autosummary/foley.eval.external_toolkit.html.md#foley.eval.external_toolkit.ExternalToolkit)
 
@@ -6947,6 +7147,9 @@ Per-clip PAM scores computed by `msclap` in a separate interpreter.
     give a PAM-style score, not PAM’s).
   * **batch_size** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – Windows a forward pass.
   * **device** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – Where the model runs (`'cpu'`, `'cuda'`, `'mps'`).
+  * **floor** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]) – The lowest acceptable score in `[0, 1]`, read by [`pam_verdict()`](_autosummary/foley.eval.pam.html.md#foley.eval.pam.pam_verdict)
+    (a clip below it is flagged `low`, never quarantined). Default none: the
+    verdict only records (no floor is calibrated for SFX).
 
 #### check_clip(clip, , sr, name)
 
@@ -6973,6 +7176,49 @@ The score, the window scores and the stamp as one JSON-safe dict.
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
+
+### foley.eval.pam.note_for(result)
+
+The one-line candidate note for a [`pam_verdict()`](_autosummary/foley.eval.pam.html.md#foley.eval.pam.pam_verdict) result.
+
+* **Return type:**
+  [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
+
+### foley.eval.pam.pam_verdict(audio_bytes, , scorer)
+
+Score `audio_bytes` with `scorer` and compare with its `floor`; never raises.
+
+* **Returns:**
+  `status` (`scored` | `ok` | `low` | `unchecked`),
+  and `pam` (`None` when not finite), its window `segments`, `model`,
+  `toolkit` and `version` when scored, plus `floor` when the scorer has one;
+  or a short `reason` (no paths, no program output) when not scored.
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
+
+```pycon
+>>> import numpy as np
+>>> from foley.audio import encode
+>>> clip = encode(np.zeros(1600), 16000)
+>>> pam_verdict(clip, scorer=lambda wavs, *, sr: [])["reason"]
+'ValueError: the scorer returned 0 scores for 1 clip'
+>>> one = PamScore(score=0.68, segments=(0.68,), model="m", version="v")
+>>> pam_verdict(clip, scorer=lambda wavs, *, sr: [one])["status"]
+'scored'
+```
+
+### foley.eval.pam.resolve_pam(pam)
+
+`generate(pam=)` as a scorer: `None`/`False` none, `True` the default
+[`Pam`](_autosummary/foley.eval.pam.html.md#foley.eval.pam.Pam) (its interpreter from `$FOLEY_PAM_PYTHON`), a scorer
+(`(wavs, *, sr) -> [PamScore]`) as is.
+
+An external-toolkit scorer’s interpreter is resolved here, so an explicit opt-in
+without one fails before anything is paid for.
+
+* **Raises:**
+  * [**FileNotFoundError**](https://docs.python.org/3/builtins/exceptions.html#FileNotFoundError) – If the scorer’s interpreter is not given or not found.
+  * [**TypeError**](https://docs.python.org/3/builtins/exceptions.html#TypeError) – For any other value.
 
 
 # _autosummary/foley.eval.panel.html.md
@@ -11131,7 +11377,7 @@ RRF-fuse a vector ranker’s hits with a keyword ranker’s hits.
 
   FusedHit\`s, each carrying its raw component scores.
 
-### foley.generate(prompt, , backend=None, library=None, store=True, adapter=None, watermark=None, on_flagged='refuse', watermarker=None, provenance_store=None, on_unsupported=None, reuse_cached=True, budget=None, repair=True, level=None, check_prompt=True, aesthetics=None, intended_use=None, provider_params=None, variation=0, derived_from=None, \*\*affordances)
+### foley.generate(prompt, , backend=None, library=None, store=True, adapter=None, watermark=None, on_flagged='refuse', watermarker=None, provenance_store=None, on_unsupported=None, reuse_cached=True, budget=None, repair=True, level=None, check_prompt=True, aesthetics=None, pam=None, intended_use=None, provider_params=None, variation=0, derived_from=None, \*\*affordances)
 
 Generate a sound effect for `prompt` and add it to the library (by-value).
 
@@ -11220,6 +11466,12 @@ training uses).
     cannot run; an explicit opt-in without the interpreter raises before the
     spend. Default `None`: off (it loads a 415 MB model per clip, so per take
     of [`variations()`](_autosummary/foley.html.md#foley.variations)).
+  * **pam** – Score the stored clip with PAM (the probability, in `[0, 1]`, that “the
+    sound is clear and clean.”) and record it in `sound.qc['pam']` and the
+    notes, as `aesthetics` does: `True` for [`foley.eval.Pam`](_autosummary/foley.eval.html.md#foley.eval.Pam) in the
+    interpreter `$FOLEY_PAM_PYTHON` names, or a configured instance
+    (`floor=` flags a low score). Never a quarantine; no floor is calibrated
+    for SFX. Default `None`: off (a 690 MB model per clip).
   * **intended_use** – The [`IntendedUse`](_autosummary/foley.html.md#foley.IntendedUse) the clip must serve when an order is
     walked (default: commercial): a backend whose licence cannot serve it is
     skipped before anything is paid for. A single named backend is used as
@@ -12006,7 +12258,7 @@ Resample `samples` to `target_sr` (a no-op when already there).
 
 Lazy dependency: `soxr`.
 
-### foley.resolve_catid(\*, tags=(), caption=None, audioset_labels=(), filename=None, catid=None, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'which', 'every', 'are', 'few', 'to', 'such', 'very', 'might', 'in', 'or', 'as', 'but', 'then', 'when', 'some', 'here', 'on', 'been', 'by', 'this', 'of', 'at', 'that', 'has', 'will', 'if', 'about', 'was', 'must', 'the', 'me', 'is', 'under', 'would', 'too', 'were', 'just', 'all', 'not', 'those', 'with', 'could', 'have', 'how', 'their', 'us', 'a', 'i', 'be', 'your', 'can', 'may', 'onto', 'same', 'them', 'why', 'who', 'for', 'it', 'so', 'these', 'her', 'other', 'also', 'there', 'its', 'did', 'only', 'had', 'into', 'where', 'what', 'without', 'should', 'nor', 'our', 'do', 'we', 'she', 'him', 'does', 'am', 'being', 'my', 'own', 'an', 'from', 'they', 'each', 'no', 'most', 'any', 'more', 'and', 'his', 'you', 'he', 'than'}), ambiguous_words=frozenset({'person', 'long', 'misc', 'quiet', 'catch', 'down', 'out', 'hold', 'heavy', 'meeting', 'time', 'break', 'piece', 'small', 'general', 'sound', 'off', 'light', 'over', 'side', 'run', 'shot', 'work', 'blue', 'up', 'thing', 'part', 'beat', 'drop', 'way', 'large', 'open', 'fall', 'set', 'little', 'big', 'handle', 'bang', 'night', 'place', 'day', 'arc', 'release', 'tone', 'hit'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
+### foley.resolve_catid(\*, tags=(), caption=None, audioset_labels=(), filename=None, catid=None, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'this', 'every', 'also', 'has', 'to', 'same', 'at', 'the', 'these', 'too', 'can', 'in', 'there', 'then', 'which', 'how', 'their', 'where', 'be', 'have', 'but', 'he', 'all', 'more', 'those', 'him', 'his', 'should', 'is', 'some', 'each', 'other', 'had', 'could', 'our', 'they', 'would', 'most', 'it', 'them', 'my', 'no', 'only', 'that', 'than', 'any', 'your', 'a', 'will', 'few', 'did', 'on', 'from', 'onto', 'been', 'might', 'by', 'who', 'not', 'here', 'does', 'nor', 'am', 'its', 'being', 'must', 'us', 'when', 'so', 'own', 'are', 'do', 'with', 'under', 'may', 'as', 'or', 'what', 'without', 'of', 'just', 'into', 'her', 'me', 'if', 'an', 'you', 'she', 'for', 'were', 'i', 'about', 'such', 'very', 'why', 'was', 'and', 'we'}), ambiguous_words=frozenset({'catch', 'light', 'handle', 'out', 'general', 'quiet', 'off', 'time', 'little', 'arc', 'place', 'beat', 'small', 'big', 'set', 'night', 'thing', 'misc', 'break', 'person', 'over', 'tone', 'blue', 'up', 'release', 'bang', 'hold', 'part', 'fall', 'heavy', 'drop', 'shot', 'down', 'meeting', 'hit', 'large', 'long', 'way', 'day', 'run', 'piece', 'sound', 'open', 'side', 'work'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
 
 Resolve inputs to a best UCS CatID by the staged precedence.
 
@@ -13880,7 +14132,7 @@ Fuse several ranked id lists into one, by reciprocal rank.
   `[(id, fused_score), ...]` sorted by fused score descending, ties
   broken by `id` ascending (so the fusion is fully deterministic).
 
-### foley.index.resolve_catid(\*, tags=(), caption=None, audioset_labels=(), filename=None, catid=None, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'which', 'every', 'are', 'few', 'to', 'such', 'very', 'might', 'in', 'or', 'as', 'but', 'then', 'when', 'some', 'here', 'on', 'been', 'by', 'this', 'of', 'at', 'that', 'has', 'will', 'if', 'about', 'was', 'must', 'the', 'me', 'is', 'under', 'would', 'too', 'were', 'just', 'all', 'not', 'those', 'with', 'could', 'have', 'how', 'their', 'us', 'a', 'i', 'be', 'your', 'can', 'may', 'onto', 'same', 'them', 'why', 'who', 'for', 'it', 'so', 'these', 'her', 'other', 'also', 'there', 'its', 'did', 'only', 'had', 'into', 'where', 'what', 'without', 'should', 'nor', 'our', 'do', 'we', 'she', 'him', 'does', 'am', 'being', 'my', 'own', 'an', 'from', 'they', 'each', 'no', 'most', 'any', 'more', 'and', 'his', 'you', 'he', 'than'}), ambiguous_words=frozenset({'person', 'long', 'misc', 'quiet', 'catch', 'down', 'out', 'hold', 'heavy', 'meeting', 'time', 'break', 'piece', 'small', 'general', 'sound', 'off', 'light', 'over', 'side', 'run', 'shot', 'work', 'blue', 'up', 'thing', 'part', 'beat', 'drop', 'way', 'large', 'open', 'fall', 'set', 'little', 'big', 'handle', 'bang', 'night', 'place', 'day', 'arc', 'release', 'tone', 'hit'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
+### foley.index.resolve_catid(\*, tags=(), caption=None, audioset_labels=(), filename=None, catid=None, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'this', 'every', 'also', 'has', 'to', 'same', 'at', 'the', 'these', 'too', 'can', 'in', 'there', 'then', 'which', 'how', 'their', 'where', 'be', 'have', 'but', 'he', 'all', 'more', 'those', 'him', 'his', 'should', 'is', 'some', 'each', 'other', 'had', 'could', 'our', 'they', 'would', 'most', 'it', 'them', 'my', 'no', 'only', 'that', 'than', 'any', 'your', 'a', 'will', 'few', 'did', 'on', 'from', 'onto', 'been', 'might', 'by', 'who', 'not', 'here', 'does', 'nor', 'am', 'its', 'being', 'must', 'us', 'when', 'so', 'own', 'are', 'do', 'with', 'under', 'may', 'as', 'or', 'what', 'without', 'of', 'just', 'into', 'her', 'me', 'if', 'an', 'you', 'she', 'for', 'were', 'i', 'about', 'such', 'very', 'why', 'was', 'and', 'we'}), ambiguous_words=frozenset({'catch', 'light', 'handle', 'out', 'general', 'quiet', 'off', 'time', 'little', 'arc', 'place', 'beat', 'small', 'big', 'set', 'night', 'thing', 'misc', 'break', 'person', 'over', 'tone', 'blue', 'up', 'release', 'bang', 'hold', 'part', 'fall', 'heavy', 'drop', 'shot', 'down', 'meeting', 'hit', 'large', 'long', 'way', 'day', 'run', 'piece', 'sound', 'open', 'side', 'work'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
 
 Resolve inputs to a best UCS CatID by the staged precedence.
 
@@ -16012,7 +16264,7 @@ The result of resolving free tags/caption/labels to a UCS CatID.
 `subcategory` feeds `ucs_subcategory` on
 ingest, and `ucs_catid` on the query side.
 
-### *class* foley.index.taxonomy.KeywordResolver(\*, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'which', 'every', 'are', 'few', 'to', 'such', 'very', 'might', 'in', 'or', 'as', 'but', 'then', 'when', 'some', 'here', 'on', 'been', 'by', 'this', 'of', 'at', 'that', 'has', 'will', 'if', 'about', 'was', 'must', 'the', 'me', 'is', 'under', 'would', 'too', 'were', 'just', 'all', 'not', 'those', 'with', 'could', 'have', 'how', 'their', 'us', 'a', 'i', 'be', 'your', 'can', 'may', 'onto', 'same', 'them', 'why', 'who', 'for', 'it', 'so', 'these', 'her', 'other', 'also', 'there', 'its', 'did', 'only', 'had', 'into', 'where', 'what', 'without', 'should', 'nor', 'our', 'do', 'we', 'she', 'him', 'does', 'am', 'being', 'my', 'own', 'an', 'from', 'they', 'each', 'no', 'most', 'any', 'more', 'and', 'his', 'you', 'he', 'than'}), ambiguous_words=frozenset({'person', 'long', 'misc', 'quiet', 'catch', 'down', 'out', 'hold', 'heavy', 'meeting', 'time', 'break', 'piece', 'small', 'general', 'sound', 'off', 'light', 'over', 'side', 'run', 'shot', 'work', 'blue', 'up', 'thing', 'part', 'beat', 'drop', 'way', 'large', 'open', 'fall', 'set', 'little', 'big', 'handle', 'bang', 'night', 'place', 'day', 'arc', 'release', 'tone', 'hit'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
+### *class* foley.index.taxonomy.KeywordResolver(\*, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'this', 'every', 'also', 'has', 'to', 'same', 'at', 'the', 'these', 'too', 'can', 'in', 'there', 'then', 'which', 'how', 'their', 'where', 'be', 'have', 'but', 'he', 'all', 'more', 'those', 'him', 'his', 'should', 'is', 'some', 'each', 'other', 'had', 'could', 'our', 'they', 'would', 'most', 'it', 'them', 'my', 'no', 'only', 'that', 'than', 'any', 'your', 'a', 'will', 'few', 'did', 'on', 'from', 'onto', 'been', 'might', 'by', 'who', 'not', 'here', 'does', 'nor', 'am', 'its', 'being', 'must', 'us', 'when', 'so', 'own', 'are', 'do', 'with', 'under', 'may', 'as', 'or', 'what', 'without', 'of', 'just', 'into', 'her', 'me', 'if', 'an', 'you', 'she', 'for', 'were', 'i', 'about', 'such', 'very', 'why', 'was', 'and', 'we'}), ambiguous_words=frozenset({'catch', 'light', 'handle', 'out', 'general', 'quiet', 'off', 'time', 'little', 'arc', 'place', 'beat', 'small', 'big', 'set', 'night', 'thing', 'misc', 'break', 'person', 'over', 'tone', 'blue', 'up', 'release', 'bang', 'hold', 'part', 'fall', 'heavy', 'drop', 'shot', 'down', 'meeting', 'hit', 'large', 'long', 'way', 'day', 'run', 'piece', 'sound', 'open', 'side', 'work'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -16395,7 +16647,7 @@ True
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`UcsName`](_autosummary/foley.index.taxonomy.model.html.md#foley.index.taxonomy.model.UcsName)]
 
-### foley.index.taxonomy.resolve_catid(\*, tags=(), caption=None, audioset_labels=(), filename=None, catid=None, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'which', 'every', 'are', 'few', 'to', 'such', 'very', 'might', 'in', 'or', 'as', 'but', 'then', 'when', 'some', 'here', 'on', 'been', 'by', 'this', 'of', 'at', 'that', 'has', 'will', 'if', 'about', 'was', 'must', 'the', 'me', 'is', 'under', 'would', 'too', 'were', 'just', 'all', 'not', 'those', 'with', 'could', 'have', 'how', 'their', 'us', 'a', 'i', 'be', 'your', 'can', 'may', 'onto', 'same', 'them', 'why', 'who', 'for', 'it', 'so', 'these', 'her', 'other', 'also', 'there', 'its', 'did', 'only', 'had', 'into', 'where', 'what', 'without', 'should', 'nor', 'our', 'do', 'we', 'she', 'him', 'does', 'am', 'being', 'my', 'own', 'an', 'from', 'they', 'each', 'no', 'most', 'any', 'more', 'and', 'his', 'you', 'he', 'than'}), ambiguous_words=frozenset({'person', 'long', 'misc', 'quiet', 'catch', 'down', 'out', 'hold', 'heavy', 'meeting', 'time', 'break', 'piece', 'small', 'general', 'sound', 'off', 'light', 'over', 'side', 'run', 'shot', 'work', 'blue', 'up', 'thing', 'part', 'beat', 'drop', 'way', 'large', 'open', 'fall', 'set', 'little', 'big', 'handle', 'bang', 'night', 'place', 'day', 'arc', 'release', 'tone', 'hit'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
+### foley.index.taxonomy.resolve_catid(\*, tags=(), caption=None, audioset_labels=(), filename=None, catid=None, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'this', 'every', 'also', 'has', 'to', 'same', 'at', 'the', 'these', 'too', 'can', 'in', 'there', 'then', 'which', 'how', 'their', 'where', 'be', 'have', 'but', 'he', 'all', 'more', 'those', 'him', 'his', 'should', 'is', 'some', 'each', 'other', 'had', 'could', 'our', 'they', 'would', 'most', 'it', 'them', 'my', 'no', 'only', 'that', 'than', 'any', 'your', 'a', 'will', 'few', 'did', 'on', 'from', 'onto', 'been', 'might', 'by', 'who', 'not', 'here', 'does', 'nor', 'am', 'its', 'being', 'must', 'us', 'when', 'so', 'own', 'are', 'do', 'with', 'under', 'may', 'as', 'or', 'what', 'without', 'of', 'just', 'into', 'her', 'me', 'if', 'an', 'you', 'she', 'for', 'were', 'i', 'about', 'such', 'very', 'why', 'was', 'and', 'we'}), ambiguous_words=frozenset({'catch', 'light', 'handle', 'out', 'general', 'quiet', 'off', 'time', 'little', 'arc', 'place', 'beat', 'small', 'big', 'set', 'night', 'thing', 'misc', 'break', 'person', 'over', 'tone', 'blue', 'up', 'release', 'bang', 'hold', 'part', 'fall', 'heavy', 'drop', 'shot', 'down', 'meeting', 'hit', 'large', 'long', 'way', 'day', 'run', 'piece', 'sound', 'open', 'side', 'work'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
 
 Resolve inputs to a best UCS CatID by the staged precedence.
 
@@ -16671,7 +16923,7 @@ One term of a row found in the input.
 `words` are the term’s content lemmas (stop words dropped); `shared_by` is how
 many rows list the term.
 
-### *class* foley.index.taxonomy.resolver.KeywordResolver(\*, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'which', 'every', 'are', 'few', 'to', 'such', 'very', 'might', 'in', 'or', 'as', 'but', 'then', 'when', 'some', 'here', 'on', 'been', 'by', 'this', 'of', 'at', 'that', 'has', 'will', 'if', 'about', 'was', 'must', 'the', 'me', 'is', 'under', 'would', 'too', 'were', 'just', 'all', 'not', 'those', 'with', 'could', 'have', 'how', 'their', 'us', 'a', 'i', 'be', 'your', 'can', 'may', 'onto', 'same', 'them', 'why', 'who', 'for', 'it', 'so', 'these', 'her', 'other', 'also', 'there', 'its', 'did', 'only', 'had', 'into', 'where', 'what', 'without', 'should', 'nor', 'our', 'do', 'we', 'she', 'him', 'does', 'am', 'being', 'my', 'own', 'an', 'from', 'they', 'each', 'no', 'most', 'any', 'more', 'and', 'his', 'you', 'he', 'than'}), ambiguous_words=frozenset({'person', 'long', 'misc', 'quiet', 'catch', 'down', 'out', 'hold', 'heavy', 'meeting', 'time', 'break', 'piece', 'small', 'general', 'sound', 'off', 'light', 'over', 'side', 'run', 'shot', 'work', 'blue', 'up', 'thing', 'part', 'beat', 'drop', 'way', 'large', 'open', 'fall', 'set', 'little', 'big', 'handle', 'bang', 'night', 'place', 'day', 'arc', 'release', 'tone', 'hit'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
+### *class* foley.index.taxonomy.resolver.KeywordResolver(\*, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'this', 'every', 'also', 'has', 'to', 'same', 'at', 'the', 'these', 'too', 'can', 'in', 'there', 'then', 'which', 'how', 'their', 'where', 'be', 'have', 'but', 'he', 'all', 'more', 'those', 'him', 'his', 'should', 'is', 'some', 'each', 'other', 'had', 'could', 'our', 'they', 'would', 'most', 'it', 'them', 'my', 'no', 'only', 'that', 'than', 'any', 'your', 'a', 'will', 'few', 'did', 'on', 'from', 'onto', 'been', 'might', 'by', 'who', 'not', 'here', 'does', 'nor', 'am', 'its', 'being', 'must', 'us', 'when', 'so', 'own', 'are', 'do', 'with', 'under', 'may', 'as', 'or', 'what', 'without', 'of', 'just', 'into', 'her', 'me', 'if', 'an', 'you', 'she', 'for', 'were', 'i', 'about', 'such', 'very', 'why', 'was', 'and', 'we'}), ambiguous_words=frozenset({'catch', 'light', 'handle', 'out', 'general', 'quiet', 'off', 'time', 'little', 'arc', 'place', 'beat', 'small', 'big', 'set', 'night', 'thing', 'misc', 'break', 'person', 'over', 'tone', 'blue', 'up', 'release', 'bang', 'hold', 'part', 'fall', 'heavy', 'drop', 'shot', 'down', 'meeting', 'hit', 'large', 'long', 'way', 'day', 'run', 'piece', 'sound', 'open', 'side', 'work'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -16851,7 +17103,7 @@ weight: “car” (32 rows) a sixth, “doorknob” (one row) all of it.
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### foley.index.taxonomy.resolver.keyword_resolution(tags=(), caption=None, \*, table=None, policy=MatchPolicy(stop_words=frozenset({'which', 'every', 'are', 'few', 'to', 'such', 'very', 'might', 'in', 'or', 'as', 'but', 'then', 'when', 'some', 'here', 'on', 'been', 'by', 'this', 'of', 'at', 'that', 'has', 'will', 'if', 'about', 'was', 'must', 'the', 'me', 'is', 'under', 'would', 'too', 'were', 'just', 'all', 'not', 'those', 'with', 'could', 'have', 'how', 'their', 'us', 'a', 'i', 'be', 'your', 'can', 'may', 'onto', 'same', 'them', 'why', 'who', 'for', 'it', 'so', 'these', 'her', 'other', 'also', 'there', 'its', 'did', 'only', 'had', 'into', 'where', 'what', 'without', 'should', 'nor', 'our', 'do', 'we', 'she', 'him', 'does', 'am', 'being', 'my', 'own', 'an', 'from', 'they', 'each', 'no', 'most', 'any', 'more', 'and', 'his', 'you', 'he', 'than'}), ambiguous_words=frozenset({'person', 'long', 'misc', 'quiet', 'catch', 'down', 'out', 'hold', 'heavy', 'meeting', 'time', 'break', 'piece', 'small', 'general', 'sound', 'off', 'light', 'over', 'side', 'run', 'shot', 'work', 'blue', 'up', 'thing', 'part', 'beat', 'drop', 'way', 'large', 'open', 'fall', 'set', 'little', 'big', 'handle', 'bang', 'night', 'place', 'day', 'arc', 'release', 'tone', 'hit'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
+### foley.index.taxonomy.resolver.keyword_resolution(tags=(), caption=None, \*, table=None, policy=MatchPolicy(stop_words=frozenset({'this', 'every', 'also', 'has', 'to', 'same', 'at', 'the', 'these', 'too', 'can', 'in', 'there', 'then', 'which', 'how', 'their', 'where', 'be', 'have', 'but', 'he', 'all', 'more', 'those', 'him', 'his', 'should', 'is', 'some', 'each', 'other', 'had', 'could', 'our', 'they', 'would', 'most', 'it', 'them', 'my', 'no', 'only', 'that', 'than', 'any', 'your', 'a', 'will', 'few', 'did', 'on', 'from', 'onto', 'been', 'might', 'by', 'who', 'not', 'here', 'does', 'nor', 'am', 'its', 'being', 'must', 'us', 'when', 'so', 'own', 'are', 'do', 'with', 'under', 'may', 'as', 'or', 'what', 'without', 'of', 'just', 'into', 'her', 'me', 'if', 'an', 'you', 'she', 'for', 'were', 'i', 'about', 'such', 'very', 'why', 'was', 'and', 'we'}), ambiguous_words=frozenset({'catch', 'light', 'handle', 'out', 'general', 'quiet', 'off', 'time', 'little', 'arc', 'place', 'beat', 'small', 'big', 'set', 'night', 'thing', 'misc', 'break', 'person', 'over', 'tone', 'blue', 'up', 'release', 'bang', 'hold', 'part', 'fall', 'heavy', 'drop', 'shot', 'down', 'meeting', 'hit', 'large', 'long', 'way', 'day', 'run', 'piece', 'sound', 'open', 'side', 'work'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
 
 The keyword stage alone: the best row for `tags`/`caption`, banded.
 
@@ -16866,7 +17118,7 @@ The keyword stage alone: the best row for `tags`/`caption`, banded.
 * **Return type:**
   [`CatIdResolution`](_autosummary/foley.index.taxonomy.model.html.md#foley.index.taxonomy.model.CatIdResolution)
 
-### foley.index.taxonomy.resolver.resolve_catid(\*, tags=(), caption=None, audioset_labels=(), filename=None, catid=None, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'which', 'every', 'are', 'few', 'to', 'such', 'very', 'might', 'in', 'or', 'as', 'but', 'then', 'when', 'some', 'here', 'on', 'been', 'by', 'this', 'of', 'at', 'that', 'has', 'will', 'if', 'about', 'was', 'must', 'the', 'me', 'is', 'under', 'would', 'too', 'were', 'just', 'all', 'not', 'those', 'with', 'could', 'have', 'how', 'their', 'us', 'a', 'i', 'be', 'your', 'can', 'may', 'onto', 'same', 'them', 'why', 'who', 'for', 'it', 'so', 'these', 'her', 'other', 'also', 'there', 'its', 'did', 'only', 'had', 'into', 'where', 'what', 'without', 'should', 'nor', 'our', 'do', 'we', 'she', 'him', 'does', 'am', 'being', 'my', 'own', 'an', 'from', 'they', 'each', 'no', 'most', 'any', 'more', 'and', 'his', 'you', 'he', 'than'}), ambiguous_words=frozenset({'person', 'long', 'misc', 'quiet', 'catch', 'down', 'out', 'hold', 'heavy', 'meeting', 'time', 'break', 'piece', 'small', 'general', 'sound', 'off', 'light', 'over', 'side', 'run', 'shot', 'work', 'blue', 'up', 'thing', 'part', 'beat', 'drop', 'way', 'large', 'open', 'fall', 'set', 'little', 'big', 'handle', 'bang', 'night', 'place', 'day', 'arc', 'release', 'tone', 'hit'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
+### foley.index.taxonomy.resolver.resolve_catid(\*, tags=(), caption=None, audioset_labels=(), filename=None, catid=None, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'this', 'every', 'also', 'has', 'to', 'same', 'at', 'the', 'these', 'too', 'can', 'in', 'there', 'then', 'which', 'how', 'their', 'where', 'be', 'have', 'but', 'he', 'all', 'more', 'those', 'him', 'his', 'should', 'is', 'some', 'each', 'other', 'had', 'could', 'our', 'they', 'would', 'most', 'it', 'them', 'my', 'no', 'only', 'that', 'than', 'any', 'your', 'a', 'will', 'few', 'did', 'on', 'from', 'onto', 'been', 'might', 'by', 'who', 'not', 'here', 'does', 'nor', 'am', 'its', 'being', 'must', 'us', 'when', 'so', 'own', 'are', 'do', 'with', 'under', 'may', 'as', 'or', 'what', 'without', 'of', 'just', 'into', 'her', 'me', 'if', 'an', 'you', 'she', 'for', 'were', 'i', 'about', 'such', 'very', 'why', 'was', 'and', 'we'}), ambiguous_words=frozenset({'catch', 'light', 'handle', 'out', 'general', 'quiet', 'off', 'time', 'little', 'arc', 'place', 'beat', 'small', 'big', 'set', 'night', 'thing', 'misc', 'break', 'person', 'over', 'tone', 'blue', 'up', 'release', 'bang', 'hold', 'part', 'fall', 'heavy', 'drop', 'shot', 'down', 'meeting', 'hit', 'large', 'long', 'way', 'day', 'run', 'piece', 'sound', 'open', 'side', 'work'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
 
 Resolve inputs to a best UCS CatID by the staged precedence.
 
@@ -20246,7 +20498,7 @@ True if the prompt matched any trademark or recognizable-voice pattern.
 
 True if the prompt matched a branded-audio-logo entry.
 
-### foley.provenance.disclosure.TRADEMARK_REGISTRY *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[TrademarkEntry](_autosummary/foley.provenance.disclosure.html.md#foley.provenance.disclosure.TrademarkEntry), ...]* *= (TrademarkEntry(canonical='THX Deep Note', aliases=frozenset({'deep note', 'thx'})), TrademarkEntry(canonical='NBC chimes', aliases=frozenset({'nbc three-note', 'nbc chimes', 'nbc chime'})), TrademarkEntry(canonical='Netflix Ta-dum', aliases=frozenset({'netflix intro', 'netflix sound', 'ta-dum', 'tudum', 'ta dum', 'netflix chime'})), TrademarkEntry(canonical='MGM lion roar', aliases=frozenset({'mgm lion', 'mgm roar', 'metro-goldwyn-mayer lion'})), TrademarkEntry(canonical='20th Century Fox fanfare', aliases=frozenset({'fox fanfare', '20th century fox fanfare', 'century fox intro'})), TrademarkEntry(canonical='Intel five-note bong', aliases=frozenset({'intel inside', 'intel bong', 'intel jingle', 'intel chime'})), TrademarkEntry(canonical="Homer Simpson D'oh", aliases=frozenset({'homer doh', "d'oh", 'homer simpson doh'})))*
+### foley.provenance.disclosure.TRADEMARK_REGISTRY *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[TrademarkEntry](_autosummary/foley.provenance.disclosure.html.md#foley.provenance.disclosure.TrademarkEntry), ...]* *= (TrademarkEntry(canonical='THX Deep Note', aliases=frozenset({'deep note', 'thx'})), TrademarkEntry(canonical='NBC chimes', aliases=frozenset({'nbc three-note', 'nbc chimes', 'nbc chime'})), TrademarkEntry(canonical='Netflix Ta-dum', aliases=frozenset({'netflix chime', 'ta-dum', 'netflix intro', 'ta dum', 'netflix sound', 'tudum'})), TrademarkEntry(canonical='MGM lion roar', aliases=frozenset({'metro-goldwyn-mayer lion', 'mgm lion', 'mgm roar'})), TrademarkEntry(canonical='20th Century Fox fanfare', aliases=frozenset({'fox fanfare', 'century fox intro', '20th century fox fanfare'})), TrademarkEntry(canonical='Intel five-note bong', aliases=frozenset({'intel bong', 'intel inside', 'intel chime', 'intel jingle'})), TrademarkEntry(canonical="Homer Simpson D'oh", aliases=frozenset({'homer simpson doh', "d'oh", 'homer doh'})))*
 
 Seed registry of branded audio logos foley must not knowingly generate for
 commercial use (report 07 §7.2). Each entry maps a canonical mark to a set of
@@ -24983,7 +25235,7 @@ adapter class, see `_declared_configs()`). Flat modules (bulk-corpus adapters
       over every declaration before anything is registered, so the outcome does
       not depend on the order the packages are walked in).
 
-### foley.sources.generate(prompt, , backend=None, library=None, store=True, adapter=None, watermark=None, on_flagged='refuse', watermarker=None, provenance_store=None, on_unsupported=None, reuse_cached=True, generations_cache=None, repair=True, level=None, check_prompt=True, aesthetics=None, provider_params=None, variation=0, derived_from=None, takes=1, \*\*affordances)
+### foley.sources.generate(prompt, , backend=None, library=None, store=True, adapter=None, watermark=None, on_flagged='refuse', watermarker=None, provenance_store=None, on_unsupported=None, reuse_cached=True, generations_cache=None, repair=True, level=None, check_prompt=True, aesthetics=None, pam=None, provider_params=None, variation=0, derived_from=None, takes=1, \*\*affordances)
 
 Generate a sound via `backend` and ingest it (by-value) into `library`.
 
@@ -25081,6 +25333,16 @@ Disclosure/safety (#9b), all optional and degrading gracefully:
     yet. `None` (default) skips it: each scored clip, so each take of
     [`foley.variations()`](_autosummary/foley.html.md#foley.variations), runs the model in its own process (a 415 MB
     checkpoint loaded per take, seconds a clip).
+  * **pam** – Score each stored clip with PAM ([`foley.eval.pam.Pam`](_autosummary/foley.eval.pam.html.md#foley.eval.pam.Pam), the
+    probability that “the sound is clear and clean.”, in `[0, 1]`) and put it
+    in `qc['pam']` and the notes, as `aesthetics=` does (#277): `True`
+    uses [`Pam`](_autosummary/foley.eval.pam.html.md#foley.eval.pam.Pam) (its interpreter from
+    `$FOLEY_PAM_PYTHON`); an instance (with `floor=` to flag a low score)
+    is used as is. A record, never a quarantine; `'unchecked'` with the
+    reason when it cannot run (`True` without an interpreter raises before
+    anything is paid for). No floor is calibrated for SFX (silence scores 0.35),
+    so Tier-0 QC stays the gate. `None` (default) skips it: it loads a
+    690 MB model per clip.
   * **provider_params** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]) – Vendor-native params foley has no unified affordance for
     (#61), e.g. `{"num_inference_steps": 50}`. Merged by the backend over
     its translated native params (a provider param wins), recorded in the
@@ -32242,18 +32504,20 @@ Non-destructively mute/unmute an item — a NEW timeline.
 
 # About this build
 
-This documentation was built on **2026-12-01 16:53 UTC** from commit <a href="https://github.com/reeleehq/foley/commit/24c782dc0fedb8704bc6beefdca8643c509cd30c"><code>24c782d</code></a> on branch <code>main</code>, for **foley 0.0.156** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-01 16:58 UTC** from commit <a href="https://github.com/reeleehq/foley/commit/9c3b6b030843bedd3186b894e28abcf4d628ca42"><code>9c3b6b0</code></a> on branch <code>main</code>, for **foley 0.0.156** (from <code>pyproject.toml</code>).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.0.156) is behind the latest release on PyPI (0.0.157): `pip install foley` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                                                                                                                                       |
 |---------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/reeleehq/foley/commit/24c782dc0fedb8704bc6beefdca8643c509cd30c"><code>24c782dc0fedb8704bc6beefdca8643c509cd30c</code></a> |
+| Commit              | <a href="https://github.com/reeleehq/foley/commit/9c3b6b030843bedd3186b894e28abcf4d628ca42"><code>9c3b6b030843bedd3186b894e28abcf4d628ca42</code></a> |
 | Branch              | <code>main</code>                                                                                                                                     |
-| Tags at this commit | <code>0.0.156</code>                                                                                                                                  |
+| Tags at this commit | none                                                                                                                                                  |
 | Working tree        | clean                                                                                                                                                 |
 | Remote              | <code>https://github.com/reeleehq/foley</code>                                                                                                        |
 
@@ -32262,9 +32526,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>reeleehq/foley</code>                                                                |
-| Run          | <a href="https://github.com/reeleehq/foley/actions/runs/46695789017">46695789017</a>       |
+| Run          | <a href="https://github.com/reeleehq/foley/actions/runs/46697028169">46697028169</a>       |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>8906770d74824f4fd7d62590321e6d12eb6b966c</code> (in the history of the built commit) |
+| Event commit | <code>9c3b6b030843bedd3186b894e28abcf4d628ca42</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -32289,13 +32553,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/foley/0.0.156/">0.0.156</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/foley/0.0.157/">0.0.157</a>, newer than the documented version (0.0.156).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/foley && cd foley
-git checkout 24c782dc0fedb8704bc6beefdca8643c509cd30c
+git checkout 9c3b6b030843bedd3186b894e28abcf4d628ca42
 pip install "epythet==0.2.25"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

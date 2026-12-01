@@ -62,6 +62,7 @@
 - [foley.eval.panel](_autosummary/foley.eval.panel.html.md): Human-panel infrastructure: blind tasks, a listening page, responses, and the calibration feed (#49)...
 - [foley.eval.aesthetics](_autosummary/foley.eval.aesthetics.html.md): Per-clip generation quality from Meta’s Audiobox Aesthetics, run in its own interpreter (#262).
 - [foley.eval.baseline](_autosummary/foley.eval.baseline.html.md): The committed nDCG baseline — the PR gate’s SSOT + staleness stamps.
+- [foley.eval.clip_checks](_autosummary/foley.eval.clip_checks.html.md): The per-clip scorers &#96;foley.generate&#96; can run on each stored clip: one table (#277).
 - [foley.eval.embedder](_autosummary/foley.eval.embedder.html.md): A deterministic, numpy-only text embedder for the retrieval eval gate.
 - [foley.eval.external_fidelity](_autosummary/foley.eval.external_fidelity.html.md): Set-level fidelity from a reference toolkit run in its own interpreter (#48, #262).
 - [foley.eval.external_toolkit](_autosummary/foley.eval.external_toolkit.html.md): A reference toolkit run in its own interpreter: the part every adapter shares (#48, #262).
@@ -148,7 +149,7 @@
 - [foley.sources.wikimedia_commons.config](_autosummary/foley.sources.wikimedia_commons.config.html.md): &#96;SOURCE_CONFIG&#96; for the Wikimedia Commons retrieve source (#79 · report 14 §3.3).
 - [foley.stores](_autosummary/foley.stores.html.md): dol-backed storage for foley: content-addressed bytes + a metadata store.
 - [For AI agents](ai-agents.html.md): &#96;foley&#96; ships artifacts for coding agents alongside its code. This page lists
-- [About this build](about-this-build.html.md): This documentation was built on &#42;&#42;2026-12-01 16:53 UTC&#42;&#42; from commit &lt;a href="https://github.com/ree...
+- [About this build](about-this-build.html.md): This documentation was built on &#42;&#42;2026-12-01 16:58 UTC&#42;&#42; from commit &lt;a href="https://github.com/ree...
 
 ## Optional
 

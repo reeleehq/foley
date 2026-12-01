@@ -3066,7 +3066,7 @@ RRF-fuse a vector ranker’s hits with a keyword ranker’s hits.
 
   FusedHit\`s, each carrying its raw component scores.
 
-### foley.generate(prompt, , backend=None, library=None, store=True, adapter=None, watermark=None, on_flagged='refuse', watermarker=None, provenance_store=None, on_unsupported=None, reuse_cached=True, budget=None, repair=True, level=None, check_prompt=True, aesthetics=None, intended_use=None, provider_params=None, variation=0, derived_from=None, \*\*affordances)
+### foley.generate(prompt, , backend=None, library=None, store=True, adapter=None, watermark=None, on_flagged='refuse', watermarker=None, provenance_store=None, on_unsupported=None, reuse_cached=True, budget=None, repair=True, level=None, check_prompt=True, aesthetics=None, pam=None, intended_use=None, provider_params=None, variation=0, derived_from=None, \*\*affordances)
 
 Generate a sound effect for `prompt` and add it to the library (by-value).
 
@@ -3155,6 +3155,12 @@ training uses).
     cannot run; an explicit opt-in without the interpreter raises before the
     spend. Default `None`: off (it loads a 415 MB model per clip, so per take
     of [`variations()`](#foley.variations)).
+  * **pam** – Score the stored clip with PAM (the probability, in `[0, 1]`, that “the
+    sound is clear and clean.”) and record it in `sound.qc['pam']` and the
+    notes, as `aesthetics` does: `True` for [`foley.eval.Pam`](foley.eval.html.md#foley.eval.Pam) in the
+    interpreter `$FOLEY_PAM_PYTHON` names, or a configured instance
+    (`floor=` flags a low score). Never a quarantine; no floor is calibrated
+    for SFX. Default `None`: off (a 690 MB model per clip).
   * **intended_use** – The [`IntendedUse`](#foley.IntendedUse) the clip must serve when an order is
     walked (default: commercial): a backend whose licence cannot serve it is
     skipped before anything is paid for. A single named backend is used as
@@ -3941,7 +3947,7 @@ Resample `samples` to `target_sr` (a no-op when already there).
 
 Lazy dependency: `soxr`.
 
-### foley.resolve_catid(\*, tags=(), caption=None, audioset_labels=(), filename=None, catid=None, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'which', 'every', 'are', 'few', 'to', 'such', 'very', 'might', 'in', 'or', 'as', 'but', 'then', 'when', 'some', 'here', 'on', 'been', 'by', 'this', 'of', 'at', 'that', 'has', 'will', 'if', 'about', 'was', 'must', 'the', 'me', 'is', 'under', 'would', 'too', 'were', 'just', 'all', 'not', 'those', 'with', 'could', 'have', 'how', 'their', 'us', 'a', 'i', 'be', 'your', 'can', 'may', 'onto', 'same', 'them', 'why', 'who', 'for', 'it', 'so', 'these', 'her', 'other', 'also', 'there', 'its', 'did', 'only', 'had', 'into', 'where', 'what', 'without', 'should', 'nor', 'our', 'do', 'we', 'she', 'him', 'does', 'am', 'being', 'my', 'own', 'an', 'from', 'they', 'each', 'no', 'most', 'any', 'more', 'and', 'his', 'you', 'he', 'than'}), ambiguous_words=frozenset({'person', 'long', 'misc', 'quiet', 'catch', 'down', 'out', 'hold', 'heavy', 'meeting', 'time', 'break', 'piece', 'small', 'general', 'sound', 'off', 'light', 'over', 'side', 'run', 'shot', 'work', 'blue', 'up', 'thing', 'part', 'beat', 'drop', 'way', 'large', 'open', 'fall', 'set', 'little', 'big', 'handle', 'bang', 'night', 'place', 'day', 'arc', 'release', 'tone', 'hit'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
+### foley.resolve_catid(\*, tags=(), caption=None, audioset_labels=(), filename=None, catid=None, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'this', 'every', 'also', 'has', 'to', 'same', 'at', 'the', 'these', 'too', 'can', 'in', 'there', 'then', 'which', 'how', 'their', 'where', 'be', 'have', 'but', 'he', 'all', 'more', 'those', 'him', 'his', 'should', 'is', 'some', 'each', 'other', 'had', 'could', 'our', 'they', 'would', 'most', 'it', 'them', 'my', 'no', 'only', 'that', 'than', 'any', 'your', 'a', 'will', 'few', 'did', 'on', 'from', 'onto', 'been', 'might', 'by', 'who', 'not', 'here', 'does', 'nor', 'am', 'its', 'being', 'must', 'us', 'when', 'so', 'own', 'are', 'do', 'with', 'under', 'may', 'as', 'or', 'what', 'without', 'of', 'just', 'into', 'her', 'me', 'if', 'an', 'you', 'she', 'for', 'were', 'i', 'about', 'such', 'very', 'why', 'was', 'and', 'we'}), ambiguous_words=frozenset({'catch', 'light', 'handle', 'out', 'general', 'quiet', 'off', 'time', 'little', 'arc', 'place', 'beat', 'small', 'big', 'set', 'night', 'thing', 'misc', 'break', 'person', 'over', 'tone', 'blue', 'up', 'release', 'bang', 'hold', 'part', 'fall', 'heavy', 'drop', 'shot', 'down', 'meeting', 'hit', 'large', 'long', 'way', 'day', 'run', 'piece', 'sound', 'open', 'side', 'work'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
 
 Resolve inputs to a best UCS CatID by the staged precedence.
 

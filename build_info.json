@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-01T16:53:15Z",
+  "built_at": "2026-12-01T16:58:37Z",
   "package": {
     "name": "foley",
     "version": "0.0.156",
@@ -9,26 +9,24 @@
   },
   "git": {
     "available": true,
-    "commit": "24c782dc0fedb8704bc6beefdca8643c509cd30c",
-    "short_commit": "24c782d",
+    "commit": "9c3b6b030843bedd3186b894e28abcf4d628ca42",
+    "short_commit": "9c3b6b0",
     "branch": "main",
-    "tags": [
-      "0.0.156"
-    ],
+    "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/reeleehq/foley",
-    "commit_url": "https://github.com/reeleehq/foley/commit/24c782dc0fedb8704bc6beefdca8643c509cd30c",
+    "commit_url": "https://github.com/reeleehq/foley/commit/9c3b6b030843bedd3186b894e28abcf4d628ca42",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "reeleehq/foley",
-    "sha": "8906770d74824f4fd7d62590321e6d12eb6b966c",
+    "sha": "9c3b6b030843bedd3186b894e28abcf4d628ca42",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "46695789017",
-    "run_url": "https://github.com/reeleehq/foley/actions/runs/46695789017",
+    "run_id": "46697028169",
+    "run_url": "https://github.com/reeleehq/foley/actions/runs/46697028169",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -57,19 +55,21 @@
     "docs_dir": "docsrc"
   },
   "site": {
-    "modules_documented": 140,
-    "objects_documented": 2271
+    "modules_documented": 141,
+    "objects_documented": 2290
   },
   "pypi": {
     "checked": true,
-    "latest": "0.0.156",
-    "relation": "same",
+    "latest": "0.0.157",
+    "relation": "behind",
     "error": null
   },
-  "reproduce": "git clone https://github.com/reeleehq/foley && cd foley\ngit checkout 24c782dc0fedb8704bc6beefdca8643c509cd30c\npip install \"epythet==0.2.25\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/reeleehq/foley && cd foley\ngit checkout 9c3b6b030843bedd3186b894e28abcf4d628ca42\npip install \"epythet==0.2.25\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
-    "aligned": true,
-    "notes": []
+    "aligned": false,
+    "notes": [
+      "The documented version (0.0.156) is behind the latest release on PyPI (0.0.157): `pip install foley` gives newer code than these docs describe."
+    ]
   }
 }

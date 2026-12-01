@@ -376,6 +376,7 @@
 <li class="toctree-l3"><a class="reference internal" href="foley.eval.panel.html">foley.eval.panel</a></li>
 <li class="toctree-l3"><a class="reference internal" href="foley.eval.aesthetics.html">foley.eval.aesthetics</a></li>
 <li class="toctree-l3"><a class="reference internal" href="foley.eval.baseline.html">foley.eval.baseline</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.eval.clip_checks.html">foley.eval.clip_checks</a></li>
 <li class="toctree-l3"><a class="reference internal" href="foley.eval.embedder.html">foley.eval.embedder</a></li>
 <li class="toctree-l3"><a class="reference internal" href="foley.eval.external_fidelity.html">foley.eval.external_fidelity</a></li>
 <li class="toctree-l3 current active"><a aria-current="page" class="current reference internal" href="#">foley.eval.external_toolkit</a></li>
@@ -531,6 +532,21 @@ toolkit is imported here.</p>
 <tr class="row-even"><td><p><a class="reference internal" href="#foley.eval.external_toolkit.MAX_CHANNELS" title="foley.eval.external_toolkit.MAX_CHANNELS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MAX_CHANNELS</span></code></a></p></td>
 <td><p>The most channels a clip may have.</p></td>
 </tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#foley.eval.external_toolkit.SCORED" title="foley.eval.external_toolkit.SCORED"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SCORED</span></code></a></p></td>
+<td><p>scored (no floor), above (<code class="docutils literal notranslate"><span class="pre">ok</span></code>) or below (<code class="docutils literal notranslate"><span class="pre">low</span></code>) a floor, or <code class="docutils literal notranslate"><span class="pre">unchecked</span></code> (it could not be had: the reason says why).</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#foley.eval.external_toolkit.OK" title="foley.eval.external_toolkit.OK"><code class="xref py py-obj docutils literal notranslate"><span class="pre">OK</span></code></a></p></td>
+<td><p>scored (no floor), above (<code class="docutils literal notranslate"><span class="pre">ok</span></code>) or below (<code class="docutils literal notranslate"><span class="pre">low</span></code>) a floor, or <code class="docutils literal notranslate"><span class="pre">unchecked</span></code> (it could not be had: the reason says why).</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#foley.eval.external_toolkit.LOW" title="foley.eval.external_toolkit.LOW"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LOW</span></code></a></p></td>
+<td><p>scored (no floor), above (<code class="docutils literal notranslate"><span class="pre">ok</span></code>) or below (<code class="docutils literal notranslate"><span class="pre">low</span></code>) a floor, or <code class="docutils literal notranslate"><span class="pre">unchecked</span></code> (it could not be had: the reason says why).</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#foley.eval.external_toolkit.UNCHECKED" title="foley.eval.external_toolkit.UNCHECKED"><code class="xref py py-obj docutils literal notranslate"><span class="pre">UNCHECKED</span></code></a></p></td>
+<td><p>scored (no floor), above (<code class="docutils literal notranslate"><span class="pre">ok</span></code>) or below (<code class="docutils literal notranslate"><span class="pre">low</span></code>) a floor, or <code class="docutils literal notranslate"><span class="pre">unchecked</span></code> (it could not be had: the reason says why).</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#foley.eval.external_toolkit.REASON_MAX_CHARS" title="foley.eval.external_toolkit.REASON_MAX_CHARS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">REASON_MAX_CHARS</span></code></a></p></td>
+<td><p>The longest reason an <code class="docutils literal notranslate"><span class="pre">unchecked</span></code> verdict stores.</p></td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -539,6 +555,12 @@ toolkit is imported here.</p>
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="#foley.eval.external_toolkit.as_frames_channels" title="foley.eval.external_toolkit.as_frames_channels"><code class="xref py py-obj docutils literal notranslate"><span class="pre">as_frames_channels</span></code></a>(wav)</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">wav</span></code> as foley's <code class="docutils literal notranslate"><span class="pre">(frames,)</span></code> / <code class="docutils literal notranslate"><span class="pre">(frames,</span> <span class="pre">channels)</span></code>; refuse other layouts.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#foley.eval.external_toolkit.clip_verdict" title="foley.eval.external_toolkit.clip_verdict"><code class="xref py py-obj docutils literal notranslate"><span class="pre">clip_verdict</span></code></a>(audio_bytes, *, scorer, scored)</p></td>
+<td><p>Score one clip with <code class="docutils literal notranslate"><span class="pre">scorer</span></code> (<code class="docutils literal notranslate"><span class="pre">(wavs,</span> <span class="pre">*,</span> <span class="pre">sr)</span> <span class="pre">-&gt;</span> <span class="pre">[score]</span></code>) and turn its one score into a verdict with <code class="docutils literal notranslate"><span class="pre">scored(score,</span> <span class="pre">scorer)</span></code>; never raises.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#foley.eval.external_toolkit.publishable_reason" title="foley.eval.external_toolkit.publishable_reason"><code class="xref py py-obj docutils literal notranslate"><span class="pre">publishable_reason</span></code></a>(exc, *[, prefixes, max_chars])</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">exc</span></code> as a short, publishable reason: its type, first and last line, no absolute path.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#foley.eval.external_toolkit.write_set" title="foley.eval.external_toolkit.write_set"><code class="xref py py-obj docutils literal notranslate"><span class="pre">write_set</span></code></a>(wavs, sr, folder, *, prefix[, check])</p></td>
 <td><p>Write each waveform in <code class="docutils literal notranslate"><span class="pre">wavs</span></code> as a mono 16-bit WAV in <code class="docutils literal notranslate"><span class="pre">folder</span></code>; return the count.</p></td>
@@ -640,10 +662,64 @@ caller resolves it first to fail before writing any file.</p>
 </dd></dl>
 
 <dl class="py data">
+<dt class="sig sig-object py" id="foley.eval.external_toolkit.LOW">
+<span class="sig-prename descclassname"><span class="pre">foley.eval.external_toolkit.</span></span><span class="sig-name descname"><span class="pre">LOW</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'low'</span></span><a class="headerlink" href="#foley.eval.external_toolkit.LOW" title="Link to this definition">#</a></dt>
+<dd><p>scored (no floor), above (<code class="docutils literal notranslate"><span class="pre">ok</span></code>) or below (<code class="docutils literal notranslate"><span class="pre">low</span></code>) a
+floor, or <code class="docutils literal notranslate"><span class="pre">unchecked</span></code> (it could not be had: the reason says why).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>A per-clip verdict’s status</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py data">
 <dt class="sig sig-object py" id="foley.eval.external_toolkit.MAX_CHANNELS">
 <span class="sig-prename descclassname"><span class="pre">foley.eval.external_toolkit.</span></span><span class="sig-name descname"><span class="pre">MAX_CHANNELS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">8</span></span><a class="headerlink" href="#foley.eval.external_toolkit.MAX_CHANNELS" title="Link to this definition">#</a></dt>
 <dd><p>The most channels a clip may have. A 2-D array with at most this many rows and more
 columns than that is channel-first, and is refused (<a class="reference internal" href="#foley.eval.external_toolkit.as_frames_channels" title="foley.eval.external_toolkit.as_frames_channels"><code class="xref py py-func docutils literal notranslate"><span class="pre">as_frames_channels()</span></code></a>).</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="foley.eval.external_toolkit.OK">
+<span class="sig-prename descclassname"><span class="pre">foley.eval.external_toolkit.</span></span><span class="sig-name descname"><span class="pre">OK</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'ok'</span></span><a class="headerlink" href="#foley.eval.external_toolkit.OK" title="Link to this definition">#</a></dt>
+<dd><p>scored (no floor), above (<code class="docutils literal notranslate"><span class="pre">ok</span></code>) or below (<code class="docutils literal notranslate"><span class="pre">low</span></code>) a
+floor, or <code class="docutils literal notranslate"><span class="pre">unchecked</span></code> (it could not be had: the reason says why).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>A per-clip verdict’s status</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="foley.eval.external_toolkit.REASON_MAX_CHARS">
+<span class="sig-prename descclassname"><span class="pre">foley.eval.external_toolkit.</span></span><span class="sig-name descname"><span class="pre">REASON_MAX_CHARS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">200</span></span><a class="headerlink" href="#foley.eval.external_toolkit.REASON_MAX_CHARS" title="Link to this definition">#</a></dt>
+<dd><p>The longest reason an <code class="docutils literal notranslate"><span class="pre">unchecked</span></code> verdict stores.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="foley.eval.external_toolkit.SCORED">
+<span class="sig-prename descclassname"><span class="pre">foley.eval.external_toolkit.</span></span><span class="sig-name descname"><span class="pre">SCORED</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'scored'</span></span><a class="headerlink" href="#foley.eval.external_toolkit.SCORED" title="Link to this definition">#</a></dt>
+<dd><p>scored (no floor), above (<code class="docutils literal notranslate"><span class="pre">ok</span></code>) or below (<code class="docutils literal notranslate"><span class="pre">low</span></code>) a
+floor, or <code class="docutils literal notranslate"><span class="pre">unchecked</span></code> (it could not be had: the reason says why).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>A per-clip verdict’s status</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="foley.eval.external_toolkit.UNCHECKED">
+<span class="sig-prename descclassname"><span class="pre">foley.eval.external_toolkit.</span></span><span class="sig-name descname"><span class="pre">UNCHECKED</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'unchecked'</span></span><a class="headerlink" href="#foley.eval.external_toolkit.UNCHECKED" title="Link to this definition">#</a></dt>
+<dd><p>scored (no floor), above (<code class="docutils literal notranslate"><span class="pre">ok</span></code>) or below (<code class="docutils literal notranslate"><span class="pre">low</span></code>) a
+floor, or <code class="docutils literal notranslate"><span class="pre">unchecked</span></code> (it could not be had: the reason says why).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>A per-clip verdict’s status</p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py function">
@@ -654,6 +730,37 @@ columns than that is channel-first, and is refused (<a class="reference internal
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">ndarray</span></code></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="foley.eval.external_toolkit.clip_verdict">
+<span class="sig-prename descclassname"><span class="pre">foley.eval.external_toolkit.</span></span><span class="sig-name descname"><span class="pre">clip_verdict</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">audio_bytes</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">scorer</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scored</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/foley/eval/external_toolkit.html#clip_verdict"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#foley.eval.external_toolkit.clip_verdict" title="Link to this definition">#</a></dt>
+<dd><p>Score one clip with <code class="docutils literal notranslate"><span class="pre">scorer</span></code> (<code class="docutils literal notranslate"><span class="pre">(wavs,</span> <span class="pre">*,</span> <span class="pre">sr)</span> <span class="pre">-&gt;</span> <span class="pre">[score]</span></code>) and turn its one score
+into a verdict with <code class="docutils literal notranslate"><span class="pre">scored(score,</span> <span class="pre">scorer)</span></code>; never raises.</p>
+<p>Anything that keeps a score from being had (no interpreter, a clip the scorer
+refuses, a timeout, a crash, a scorer answering anything but one well-formed score)
+gives <code class="docutils literal notranslate"><span class="pre">{&quot;status&quot;:</span> <span class="pre">&quot;unchecked&quot;,</span> <span class="pre">&quot;reason&quot;:</span> <span class="pre">...}</span></code> (<a class="reference internal" href="#foley.eval.external_toolkit.publishable_reason" title="foley.eval.external_toolkit.publishable_reason"><code class="xref py py-func docutils literal notranslate"><span class="pre">publishable_reason()</span></code></a>).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="foley.eval.external_toolkit.publishable_reason">
+<span class="sig-prename descclassname"><span class="pre">foley.eval.external_toolkit.</span></span><span class="sig-name descname"><span class="pre">publishable_reason</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">exc</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">prefixes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_chars</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">200</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/foley/eval/external_toolkit.html#publishable_reason"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#foley.eval.external_toolkit.publishable_reason" title="Link to this definition">#</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">exc</span></code> as a short, publishable reason: its type, first and last line, no absolute path.</p>
+<p>A failed run’s message carries the program’s output tail and local paths, and the
+reason is stored on the record, so only its first line (what failed) and last line
+(the program’s error, or foley’s hint about it) are kept, cut, and scrubbed of
+paths by <a class="reference internal" href="foley.obs.redact.html#foley.obs.redact.redact_paths" title="foley.obs.redact.redact_paths"><code class="xref py py-func docutils literal notranslate"><span class="pre">foley.obs.redact.redact_paths()</span></code></a> (<code class="docutils literal notranslate"><span class="pre">prefixes</span></code>: the interpreter and
+its venv, replaced whole first).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span></p>
 </dd>
 </dl>
 </dd></dl>
@@ -730,8 +837,15 @@ clip first and raises to refuse it.</p>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.eval.external_toolkit.ExternalToolkit.run_driver"><code class="docutils literal notranslate"><span class="pre">ExternalToolkit.run_driver()</span></code></a></li>
 </ul>
 </li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.eval.external_toolkit.LOW"><code class="docutils literal notranslate"><span class="pre">LOW</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.eval.external_toolkit.MAX_CHANNELS"><code class="docutils literal notranslate"><span class="pre">MAX_CHANNELS</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.eval.external_toolkit.OK"><code class="docutils literal notranslate"><span class="pre">OK</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.eval.external_toolkit.REASON_MAX_CHARS"><code class="docutils literal notranslate"><span class="pre">REASON_MAX_CHARS</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.eval.external_toolkit.SCORED"><code class="docutils literal notranslate"><span class="pre">SCORED</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.eval.external_toolkit.UNCHECKED"><code class="docutils literal notranslate"><span class="pre">UNCHECKED</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.eval.external_toolkit.as_frames_channels"><code class="docutils literal notranslate"><span class="pre">as_frames_channels()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.eval.external_toolkit.clip_verdict"><code class="docutils literal notranslate"><span class="pre">clip_verdict()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.eval.external_toolkit.publishable_reason"><code class="docutils literal notranslate"><span class="pre">publishable_reason()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.eval.external_toolkit.write_set"><code class="docutils literal notranslate"><span class="pre">write_set()</span></code></a></li>
 </ul>
   </nav></div>

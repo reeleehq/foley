@@ -60,6 +60,7 @@
 - [foley.eval.panel](foley.eval.panel.html.md): Human-panel infrastructure: blind tasks, a listening page, responses, and the calibration feed (#49)...
 - [foley.eval.aesthetics](foley.eval.aesthetics.html.md): Per-clip generation quality from Meta’s Audiobox Aesthetics, run in its own interpreter (#262).
 - [foley.eval.baseline](foley.eval.baseline.html.md): The committed nDCG baseline — the PR gate’s SSOT + staleness stamps.
+- [foley.eval.clip_checks](foley.eval.clip_checks.html.md): The per-clip scorers &#96;foley.generate&#96; can run on each stored clip: one table (#277).
 - [foley.eval.embedder](foley.eval.embedder.html.md): A deterministic, numpy-only text embedder for the retrieval eval gate.
 - [foley.eval.external_fidelity](foley.eval.external_fidelity.html.md): Set-level fidelity from a reference toolkit run in its own interpreter (#48, #262).
 - [foley.eval.external_toolkit](foley.eval.external_toolkit.html.md): A reference toolkit run in its own interpreter: the part every adapter shares (#48, #262).

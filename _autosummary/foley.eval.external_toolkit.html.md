@@ -15,15 +15,22 @@ toolkit is imported here.
 
 ### Module Attributes
 
-| [`DRIVER`](#foley.eval.external_toolkit.DRIVER)       | The script run inside a toolkit's interpreter.   |
-|---------------------------------------------------------------|--------------------------------------------------|
-| [`MAX_CHANNELS`](#foley.eval.external_toolkit.MAX_CHANNELS) | The most channels a clip may have.               |
+| [`DRIVER`](#foley.eval.external_toolkit.DRIVER)           | The script run inside a toolkit's interpreter.                                                                       |
+|-------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------|
+| [`MAX_CHANNELS`](#foley.eval.external_toolkit.MAX_CHANNELS)     | The most channels a clip may have.                                                                                   |
+| [`SCORED`](#foley.eval.external_toolkit.SCORED)           | scored (no floor), above (`ok`) or below (`low`) a floor, or `unchecked` (it could not be had: the reason says why). |
+| [`OK`](#foley.eval.external_toolkit.OK)               | scored (no floor), above (`ok`) or below (`low`) a floor, or `unchecked` (it could not be had: the reason says why). |
+| [`LOW`](#foley.eval.external_toolkit.LOW)              | scored (no floor), above (`ok`) or below (`low`) a floor, or `unchecked` (it could not be had: the reason says why). |
+| [`UNCHECKED`](#foley.eval.external_toolkit.UNCHECKED)        | scored (no floor), above (`ok`) or below (`low`) a floor, or `unchecked` (it could not be had: the reason says why). |
+| [`REASON_MAX_CHARS`](#foley.eval.external_toolkit.REASON_MAX_CHARS) | The longest reason an `unchecked` verdict stores.                                                                    |
 
 ### Functions
 
-| [`as_frames_channels`](#foley.eval.external_toolkit.as_frames_channels)(wav)                          | `wav` as foley's `(frames,)` / `(frames, channels)`; refuse other layouts.        |
-|---------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------|
-| [`write_set`](#foley.eval.external_toolkit.write_set)(wavs, sr, folder, \*, prefix[, check]) | Write each waveform in `wavs` as a mono 16-bit WAV in `folder`; return the count. |
+| [`as_frames_channels`](#foley.eval.external_toolkit.as_frames_channels)(wav)                            | `wav` as foley's `(frames,)` / `(frames, channels)`; refuse other layouts.                                                                  |
+|-----------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------|
+| [`clip_verdict`](#foley.eval.external_toolkit.clip_verdict)(audio_bytes, \*, scorer, scored)      | Score one clip with `scorer` (`(wavs, *, sr) -> [score]`) and turn its one score into a verdict with `scored(score, scorer)`; never raises. |
+| [`publishable_reason`](#foley.eval.external_toolkit.publishable_reason)(exc, \*[, prefixes, max_chars]) | `exc` as a short, publishable reason: its type, first and last line, no absolute path.                                                      |
+| [`write_set`](#foley.eval.external_toolkit.write_set)(wavs, sr, folder, \*, prefix[, check])   | Write each waveform in `wavs` as a mono 16-bit WAV in `folder`; return the count.                                                           |
 
 ### Classes
 
@@ -91,10 +98,46 @@ caller resolves it first to fail before writing any file.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
+### foley.eval.external_toolkit.LOW *= 'low'*
+
+scored (no floor), above (`ok`) or below (`low`) a
+floor, or `unchecked` (it could not be had: the reason says why).
+
+* **Type:**
+  A per-clip verdict’s status
+
 ### foley.eval.external_toolkit.MAX_CHANNELS *= 8*
 
 The most channels a clip may have. A 2-D array with at most this many rows and more
 columns than that is channel-first, and is refused ([`as_frames_channels()`](#foley.eval.external_toolkit.as_frames_channels)).
+
+### foley.eval.external_toolkit.OK *= 'ok'*
+
+scored (no floor), above (`ok`) or below (`low`) a
+floor, or `unchecked` (it could not be had: the reason says why).
+
+* **Type:**
+  A per-clip verdict’s status
+
+### foley.eval.external_toolkit.REASON_MAX_CHARS *= 200*
+
+The longest reason an `unchecked` verdict stores.
+
+### foley.eval.external_toolkit.SCORED *= 'scored'*
+
+scored (no floor), above (`ok`) or below (`low`) a
+floor, or `unchecked` (it could not be had: the reason says why).
+
+* **Type:**
+  A per-clip verdict’s status
+
+### foley.eval.external_toolkit.UNCHECKED *= 'unchecked'*
+
+scored (no floor), above (`ok`) or below (`low`) a
+floor, or `unchecked` (it could not be had: the reason says why).
+
+* **Type:**
+  A per-clip verdict’s status
 
 ### foley.eval.external_toolkit.as_frames_channels(wav)
 
@@ -104,6 +147,31 @@ A channel-first `(2, N)` array would otherwise be read as two-sample clips.
 
 * **Return type:**
   `ndarray`
+
+### foley.eval.external_toolkit.clip_verdict(audio_bytes, , scorer, scored)
+
+Score one clip with `scorer` (`(wavs, *, sr) -> [score]`) and turn its one score
+into a verdict with `scored(score, scorer)`; never raises.
+
+Anything that keeps a score from being had (no interpreter, a clip the scorer
+refuses, a timeout, a crash, a scorer answering anything but one well-formed score)
+gives `{"status": "unchecked", "reason": ...}` ([`publishable_reason()`](#foley.eval.external_toolkit.publishable_reason)).
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
+
+### foley.eval.external_toolkit.publishable_reason(exc, , prefixes=(), max_chars=200)
+
+`exc` as a short, publishable reason: its type, first and last line, no absolute path.
+
+A failed run’s message carries the program’s output tail and local paths, and the
+reason is stored on the record, so only its first line (what failed) and last line
+(the program’s error, or foley’s hint about it) are kept, cut, and scrubbed of
+paths by [`foley.obs.redact.redact_paths()`](foley.obs.redact.html.md#foley.obs.redact.redact_paths) (`prefixes`: the interpreter and
+its venv, replaced whole first).
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
 ### foley.eval.external_toolkit.write_set(wavs, sr, folder, , prefix, check=None)
 

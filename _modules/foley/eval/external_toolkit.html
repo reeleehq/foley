@@ -922,6 +922,64 @@ window.runMermaid = runMermaid;</script>
         <span class="k">return</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">output</span><span class="p">)</span></div>
 </div>
 
+
+
+<span class="c1"># ---- per-clip verdicts (generate's aesthetics= and pam=, #277) ----</span>
+
+<span class="c1">#: A per-clip verdict's status: scored (no floor), above (``ok``) or below (``low``) a</span>
+<span class="c1">#: floor, or ``unchecked`` (it could not be had: the reason says why).</span>
+<span class="n">SCORED</span><span class="p">,</span> <span class="n">OK</span><span class="p">,</span> <span class="n">LOW</span><span class="p">,</span> <span class="n">UNCHECKED</span> <span class="o">=</span> <span class="s2">"scored"</span><span class="p">,</span> <span class="s2">"ok"</span><span class="p">,</span> <span class="s2">"low"</span><span class="p">,</span> <span class="s2">"unchecked"</span>
+
+<span class="c1">#: The longest reason an ``unchecked`` verdict stores.</span>
+<span class="n">REASON_MAX_CHARS</span> <span class="o">=</span> <span class="mi">200</span>
+
+
+<div class="viewcode-block" id="publishable_reason">
+<a class="viewcode-back" href="../../../_autosummary/foley.eval.external_toolkit.html#foley.eval.external_toolkit.publishable_reason">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">publishable_reason</span><span class="p">(</span>
+    <span class="n">exc</span><span class="p">:</span> <span class="ne">BaseException</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">prefixes</span><span class="p">:</span> <span class="s2">"Iterable[str]"</span> <span class="o">=</span> <span class="p">(),</span> <span class="n">max_chars</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">REASON_MAX_CHARS</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""``exc`` as a short, publishable reason: its type, first and last line, no absolute path.</span>
+
+<span class="sd">    A failed run's message carries the program's output tail and local paths, and the</span>
+<span class="sd">    reason is stored on the record, so only its first line (what failed) and last line</span>
+<span class="sd">    (the program's error, or foley's hint about it) are kept, cut, and scrubbed of</span>
+<span class="sd">    paths by :func:`foley.obs.redact.redact_paths` (``prefixes``: the interpreter and</span>
+<span class="sd">    its venv, replaced whole first).</span>
+<span class="sd">    """</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">..obs.redact</span><span class="w"> </span><span class="kn">import</span> <span class="n">redact_paths</span>
+
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">exc</span><span class="p">,</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">TimeoutExpired</span><span class="p">):</span>  <span class="c1"># its message quotes the command</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"TimeoutExpired: no answer within </span><span class="si">{</span><span class="n">exc</span><span class="o">.</span><span class="n">timeout</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2"> s"</span>
+    <span class="n">lines</span> <span class="o">=</span> <span class="p">[</span><span class="n">line</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="nb">str</span><span class="p">(</span><span class="n">exc</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">splitlines</span><span class="p">()</span> <span class="k">if</span> <span class="n">line</span><span class="o">.</span><span class="n">strip</span><span class="p">()]</span>
+    <span class="n">said</span> <span class="o">=</span> <span class="s2">" ... "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">(</span><span class="n">lines</span><span class="p">[:</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="n">lines</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">:]))</span>  <span class="c1"># one if they are equal</span>
+    <span class="n">text</span> <span class="o">=</span> <span class="n">redact_paths</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">exc</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">said</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">prefixes</span><span class="o">=</span><span class="n">prefixes</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">text</span><span class="p">[:</span><span class="n">max_chars</span><span class="p">]</span></div>
+
+
+
+<div class="viewcode-block" id="clip_verdict">
+<a class="viewcode-back" href="../../../_autosummary/foley.eval.external_toolkit.html#foley.eval.external_toolkit.clip_verdict">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">clip_verdict</span><span class="p">(</span><span class="n">audio_bytes</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">scorer</span><span class="p">,</span> <span class="n">scored</span><span class="p">:</span> <span class="n">Callable</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Score one clip with ``scorer`` (``(wavs, *, sr) -&gt; [score]``) and turn its one score</span>
+<span class="sd">    into a verdict with ``scored(score, scorer)``; never raises.</span>
+
+<span class="sd">    Anything that keeps a score from being had (no interpreter, a clip the scorer</span>
+<span class="sd">    refuses, a timeout, a crash, a scorer answering anything but one well-formed score)</span>
+<span class="sd">    gives ``{"status": "unchecked", "reason": ...}`` (:func:`publishable_reason`).</span>
+<span class="sd">    """</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">..audio</span><span class="w"> </span><span class="kn">import</span> <span class="n">load</span>
+
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">wav</span><span class="p">,</span> <span class="n">sr</span> <span class="o">=</span> <span class="n">load</span><span class="p">(</span><span class="n">audio_bytes</span><span class="p">)</span>
+        <span class="n">scores</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">scorer</span><span class="p">([</span><span class="n">wav</span><span class="p">],</span> <span class="n">sr</span><span class="o">=</span><span class="n">sr</span><span class="p">))</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">scores</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"the scorer returned </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">scores</span><span class="p">)</span><span class="si">}</span><span class="s2"> scores for 1 clip"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">scored</span><span class="p">(</span><span class="n">scores</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">scorer</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>  <span class="c1"># noqa: BLE001 - a score that cannot be had is "unchecked"</span>
+        <span class="n">prefixes</span> <span class="o">=</span> <span class="n">scorer</span><span class="o">.</span><span class="n">local_paths</span><span class="p">()</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">scorer</span><span class="p">,</span> <span class="n">ExternalToolkit</span><span class="p">)</span> <span class="k">else</span> <span class="p">()</span>
+        <span class="k">return</span> <span class="p">{</span><span class="s2">"status"</span><span class="p">:</span> <span class="n">UNCHECKED</span><span class="p">,</span> <span class="s2">"reason"</span><span class="p">:</span> <span class="n">publishable_reason</span><span class="p">(</span><span class="n">exc</span><span class="p">,</span> <span class="n">prefixes</span><span class="o">=</span><span class="n">prefixes</span><span class="p">)}</span></div>
+
 </pre></div>
 
                 </article>
