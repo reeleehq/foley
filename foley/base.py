@@ -236,6 +236,12 @@ QUERY_AFFORDANCES: dict[str, Affordance] = {
     "include_explicit": Affordance(
         "include_explicit", bool, "Also return explicit / sensitive results", False
     ),
+    "include_pronunciations": Affordance(
+        "include_pronunciations",
+        bool,
+        "Also return recordings of a person saying a word (#295, #319)",
+        False,
+    ),
     "sources": Affordance(
         "sources",
         list,

@@ -40,7 +40,7 @@ SOURCE_CONFIG = {
         "pronunciation_title": r"^File:LL-Q\d+ ",
         "pronunciation_category_words": ["pronunciation"],
     },
-    "supported_affordances": ["query", "k", "license", "page"],
+    "supported_affordances": ["query", "k", "license", "page", "include_pronunciations"],
     "on_unsupported_param": "warn",
     "api": {
         "base_url": "https://commons.wikimedia.org/w/api.php",

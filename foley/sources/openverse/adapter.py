@@ -13,6 +13,7 @@ the row's ``url`` (cached from search, else resolved from ``/audio/{id}/``). HTT
 
 from __future__ import annotations
 
+import re
 from typing import Optional
 
 from ...base import Candidate, CandidateOrigin, SoundRecord
@@ -82,6 +83,7 @@ class OpenverseAdapter:
         sources: Optional[list] = None,
         kind: str = "sfx",
         provider_params: Optional[dict] = None,
+        include_pronunciations: bool = False,
         **kw,
     ) -> "list[Candidate]":
         """Search Openverse audio for ``query``; return licence-checked candidates.
@@ -97,6 +99,9 @@ class OpenverseAdapter:
                 excluded ones (Freesound, Jamendo) stay excluded, so asking only for
                 them returns nothing.
             kind: ``sfx`` (default, no category filter) or ``music``.
+            include_pronunciations: Keep recordings of a person saying a word (Lingua
+                Libre's ``LL-Q…`` files, rows Openverse files as ``pronunciation``);
+                dropped by default, as Commons drops them (#295, #319).
             provider_params: Native search params merged over the translated ones
                 (#61); the per-item licence check still applies.
         """
@@ -134,10 +139,21 @@ class OpenverseAdapter:
         for row in self.invoke_native(api["search_endpoint"]["path"], **params).get(
             "results", []
         ):
+            if not include_pronunciations and self._is_pronunciation(row):
+                continue
             cand = self._candidate(row, only=wanted)
             if cand is not None:
                 out.append(cand)
         return out
+
+    def _is_pronunciation(self, row: dict) -> bool:
+        """Whether a row is a person saying a word, not a sound effect (#295, #319)."""
+        rule = self.config.get("exclude") or {}
+        pattern = rule.get("pronunciation_title")
+        if pattern and re.search(pattern, str(row.get("title") or "")):
+            return True
+        category = rule.get("pronunciation_category")
+        return bool(category) and str(row.get("category") or "").lower() == category
 
     def invoke_native(self, path: str, **params) -> dict:
         """GET an Openverse API ``path`` with native ``params``; return the parsed JSON (#61).
