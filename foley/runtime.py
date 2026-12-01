@@ -21,6 +21,7 @@ keeps ``import foley`` dol-only.
 from __future__ import annotations
 
 import os
+import threading
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass, field
@@ -112,8 +113,9 @@ def load_pretrained(
     """Call ``loader(model_id, **kwargs)`` — a ``from_pretrained`` — honouring the posture.
 
     Online, it is a plain call. Under :func:`offline` it passes
-    ``local_files_only=True`` (no Hub request at all) and turns a cache miss (an
-    ``OSError``) into :class:`ModelNotCached`; any other error passes through as is.
+    ``local_files_only=True`` inside :func:`no_download` (so no request leaves, even
+    one the hub makes on its own) and turns a cache miss (an ``OSError``) into
+    :class:`ModelNotCached`; any other error passes through as is.
     foley's ``from_pretrained`` loads (CLAP, Stable Audio) go through here; loaders
     with no local-only switch (AudioSeal, whisperX) go through :func:`no_download`.
 
@@ -126,14 +128,22 @@ def load_pretrained(
     """
     if current_runtime().allows(EXTERNAL):
         return loader(model_id, **kwargs)
+    fetch = how_to_fetch or f"huggingface-cli download {model_id}"
     try:
-        return loader(model_id, local_files_only=True, **kwargs)
+        # local_files_only is not enough on its own. The socket gate is armed too (the
+        # hub may make requests of its own around a local-only load), and transformers'
+        # safetensors auto-conversion, which it starts in a thread of its own for a
+        # .bin checkpoint whatever local_files_only says (a thread the gate cannot
+        # follow), is switched off for the call.
+        with no_download(
+            f"model {model_id!r}", how_to_fetch=f"`{fetch}`"
+        ), _env_set(DISABLE_SAFETENSORS_CONVERSION="1"):
+            return loader(model_id, local_files_only=True, **kwargs)
     except OSError as exc:
         from pathlib import Path
 
         if Path(model_id).expanduser().exists():
             raise  # a local directory: no download involved, keep the real error
-        fetch = how_to_fetch or f"huggingface-cli download {model_id}"
         if _is_cache_miss(exc) or not _repo_in_hf_cache(model_id):
             raise ModelNotCached(
                 f"model {model_id!r} is not in the local cache, and the offline posture "
@@ -148,6 +158,40 @@ def load_pretrained(
             f"while online, run `{fetch} --force-download` (or delete its cache folder "
             f"and fetch it again)."
         ) from exc
+
+
+#: How many blocks hold each variable :func:`_env_set` set, and what it held before the
+#: first: overlapping blocks (two offline loads in two threads) restore it once, last.
+_ENV_HOLDS: "dict[str, list]" = {}
+_ENV_LOCK = threading.Lock()
+
+
+@contextmanager
+def _env_set(**values: str):
+    """Set environment variables for the block, then restore what was there.
+
+    Process-wide, as the environment is: used only for switches a library reads in the
+    calling thread before it starts work elsewhere. Overlapping blocks share the
+    setting, and the last one out restores the variable.
+    """
+    with _ENV_LOCK:
+        for name, value in values.items():
+            hold = _ENV_HOLDS.setdefault(name, [0, os.environ.get(name)])
+            hold[0] += 1
+            os.environ[name] = value
+    try:
+        yield
+    finally:
+        with _ENV_LOCK:
+            for name in values:
+                hold = _ENV_HOLDS[name]
+                hold[0] -= 1
+                if hold[0] == 0:
+                    del _ENV_HOLDS[name]
+                    if hold[1] is None:
+                        os.environ.pop(name, None)
+                    else:
+                        os.environ[name] = hold[1]
 
 
 #: Exception types (anywhere in the chain) and message fragments that mean "the file
@@ -336,15 +380,22 @@ def _drop_pooled_hub_connections() -> None:
     """Close huggingface_hub's pooled HTTP sessions so the next request must connect.
 
     A keep-alive connection opened earlier (online) would be reused without a new
-    ``connect`` and slip past the gate. Resetting only forces a reconnect, which is
-    harmless to any other thread; once the hub's first request is refused it falls
-    back to its cache instead of spawning download workers.
+    ``connect`` and slip past the gate. Resetting forces a reconnect; with
+    huggingface_hub >= 1 (``close_session``) a request another thread has in flight on
+    the closed client fails and the hub retries it. Once the hub's first request is
+    refused it falls back to its cache instead of spawning download workers.
     """
     try:
-        from huggingface_hub.utils import reset_sessions
+        from huggingface_hub import utils as hub_utils
     except ImportError:  # pragma: no cover - no hub, nothing pooled
         return
-    reset_sessions()
+    # huggingface_hub < 1 (requests): reset_sessions; >= 1 (httpx): close_session,
+    # after which the next request opens a new client
+    drop = getattr(hub_utils, "reset_sessions", None) or getattr(
+        hub_utils, "close_session", None
+    )
+    if drop is not None:
+        drop()
 
 
 def runtime_scope(config: "RuntimeConfig"):
