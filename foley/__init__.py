@@ -757,6 +757,7 @@ def generate(
     level=None,
     check_prompt: bool = True,
     aesthetics=None,
+    pam=None,
     intended_use=None,
     provider_params=None,
     variation: int = 0,
@@ -850,6 +851,12 @@ def generate(
             cannot run; an explicit opt-in without the interpreter raises before the
             spend. Default ``None``: off (it loads a 415 MB model per clip, so per take
             of :func:`variations`).
+        pam: Score the stored clip with PAM (the probability, in ``[0, 1]``, that "the
+            sound is clear and clean.") and record it in ``sound.qc['pam']`` and the
+            notes, as ``aesthetics`` does: ``True`` for :class:`foley.eval.Pam` in the
+            interpreter ``$FOLEY_PAM_PYTHON`` names, or a configured instance
+            (``floor=`` flags a low score). Never a quarantine; no floor is calibrated
+            for SFX. Default ``None``: off (a 690 MB model per clip).
         intended_use: The :class:`IntendedUse` the clip must serve when an order is
             walked (default: commercial): a backend whose licence cannot serve it is
             skipped before anything is paid for. A single named backend is used as
@@ -931,6 +938,7 @@ def generate(
         level=level,
         check_prompt=check_prompt,
         aesthetics=aesthetics,
+        pam=pam,
         variation=variation,
         derived_from=derived_from,
         **affordances,

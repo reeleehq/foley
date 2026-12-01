@@ -38,7 +38,17 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Iterable, Mapping, Optional
 
-from .external_toolkit import ExternalToolkit, write_set
+from .external_toolkit import (
+    LOW,
+    OK,
+    REASON_MAX_CHARS,
+    SCORED,
+    UNCHECKED,
+    ExternalToolkit,
+    clip_verdict,
+    publishable_reason,
+    write_set,
+)
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from numpy import ndarray
@@ -91,11 +101,10 @@ AES_BATCH_SIZE = 10
 AES_TIMEOUT_S = 300.0
 
 #: The longest ``reason`` an ``unchecked`` verdict records (it is stored on the record).
-AES_REASON_MAX_CHARS = 200
+AES_REASON_MAX_CHARS = REASON_MAX_CHARS
 
 #: :func:`aesthetics_verdict` statuses: scored with no floors, at or above every floor,
 #: below one, or not scored (with the reason).
-SCORED, OK, LOW, UNCHECKED = "scored", "ok", "low", "unchecked"
 
 
 @dataclass(frozen=True)
@@ -250,24 +259,8 @@ def resolve_aesthetics(aesthetics):
 
 
 def _reason(exc: BaseException, *, prefixes: "Iterable[str]" = ()) -> str:
-    """``exc`` as a short, publishable reason: its type, first and last line, no absolute path.
-
-    A failed run's message carries the program's output tail and local paths, and the
-    reason is stored on the record, so only its first line (what failed) and last line
-    (the program's error, or foley's hint about it) are kept, cut, and scrubbed of
-    paths by :func:`foley.obs.redact.redact_paths` (``prefixes``: the interpreter and
-    its venv, replaced whole first).
-    """
-    import subprocess
-
-    from ..obs.redact import redact_paths
-
-    if isinstance(exc, subprocess.TimeoutExpired):  # its message quotes the command
-        return f"TimeoutExpired: no answer within {exc.timeout:g} s"
-    lines = [line.strip() for line in str(exc).strip().splitlines() if line.strip()]
-    said = " ... ".join(dict.fromkeys(lines[:1] + lines[-1:]))  # one if they are equal
-    text = redact_paths(f"{type(exc).__name__}: {said}", prefixes=prefixes)
-    return text[:AES_REASON_MAX_CHARS]
+    """``exc`` as a short, publishable reason (:func:`~foley.eval.external_toolkit.publishable_reason`)."""
+    return publishable_reason(exc, prefixes=prefixes, max_chars=AES_REASON_MAX_CHARS)
 
 
 def _finite_or_none(value) -> Optional[float]:
@@ -313,18 +306,13 @@ def aesthetics_verdict(audio_bytes: bytes, *, scorer) -> dict:
     >>> aesthetics_verdict(clip, scorer=lambda wavs, *, sr: [])["reason"]
     'ValueError: the scorer returned 0 scores for 1 clip'
     """
-    from ..audio import load
-
-    try:
-        floors = _check_floors(getattr(scorer, "floors", None))
-        wav, sr = load(audio_bytes)
-        scores = list(scorer([wav], sr=sr))
-        if len(scores) != 1:
-            raise ValueError(f"the scorer returned {len(scores)} scores for 1 clip")
-        return _scored(scores[0], floors)
-    except Exception as exc:  # noqa: BLE001 - a score that cannot be had is "unchecked"
-        prefixes = scorer.local_paths() if isinstance(scorer, ExternalToolkit) else ()
-        return {"status": UNCHECKED, "reason": _reason(exc, prefixes=prefixes)}
+    return clip_verdict(
+        audio_bytes,
+        scorer=scorer,
+        scored=lambda score, sc: _scored(
+            score, _check_floors(getattr(sc, "floors", None))
+        ),
+    )
 
 
 #: The note of a duplicate generation whose stored twin already has a verdict.

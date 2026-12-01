@@ -34,7 +34,7 @@ from .panel_page import render_panel_html
 from .aesthetics import AestheticsScore, AudioboxAesthetics, aesthetics_verdict
 from .fadtk import FadtkFidelity
 from .kadtk import KadtkFidelity
-from .pam import Pam, PamScore
+from .pam import Pam, PamScore, pam_verdict
 from .fidelity import (
     FidelityResult,
     FidelityStamp,
@@ -149,6 +149,7 @@ __all__ = [
     "KadtkFidelity",
     "Pam",
     "PamScore",
+    "pam_verdict",
     "FidelityResult",
     # --- the tasteful-weave eval (#45) ---
     "run_taste_eval",

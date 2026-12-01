@@ -215,3 +215,126 @@ def test_real_pam_ranks_a_tone_above_noise():
     assert stereo.score == pytest.approx(t.score, abs=1e-4)
     assert len(long.segments) == 2 and len(t.segments) == 1
     assert t.version and t.model.endswith("CLAP_weights_2023.pth")
+
+
+# ---- generate(pam=) (#277): a mocked scorer, no msclap, no model download ----
+
+from foley.eval import pam_verdict  # noqa: E402
+from foley.eval.pam import DUPLICATE_NOTE, note_for, resolve_pam  # noqa: E402
+from foley.index import MemoryIndex, SoundLibrary  # noqa: E402
+from foley.sources.stable_audio.adapter import StableAudioAdapter  # noqa: E402
+
+from ._fakes import FakePipeline, fake_generator  # noqa: E402
+
+
+@pytest.fixture
+def library(fake_embedder):
+    idx = MemoryIndex(dim=fake_embedder.dim)
+    return SoundLibrary(sounds={}, meta={}, vindex=idx, kindex=idx, embedder=fake_embedder)
+
+
+def _adapter():
+    return StableAudioAdapter(pipeline=FakePipeline(), make_generator=fake_generator)
+
+
+class _Scorer:
+    """A PAM stand-in: answers ``value`` per clip, counts its calls."""
+
+    def __init__(self, value=0.68, *, floor=None):
+        self.value, self.floor, self.calls = value, floor, 0
+
+    def __call__(self, wavs, *, sr):
+        self.calls += 1
+        return [PamScore(score=self.value, segments=(self.value,), model="m", version="v") for _ in wavs]
+
+
+def test_pam_verdict_records_flags_or_says_why_not():
+    from foley.audio import encode
+
+    clip = encode(_tone(), SR)
+    assert pam_verdict(clip, scorer=_Scorer())["status"] == "scored"
+    assert pam_verdict(clip, scorer=_Scorer(0.9, floor=0.5))["status"] == "ok"
+    low = pam_verdict(clip, scorer=_Scorer(0.04, floor=0.5))
+    assert low["status"] == "low" and low["floor"] == 0.5 and "LOW" in note_for(low)
+    nan = pam_verdict(clip, scorer=_Scorer(float("nan"), floor=0.5))
+    assert nan["status"] == "low" and nan["pam"] is None and json.dumps(nan)
+
+    def boom(wavs, *, sr):
+        raise RuntimeError("model exploded at /home/someone/venvs/pam/x.py")
+
+    bad = pam_verdict(clip, scorer=boom)
+    assert bad["status"] == "unchecked" and "/home/someone" not in bad["reason"]
+    assert note_for(bad).startswith("pam: unchecked")
+
+
+def test_resolve_pam(monkeypatch):
+    assert resolve_pam(None) is None and resolve_pam(False) is None
+    monkeypatch.delenv(PAM_PYTHON_ENV, raising=False)
+    with pytest.raises(FileNotFoundError, match=PAM_PYTHON_ENV):
+        resolve_pam(True)
+    scorer = _Scorer()
+    assert resolve_pam(scorer) is scorer
+    with pytest.raises(TypeError, match="pam= takes"):
+        resolve_pam("yes")
+    with pytest.raises(ValueError, match="floor"):
+        Pam(python=sys.executable, floor=2)
+
+
+def test_generate_records_pam_beside_aesthetics_on_the_stored_clip(library):
+    import foley
+    from foley.eval import AestheticsScore
+
+    def aes(wavs, *, sr):
+        return [AestheticsScore(axes={a: 5.0 for a in ("CE", "CU", "PC", "PQ")}, model="m", version="v")]
+
+    cand = foley.generate("a wooden door creak", backend="stable_audio", library=library,
+                          adapter=_adapter(), pam=_Scorer(0.04, floor=0.5), aesthetics=aes)  # fmt: skip
+    verdict = cand.sound.qc["pam"]
+    assert verdict["status"] == "low" and verdict["pam"] == 0.04
+    assert library[cand.sound.id].qc["pam"] == verdict  # on the stored record
+    assert cand.sound.qc["aesthetics"]["status"] == "scored"  # both, independently
+    assert len(library) == 1  # flagged, never quarantined
+
+
+def test_a_failing_pam_never_breaks_a_paid_generate(library):
+    import foley
+
+    def boom(wavs, *, sr):
+        raise RuntimeError("model exploded")
+
+    cand = foley.generate("creak", backend="stable_audio", library=library,
+                          adapter=_adapter(), pam=boom)  # fmt: skip
+    assert cand.sound.qc["pam"]["status"] == "unchecked" and len(library) == 1
+
+
+def test_pam_true_without_an_interpreter_fails_before_the_spend(library, monkeypatch):
+    import foley
+
+    monkeypatch.delenv(PAM_PYTHON_ENV, raising=False)
+    pipeline = FakePipeline()
+    adapter = StableAudioAdapter(pipeline=pipeline, make_generator=fake_generator)
+    with pytest.raises(FileNotFoundError, match=PAM_PYTHON_ENV):
+        foley.generate("creak", backend="stable_audio", library=library, adapter=adapter, pam=True)
+    assert len(library) == 0
+
+
+def test_a_duplicate_scores_its_unscored_twin_once_per_scorer(library):
+    import foley
+
+    first = foley.generate("creak", backend="stable_audio", library=library,
+                           adapter=_adapter(), seed=7)  # fmt: skip
+    scorer = _Scorer()
+    again = foley.generate("creak", backend="stable_audio", library=library,
+                           adapter=_adapter(), seed=7, pam=scorer)  # fmt: skip
+    assert again.sound.id == first.sound.id and scorer.calls == 1
+    assert library[first.sound.id].qc["pam"]["status"] == "scored"
+    report = foley.sources.generate("creak", backend="stable_audio", library=library,
+                                    adapter=_adapter(), seed=7, pam=scorer)  # fmt: skip
+    assert scorer.calls == 1 and DUPLICATE_NOTE in report.results[0].notes
+
+
+def test_generate_without_pam_records_nothing(library):
+    import foley
+
+    cand = foley.generate("creak", backend="stable_audio", library=library, adapter=_adapter())
+    assert "pam" not in (cand.sound.qc or {})

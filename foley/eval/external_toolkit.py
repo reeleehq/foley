@@ -187,3 +187,55 @@ class ExternalToolkit:
         except RuntimeError as err:
             raise self._explain(err, python) from err
         return json.loads(output)
+
+
+# ---- per-clip verdicts (generate's aesthetics= and pam=, #277) ----
+
+#: A per-clip verdict's status: scored (no floor), above (``ok``) or below (``low``) a
+#: floor, or ``unchecked`` (it could not be had: the reason says why).
+SCORED, OK, LOW, UNCHECKED = "scored", "ok", "low", "unchecked"
+
+#: The longest reason an ``unchecked`` verdict stores.
+REASON_MAX_CHARS = 200
+
+
+def publishable_reason(
+    exc: BaseException, *, prefixes: "Iterable[str]" = (), max_chars: int = REASON_MAX_CHARS
+) -> str:
+    """``exc`` as a short, publishable reason: its type, first and last line, no absolute path.
+
+    A failed run's message carries the program's output tail and local paths, and the
+    reason is stored on the record, so only its first line (what failed) and last line
+    (the program's error, or foley's hint about it) are kept, cut, and scrubbed of
+    paths by :func:`foley.obs.redact.redact_paths` (``prefixes``: the interpreter and
+    its venv, replaced whole first).
+    """
+    from ..obs.redact import redact_paths
+
+    if isinstance(exc, subprocess.TimeoutExpired):  # its message quotes the command
+        return f"TimeoutExpired: no answer within {exc.timeout:g} s"
+    lines = [line.strip() for line in str(exc).strip().splitlines() if line.strip()]
+    said = " ... ".join(dict.fromkeys(lines[:1] + lines[-1:]))  # one if they are equal
+    text = redact_paths(f"{type(exc).__name__}: {said}", prefixes=prefixes)
+    return text[:max_chars]
+
+
+def clip_verdict(audio_bytes: bytes, *, scorer, scored: Callable) -> dict:
+    """Score one clip with ``scorer`` (``(wavs, *, sr) -> [score]``) and turn its one score
+    into a verdict with ``scored(score, scorer)``; never raises.
+
+    Anything that keeps a score from being had (no interpreter, a clip the scorer
+    refuses, a timeout, a crash, a scorer answering anything but one well-formed score)
+    gives ``{"status": "unchecked", "reason": ...}`` (:func:`publishable_reason`).
+    """
+    from ..audio import load
+
+    try:
+        wav, sr = load(audio_bytes)
+        scores = list(scorer([wav], sr=sr))
+        if len(scores) != 1:
+            raise ValueError(f"the scorer returned {len(scores)} scores for 1 clip")
+        return scored(scores[0], scorer)
+    except Exception as exc:  # noqa: BLE001 - a score that cannot be had is "unchecked"
+        prefixes = scorer.local_paths() if isinstance(scorer, ExternalToolkit) else ()
+        return {"status": UNCHECKED, "reason": publishable_reason(exc, prefixes=prefixes)}

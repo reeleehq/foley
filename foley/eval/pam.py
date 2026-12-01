@@ -20,9 +20,13 @@ Aesthetics::
     tone, noise = pam([tone_wav, noise_wav], sr=48000)
     tone.score      # 0.68 (a 3 s 440 Hz sine); noise.score 0.04 (white noise)
 
-It is an eval-side scorer for any set of clips; it is not wired into ``generate`` (as
-``generate(aesthetics=)`` is) yet. It raises rather than storing anything, so no
-failure text of its own reaches a record.
+It scores any set of clips eval-side, and ``generate(pam=True)`` records it per stored
+clip (#277), as ``generate(aesthetics=)`` records Audiobox Aesthetics:
+:func:`pam_verdict` turns a score into the JSON-safe ``qc['pam']`` (``scored``, or
+``ok`` / ``low`` against an optional :attr:`Pam.floor`, or ``unchecked`` with a
+scrubbed reason) and never raises. It is a record, not a gate: no floor is calibrated
+for SFX (a tone scores 0.68, white noise 0.04, digital silence 0.35, see
+``misc/docs/fidelity.md``), so silence is not caught, and Tier-0 QC stays the gate.
 
 Licences: PAM's and msclap's code are MIT; the CLAP weights
 (``microsoft/msclap``, ``CLAP_weights_2023.pth``, 690 MB) are tagged MS-PL on Hugging
@@ -32,17 +36,34 @@ a clip, so they do not change its licence.
 
 from __future__ import annotations
 
+import math
 import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Iterable, Optional, Sequence
 
-from .external_toolkit import ExternalToolkit, write_set
+from .external_toolkit import (
+    LOW,
+    OK,
+    SCORED,
+    UNCHECKED,
+    ExternalToolkit,
+    clip_verdict,
+    write_set,
+)
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from numpy import ndarray
 
-__all__ = ["PAM_PROMPTS", "PAM_PYTHON_ENV", "Pam", "PamScore"]
+__all__ = [
+    "PAM_PROMPTS",
+    "PAM_PYTHON_ENV",
+    "Pam",
+    "PamScore",
+    "note_for",
+    "pam_verdict",
+    "resolve_pam",
+]
 
 #: PAM's antonym prompts; the score is the probability of the first.
 PAM_PROMPTS: "tuple[str, ...]" = (
@@ -97,6 +118,9 @@ class Pam(ExternalToolkit):
             give a PAM-style score, not PAM's).
         batch_size: Windows a forward pass.
         device: Where the model runs (``'cpu'``, ``'cuda'``, ``'mps'``).
+        floor: The lowest acceptable score in ``[0, 1]``, read by :func:`pam_verdict`
+            (a clip below it is flagged ``low``, never quarantined). Default none: the
+            verdict only records (no floor is calibrated for SFX).
     """
 
     toolkit = "msclap"
@@ -111,9 +135,11 @@ class Pam(ExternalToolkit):
         prompts: "Sequence[str]" = PAM_PROMPTS,
         batch_size: int = PAM_BATCH_SIZE,
         device: str = "cpu",
+        floor: Optional[float] = None,
         **kwargs,
     ):
         super().__init__(**kwargs)
+        self.floor = _check_floor(floor)
         if len(prompts) < 2:
             raise ValueError("PAM needs at least two prompts, the clean one first")
         if batch_size < 1:
@@ -178,3 +204,104 @@ class Pam(ExternalToolkit):
             )
             for row in rows
         ]
+
+
+def _check_floor(floor) -> Optional[float]:
+    if floor is None:
+        return None
+    floor = float(floor)
+    if not 0.0 <= floor <= 1.0:
+        raise ValueError(f"a PAM floor is a probability in [0, 1], not {floor}")
+    return floor
+
+
+def _finite_or_none(value) -> Optional[float]:
+    value = float(value)
+    return value if math.isfinite(value) else None
+
+
+def _scored(score, floor: Optional[float]) -> dict:
+    """The verdict of one score (raises on a malformed one)."""
+    pam = _finite_or_none(score.score)  # NaN -> None
+    if floor is None:
+        status = SCORED
+    else:
+        status = LOW if pam is None or pam < floor else OK
+    result = {
+        "status": status,
+        "pam": pam,
+        "segments": [_finite_or_none(s) for s in score.segments],
+        "model": str(score.model),
+        "toolkit": str(score.toolkit),
+        "version": str(score.version),
+    }
+    if floor is not None:
+        result["floor"] = floor
+    return result
+
+
+def pam_verdict(audio_bytes: bytes, *, scorer) -> dict:
+    """Score ``audio_bytes`` with ``scorer`` and compare with its ``floor``; never raises.
+
+    Returns:
+        A strict-JSON dict: ``status`` (``scored`` | ``ok`` | ``low`` | ``unchecked``),
+        and ``pam`` (``None`` when not finite), its window ``segments``, ``model``,
+        ``toolkit`` and ``version`` when scored, plus ``floor`` when the scorer has one;
+        or a short ``reason`` (no paths, no program output) when not scored.
+
+    >>> import numpy as np
+    >>> from foley.audio import encode
+    >>> clip = encode(np.zeros(1600), 16000)
+    >>> pam_verdict(clip, scorer=lambda wavs, *, sr: [])["reason"]
+    'ValueError: the scorer returned 0 scores for 1 clip'
+    >>> one = PamScore(score=0.68, segments=(0.68,), model="m", version="v")
+    >>> pam_verdict(clip, scorer=lambda wavs, *, sr: [one])["status"]
+    'scored'
+    """
+    return clip_verdict(
+        audio_bytes,
+        scorer=scorer,
+        scored=lambda score, sc: _scored(score, _check_floor(getattr(sc, "floor", None))),
+    )
+
+
+#: The note of a duplicate generation whose stored twin already has a PAM verdict.
+DUPLICATE_NOTE = "pam: unchecked (duplicate of a stored clip; its recorded verdict stands)"
+
+
+def note_for(result: dict) -> Optional[str]:
+    """The one-line candidate note for a :func:`pam_verdict` result."""
+    status = result.get("status")
+    if status == UNCHECKED:
+        return f"pam: unchecked ({result.get('reason')})"
+    if status not in (SCORED, OK, LOW):
+        return None
+    value = result.get("pam")
+    shown = "n/a" if value is None else f"{value:.2f}"
+    if status == LOW:
+        return f"pam: LOW ({shown} < {result['floor']:g}); listen before using it"
+    return f"pam: {status} ({shown})"
+
+
+def resolve_pam(pam):
+    """``generate(pam=)`` as a scorer: ``None``/``False`` none, ``True`` the default
+    :class:`Pam` (its interpreter from ``$FOLEY_PAM_PYTHON``), a scorer
+    (``(wavs, *, sr) -> [PamScore]``) as is.
+
+    An external-toolkit scorer's interpreter is resolved here, so an explicit opt-in
+    without one fails before anything is paid for.
+
+    Raises:
+        FileNotFoundError: If the scorer's interpreter is not given or not found.
+        TypeError: For any other value.
+    """
+    if pam is None or pam is False:
+        return None
+    scorer = Pam() if pam is True else pam
+    if not callable(scorer):
+        raise TypeError(
+            f"pam= takes True, False, None or a scorer, not {type(pam).__name__}"
+        )
+    if isinstance(scorer, ExternalToolkit):
+        scorer.resolve_python()
+    return scorer
