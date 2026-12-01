@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=70dd30db"></script>
+    <script src="../_static/documentation_options.js?v=e35d3ea8"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.154" />
+  <meta name="docsearch:version" content="0.0.156" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -535,7 +535,7 @@ dol-only.</p>
 <td><p>The credentials foley reads, one row per key, for a setup tool to list.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#foley.requirements.provider_key_env_vars" title="foley.requirements.provider_key_env_vars"><code class="xref py py-obj docutils literal notranslate"><span class="pre">provider_key_env_vars</span></code></a>()</p></td>
-<td><p>Every env var that holds a provider credential (the sources' keys + Anthropic's).</p></td>
+<td><p>Every env var that holds a credential foley reads (the sources' keys, Anthropic's, and foley's own: the LLM endpoint's key and the MCP server's bearer tokens).</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#foley.requirements.verify_and_setup" title="foley.requirements.verify_and_setup"><code class="xref py py-obj docutils literal notranslate"><span class="pre">verify_and_setup</span></code></a>(*[, names])</p></td>
 <td><p>Return a per-requirement status + guidance report (never runs an installer).</p></td>
@@ -617,6 +617,8 @@ newly added paid source is declared with no edit here. Reads no key.</p>
 <span class="go">['FAL_KEY', 'FAL_API_KEY']</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">rows</span><span class="p">[</span><span class="s2">"ANTHROPIC_API_KEY"</span><span class="p">][</span><span class="s2">"provider"</span><span class="p">],</span> <span class="n">rows</span><span class="p">[</span><span class="s2">"FAL_KEY"</span><span class="p">][</span><span class="s2">"provider"</span><span class="p">]</span>
 <span class="go">('anthropic', 'fal')</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rows</span><span class="p">[</span><span class="s2">"FOLEY_LLM_API_KEY"</span><span class="p">][</span><span class="s2">"provider"</span><span class="p">],</span> <span class="n">rows</span><span class="p">[</span><span class="s2">"FOLEY_MCP_TOKEN"</span><span class="p">][</span><span class="s2">"provider"</span><span class="p">]</span>
+<span class="go">('foley-llm', 'foley-mcp')</span>
 </pre></div>
 </div>
 <dl class="field-list simple">
@@ -629,7 +631,8 @@ newly added paid source is declared with no edit here. Reads no key.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="foley.requirements.provider_key_env_vars">
 <span class="sig-prename descclassname"><span class="pre">foley.requirements.</span></span><span class="sig-name descname"><span class="pre">provider_key_env_vars</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/foley/requirements.html#provider_key_env_vars"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#foley.requirements.provider_key_env_vars" title="Link to this definition">#</a></dt>
-<dd><p>Every env var that holds a provider credential (the sources’ keys + Anthropic’s).</p>
+<dd><p>Every env var that holds a credential foley reads (the sources’ keys, Anthropic’s,
+and foley’s own: the LLM endpoint’s key and the MCP server’s bearer tokens).</p>
 <p>The union of <a class="reference internal" href="#foley.requirements.declared_keys" title="foley.requirements.declared_keys"><code class="xref py py-func docutils literal notranslate"><span class="pre">declared_keys()</span></code></a>’ rows, which derive from the same SSOT as
 <a class="reference internal" href="#foley.requirements.check_requirements" title="foley.requirements.check_requirements"><code class="xref py py-func docutils literal notranslate"><span class="pre">check_requirements()</span></code></a> (each source’s <code class="docutils literal notranslate"><span class="pre">config['auth']</span></code>), so a newly added
 paid source is covered automatically: the test suite scrubs exactly these so no

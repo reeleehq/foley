@@ -83,7 +83,10 @@ Search Commons audio for `query`; return licence-checked candidates.
   * **page** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – The results page (1-based, `k` per page), sent as an offset.
   * **provider_params** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]) – Native search params merged over the translated ones
     (#61); the per-item licence check still applies.
-  * **include_pronunciations** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – Keep recordings of a person saying a word
-    (Lingua Libre, `<lang>-<word>.ogg`); dropped by default (#295).
+  * **include_pronunciations** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – Keep recordings of a person saying a word, which
+    are dropped by default (#295): Lingua Libre’s `LL-Q…` files, and any
+    file in a pronunciation category (`En-us-stumble.ogg` is dropped by
+    its category, not its name; a `<lang>-<word>.ogg` with no such
+    category is kept).
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Candidate`](foley.base.html.md#foley.base.Candidate)]

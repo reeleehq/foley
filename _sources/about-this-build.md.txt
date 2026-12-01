@@ -5,21 +5,19 @@ orphan: true
 
 # About this build
 
-This documentation was built on **2026-12-01 16:42 UTC** from commit <a href="https://github.com/reeleehq/foley/commit/656f429156c54d604cb34dd69a879464b1b0d7a1"><code>656f429</code></a> on branch <code>main</code>, for **foley 0.0.154** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-01 16:53 UTC** from commit <a href="https://github.com/reeleehq/foley/commit/24c782dc0fedb8704bc6beefdca8643c509cd30c"><code>24c782d</code></a> on branch <code>main</code>, for **foley 0.0.156** (from <code>pyproject.toml</code>).
 
-:::{warning}
-The documentation and the package may be misaligned:
-
-- The documented version (0.0.154) is behind the latest release on PyPI (0.0.155): `pip install foley` gives newer code than these docs describe.
+:::{note}
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 :::
 
 ## Source
 
 | | |
 |---|---|
-| Commit | <a href="https://github.com/reeleehq/foley/commit/656f429156c54d604cb34dd69a879464b1b0d7a1"><code>656f429156c54d604cb34dd69a879464b1b0d7a1</code></a> |
+| Commit | <a href="https://github.com/reeleehq/foley/commit/24c782dc0fedb8704bc6beefdca8643c509cd30c"><code>24c782dc0fedb8704bc6beefdca8643c509cd30c</code></a> |
 | Branch | <code>main</code> |
-| Tags at this commit | none |
+| Tags at this commit | <code>0.0.156</code> |
 | Working tree | clean |
 | Remote | <code>https://github.com/reeleehq/foley</code> |
 
@@ -28,9 +26,9 @@ The documentation and the package may be misaligned:
 | | |
 |---|---|
 | Repository | <code>reeleehq/foley</code> |
-| Run | <a href="https://github.com/reeleehq/foley/actions/runs/46693671858">46693671858</a> |
+| Run | <a href="https://github.com/reeleehq/foley/actions/runs/46695789017">46695789017</a> |
 | Ref | <code>refs/heads/main</code> |
-| Event commit | <code>656f429156c54d604cb34dd69a879464b1b0d7a1</code> (in the history of the built commit) |
+| Event commit | <code>8906770d74824f4fd7d62590321e6d12eb6b966c</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -55,13 +53,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/foley/0.0.155/">0.0.155</a>, newer than the documented version (0.0.154).
+Latest release: <a href="https://pypi.org/project/foley/0.0.156/">0.0.156</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/foley && cd foley
-git checkout 656f429156c54d604cb34dd69a879464b1b0d7a1
+git checkout 24c782dc0fedb8704bc6beefdca8643c509cd30c
 pip install "epythet==0.2.25"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

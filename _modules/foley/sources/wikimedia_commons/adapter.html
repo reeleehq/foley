@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../../_static/documentation_options.js?v=70dd30db"></script>
+    <script src="../../../../_static/documentation_options.js?v=e35d3ea8"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.154" />
+  <meta name="docsearch:version" content="0.0.156" />
   
     
     <script src="../../../../_static/searchtools.js"></script>
@@ -839,8 +839,11 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">            page: The results page (1-based, ``k`` per page), sent as an offset.</span>
 <span class="sd">            provider_params: Native search params merged over the translated ones</span>
 <span class="sd">                (#61); the per-item licence check still applies.</span>
-<span class="sd">            include_pronunciations: Keep recordings of a person saying a word</span>
-<span class="sd">                (Lingua Libre, ``&lt;lang&gt;-&lt;word&gt;.ogg``); dropped by default (#295).</span>
+<span class="sd">            include_pronunciations: Keep recordings of a person saying a word, which</span>
+<span class="sd">                are dropped by default (#295): Lingua Libre's ``LL-Q…`` files, and any</span>
+<span class="sd">                file in a pronunciation category (``En-us-stumble.ogg`` is dropped by</span>
+<span class="sd">                its category, not its name; a ``&lt;lang&gt;-&lt;word&gt;.ogg`` with no such</span>
+<span class="sd">                category is kept).</span>
 <span class="sd">        """</span>
         <span class="n">wanted</span> <span class="o">=</span> <span class="n">wanted_license_ids</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="p">,</span> <span class="n">license</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">wanted</span> <span class="o">==</span> <span class="p">[]:</span>  <span class="c1"># a licence this source does not accept: nothing can match</span>

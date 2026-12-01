@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../../_static/documentation_options.js?v=70dd30db"></script>
+    <script src="../../../../_static/documentation_options.js?v=e35d3ea8"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.154" />
+  <meta name="docsearch:version" content="0.0.156" />
   
     
     <script src="../../../../_static/searchtools.js"></script>
@@ -730,6 +730,7 @@ window.runMermaid = runMermaid;</script>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Optional</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">...base</span><span class="w"> </span><span class="kn">import</span> <span class="n">Candidate</span><span class="p">,</span> <span class="n">CandidateOrigin</span><span class="p">,</span> <span class="n">SoundRecord</span>
@@ -803,6 +804,7 @@ window.runMermaid = runMermaid;</script>
         <span class="n">sources</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">list</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">kind</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"sfx"</span><span class="p">,</span>
         <span class="n">provider_params</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">dict</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">include_pronunciations</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
         <span class="o">**</span><span class="n">kw</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"list[Candidate]"</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Search Openverse audio for ``query``; return licence-checked candidates.</span>
@@ -818,6 +820,9 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">                excluded ones (Freesound, Jamendo) stay excluded, so asking only for</span>
 <span class="sd">                them returns nothing.</span>
 <span class="sd">            kind: ``sfx`` (default, no category filter) or ``music``.</span>
+<span class="sd">            include_pronunciations: Keep recordings of a person saying a word (Lingua</span>
+<span class="sd">                Libre's ``LL-Q…`` files, rows Openverse files as ``pronunciation``);</span>
+<span class="sd">                dropped by default, as Commons drops them (#295, #319).</span>
 <span class="sd">            provider_params: Native search params merged over the translated ones</span>
 <span class="sd">                (#61); the per-item licence check still applies.</span>
 <span class="sd">        """</span>
@@ -855,11 +860,22 @@ window.runMermaid = runMermaid;</script>
         <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">invoke_native</span><span class="p">(</span><span class="n">api</span><span class="p">[</span><span class="s2">"search_endpoint"</span><span class="p">][</span><span class="s2">"path"</span><span class="p">],</span> <span class="o">**</span><span class="n">params</span><span class="p">)</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
             <span class="s2">"results"</span><span class="p">,</span> <span class="p">[]</span>
         <span class="p">):</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">include_pronunciations</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">_is_pronunciation</span><span class="p">(</span><span class="n">row</span><span class="p">):</span>
+                <span class="k">continue</span>
             <span class="n">cand</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_candidate</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="n">only</span><span class="o">=</span><span class="n">wanted</span><span class="p">)</span>
             <span class="k">if</span> <span class="n">cand</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
                 <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">cand</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">out</span></div>
 
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_is_pronunciation</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">row</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Whether a row is a person saying a word, not a sound effect (#295, #319)."""</span>
+        <span class="n">rule</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"exclude"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{}</span>
+        <span class="n">pattern</span> <span class="o">=</span> <span class="n">rule</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"pronunciation_title"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">pattern</span> <span class="ow">and</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">pattern</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"title"</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">)):</span>
+            <span class="k">return</span> <span class="kc">True</span>
+        <span class="n">category</span> <span class="o">=</span> <span class="n">rule</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"pronunciation_category"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="nb">bool</span><span class="p">(</span><span class="n">category</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">str</span><span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"category"</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">==</span> <span class="n">category</span>
 
 <div class="viewcode-block" id="OpenverseAdapter.invoke_native">
 <a class="viewcode-back" href="../../../../_autosummary/foley.sources.openverse.adapter.html#foley.sources.openverse.adapter.OpenverseAdapter.invoke_native">[docs]</a>

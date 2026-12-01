@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=70dd30db"></script>
+    <script src="../../_static/documentation_options.js?v=e35d3ea8"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.154" />
+  <meta name="docsearch:version" content="0.0.156" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -916,10 +916,33 @@ window.runMermaid = runMermaid;</script>
 <span class="p">}</span>
 
 
+<span class="c1">#: Keys foley reads that belong to no source (#319):</span>
+<span class="c1">#: ``{provider: (env vars, unlocks, cost, also required)}``.</span>
+<span class="c1">#: ``FOLEY_LLM_API_KEY`` goes to the OpenAI-compatible endpoint the SELECT rungs use</span>
+<span class="c1">#: (:mod:`foley.agent.local_llm`), which may be a remote one that bills;</span>
+<span class="c1">#: ``FOLEY_MCP_TOKEN`` is the bearer token(s) ``foley-mcp --http`` requires of clients.</span>
+<span class="n">_OWN_KEYS</span><span class="p">:</span> <span class="s2">"dict[str, tuple[tuple[str, ...], str, str]]"</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"foley-llm"</span><span class="p">:</span> <span class="p">(</span>
+        <span class="p">(</span><span class="s2">"FOLEY_LLM_API_KEY"</span><span class="p">,),</span>
+        <span class="s2">"foley: the OpenAI-compatible LLM endpoint of FOLEY_LLM_BASE_URL (SELECT rungs)"</span><span class="p">,</span>
+        <span class="s2">"a remote endpoint may bill per token; a local one (Ollama, llama.cpp) is free"</span><span class="p">,</span>
+        <span class="p">(</span><span class="s2">"FOLEY_LLM_BASE_URL"</span><span class="p">,),</span>
+    <span class="p">),</span>
+    <span class="s2">"foley-mcp"</span><span class="p">:</span> <span class="p">(</span>
+        <span class="p">(</span><span class="s2">"FOLEY_MCP_TOKEN"</span><span class="p">,),</span>
+        <span class="s2">"foley: the bearer token(s) foley-mcp --http requires of clients "</span>
+        <span class="s2">"(whitespace-separated, so a rotation can list the old and the new)"</span><span class="p">,</span>
+        <span class="s2">""</span><span class="p">,</span>
+        <span class="p">(),</span>
+    <span class="p">),</span>
+<span class="p">}</span>
+
+
 <div class="viewcode-block" id="provider_key_env_vars">
 <a class="viewcode-back" href="../../_autosummary/foley.requirements.html#foley.provider_key_env_vars">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">provider_key_env_vars</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="s2">"tuple[str, ...]"</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Every env var that holds a provider credential (the sources' keys + Anthropic's).</span>
+<span class="w">    </span><span class="sd">"""Every env var that holds a credential foley reads (the sources' keys, Anthropic's,</span>
+<span class="sd">    and foley's own: the LLM endpoint's key and the MCP server's bearer tokens).</span>
 
 <span class="sd">    The union of :func:`declared_keys`' rows, which derive from the same SSOT as</span>
 <span class="sd">    :func:`check_requirements` (each source's ``config['auth']``), so a newly added</span>
@@ -950,6 +973,8 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    ['FAL_KEY', 'FAL_API_KEY']</span>
 <span class="sd">    &gt;&gt;&gt; rows["ANTHROPIC_API_KEY"]["provider"], rows["FAL_KEY"]["provider"]</span>
 <span class="sd">    ('anthropic', 'fal')</span>
+<span class="sd">    &gt;&gt;&gt; rows["FOLEY_LLM_API_KEY"]["provider"], rows["FOLEY_MCP_TOKEN"]["provider"]</span>
+<span class="sd">    ('foley-llm', 'foley-mcp')</span>
 <span class="sd">    """</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">ocracy.kit.credentials</span><span class="w"> </span><span class="kn">import</span> <span class="n">credential_rows</span>
 
@@ -970,7 +995,17 @@ window.runMermaid = runMermaid;</script>
         <span class="n">env_vars</span><span class="p">[</span><span class="n">provider</span><span class="p">]</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">(</span><span class="n">names</span><span class="p">))</span>
         <span class="n">guidance</span><span class="p">[</span><span class="n">provider</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"get_key_url"</span><span class="p">:</span> <span class="n">req</span><span class="o">.</span><span class="n">url</span><span class="p">}</span>
         <span class="n">unlocks</span><span class="p">[</span><span class="n">provider</span><span class="p">]</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"foley: </span><span class="si">{</span><span class="n">req</span><span class="o">.</span><span class="n">purpose</span><span class="si">}</span><span class="s2">"</span>
-    <span class="k">return</span> <span class="n">credential_rows</span><span class="p">(</span><span class="n">env_vars</span><span class="p">,</span> <span class="n">guidance</span><span class="p">,</span> <span class="n">unlocks</span><span class="o">=</span><span class="n">unlocks</span><span class="p">)</span></div>
+    <span class="n">cost</span><span class="p">,</span> <span class="n">also</span> <span class="o">=</span> <span class="p">{},</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">provider</span><span class="p">,</span> <span class="p">(</span><span class="n">names</span><span class="p">,</span> <span class="n">purpose</span><span class="p">,</span> <span class="n">price</span><span class="p">,</span> <span class="n">needs</span><span class="p">)</span> <span class="ow">in</span> <span class="n">_OWN_KEYS</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>  <span class="c1"># no source's</span>
+        <span class="n">env_vars</span><span class="p">[</span><span class="n">provider</span><span class="p">]</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">names</span><span class="p">)</span>
+        <span class="n">unlocks</span><span class="p">[</span><span class="n">provider</span><span class="p">]</span> <span class="o">=</span> <span class="n">purpose</span>
+        <span class="k">if</span> <span class="n">price</span><span class="p">:</span>
+            <span class="n">cost</span><span class="p">[</span><span class="n">provider</span><span class="p">]</span> <span class="o">=</span> <span class="n">price</span>
+        <span class="k">if</span> <span class="n">needs</span><span class="p">:</span>
+            <span class="n">also</span><span class="p">[</span><span class="n">provider</span><span class="p">]</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">needs</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">credential_rows</span><span class="p">(</span>
+        <span class="n">env_vars</span><span class="p">,</span> <span class="n">guidance</span><span class="p">,</span> <span class="n">unlocks</span><span class="o">=</span><span class="n">unlocks</span><span class="p">,</span> <span class="n">cost</span><span class="o">=</span><span class="n">cost</span><span class="p">,</span> <span class="n">also_requires</span><span class="o">=</span><span class="n">also</span>
+    <span class="p">)</span></div>
 
 
 

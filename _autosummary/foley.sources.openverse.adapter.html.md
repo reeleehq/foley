@@ -69,7 +69,7 @@ It bypasses the licence filter and the per-item licence check that
 
 The sentence Openverse’s terms require an app to show prominently.
 
-#### search(query, , license='cc0', k=15, page=1, include_explicit=False, sources=None, kind='sfx', provider_params=None, \*\*kw)
+#### search(query, , license='cc0', k=15, page=1, include_explicit=False, sources=None, kind='sfx', provider_params=None, include_pronunciations=False, \*\*kw)
 
 Search Openverse audio for `query`; return licence-checked candidates.
 
@@ -84,6 +84,9 @@ Search Openverse audio for `query`; return licence-checked candidates.
     excluded ones (Freesound, Jamendo) stay excluded, so asking only for
     them returns nothing.
   * **kind** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – `sfx` (default, no category filter) or `music`.
+  * **include_pronunciations** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – Keep recordings of a person saying a word (Lingua
+    Libre’s `LL-Q…` files, rows Openverse files as `pronunciation`);
+    dropped by default, as Commons drops them (#295, #319).
   * **provider_params** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]) – Native search params merged over the translated ones
     (#61); the per-item licence check still applies.
 * **Return type:**

@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=70dd30db"></script>
+    <script src="../_static/documentation_options.js?v=e35d3ea8"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.154" />
+  <meta name="docsearch:version" content="0.0.156" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -623,8 +623,11 @@ unverified public-domain claims.</p></li>
 <li><p><strong>page</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – The results page (1-based, <code class="docutils literal notranslate"><span class="pre">k</span></code> per page), sent as an offset.</p></li>
 <li><p><strong>provider_params</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a>]</span>) – Native search params merged over the translated ones
 (#61); the per-item licence check still applies.</p></li>
-<li><p><strong>include_pronunciations</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a></span>) – Keep recordings of a person saying a word
-(Lingua Libre, <code class="docutils literal notranslate"><span class="pre">&lt;lang&gt;-&lt;word&gt;.ogg</span></code>); dropped by default (#295).</p></li>
+<li><p><strong>include_pronunciations</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a></span>) – Keep recordings of a person saying a word, which
+are dropped by default (#295): Lingua Libre’s <code class="docutils literal notranslate"><span class="pre">LL-Q…</span></code> files, and any
+file in a pronunciation category (<code class="docutils literal notranslate"><span class="pre">En-us-stumble.ogg</span></code> is dropped by
+its category, not its name; a <code class="docutils literal notranslate"><span class="pre">&lt;lang&gt;-&lt;word&gt;.ogg</span></code> with no such
+category is kept).</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
