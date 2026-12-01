@@ -470,6 +470,7 @@ def _generate(
     level=None,
     check_prompt: bool = True,
     aesthetics=None,
+    pam=None,
     provider_params: Optional[dict] = None,
     variation: int = 0,
     derived_from=None,
@@ -570,6 +571,16 @@ def _generate(
             yet. ``None`` (default) skips it: each scored clip, so each take of
             :func:`foley.variations`, runs the model in its own process (a 415 MB
             checkpoint loaded per take, seconds a clip).
+        pam: Score each stored clip with PAM (:class:`foley.eval.pam.Pam`, the
+            probability that "the sound is clear and clean.", in ``[0, 1]``) and put it
+            in ``qc['pam']`` and the notes, as ``aesthetics=`` does (#277): ``True``
+            uses :class:`~foley.eval.pam.Pam` (its interpreter from
+            ``$FOLEY_PAM_PYTHON``); an instance (with ``floor=`` to flag a low score)
+            is used as is. A record, never a quarantine; ``'unchecked'`` with the
+            reason when it cannot run (``True`` without an interpreter raises before
+            anything is paid for). No floor is calibrated for SFX (silence scores 0.35),
+            so Tier-0 QC stays the gate. ``None`` (default) skips it: it loads a
+            690 MB model per clip.
         provider_params: Vendor-native params foley has no unified affordance for
             (#61), e.g. ``{"num_inference_steps": 50}``. Merged by the backend over
             its translated native params (a provider param wins), recorded in the
@@ -651,7 +662,8 @@ def _generate(
     # Resolve the watermarker fail-fast: watermark=True without foley[provenance]
     # errors BEFORE spending on generation.
     wm = disclosure.resolve_watermarker(watermark, watermarker)
-    aesthetics = _resolve_aesthetics(aesthetics)  # a bad value fails before the spend
+    # per-clip scorers (#277): a bad value or a missing interpreter fails before the spend
+    scorers = _resolve_clip_scorers({"aesthetics": aesthetics, "pam": pam})
 
     if level is not None:  # a bad level= must fail before anything is paid for
         from ..level import require_loudness_meter, resolve_target_lufs
@@ -746,7 +758,7 @@ def _generate(
             lib=lib,
             generations_cache=generations_cache,
             check_prompt=check_prompt,
-            aesthetics=aesthetics,
+            scorers=scorers,
         )
     return report
 
@@ -798,7 +810,7 @@ def _ingest_clip(
     lib,
     generations_cache,
     check_prompt: bool,
-    aesthetics=None,
+    scorers: Optional[dict] = None,
 ) -> None:
     """Take one generated clip through the safety screen of the prompt used, the repair,
     the level, the watermark, the content credential and :func:`ingest_one`; record its
@@ -939,14 +951,12 @@ def _ingest_clip(
             post_qc["prompt_match"] = _prompt_verdict(
                 prompt, audio_bytes, lib, clip.notes
             )
-        if aesthetics is not None:
-            post_qc["aesthetics"] = _aesthetics_verdict(
-                audio_bytes, aesthetics, clip.notes
-            )
+        for name, scorer in (scorers or {}).items():
+            post_qc[name] = _clip_verdict(name, audio_bytes, scorer, clip.notes)
         if post_qc:
             _stamp_qc(res, post_qc, clip.notes, library=lib, stored=store)
-    elif res.status == "skipped_dup" and aesthetics is not None:
-        _score_duplicate(res, audio_bytes, aesthetics, clip.notes, library=lib)
+    elif res.status == "skipped_dup" and scorers:
+        _score_duplicate(res, audio_bytes, scorers, clip.notes, library=lib)
 
     if plan.affordances.get("sample_rate") is not None:  # kept: the backend takes it
         _note_rate(
@@ -1359,6 +1369,7 @@ _GENERATE_KNOWN = frozenset(
         "level",
         "check_prompt",
         "aesthetics",
+        "pam",
         "provider_params",
         "variation",
         "derived_from",
@@ -1538,49 +1549,56 @@ def _prompt_verdict(prompt, audio_bytes, library, notes: list) -> dict:
     return match
 
 
-def _resolve_aesthetics(aesthetics):
-    """``aesthetics=`` as a scorer or ``None`` (:func:`foley.eval.aesthetics.resolve_aesthetics`)."""
-    if aesthetics is None or aesthetics is False:
-        return None
-    from ..eval.aesthetics import resolve_aesthetics
+def _resolve_clip_scorers(options: dict) -> dict:
+    """``{name: scorer}`` for the per-clip scorers asked for
+    (:func:`foley.eval.clip_checks.resolve_clip_scorers`); nothing imported when none is."""
+    if not any(v is not None and v is not False for v in options.values()):
+        return {}
+    from ..eval.clip_checks import resolve_clip_scorers
 
-    return resolve_aesthetics(aesthetics)
+    return resolve_clip_scorers(options)
 
 
-def _aesthetics_verdict(audio_bytes, scorer, notes: list) -> dict:
-    """The aesthetics verdict for the clip (:func:`foley.eval.aesthetics.aesthetics_verdict`), noted."""
-    from ..eval.aesthetics import aesthetics_verdict, note_for
+def _clip_verdict(name: str, audio_bytes, scorer, notes: list) -> dict:
+    """The ``name`` scorer's verdict for the clip (never raises), noted."""
+    from ..eval.clip_checks import clip_checks
 
-    verdict = aesthetics_verdict(audio_bytes, scorer=scorer)
-    note = note_for(verdict)
+    check = clip_checks()[name]
+    verdict = check.verdict(audio_bytes, scorer=scorer)
+    note = check.note_for(verdict)
     if note:
         notes.append(note)
     return verdict
 
 
-def _score_duplicate(res, audio_bytes, scorer, notes: list, *, library) -> None:
-    """Score a duplicate's stored twin if it has no aesthetics score yet (none, or
-    ``unchecked``), else say why not.
+def _score_duplicate(res, audio_bytes, scorers: dict, notes: list, *, library) -> None:
+    """Score a duplicate's stored twin with each scorer it has no verdict of yet (none,
+    or ``unchecked``), else say why not; the twin is re-stored once.
 
     The twin has the same content id, so it is the same audio: scoring these bytes
     scores it.
     """
-    from ..eval.aesthetics import DUPLICATE_NOTE, UNCHECKED
+    from ..eval.clip_checks import clip_checks
+    from ..eval.external_toolkit import UNCHECKED
 
     try:
         rec = library[res.id]
     except Exception:  # noqa: BLE001 - no stored twin to read: nothing to stamp
         rec = None
-    known = ((rec.qc or {}) if rec is not None else {}).get("aesthetics") or {}
-    if rec is None or known.get("status", UNCHECKED) != UNCHECKED:
-        notes.append(DUPLICATE_NOTE)
+    checks, facts = clip_checks(), {}
+    for name, scorer in scorers.items():
+        known = ((rec.qc or {}) if rec is not None else {}).get(name) or {}
+        if rec is None or known.get("status", UNCHECKED) != UNCHECKED:
+            notes.append(checks[name].duplicate_note)
+            continue
+        facts[name] = _clip_verdict(name, audio_bytes, scorer, notes)
+    if not facts:
         return
-    verdict = _aesthetics_verdict(audio_bytes, scorer, notes)
-    res.qc = {**(res.qc or {}), "aesthetics": verdict}
-    rec.qc = {**(rec.qc or {}), "aesthetics": verdict}
+    res.qc = {**(res.qc or {}), **facts}
+    rec.qc = {**(rec.qc or {}), **facts}
     try:
         library.update_record(rec)
-    except Exception as exc:  # noqa: BLE001 - the verdict is still on the result
+    except Exception as exc:  # noqa: BLE001 - the verdicts are still on the result
         notes.append(f"qc facts not saved on the stored record ({exc!r})")
 
 
