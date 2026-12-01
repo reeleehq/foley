@@ -196,7 +196,8 @@ _EXTRA_KEY_ALIASES: "dict[str, tuple[str, ...]]" = {
 }
 
 
-#: Keys foley reads that belong to no source (#319): ``{provider: (env vars, unlocks, note)}``.
+#: Keys foley reads that belong to no source (#319):
+#: ``{provider: (env vars, unlocks, cost, also required)}``.
 #: ``FOLEY_LLM_API_KEY`` goes to the OpenAI-compatible endpoint the SELECT rungs use
 #: (:mod:`foley.agent.local_llm`), which may be a remote one that bills;
 #: ``FOLEY_MCP_TOKEN`` is the bearer token(s) ``foley-mcp --http`` requires of clients.
@@ -204,18 +205,22 @@ _OWN_KEYS: "dict[str, tuple[tuple[str, ...], str, str]]" = {
     "foley-llm": (
         ("FOLEY_LLM_API_KEY",),
         "foley: the OpenAI-compatible LLM endpoint of FOLEY_LLM_BASE_URL (SELECT rungs)",
-        "Only for an endpoint that wants a key; a remote one may bill.",
+        "a remote endpoint may bill per token; a local one (Ollama, llama.cpp) is free",
+        ("FOLEY_LLM_BASE_URL",),
     ),
     "foley-mcp": (
         ("FOLEY_MCP_TOKEN",),
-        "foley: the bearer token(s) foley-mcp --http requires of clients",
-        "Whitespace-separated, so a rotation can list the old and the new token.",
+        "foley: the bearer token(s) foley-mcp --http requires of clients "
+        "(whitespace-separated, so a rotation can list the old and the new)",
+        "",
+        (),
     ),
 }
 
 
 def provider_key_env_vars() -> "tuple[str, ...]":
-    """Every env var that holds a provider credential (the sources' keys + Anthropic's).
+    """Every env var that holds a credential foley reads (the sources' keys, Anthropic's,
+    and foley's own: the LLM endpoint's key and the MCP server's bearer tokens).
 
     The union of :func:`declared_keys`' rows, which derive from the same SSOT as
     :func:`check_requirements` (each source's ``config['auth']``), so a newly added
@@ -265,11 +270,17 @@ def declared_keys() -> "list[dict]":
         env_vars[provider] = list(dict.fromkeys(names))
         guidance[provider] = {"get_key_url": req.url}
         unlocks[provider] = f"foley: {req.purpose}"
-    for provider, (names, purpose, note) in _OWN_KEYS.items():  # read, but no source's
+    cost, also = {}, {}
+    for provider, (names, purpose, price, needs) in _OWN_KEYS.items():  # no source's
         env_vars[provider] = list(names)
-        guidance[provider] = {"note": note}
         unlocks[provider] = purpose
-    return credential_rows(env_vars, guidance, unlocks=unlocks)
+        if price:
+            cost[provider] = price
+        if needs:
+            also[provider] = list(needs)
+    return credential_rows(
+        env_vars, guidance, unlocks=unlocks, cost=cost, also_requires=also
+    )
 
 
 def _available(req: Requirement) -> bool:

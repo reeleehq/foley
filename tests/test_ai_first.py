@@ -245,3 +245,5 @@ def test_score_keeps_the_level_on_a_planned_timeline():
     assert res.timeline.to_dict()["sfx_gain_db"] == -12.0
     plain = foley.score("The heavy oak door creaked.", library=_demo_lib())
     assert plain.timeline.sfx_gain_db == 0.0  # unchanged without it
+    woven = foley.weave("nar", res.timeline, library=FakeLibrary())
+    assert woven.timeline.sfx_gain_db == -12.0  # the later weave renders at it

@@ -834,21 +834,35 @@ def test_commons_drops_pronunciation_recordings_unless_asked():
     assert {"wikimedia_commons:10", "wikimedia_commons:11"} <= ids
 
 
-def test_include_pronunciations_reaches_commons_through_add_from(library):
+@pytest.mark.parametrize("source", ["wikimedia_commons", "openverse"])
+def test_include_pronunciations_reaches_the_search_through_add_from(library, source):
     # #319: it was dropped as "not a parameter of wikimedia_commons"
     import warnings
 
     from foley.sources import add_from
 
-    ad, _ = _commons()
+    ad = _commons()[0] if source == "wikimedia_commons" else _openverse()[0]
     seen = []
     search = ad.search
     ad.search = lambda *a, **kw: seen.append(kw) or search(*a, **kw)
     with warnings.catch_warnings():
         warnings.simplefilter("error", UserWarning)  # no "dropped" warning
-        add_from("wikimedia_commons", query="whoosh", license="any",
+        add_from(source, query="whoosh", license="any",
                  include_pronunciations=True, library=library, adapter=ad)  # fmt: skip
     assert seen and seen[0].get("include_pronunciations") is True
+
+
+def test_the_default_opt_out_is_silent_where_a_source_lacks_it(library):
+    # canonical vocabulary (QUERY_AFFORDANCES): False is the default, not a request
+    import warnings
+
+    from foley.sources import add_from
+
+    ad, _ = _openverse()
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", UserWarning)
+        add_from("openverse", query="door", include_explicit=False,
+                 include_pronunciations=False, library=library, adapter=ad)  # fmt: skip
 
 
 def test_openverse_drops_lingua_libre_and_pronunciation_rows_unless_asked():
