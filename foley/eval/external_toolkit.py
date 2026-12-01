@@ -200,7 +200,10 @@ REASON_MAX_CHARS = 200
 
 
 def publishable_reason(
-    exc: BaseException, *, prefixes: "Iterable[str]" = (), max_chars: int = REASON_MAX_CHARS
+    exc: BaseException,
+    *,
+    prefixes: "Iterable[str]" = (),
+    max_chars: int = REASON_MAX_CHARS,
 ) -> str:
     """``exc`` as a short, publishable reason: its type, first and last line, no absolute path.
 
@@ -238,4 +241,7 @@ def clip_verdict(audio_bytes: bytes, *, scorer, scored: Callable) -> dict:
         return scored(scores[0], scorer)
     except Exception as exc:  # noqa: BLE001 - a score that cannot be had is "unchecked"
         prefixes = scorer.local_paths() if isinstance(scorer, ExternalToolkit) else ()
-        return {"status": UNCHECKED, "reason": publishable_reason(exc, prefixes=prefixes)}
+        return {
+            "status": UNCHECKED,
+            "reason": publishable_reason(exc, prefixes=prefixes),
+        }

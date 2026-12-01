@@ -271,7 +271,9 @@ def pam_verdict(audio_bytes: bytes, *, scorer) -> dict:
 
 
 #: The note of a duplicate generation whose stored twin already has a PAM verdict.
-DUPLICATE_NOTE = "pam: unchecked (duplicate of a stored clip; its recorded verdict stands)"
+DUPLICATE_NOTE = (
+    "pam: unchecked (duplicate of a stored clip; its recorded verdict stands)"
+)
 
 
 def note_for(result: dict) -> Optional[str]:
