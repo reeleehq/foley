@@ -135,9 +135,10 @@ def load_pretrained(
         # safetensors auto-conversion, which it starts in a thread of its own for a
         # .bin checkpoint whatever local_files_only says (a thread the gate cannot
         # follow), is switched off for the call.
-        with no_download(
-            f"model {model_id!r}", how_to_fetch=f"`{fetch}`"
-        ), _env_set(DISABLE_SAFETENSORS_CONVERSION="1"):
+        with (
+            no_download(f"model {model_id!r}", how_to_fetch=f"`{fetch}`"),
+            _env_set(DISABLE_SAFETENSORS_CONVERSION="1"),
+        ):
             return loader(model_id, local_files_only=True, **kwargs)
     except OSError as exc:
         from pathlib import Path
