@@ -157,6 +157,7 @@ from .stores import (
 # stdlib-only at import (numpy loads inside repair.repair); ``foley.repair.repair`` is
 # the default of ``generate(repair=...)``.
 from . import repair
+from . import dataset
 from . import index
 from .index import (
     CLAP_SAMPLE_RATE,
