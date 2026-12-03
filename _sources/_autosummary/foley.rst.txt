@@ -203,6 +203,7 @@
    base
    cli
    cost
+   dataset
    embedded_metadata
    external
    level

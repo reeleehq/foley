@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=4725bab1"></script>
+    <script src="../../_static/documentation_options.js?v=af3f1973"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.157" />
+  <meta name="docsearch:version" content="0.0.158" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -875,9 +875,10 @@ window.runMermaid = runMermaid;</script>
         <span class="c1"># safetensors auto-conversion, which it starts in a thread of its own for a</span>
         <span class="c1"># .bin checkpoint whatever local_files_only says (a thread the gate cannot</span>
         <span class="c1"># follow), is switched off for the call.</span>
-        <span class="k">with</span> <span class="n">no_download</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">"model </span><span class="si">{</span><span class="n">model_id</span><span class="si">!r}</span><span class="s2">"</span><span class="p">,</span> <span class="n">how_to_fetch</span><span class="o">=</span><span class="sa">f</span><span class="s2">"`</span><span class="si">{</span><span class="n">fetch</span><span class="si">}</span><span class="s2">`"</span>
-        <span class="p">),</span> <span class="n">_env_set</span><span class="p">(</span><span class="n">DISABLE_SAFETENSORS_CONVERSION</span><span class="o">=</span><span class="s2">"1"</span><span class="p">):</span>
+        <span class="k">with</span> <span class="p">(</span>
+            <span class="n">no_download</span><span class="p">(</span><span class="sa">f</span><span class="s2">"model </span><span class="si">{</span><span class="n">model_id</span><span class="si">!r}</span><span class="s2">"</span><span class="p">,</span> <span class="n">how_to_fetch</span><span class="o">=</span><span class="sa">f</span><span class="s2">"`</span><span class="si">{</span><span class="n">fetch</span><span class="si">}</span><span class="s2">`"</span><span class="p">),</span>
+            <span class="n">_env_set</span><span class="p">(</span><span class="n">DISABLE_SAFETENSORS_CONVERSION</span><span class="o">=</span><span class="s2">"1"</span><span class="p">),</span>
+        <span class="p">):</span>
             <span class="k">return</span> <span class="n">loader</span><span class="p">(</span><span class="n">model_id</span><span class="p">,</span> <span class="n">local_files_only</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
     <span class="k">except</span> <span class="ne">OSError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>

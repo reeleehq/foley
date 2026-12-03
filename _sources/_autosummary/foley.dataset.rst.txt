@@ -1,0 +1,21 @@
+foley.dataset
+=============
+
+.. automodule:: foley.dataset
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      synthesize
+      request_id
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+   
+      ClipRequest
+      DatasetSpec
+      DatasetReport
+   
