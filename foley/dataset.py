@@ -134,7 +134,9 @@ class DatasetSpec:
             for prompt, backend, seed, duration in product(
                 prompts, self.backends, tuple(self.seeds), tuple(self.durations_s)
             ):
-                yield ClipRequest(klass, prompt, backend, seed, duration, dict(self.params))
+                yield ClipRequest(
+                    klass, prompt, backend, seed, duration, dict(self.params)
+                )
         yield from self.extra
 
 
@@ -199,11 +201,15 @@ def synthesize(
         if state.class_full(req.klass):
             return
         try:
-            row = _make_clip(req, generate_fn, use, out, spec.params, generate_kwargs or {})
+            row = _make_clip(
+                req, generate_fn, use, out, spec.params, generate_kwargs or {}
+            )
         except BudgetExceeded as err:
             state.stop("budget", err)
             return
-        except Exception as err:  # one bad clip never loses the run; it is retried next time
+        except (
+            Exception
+        ) as err:  # one bad clip never loses the run; it is retried next time
             state.log_error(req, err)
             report.failed += 1
             return
@@ -222,7 +228,9 @@ def synthesize(
     report.stopped = state.stopped
     report.spent_usd = budget.spent_usd
     report.seconds_by_class = state.seconds_by_class()
-    report.synthetic_share = _synthetic_share(report.seconds_by_class, spec.real_seconds)
+    report.synthetic_share = _synthetic_share(
+        report.seconds_by_class, spec.real_seconds
+    )
     _write_documents(out, spec, report)
     return report
 
@@ -248,18 +256,24 @@ class _State:
 
     def is_done(self, req: ClipRequest) -> bool:
         row = self.rows.get(req.id)
-        return bool(row) and (row["status"] == "refused" or (self.out / row["file"]).exists())
+        return bool(row) and (
+            row["status"] == "refused" or (self.out / row["file"]).exists()
+        )
 
     def class_full(self, klass: str) -> bool:
         target = self.targets.get(klass)
         with self._lock:
-            return target is not None and self.seconds_by_class().get(klass, 0.0) >= target
+            return (
+                target is not None and self.seconds_by_class().get(klass, 0.0) >= target
+            )
 
     def seconds_by_class(self) -> dict:
         totals: dict = {}
         for row in list(self.rows.values()):
             if row["status"] == "ok":
-                totals[row["class"]] = totals.get(row["class"], 0.0) + (row.get("duration_s") or 0.0)
+                totals[row["class"]] = totals.get(row["class"], 0.0) + (
+                    row.get("duration_s") or 0.0
+                )
         return totals
 
     def add(self, row: dict) -> None:
@@ -274,7 +288,14 @@ class _State:
 
     def log_error(self, req: ClipRequest, err: Exception) -> None:
         with self._lock:
-            self._append(ERRORS, {"request_id": req.id, "prompt": req.prompt, "error": f"{type(err).__name__}: {err}"})
+            self._append(
+                ERRORS,
+                {
+                    "request_id": req.id,
+                    "prompt": req.prompt,
+                    "error": f"{type(err).__name__}: {err}",
+                },
+            )
 
     def _append(self, name: str, obj: dict) -> None:
         with open(self.out / name, "a") as f:
@@ -289,7 +310,9 @@ def _read_manifest(out: Path) -> dict:
     return {r["request_id"]: r for r in rows}
 
 
-def _make_clip(req: ClipRequest, generate_fn, use, out: Path, params: Mapping, extra: Mapping) -> dict:
+def _make_clip(
+    req: ClipRequest, generate_fn, use, out: Path, params: Mapping, extra: Mapping
+) -> dict:
     from .licensing import checked_refusal_reason
 
     kwargs: dict = {**extra, "backend": req.backend, "store": False}
@@ -302,7 +325,11 @@ def _make_clip(req: ClipRequest, generate_fn, use, out: Path, params: Mapping, e
     cand = generate_fn(req.prompt, **kwargs)
     lic = cand.sound.license
     qc = getattr(cand.sound, "qc", None) or {}
-    cost = cand.cost_actual_usd if cand.cost_actual_usd is not None else cand.cost_estimate_usd
+    cost = (
+        cand.cost_actual_usd
+        if cand.cost_actual_usd is not None
+        else cand.cost_estimate_usd
+    )
     row = {
         "request_id": req.id, "class": req.klass, "prompt": req.prompt, "backend": req.backend,
         "seed": req.seed, "duration_s": qc.get("duration_s") or req.duration_s,
@@ -312,7 +339,12 @@ def _make_clip(req: ClipRequest, generate_fn, use, out: Path, params: Mapping, e
     }  # fmt: skip
     reason = checked_refusal_reason(lic, use)
     if reason is not None or not cand.audio_bytes:
-        return {**row, "status": "refused", "reason": reason or "no audio bytes", "file": None}
+        return {
+            **row,
+            "status": "refused",
+            "reason": reason or "no audio bytes",
+            "file": None,
+        }
     rel = f"audio/{_safe(req.klass)}/{req.id}.flac"
     path = out / rel
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -348,16 +380,24 @@ def _snapshot_terms(out: Path, backends: Sequence[str]) -> None:
             "pricing": config.get("pricing"),
             "data_egress": config.get("data_egress"),
         }
-        digest = hashlib.sha256(json.dumps(body, sort_keys=True, default=str).encode()).hexdigest()[:8]
+        digest = hashlib.sha256(
+            json.dumps(body, sort_keys=True, default=str).encode()
+        ).hexdigest()[:8]
         path = out / "terms" / f"{_safe(name)}-{digest}.json"
         if not path.exists():
-            stamped = {**body, "snapshot_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+            stamped = {
+                **body,
+                "snapshot_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            }
             path.write_text(json.dumps(stamped, sort_keys=True, indent=2, default=str))
 
 
 def _synthetic_share(seconds: Mapping[str, float], real: Mapping[str, float]) -> dict:
     """Per class: synthetic seconds / (synthetic + real); ``1.0`` where no real audio is declared."""
-    return {k: round(s / (s + real.get(k, 0.0)), 4) if s + real.get(k, 0.0) else None for k, s in seconds.items()}
+    return {
+        k: round(s / (s + real.get(k, 0.0)), 4) if s + real.get(k, 0.0) else None
+        for k, s in seconds.items()
+    }
 
 
 def _write_documents(out: Path, spec: DatasetSpec, report: DatasetReport) -> None:
@@ -367,9 +407,15 @@ def _write_documents(out: Path, spec: DatasetSpec, report: DatasetReport) -> Non
         r["license"].get("attribution_text") or f"{r['license'].get('creator_name')} ({r['license'].get('license_id')})"
         for r in ok if r["license"].get("requires_attribution")
     })  # fmt: skip
-    body = "\n".join(f"- {c}" for c in credits) if credits else "No clip in this dataset requires attribution."
+    body = (
+        "\n".join(f"- {c}" for c in credits)
+        if credits
+        else "No clip in this dataset requires attribution."
+    )
     (out / "ATTRIBUTION.md").write_text(f"# Attribution\n\n{body}\n")
-    licences = sorted({r["license"].get("license_id") for r in ok if r["license"].get("license_id")})
+    licences = sorted(
+        {r["license"].get("license_id") for r in ok if r["license"].get("license_id")}
+    )
     spent = f"- Spent: ${report.spent_usd:.4f} of a ${spec.budget_usd:.2f} budget"
     lines = [
         "# Datasheet", "",
@@ -381,4 +427,6 @@ def _write_documents(out: Path, spec: DatasetSpec, report: DatasetReport) -> Non
         *(f"| {k} | {s:.1f} | {report.synthetic_share.get(k)} |" for k, s in sorted(report.seconds_by_class.items())),
     ]  # fmt: skip
     (out / "DATASHEET.md").write_text("\n".join(lines) + "\n")
-    (out / "report.json").write_text(json.dumps(report.as_dict(), sort_keys=True, indent=2, default=str))
+    (out / "report.json").write_text(
+        json.dumps(report.as_dict(), sort_keys=True, indent=2, default=str)
+    )
