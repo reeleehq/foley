@@ -52,7 +52,19 @@ from ..embedded_metadata import (
 
 #: Extensions listed by default (lower-case, with the dot).
 AUDIO_EXTENSIONS = frozenset(
-    {".wav", ".wave", ".bwf", ".aif", ".aiff", ".aifc", ".flac", ".mp3", ".ogg", ".opus", ".m4a"}
+    {
+        ".wav",
+        ".wave",
+        ".bwf",
+        ".aif",
+        ".aiff",
+        ".aifc",
+        ".flac",
+        ".mp3",
+        ".ogg",
+        ".opus",
+        ".m4a",
+    }
 )
 
 #: Extensions whose chunks :mod:`foley.embedded_metadata` walks (RIFF WAVE).
@@ -96,7 +108,9 @@ def _mutagen_installed() -> bool:
     return importlib.util.find_spec("mutagen") is not None
 
 
-def partial_content_id(path, size: int, *, window: int = PARTIAL_ID_WINDOW_BYTES) -> str:
+def partial_content_id(
+    path, size: int, *, window: int = PARTIAL_ID_WINDOW_BYTES
+) -> str:
     """``sha1`` of the size and the first and last ``window`` bytes: a cheap pre-key.
 
     >>> import tempfile, os
@@ -123,7 +137,11 @@ def _text_values(value) -> "list[str]":
         value = [value]
     if not isinstance(value, (list, tuple)):
         return []
-    return [str(v).strip() for v in value if isinstance(v, (str, int, float)) and str(v).strip()]
+    return [
+        str(v).strip()
+        for v in value
+        if isinstance(v, (str, int, float)) and str(v).strip()
+    ]
 
 
 def read_tags(path) -> "dict[str, list[str]]":
@@ -145,7 +163,9 @@ def read_tags(path) -> "dict[str, list[str]]":
         return {}
     out: "dict[str, list[str]]" = {}
     for key, value in audio.tags.items():
-        frame_id = str(key).split(":", 1)[0]  # ID3 keys carry a description: "COMM::eng"
+        frame_id = str(key).split(":", 1)[
+            0
+        ]  # ID3 keys carry a description: "COMM::eng"
         name = TAG_NAMES.get(frame_id) or TAG_NAMES.get(str(key)) or str(key).lower()
         values = _text_values(value)
         if values:
@@ -247,7 +267,9 @@ def read_row(
         row.partial_id = id_fn(path, stat.st_size)
         row.header = read_audio_header(path)
         if path.suffix.lower() in RIFF_EXTENSIONS:
-            row.fields = fields_from_chunks(read_metadata_chunks(path), fields=READ_FIELDS)
+            row.fields = fields_from_chunks(
+                read_metadata_chunks(path), fields=READ_FIELDS
+            )
             row.cues = read_cue_points(path)
         elif tags_on:
             row.tags = read_tags(path)

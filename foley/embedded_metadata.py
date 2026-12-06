@@ -434,7 +434,10 @@ def parse_list_info(payload: bytes) -> "dict[str, str]":
     """
     if payload[:4] != LIST_INFO:
         return {}
-    pairs = ((sid.decode("latin-1").upper(), _c_string(d)) for sid, d in _sub_chunks(payload[4:]))
+    pairs = (
+        (sid.decode("latin-1").upper(), _c_string(d))
+        for sid, d in _sub_chunks(payload[4:])
+    )
     return {key: text for key, text in pairs if text}
 
 
@@ -527,7 +530,9 @@ def read_metadata_chunks(
     return {name: fields for name, fields in raw.items() if fields}
 
 
-def read_cue_points(path, *, max_chunk_bytes: int = MAX_METADATA_CHUNK_BYTES) -> "list[dict]":
+def read_cue_points(
+    path, *, max_chunk_bytes: int = MAX_METADATA_CHUNK_BYTES
+) -> "list[dict]":
     """The cue points of a WAV with their ``adtl`` labels (see :func:`parse_cue_points`), or ``[]``.
 
     ``path`` is a file path or the WAV's bytes; headers only, the audio is not read.

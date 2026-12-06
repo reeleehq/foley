@@ -86,7 +86,9 @@ def _read_aiff(f: BinaryIO) -> dict:
             if len(raw) < 18:
                 return {}
             channels, frames, bits, rate = struct.unpack(">HIH10s", raw)
-            return _facts("aiff", int(round(_extended_to_float(rate))), channels, bits, frames)
+            return _facts(
+                "aiff", int(round(_extended_to_float(rate))), channels, bits, frames
+            )
         pos += 8 + size + (size & 1)
     return {}
 
