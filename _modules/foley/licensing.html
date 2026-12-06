@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=21fc5ab0"></script>
+    <script src="../../_static/documentation_options.js?v=8584dea9"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.160" />
+  <meta name="docsearch:version" content="0.0.161" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -846,6 +846,15 @@ window.runMermaid = runMermaid;</script>
     <span class="c1"># LEGACY (records made before the plan was explicit): a paid plan was assumed.</span>
     <span class="c1"># Re-stamp them with foley.restamp_rights (see the CHANGELOG / PR for #56).</span>
     <span class="s2">"ElevenLabs-SFX"</span><span class="p">:</span> <span class="n">LicenseFlags</span><span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="kc">False</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="kc">False</span><span class="p">,</span> <span class="kc">False</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span>
+    <span class="c1"># ai_training_ok stays False on purpose (#322). Read first-hand 2026-12-06 (the</span>
+    <span class="c1"># agreement's "Last Updated: July 5, 2024"), Section IV(b) bars using the Materials,</span>
+    <span class="c1"># Derivative Works "or any output or results of the Stability AI Materials or</span>
+    <span class="c1"># Derivative Works, to create or improve any foundational generative AI model</span>
+    <span class="c1"># (excluding the Models or Derivative Works)". That reads narrower than this flag, but</span>
+    <span class="c1"># the Stable Audio 3 repository's own LICENSE is gated (its identity with this text is</span>
+    <span class="c1"># inferred), the hosted-platform terms are unread, and a model derived from outputs is</span>
+    <span class="c1"># itself a Derivative Work (attribution, and the licence ends above US$1,000,000 revenue).</span>
+    <span class="c1"># Widening needs the owner's (and counsel's) decision, not this table's.</span>
     <span class="s2">"Stability-Community"</span><span class="p">:</span> <span class="n">LicenseFlags</span><span class="p">(</span>
         <span class="kc">True</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="kc">False</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="kc">False</span><span class="p">,</span> <span class="kc">False</span><span class="p">,</span> <span class="mi">1_000_000</span>
     <span class="p">),</span>
