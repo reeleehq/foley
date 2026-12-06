@@ -66,6 +66,10 @@ Repository = "https://github.com/thorwhalen/foley"
 Documentation = "https://thorwhalen.github.io/foley"
 
 [project.optional-dependencies]
+# ID3 / Vorbis / AIFF / FLAC / MP4 tags for the header-only inventory (foley.index.inventory, #329).
+tags = [
+    "mutagen",
+]
 audio = [
     "numpy",
     "soundfile",
