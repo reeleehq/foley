@@ -875,3 +875,18 @@ def test_openverse_drops_lingua_libre_and_pronunciation_rows_unless_asked():
     ad = OpenverseAdapter(http=http)
     ids = {c.sound.id for c in ad.search("whoosh", license="cc0", include_pronunciations=True)}
     assert {"openverse:ll", "openverse:p"} <= ids
+
+
+def test_commons_and_openverse_share_one_pronunciation_rule():
+    from foley.sources.openverse.config import SOURCE_CONFIG as OV
+    from foley.sources.pronunciation import is_pronunciation
+    from foley.sources.wikimedia_commons.config import SOURCE_CONFIG as WC
+
+    assert set(OV["exclude"]) == set(WC["exclude"])  # one config shape
+    for cfg in (OV, WC):
+        rule = cfg["exclude"]
+        assert is_pronunciation(rule, title="File:LL-Q1860 (eng)-Nattes-whoosh.wav")
+        assert is_pronunciation(rule, title="x.ogg", categories=["Pronunciation of en"])
+        assert not is_pronunciation(rule, title="En-us-stumble.ogg", categories=["Doors"])
+    # Openverse's title carries no "File:" prefix; the one pattern covers both
+    assert is_pronunciation(OV["exclude"], title="LL-Q1860 (eng)-Nattes-whoosh.wav")

@@ -34,6 +34,7 @@ from ..base import (
     provider_params_policy,
 )
 from ..http import Transport, requests_transport
+from ..pronunciation import is_pronunciation
 from .config import SOURCE_CONFIG
 
 _PREFIX = "wikimedia_commons:"
@@ -190,13 +191,11 @@ class WikimediaCommonsAdapter:
 
     def _is_pronunciation(self, page: dict) -> bool:
         """Whether a hit is a person saying a word, not a sound effect (#295)."""
-        rule = self.config.get("exclude") or {}
-        pattern = rule.get("pronunciation_title")
-        if pattern and re.search(pattern, str(page.get("title", ""))):
-            return True
-        words = [w.lower() for w in rule.get("pronunciation_category_words", ())]
-        names = (str(c.get("title", "")).lower() for c in page.get("categories") or ())
-        return any(w in name for name in names for w in words)
+        return is_pronunciation(
+            self.config.get("exclude"),
+            title=page.get("title", ""),
+            categories=page.get("categories") or (),
+        )
 
     def _candidate(self, page: dict, *, only: Optional[list]) -> Optional[Candidate]:
         infos = page.get("imageinfo") or []
