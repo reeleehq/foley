@@ -123,6 +123,15 @@ LICENSE_FLAGS: dict[str, LicenseFlags] = {
     # LEGACY (records made before the plan was explicit): a paid plan was assumed.
     # Re-stamp them with foley.restamp_rights (see the CHANGELOG / PR for #56).
     "ElevenLabs-SFX": LicenseFlags(True, True, False, True, True, False, False, None),
+    # ai_training_ok stays False on purpose (#322). Read first-hand 2026-12-06 (the
+    # agreement's "Last Updated: July 5, 2024"), Section IV(b) bars using the Materials,
+    # Derivative Works "or any output or results of the Stability AI Materials or
+    # Derivative Works, to create or improve any foundational generative AI model
+    # (excluding the Models or Derivative Works)". That reads narrower than this flag, but
+    # the Stable Audio 3 repository's own LICENSE is gated (its identity with this text is
+    # inferred), the hosted-platform terms are unread, and a model derived from outputs is
+    # itself a Derivative Work (attribution, and the licence ends above US$1,000,000 revenue).
+    # Widening needs the owner's (and counsel's) decision, not this table's.
     "Stability-Community": LicenseFlags(
         True, True, False, True, True, False, False, 1_000_000
     ),
