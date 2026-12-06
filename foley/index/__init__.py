@@ -40,11 +40,17 @@ from .ingest import (
     restamp_rights,
 )
 from .inventory import (
+    HashReport,
     InventoryReport,
     InventoryRow,
     JsonlStore,
     MissingTagReaderError,
+    PromotedRecord,
+    PromotionError,
+    full_content_hash,
+    hash_shared,
     partial_content_id,
+    promote,
     scan_folder,
     update_inventory,
 )
@@ -70,11 +76,17 @@ from .taxonomy import CatIdResolution, parse_ucs_filename, resolve_catid
 
 __all__ = [
     # header-only inventory (#329)
+    "HashReport",
     "InventoryReport",
     "InventoryRow",
     "JsonlStore",
     "MissingTagReaderError",
+    "PromotedRecord",
+    "PromotionError",
+    "full_content_hash",
+    "hash_shared",
     "partial_content_id",
+    "promote",
     "scan_folder",
     "update_inventory",
     # protocols

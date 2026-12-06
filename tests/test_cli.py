@@ -101,3 +101,27 @@ def test_cli_ingest_dispatches(monkeypatch, capsys):
     assert captured["qc"] is False
     # the asserted license_id is passed through; ingest_one resolves it per file (#55)
     assert captured["license"] == "CC0-1.0"
+
+
+def test_inventory_verb_scans_into_a_store_and_hashes_shared_files(tmp_path, capsys):
+    """`foley inventory`: scan_folder + update_inventory into a JSON-lines store (#337)."""
+    import json
+    import struct
+
+    from foley.cli import main
+
+    fmt = struct.pack("<HHIIHH", 1, 1, 8000, 16000, 2, 16)
+    body = b"WAVE" + b"fmt " + struct.pack("<I", 16) + fmt + b"data" + struct.pack("<I", 4) + bytes(4)
+    wav = b"RIFF" + struct.pack("<I", len(body)) + body
+    lib = tmp_path / "lib"
+    lib.mkdir()
+    (lib / "a.wav").write_bytes(wav)
+    (lib / "b.wav").write_bytes(wav)  # a byte-identical copy
+    store = tmp_path / "inv.jsonl"
+    assert main(["inventory", str(lib), "--store", str(store), "--no-tags", "--hash-shared"]) == 0
+    out = json.loads(capsys.readouterr().out)
+    assert out["inventory"]["added"] == 2 and out["hash"]["duplicates"] == [["a.wav", "b.wav"]]
+    assert len(store.read_text().splitlines()) == 2
+    assert main(["inventory", str(lib), "--store", str(store), "--no-tags"]) == 0
+    assert json.loads(capsys.readouterr().out)["inventory"]["kept"] == 2
+    assert main(["inventory", str(tmp_path / "nope"), "--store", str(store)]) == 2

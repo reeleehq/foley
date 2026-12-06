@@ -24,15 +24,27 @@ the headers of the rest. :func:`update_inventory` applies a scan to any ``Mutabl
 (a dict, a ``dol`` store, a :class:`JsonlStore`) and reports what it added, kept, changed
 and removed.
 
+**One open.** A file is opened once for its id, header, metadata chunks and cue points
+(a RIFF's chunks are walked once), which matters on a network drive. A custom ``id_fn``
+opens it again for itself, and ``mutagen`` opens a non-RIFF file for its tags.
+
 **Identity.** ``partial_id`` is a cheap pre-key (:func:`partial_content_id`: the size plus
 the first and last 64 KiB hashed). It survives renames, but two files of equal length
-whose head and tail are silent can share it, so it is **not** a record id: a later pass
-hashes the full content of files that share a ``partial_id`` before one is promoted to a
-:class:`~foley.base.SoundRecord`. Swap the function with ``id_fn=``.
+whose head and tail are silent can share it, so it is **not** a record id. On request,
+:func:`hash_shared` reads the whole content, in chunks, of just the files that share a
+``partial_id`` and keeps the ``sha256`` in the row (so a rescan skips it). Swap the
+pre-key function with ``id_fn=``.
+
+**Promotion.** :func:`promote` turns a row into a :class:`PromotedRecord` (a
+:class:`~foley.base.SoundRecord` that also carries the file's ``cues``): fail-closed on
+licence, which comes only from the folder's sidecar (:mod:`foley.index.license_sidecar`),
+never from what the file's own text claims. A cue point is not a record of its own until
+a consumer asks for segments.
 """
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import importlib.util
 import json
@@ -43,12 +55,15 @@ from pathlib import Path
 from typing import Any, Optional
 
 from ..audio_headers import read_audio_header
+from ..base import SoundRecord
 from ..embedded_metadata import (
     READ_FIELDS,
     fields_from_chunks,
+    iter_riff_chunks,
     read_cue_points,
     read_metadata_chunks,
 )
+from .license_sidecar import as_walked, sidecar_license
 
 #: Extensions listed by default (lower-case, with the dot).
 AUDIO_EXTENSIONS = frozenset(
@@ -72,6 +87,9 @@ RIFF_EXTENSIONS = frozenset({".wav", ".wave", ".bwf"})
 
 #: How much of each end of a file :func:`partial_content_id` hashes.
 PARTIAL_ID_WINDOW_BYTES = 64 * 1024
+
+#: How many bytes :func:`full_content_hash` reads at a time (a library file may be gigabytes).
+CONTENT_HASH_CHUNK_BYTES = 1024 * 1024
 
 #: The extra that provides the tag reader, quoted when it is needed and absent.
 TAGS_EXTRA = "foley[tags]"
@@ -108,6 +126,11 @@ def _mutagen_installed() -> bool:
     return importlib.util.find_spec("mutagen") is not None
 
 
+def _opened(path):
+    """``path`` opened for binary reading, or an already open file as it is (not closed)."""
+    return contextlib.nullcontext(path) if hasattr(path, "read") else open(path, "rb")
+
+
 def partial_content_id(
     path, size: int, *, window: int = PARTIAL_ID_WINDOW_BYTES
 ) -> str:
@@ -118,9 +141,13 @@ def partial_content_id(
     3
     >>> partial_content_id(name, 3) == partial_content_id(name, 3)
     True
+
+    ``path`` may also be an open binary file (read from its start, left open), so a reader
+    that has the file open anyway does not open it again.
     """
     digest = hashlib.sha1(str(size).encode())
-    with open(path, "rb") as f:
+    with _opened(path) as f:
+        f.seek(0)
         digest.update(f.read(window))
         if size > window:
             f.seek(max(window, size - window))
@@ -203,6 +230,10 @@ class InventoryRow:
     cues: list = field(default_factory=list)
     tags: dict = field(default_factory=dict)
     error: Optional[str] = None
+    #: ``sha256`` of the whole file: ``None`` until :func:`hash_shared` (or :func:`promote`)
+    #: computes it. It lives in the row, so it is kept while the file's resume key
+    #: matches and dropped with the row when the file changes: that is its cache.
+    content_sha256: Optional[str] = None
     #: How the row was read (the id function's name, whether tags were read): a
     #: rescan re-reads a row read differently from how it is asked to now.
     read_with: dict = field(default_factory=dict)
@@ -263,15 +294,24 @@ def read_row(
         mtime_ns=stat.st_mtime_ns,
         read_with=_signature(id_fn, tags_on, path),
     )
+    riff = path.suffix.lower() in RIFF_EXTENSIONS
     try:
-        row.partial_id = id_fn(path, stat.st_size)
-        row.header = read_audio_header(path)
-        if path.suffix.lower() in RIFF_EXTENSIONS:
-            row.fields = fields_from_chunks(
-                read_metadata_chunks(path), fields=READ_FIELDS
+        with open(path, "rb") as f:  # the one open of the header pass (tags aside)
+            row.partial_id = (
+                partial_content_id(f, stat.st_size)
+                if id_fn is partial_content_id  # a custom id_fn opens the file itself
+                else id_fn(path, stat.st_size)
             )
-            row.cues = read_cue_points(path)
-        elif tags_on:
+            if riff:
+                chunks = list(iter_riff_chunks(f))  # walked once, read three ways
+                row.header = read_audio_header(f, chunks=chunks)
+                row.fields = fields_from_chunks(
+                    read_metadata_chunks(f, chunks=chunks), fields=READ_FIELDS
+                )
+                row.cues = read_cue_points(f, chunks=chunks)
+            else:
+                row.header = read_audio_header(f)
+        if not riff and tags_on:
             row.tags = read_tags(path)
             row.fields = _fields_from_tags(row.tags)
     except Exception as exc:  # one bad file must not stop a scan of thousands
@@ -457,3 +497,169 @@ class JsonlStore(MutableMapping):
             for path in sorted(self._rows):
                 f.write(json.dumps(self._rows[path], sort_keys=True) + "\n")
         tmp.replace(self.filepath)
+
+
+# --------------------------------------------------------------------------------------
+# The full-content hash pass, on request
+# --------------------------------------------------------------------------------------
+
+
+def full_content_hash(path, *, chunk_bytes: int = CONTENT_HASH_CHUNK_BYTES) -> str:
+    """``sha256`` of the whole file, read ``chunk_bytes`` at a time.
+
+    >>> import tempfile, os
+    >>> fd, name = tempfile.mkstemp(); os.write(fd, b"abc"); os.close(fd)
+    3
+    >>> full_content_hash(name)[:8]
+    'ba7816bf'
+    """
+    digest = hashlib.sha256()
+    with open(path, "rb") as f:
+        while block := f.read(chunk_bytes):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+@dataclass
+class HashReport:
+    """What :func:`hash_shared` did, in counts of files.
+
+    ``groups`` is the number of ``partial_id`` values shared by two files or more;
+    ``hashed`` files were read in full now, ``cached`` already had their hash, and
+    ``stale`` changed since the scan (rescan, then hash). ``duplicates`` lists the paths of
+    each set of byte-identical files; ``collisions`` counts the ``partial_id`` groups whose
+    files differ in content (the pre-key was not enough there).
+    """
+
+    groups: int = 0
+    hashed: int = 0
+    cached: int = 0
+    stale: int = 0
+    collisions: int = 0
+    duplicates: list = field(default_factory=list)
+
+
+def hash_shared(
+    store: MutableMapping,
+    root,
+    *,
+    hash_fn: Callable[[Path], str] = full_content_hash,
+) -> HashReport:
+    """Hash in full the files of ``store`` that share a ``partial_id``, and keep the hash
+    in their rows (``content_sha256``). Run only when asked: it reads whole files.
+
+    A row that already has its hash is not read again, and a rescan
+    (:func:`update_inventory`) keeps the hash of every file that did not change, so the
+    pass is paid once per file and per change. Error rows, and files that changed since
+    the scan, are skipped (``stale``).
+    """
+    root = as_walked(root)
+    rows = {path: _row_of(store[path]) for path in store}
+    groups: "dict[str, list[InventoryRow]]" = {}
+    for row in rows.values():
+        if row.partial_id and row.error is None:
+            groups.setdefault(row.partial_id, []).append(row)
+    report = HashReport()
+    for members in groups.values():
+        if len(members) < 2:
+            continue
+        report.groups += 1
+        by_sha: "dict[str, list[str]]" = {}
+        for row in members:
+            path = root / row.path
+            try:
+                stat = path.stat()
+            except OSError:
+                stat = None
+            if stat is None or row.key != (row.path, stat.st_size, stat.st_mtime_ns):
+                report.stale += 1  # changed since the scan: its row, hash included, is old
+                continue
+            if row.content_sha256 is None:
+                row.content_sha256 = hash_fn(path)
+                store[row.path] = row.to_dict()
+                report.hashed += 1
+            else:
+                report.cached += 1
+            by_sha.setdefault(row.content_sha256, []).append(row.path)
+        if len(by_sha) > 1:
+            report.collisions += 1
+        report.duplicates += [sorted(paths) for paths in by_sha.values() if len(paths) > 1]
+    report.duplicates.sort()
+    return report
+
+
+# --------------------------------------------------------------------------------------
+# Promotion: a row becomes a SoundRecord
+# --------------------------------------------------------------------------------------
+
+
+class PromotionError(ValueError):
+    """A row cannot be promoted now (it had an error, or its file changed since the scan)."""
+
+
+@dataclass
+class PromotedRecord(SoundRecord):
+    """A :class:`~foley.base.SoundRecord` promoted from an inventory row, with the file's
+    labelled cue points as ``cues`` (id, sample position, label, note): carried, not
+    split into segment records, until a consumer asks for segments."""
+
+    cues: list = field(default_factory=list)
+
+
+#: ``SoundRecord.id`` prefix of a promoted file: its id is the ``sha256`` of the file's
+#: bytes, which is not the PCM hash :func:`foley.index.ingest.content_id` mints on ingest.
+PROMOTED_ID_PREFIX = "file-"
+
+
+def promote(
+    row,
+    root,
+    *,
+    hash_fn: Callable[[Path], str] = full_content_hash,
+) -> PromotedRecord:
+    """The :class:`PromotedRecord` for one inventory ``row`` (a row, or its dict), under ``root``.
+
+    Fail-closed on licence: the licence is the one the folder's sidecar asserts
+    (:func:`~foley.index.license_sidecar.sidecar_license`), so no sidecar raises
+    :class:`~foley.index.license_sidecar.SidecarError` and nothing is promoted. What the
+    file's own metadata says about its licence is never read, so nothing widens a grant.
+
+    The id is ``file-`` plus the ``sha256`` of the file (``row.content_sha256``, else
+    hashed now), so a promoted record is keyed by real content, never by the cheap
+    ``partial_id``. ``caption``, ``tags`` and the UCS CatID (``ucs_category``, as
+    everywhere in foley) come from the row's ``fields``, the audio facts from its header,
+    and ``uri`` is the file's path; nothing is decoded.
+
+    Raises:
+        SidecarError: No valid sidecar covers the file.
+        PromotionError: The row had an error, or the file changed since it was scanned.
+    """
+    row = _row_of(row)
+    if row.error is not None:
+        raise PromotionError(f"{row.path}: the scan could not read it ({row.error})")
+    root = as_walked(root)
+    path = root / row.path
+    license_ = sidecar_license(path, root=root)  # SidecarError: no sidecar, no promotion
+    try:
+        stat = path.stat()
+    except OSError as exc:
+        raise PromotionError(f"{row.path}: {exc}") from exc
+    if row.key != (row.path, stat.st_size, stat.st_mtime_ns):
+        raise PromotionError(f"{row.path}: changed since it was scanned; rescan first")
+    sha = row.content_sha256 or hash_fn(path)
+    header, about = row.header, row.fields
+    return PromotedRecord(
+        id=f"{PROMOTED_ID_PREFIX}{sha}",
+        uri=str(path),
+        license=license_,
+        caption=about.get("caption"),
+        tags=list(about.get("tags", [])),
+        ucs_category=about.get("ucs_catid"),
+        duration_s=header.get("duration_s"),
+        sample_rate=header.get("sample_rate"),
+        source_sample_rate=header.get("sample_rate"),
+        source_bit_depth=header.get("bits_per_sample"),
+        channels=header.get("channels"),
+        format=header.get("format"),
+        cues=[dict(c) for c in row.cues],
+    )

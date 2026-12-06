@@ -29,6 +29,7 @@ thin call into the library facade; the CLI only parses args and prints.
 from __future__ import annotations
 
 import argparse
+from dataclasses import asdict
 import json
 import sys
 import typing
@@ -118,6 +119,25 @@ def _cmd_ingest_library(args) -> int:
     print(json.dumps({**report.summary(), "notes": report.notes}, indent=2))
     # nothing in the index from this folder, new or already there: say it with the exit code
     return 0 if report.ingested or report.skipped else 1
+
+
+def _cmd_inventory(args) -> int:
+    from .index.inventory import JsonlStore, hash_shared, update_inventory
+
+    store = JsonlStore(args.store)
+    try:
+        report = update_inventory(
+            store, args.path, prune=not args.no_prune, tags=False if args.no_tags else None
+        )
+    except (NotADirectoryError, FileNotFoundError) as exc:
+        print(f"foley inventory: {exc}", file=sys.stderr)
+        return 2
+    out = {"inventory": asdict(report)}
+    if args.hash_shared:
+        out["hash"] = asdict(hash_shared(store, args.path))
+    store.save()
+    print(json.dumps(out, indent=2))
+    return 0
 
 
 def _assertable_license_ids() -> "list[str]":
@@ -490,6 +510,21 @@ def build_parser() -> argparse.ArgumentParser:
     p_lib.add_argument("--min-status", default="warn", choices=["fail", "warn", "pass"])
     p_lib.add_argument("--no-qc", action="store_true")
     p_lib.set_defaults(func=_cmd_ingest_library)
+
+    p_inv = sub.add_parser(
+        "inventory",
+        help="header-only, resumable inventory of a folder of audio files into a JSON-lines store",
+    )
+    p_inv.add_argument("path")
+    p_inv.add_argument("--store", required=True, help="the JSON-lines file of rows (created if absent)")
+    p_inv.add_argument("--no-prune", action="store_true", help="keep rows of files gone from disk")
+    p_inv.add_argument("--no-tags", action="store_true", help="do not read ID3/Vorbis tags")
+    p_inv.add_argument(
+        "--hash-shared",
+        action="store_true",
+        help="also hash in full the files that share a partial id (reads whole files)",
+    )
+    p_inv.set_defaults(func=_cmd_inventory)
 
     p_rs = sub.add_parser(
         "restamp-rights",

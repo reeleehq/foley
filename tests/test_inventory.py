@@ -316,3 +316,168 @@ def test_aiff_id3_tags_become_caption_and_tags(library):
     assert row.tags["title"] == ["Door slam"] and row.tags["comment"] == ["A heavy wooden door"]
     assert "APIC" not in row.tags and not any("PNG" in v for vs in row.tags.values() for v in vs)
     assert row.fields == {"caption": "A heavy wooden door", "tags": ["foley"]}
+
+
+# --- #337: one open per file, the full-hash pass, promotion ----------------------------------
+
+import builtins
+from pathlib import Path
+
+from foley.index.inventory import (
+    PromotedRecord,
+    PromotionError,
+    full_content_hash,
+    hash_shared,
+    promote,
+)
+from foley.index.license_sidecar import SidecarError
+
+PACK_SIDECAR = 'license = "owned-pack"\nlicensor = "Sonniss"\npack = "GDC"\n'
+
+
+def _opens(monkeypatch, root):
+    """Count the opens of files under ``root`` made through ``open``."""
+    seen = []
+    real = builtins.open
+
+    def counting(file, *a, **kw):
+        if isinstance(file, (str, os.PathLike)) and str(file).startswith(str(root)):
+            seen.append(Path(file).name)
+        return real(file, *a, **kw)
+
+    monkeypatch.setattr(builtins, "open", counting)
+    return seen
+
+
+@pytest.mark.parametrize("name", ["rain.wav", "hit.aiff", "tone.flac"])
+def test_a_file_is_opened_once_for_id_header_chunks_and_cues(library, monkeypatch, name):
+    path = next(library.rglob(name))
+    seen = _opens(monkeypatch, library)
+    row = inventory.read_row(path, root=library, tags=False)
+    assert seen == [name] and row.error is None and row.header["format"]
+
+
+def test_the_one_pass_gives_what_the_separate_reads_gave(library):
+    path = library / "wav" / "rain.wav"
+    row = inventory.read_row(path, root=library, tags=False)
+    assert row.header == audio_headers.read_audio_header(path)
+    assert row.fields == fields_from_chunks(read_metadata_chunks(path), fields=READ_FIELDS)
+    assert row.cues == read_cue_points(path) and len(row.cues) == 2
+
+
+def test_the_readers_take_an_open_file_and_leave_it_open(library):
+    with open(library / "wav" / "rain.wav", "rb") as f:
+        assert audio_headers.read_audio_header(f)["format"] == "wav"
+        assert read_cue_points(f)
+        assert read_metadata_chunks(f)
+        assert not f.closed
+
+
+def _clones(root, n=2, *, differ=False):
+    """``n`` files of equal length with silent head and tail (one partial_id), 200 KB each."""
+    (root / "c").mkdir(exist_ok=True)
+    size = 200 * 1024
+    for i in range(n):
+        body = bytearray(size)
+        if differ:
+            body[size // 2] = i + 1  # the middle differs: head and tail do not show it
+        (root / "c" / f"s{i}.wav").write_bytes(
+            make_wav(frames=1) + bytes(body)  # trailing bytes after the chunks: ignored
+        )
+    return root
+
+
+def test_hash_shared_reads_only_files_that_share_a_partial_id(tmp_path, monkeypatch):
+    _clones(tmp_path, 2)
+    (tmp_path / "solo.wav").write_bytes(make_wav(frames=7))
+    store = {}
+    update_inventory(store, tmp_path, tags=False)
+    ids = {r["partial_id"] for r in store.values()}
+    assert len(ids) == 2  # the two clones share one
+    seen = _opens(monkeypatch, tmp_path)
+    report = hash_shared(store, tmp_path)
+    assert sorted(seen) == ["s0.wav", "s1.wav"]  # solo.wav is not read
+    assert (report.groups, report.hashed, report.cached, report.collisions) == (1, 2, 0, 0)
+    assert report.duplicates == [["c/s0.wav", "c/s1.wav"]]
+    assert store["solo.wav"]["content_sha256"] is None
+    assert store["c/s0.wav"]["content_sha256"] == full_content_hash(tmp_path / "c" / "s0.wav")
+
+
+def test_hash_shared_tells_a_partial_id_collision_from_a_duplicate(tmp_path):
+    _clones(tmp_path, 2, differ=True)
+    store = {}
+    update_inventory(store, tmp_path, tags=False)
+    report = hash_shared(store, tmp_path)
+    assert report.collisions == 1 and report.duplicates == []
+    assert store["c/s0.wav"]["content_sha256"] != store["c/s1.wav"]["content_sha256"]
+
+
+def test_the_hash_is_cached_across_rescans_and_dropped_when_the_file_changes(tmp_path, monkeypatch):
+    _clones(tmp_path, 2)
+    store = {}
+    update_inventory(store, tmp_path, tags=False)
+    hash_shared(store, tmp_path)
+    update_inventory(store, tmp_path, tags=False)  # an unchanged rescan keeps the hash
+    seen = _opens(monkeypatch, tmp_path)
+    report = hash_shared(store, tmp_path)
+    assert seen == [] and (report.hashed, report.cached) == (0, 2)
+    changed = tmp_path / "c" / "s1.wav"  # one more byte: a new size
+    changed.write_bytes(changed.read_bytes() + b"\0")
+    os.utime(changed, ns=(1, 1))
+    stale = hash_shared(store, tmp_path)  # changed since the scan: not hashed on a stale row
+    assert stale.stale == 1
+    update_inventory(store, tmp_path, tags=False)
+    assert store["c/s1.wav"]["content_sha256"] is None  # the re-read row lost its hash
+
+
+def _pack(tmp_path, *, sidecar=True, license_in_file=None):
+    pack = tmp_path / "pack"
+    pack.mkdir()
+    wav = make_wav(_info(ICMT="A door"), _cues([(1, 10, "slam")]))
+    if license_in_file:
+        wav = write_embedded_metadata(
+            wav, {"caption": "A door", "tags": ["door", "slam"], "ucs_catid": "DOORWood",
+                  "license": license_in_file}
+        )
+    (pack / "door.wav").write_bytes(wav)
+    if sidecar:
+        (pack / "foley-license.toml").write_text(PACK_SIDECAR)
+    return pack
+
+
+def test_promote_builds_a_record_with_the_sidecar_licence_and_the_cues(tmp_path):
+    pack = _pack(tmp_path, license_in_file="CC0-1.0")
+    (row,) = scan_folder(pack, tags=False)
+    record = promote(row, pack)
+    assert isinstance(record, PromotedRecord)
+    assert record.id == "file-" + full_content_hash(pack / "door.wav")
+    assert (record.caption, record.tags, record.ucs_category) == ("A door", ["door", "slam"], "DOORWood")
+    assert (record.format, record.sample_rate, record.channels) == ("wav", 48000, 2)
+    assert Path(record.uri) == pack / "door.wav"  # os-native separators on Windows
+    assert [c["label"] for c in record.cues] == ["slam"]
+    assert record.license.license_id == "owned-pack" and record.license.rights_verified
+
+
+def test_a_file_that_claims_a_wider_licence_does_not_widen_the_grant(tmp_path):
+    pack = _pack(tmp_path, license_in_file="CC0-1.0")  # the file says CC0, the sidecar owned-pack
+    (row,) = scan_folder(pack, tags=False)
+    record = promote(row.to_dict(), pack)  # a row dict works too
+    assert record.license.license_id == "owned-pack" and not record.license.ai_training_ok
+
+
+def test_no_sidecar_means_no_promotion(tmp_path):
+    pack = _pack(tmp_path, sidecar=False)
+    (row,) = scan_folder(pack, tags=False)
+    with pytest.raises(SidecarError):
+        promote(row, pack)
+
+
+def test_promotion_refuses_an_error_row_and_a_file_changed_since_the_scan(tmp_path):
+    pack = _pack(tmp_path)
+    (row,) = scan_folder(pack, tags=False)
+    with pytest.raises(PromotionError, match="could not read"):
+        promote(inventory.InventoryRow("door.wav", 0, 0, error="boom"), pack)
+    f = pack / "door.wav"
+    f.write_bytes(f.read_bytes() + b"\0")
+    with pytest.raises(PromotionError, match="changed since"):
+        promote(row, pack)
