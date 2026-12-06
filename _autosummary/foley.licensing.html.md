@@ -299,7 +299,7 @@ identical licence ([`shared_share_alike()`](#foley.licensing.shared_share_alike)
 * **Type:**
   What foley grants itself under a share-alike licence
 
-### foley.licensing.SOURCE_STATED_FIELDS *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), ...]* *= ('license_basis', 'license_basis_confidence', 'vendor_trains_on_output', 'terms_notes', 'vendor_watermark')*
+### foley.licensing.SOURCE_STATED_FIELDS *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), ...]* *= ('license_basis', 'license_basis_confidence', 'vendor_trains_on_output', 'subscription_bound', 'terms_notes', 'vendor_watermark')*
 
 The [`LicenseRecord`](foley.base.html.md#foley.base.LicenseRecord) fields a source *states* (in its config’s
 `license` block, or per clip): none is derived from a `license_id` row and none

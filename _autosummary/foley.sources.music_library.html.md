@@ -170,7 +170,7 @@ Bases: [`UserWarning`](https://docs.python.org/3/builtins/exceptions.html#UserWa
 A tracks-table row named columns that set nothing, and [`AcquiredTrack.from_row()`](#foley.sources.music_library.AcquiredTrack.from_row)
 dropped them.
 
-### *class* foley.sources.music_library.MusicLibrary(name, author, license_url=None, track_url=None, attribution='"{title}" {author}', author_url=None, aliases=(), file_name=<function safe_file_name>)
+### *class* foley.sources.music_library.MusicLibrary(name, author, license_url=None, track_url=None, attribution='"{title}" {author}', author_url=None, aliases=(), file_name=<function safe_file_name>, subscription_bound=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -215,6 +215,11 @@ Whether the library has no free licence (wishlist rows only).
 #### *property* rights_verified *: [bool](https://docs.python.org/3/builtins/functions.html#bool)*
 
 Whether foley recognises the licence outright (never for a paid library).
+
+#### subscription_bound *: [Optional](https://docs.python.org/3/library/typing.html#typing.Optional)[[bool](https://docs.python.org/3/builtins/functions.html#bool)]* *= None*
+
+Whether the rights end with the subscription (`LicenseRecord.subscription_bound`):
+`None` = not stated, which is not “no”.
 
 ### *exception* foley.sources.music_library.MusicLibraryError
 

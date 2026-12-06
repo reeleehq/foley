@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=1604d0da"></script>
+    <script src="../../_static/documentation_options.js?v=dd8d4017"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.163" />
+  <meta name="docsearch:version" content="0.0.164" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1482,6 +1482,8 @@ window.runMermaid = runMermaid;</script>
     <span class="n">new</span><span class="o">.</span><span class="n">terms_notes</span> <span class="o">=</span> <span class="n">_merged_notes</span><span class="p">(</span><span class="n">new</span><span class="o">.</span><span class="n">terms_notes</span><span class="p">,</span> <span class="n">old</span><span class="o">.</span><span class="n">terms_notes</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">old</span><span class="o">.</span><span class="n">vendor_trains_on_output</span><span class="p">:</span>
         <span class="n">new</span><span class="o">.</span><span class="n">vendor_trains_on_output</span> <span class="o">=</span> <span class="kc">True</span>
+    <span class="k">if</span> <span class="n">old</span><span class="o">.</span><span class="n">subscription_bound</span><span class="p">:</span>  <span class="c1"># a restamp never frees a sound from its subscription</span>
+        <span class="n">new</span><span class="o">.</span><span class="n">subscription_bound</span> <span class="o">=</span> <span class="kc">True</span>
     <span class="n">new</span><span class="o">.</span><span class="n">vendor_watermark</span> <span class="o">=</span> <span class="n">new</span><span class="o">.</span><span class="n">vendor_watermark</span> <span class="ow">or</span> <span class="n">old</span><span class="o">.</span><span class="n">vendor_watermark</span>
     <span class="c1"># AI provenance is sticky: a restamp never un-discloses what made the bytes.</span>
     <span class="n">new</span><span class="o">.</span><span class="n">is_ai_generated</span> <span class="o">=</span> <span class="nb">bool</span><span class="p">(</span><span class="n">new</span><span class="o">.</span><span class="n">is_ai_generated</span> <span class="ow">or</span> <span class="n">old</span><span class="o">.</span><span class="n">is_ai_generated</span><span class="p">)</span>
@@ -1660,6 +1662,7 @@ window.runMermaid = runMermaid;</script>
     <span class="s2">"license_basis"</span><span class="p">,</span>
     <span class="s2">"license_basis_confidence"</span><span class="p">,</span>
     <span class="s2">"vendor_trains_on_output"</span><span class="p">,</span>
+    <span class="s2">"subscription_bound"</span><span class="p">,</span>
     <span class="s2">"terms_notes"</span><span class="p">,</span>
     <span class="s2">"vendor_watermark"</span><span class="p">,</span>
 <span class="p">)</span>
@@ -1676,6 +1679,11 @@ window.runMermaid = runMermaid;</script>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">=</span><span class="si">{</span><span class="n">value</span><span class="si">!r}</span><span class="s2">; use one of </span><span class="si">{</span><span class="n">allowed</span><span class="si">}</span><span class="s2"> or None"</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">"vendor_trains_on_output"</span> <span class="ow">and</span> <span class="n">value</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="kc">False</span><span class="p">,</span> <span class="kc">None</span><span class="p">):</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"vendor_trains_on_output=</span><span class="si">{</span><span class="n">value</span><span class="si">!r}</span><span class="s2">; use True, False or None"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">"subscription_bound"</span> <span class="ow">and</span> <span class="ow">not</span> <span class="p">(</span>
+        <span class="n">value</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">bool</span><span class="p">)</span>
+    <span class="p">):</span>
+        <span class="c1"># a string or a number is not a statement: it is refused, never read as "no"</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"subscription_bound=</span><span class="si">{</span><span class="n">value</span><span class="si">!r}</span><span class="s2">; use True, False or None"</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">"terms_notes"</span> <span class="ow">and</span> <span class="p">(</span>
         <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">all</span><span class="p">(</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">value</span> <span class="ow">or</span> <span class="p">())</span>
     <span class="p">):</span>
@@ -2408,6 +2416,10 @@ window.runMermaid = runMermaid;</script>
     <span class="p">)</span>
     <span class="n">output</span><span class="o">.</span><span class="n">gen_ai_preference</span> <span class="o">=</span> <span class="n">source</span><span class="o">.</span><span class="n">gen_ai_preference</span> <span class="ow">or</span> <span class="n">output</span><span class="o">.</span><span class="n">gen_ai_preference</span>
     <span class="n">output</span><span class="o">.</span><span class="n">terms_notes</span> <span class="o">=</span> <span class="n">_merged_notes</span><span class="p">(</span><span class="n">output</span><span class="o">.</span><span class="n">terms_notes</span><span class="p">,</span> <span class="n">source</span><span class="o">.</span><span class="n">terms_notes</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">source</span><span class="o">.</span><span class="n">subscription_bound</span><span class="p">:</span>  <span class="c1"># an edit of a subscriber sound is as bound as it</span>
+        <span class="n">output</span><span class="o">.</span><span class="n">subscription_bound</span> <span class="o">=</span> <span class="kc">True</span>
+    <span class="k">elif</span> <span class="n">source</span><span class="o">.</span><span class="n">subscription_bound</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">output</span><span class="o">.</span><span class="n">subscription_bound</span> <span class="ow">is</span> <span class="kc">False</span><span class="p">:</span>
+        <span class="n">output</span><span class="o">.</span><span class="n">subscription_bound</span> <span class="o">=</span> <span class="kc">None</span>  <span class="c1"># "not bound" is not claimed of an unknown source</span>
     <span class="n">notices</span> <span class="o">=</span> <span class="p">(</span><span class="n">output</span><span class="o">.</span><span class="n">notice_text_required</span><span class="p">,</span> <span class="n">source</span><span class="o">.</span><span class="n">notice_text_required</span><span class="p">)</span>
     <span class="n">output</span><span class="o">.</span><span class="n">notice_text_required</span> <span class="o">=</span> <span class="p">(</span>
         <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">(</span><span class="n">n</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">notices</span> <span class="k">if</span> <span class="n">n</span><span class="p">))</span> <span class="ow">or</span> <span class="kc">None</span>
@@ -2642,11 +2654,15 @@ window.runMermaid = runMermaid;</script>
 <span class="k">def</span><span class="w"> </span><span class="nf">_with_fresh_notes</span><span class="p">(</span>
     <span class="n">stored</span><span class="p">:</span> <span class="n">LicenseRecord</span><span class="p">,</span> <span class="n">fresh</span><span class="p">:</span> <span class="n">LicenseRecord</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">LicenseRecord</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">"""A copy of ``stored`` with ``fresh``'s terms notes added, or ``None`` when it has them."""</span>
-    <span class="k">if</span> <span class="nb">set</span><span class="p">(</span><span class="n">fresh</span><span class="o">.</span><span class="n">terms_notes</span> <span class="ow">or</span> <span class="p">())</span> <span class="o">&lt;=</span> <span class="nb">set</span><span class="p">(</span><span class="n">stored</span><span class="o">.</span><span class="n">terms_notes</span> <span class="ow">or</span> <span class="p">()):</span>
+<span class="w">    </span><span class="sd">"""A copy of ``stored`` with ``fresh``'s terms notes (and a newly stated subscription</span>
+<span class="sd">    bound: more obligation, never more right) added, or ``None`` when it has them."""</span>
+    <span class="n">newly_bound</span> <span class="o">=</span> <span class="nb">bool</span><span class="p">(</span><span class="n">fresh</span><span class="o">.</span><span class="n">subscription_bound</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">stored</span><span class="o">.</span><span class="n">subscription_bound</span>
+    <span class="k">if</span> <span class="nb">set</span><span class="p">(</span><span class="n">fresh</span><span class="o">.</span><span class="n">terms_notes</span> <span class="ow">or</span> <span class="p">())</span> <span class="o">&lt;=</span> <span class="nb">set</span><span class="p">(</span><span class="n">stored</span><span class="o">.</span><span class="n">terms_notes</span> <span class="ow">or</span> <span class="p">())</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">newly_bound</span><span class="p">:</span>
         <span class="k">return</span> <span class="kc">None</span>
     <span class="n">kept</span> <span class="o">=</span> <span class="n">carry_lineage</span><span class="p">(</span><span class="n">replace</span><span class="p">(</span><span class="n">stored</span><span class="p">),</span> <span class="n">stored</span><span class="p">)</span>
     <span class="n">kept</span><span class="o">.</span><span class="n">terms_notes</span> <span class="o">=</span> <span class="n">_merged_notes</span><span class="p">(</span><span class="n">stored</span><span class="o">.</span><span class="n">terms_notes</span><span class="p">,</span> <span class="n">fresh</span><span class="o">.</span><span class="n">terms_notes</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">newly_bound</span><span class="p">:</span>
+        <span class="n">kept</span><span class="o">.</span><span class="n">subscription_bound</span> <span class="o">=</span> <span class="kc">True</span>
     <span class="k">return</span> <span class="n">kept</span>
 
 

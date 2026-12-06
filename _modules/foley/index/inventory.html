@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=1604d0da"></script>
+    <script src="../../../_static/documentation_options.js?v=dd8d4017"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.163" />
+  <meta name="docsearch:version" content="0.0.164" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -769,7 +769,19 @@ window.runMermaid = runMermaid;</script>
 
 <span class="c1">#: Extensions listed by default (lower-case, with the dot).</span>
 <span class="n">AUDIO_EXTENSIONS</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">(</span>
-    <span class="p">{</span><span class="s2">".wav"</span><span class="p">,</span> <span class="s2">".wave"</span><span class="p">,</span> <span class="s2">".bwf"</span><span class="p">,</span> <span class="s2">".aif"</span><span class="p">,</span> <span class="s2">".aiff"</span><span class="p">,</span> <span class="s2">".aifc"</span><span class="p">,</span> <span class="s2">".flac"</span><span class="p">,</span> <span class="s2">".mp3"</span><span class="p">,</span> <span class="s2">".ogg"</span><span class="p">,</span> <span class="s2">".opus"</span><span class="p">,</span> <span class="s2">".m4a"</span><span class="p">}</span>
+    <span class="p">{</span>
+        <span class="s2">".wav"</span><span class="p">,</span>
+        <span class="s2">".wave"</span><span class="p">,</span>
+        <span class="s2">".bwf"</span><span class="p">,</span>
+        <span class="s2">".aif"</span><span class="p">,</span>
+        <span class="s2">".aiff"</span><span class="p">,</span>
+        <span class="s2">".aifc"</span><span class="p">,</span>
+        <span class="s2">".flac"</span><span class="p">,</span>
+        <span class="s2">".mp3"</span><span class="p">,</span>
+        <span class="s2">".ogg"</span><span class="p">,</span>
+        <span class="s2">".opus"</span><span class="p">,</span>
+        <span class="s2">".m4a"</span><span class="p">,</span>
+    <span class="p">}</span>
 <span class="p">)</span>
 
 <span class="c1">#: Extensions whose chunks :mod:`foley.embedded_metadata` walks (RIFF WAVE).</span>
@@ -818,7 +830,9 @@ window.runMermaid = runMermaid;</script>
 
 <div class="viewcode-block" id="partial_content_id">
 <a class="viewcode-back" href="../../../_autosummary/foley.index.inventory.html#foley.index.partial_content_id">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">partial_content_id</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">size</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">window</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">PARTIAL_ID_WINDOW_BYTES</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">partial_content_id</span><span class="p">(</span>
+    <span class="n">path</span><span class="p">,</span> <span class="n">size</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">window</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">PARTIAL_ID_WINDOW_BYTES</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""``sha1`` of the size and the first and last ``window`` bytes: a cheap pre-key.</span>
 
 <span class="sd">    &gt;&gt;&gt; import tempfile, os</span>
@@ -846,7 +860,11 @@ window.runMermaid = runMermaid;</script>
         <span class="n">value</span> <span class="o">=</span> <span class="p">[</span><span class="n">value</span><span class="p">]</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="p">(</span><span class="nb">list</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">)):</span>
         <span class="k">return</span> <span class="p">[]</span>
-    <span class="k">return</span> <span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">v</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">value</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">))</span> <span class="ow">and</span> <span class="nb">str</span><span class="p">(</span><span class="n">v</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()]</span>
+    <span class="k">return</span> <span class="p">[</span>
+        <span class="nb">str</span><span class="p">(</span><span class="n">v</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+        <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">value</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">))</span> <span class="ow">and</span> <span class="nb">str</span><span class="p">(</span><span class="n">v</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+    <span class="p">]</span>
 
 
 <div class="viewcode-block" id="read_tags">
@@ -870,7 +888,9 @@ window.runMermaid = runMermaid;</script>
         <span class="k">return</span> <span class="p">{}</span>
     <span class="n">out</span><span class="p">:</span> <span class="s2">"dict[str, list[str]]"</span> <span class="o">=</span> <span class="p">{}</span>
     <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">audio</span><span class="o">.</span><span class="n">tags</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-        <span class="n">frame_id</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">key</span><span class="p">)</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">":"</span><span class="p">,</span> <span class="mi">1</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>  <span class="c1"># ID3 keys carry a description: "COMM::eng"</span>
+        <span class="n">frame_id</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">key</span><span class="p">)</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">":"</span><span class="p">,</span> <span class="mi">1</span><span class="p">)[</span>
+            <span class="mi">0</span>
+        <span class="p">]</span>  <span class="c1"># ID3 keys carry a description: "COMM::eng"</span>
         <span class="n">name</span> <span class="o">=</span> <span class="n">TAG_NAMES</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">frame_id</span><span class="p">)</span> <span class="ow">or</span> <span class="n">TAG_NAMES</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">key</span><span class="p">))</span> <span class="ow">or</span> <span class="nb">str</span><span class="p">(</span><span class="n">key</span><span class="p">)</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
         <span class="n">values</span> <span class="o">=</span> <span class="n">_text_values</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">values</span><span class="p">:</span>
@@ -984,7 +1004,9 @@ window.runMermaid = runMermaid;</script>
         <span class="n">row</span><span class="o">.</span><span class="n">partial_id</span> <span class="o">=</span> <span class="n">id_fn</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">stat</span><span class="o">.</span><span class="n">st_size</span><span class="p">)</span>
         <span class="n">row</span><span class="o">.</span><span class="n">header</span> <span class="o">=</span> <span class="n">read_audio_header</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">path</span><span class="o">.</span><span class="n">suffix</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">in</span> <span class="n">RIFF_EXTENSIONS</span><span class="p">:</span>
-            <span class="n">row</span><span class="o">.</span><span class="n">fields</span> <span class="o">=</span> <span class="n">fields_from_chunks</span><span class="p">(</span><span class="n">read_metadata_chunks</span><span class="p">(</span><span class="n">path</span><span class="p">),</span> <span class="n">fields</span><span class="o">=</span><span class="n">READ_FIELDS</span><span class="p">)</span>
+            <span class="n">row</span><span class="o">.</span><span class="n">fields</span> <span class="o">=</span> <span class="n">fields_from_chunks</span><span class="p">(</span>
+                <span class="n">read_metadata_chunks</span><span class="p">(</span><span class="n">path</span><span class="p">),</span> <span class="n">fields</span><span class="o">=</span><span class="n">READ_FIELDS</span>
+            <span class="p">)</span>
             <span class="n">row</span><span class="o">.</span><span class="n">cues</span> <span class="o">=</span> <span class="n">read_cue_points</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
         <span class="k">elif</span> <span class="n">tags_on</span><span class="p">:</span>
             <span class="n">row</span><span class="o">.</span><span class="n">tags</span> <span class="o">=</span> <span class="n">read_tags</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>

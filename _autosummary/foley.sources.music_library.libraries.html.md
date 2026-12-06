@@ -58,7 +58,7 @@ http://creativecommons.org/licenses/by/4.0/
 | [`MusicLibraryError`](#foley.sources.music_library.libraries.MusicLibraryError)   | A library, a title or a file that cannot be used, and why.   |
 |----------------------------------------------------------------------|--------------------------------------------------------------|
 
-### foley.sources.music_library.libraries.BUILTIN_LIBRARIES *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[MusicLibrary](#foley.sources.music_library.libraries.MusicLibrary), ...]* *= (MusicLibrary(name='incompetech', author='Kevin MacLeod', license_url='http://creativecommons.org/licenses/by/4.0/', track_url=<function title_url('https://incompetech.com/music/royalty-free/mp3-royaltyfree/{title}.mp3')>, attribution='"{title}" {author} (incompetech.com)\\nLicensed under Creative Commons: By Attribution 4.0 License\\n{license_url}', author_url='https://incompetech.com', aliases=('Kevin MacLeod', 'incompetech', 'incompetech.com'), file_name=<function safe_file_name>), MusicLibrary(name='artlist', author='Artlist', license_url=None, track_url=None, attribution='"{title}" {author}', author_url=None, aliases=('Artlist',), file_name=<function safe_file_name>), MusicLibrary(name='epidemic_sound', author='Epidemic Sound', license_url=None, track_url=None, attribution='"{title}" {author}', author_url=None, aliases=('Epidemic Sound', 'Epidemic'), file_name=<function safe_file_name>))*
+### foley.sources.music_library.libraries.BUILTIN_LIBRARIES *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[MusicLibrary](#foley.sources.music_library.libraries.MusicLibrary), ...]* *= (MusicLibrary(name='incompetech', author='Kevin MacLeod', license_url='http://creativecommons.org/licenses/by/4.0/', track_url=<function title_url('https://incompetech.com/music/royalty-free/mp3-royaltyfree/{title}.mp3')>, attribution='"{title}" {author} (incompetech.com)\\nLicensed under Creative Commons: By Attribution 4.0 License\\n{license_url}', author_url='https://incompetech.com', aliases=('Kevin MacLeod', 'incompetech', 'incompetech.com'), file_name=<function safe_file_name>, subscription_bound=None), MusicLibrary(name='artlist', author='Artlist', license_url=None, track_url=None, attribution='"{title}" {author}', author_url=None, aliases=('Artlist',), file_name=<function safe_file_name>, subscription_bound=True), MusicLibrary(name='epidemic_sound', author='Epidemic Sound', license_url=None, track_url=None, attribution='"{title}" {author}', author_url=None, aliases=('Epidemic Sound', 'Epidemic'), file_name=<function safe_file_name>, subscription_bound=True))*
 
 The libraries foley ships, registered on import.
 
@@ -66,11 +66,11 @@ The libraries foley ships, registered on import.
 
 The extension a track is saved with when its library names no other.
 
-### foley.sources.music_library.libraries.MUSIC_LIBRARIES *: [dict](https://docs.python.org/3/builtins/stdtypes.html#dict)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [MusicLibrary](#foley.sources.music_library.libraries.MusicLibrary)]* *= {'artlist': MusicLibrary(name='artlist', author='Artlist', license_url=None, track_url=None, attribution='"{title}" {author}', author_url=None, aliases=('Artlist',), file_name=<function safe_file_name>), 'epidemic_sound': MusicLibrary(name='epidemic_sound', author='Epidemic Sound', license_url=None, track_url=None, attribution='"{title}" {author}', author_url=None, aliases=('Epidemic Sound', 'Epidemic'), file_name=<function safe_file_name>), 'incompetech': MusicLibrary(name='incompetech', author='Kevin MacLeod', license_url='http://creativecommons.org/licenses/by/4.0/', track_url=<function title_url('https://incompetech.com/music/royalty-free/mp3-royaltyfree/{title}.mp3')>, attribution='"{title}" {author} (incompetech.com)\\nLicensed under Creative Commons: By Attribution 4.0 License\\n{license_url}', author_url='https://incompetech.com', aliases=('Kevin MacLeod', 'incompetech', 'incompetech.com'), file_name=<function safe_file_name>)}*
+### foley.sources.music_library.libraries.MUSIC_LIBRARIES *: [dict](https://docs.python.org/3/builtins/stdtypes.html#dict)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [MusicLibrary](#foley.sources.music_library.libraries.MusicLibrary)]* *= {'artlist': MusicLibrary(name='artlist', author='Artlist', license_url=None, track_url=None, attribution='"{title}" {author}', author_url=None, aliases=('Artlist',), file_name=<function safe_file_name>, subscription_bound=True), 'epidemic_sound': MusicLibrary(name='epidemic_sound', author='Epidemic Sound', license_url=None, track_url=None, attribution='"{title}" {author}', author_url=None, aliases=('Epidemic Sound', 'Epidemic'), file_name=<function safe_file_name>, subscription_bound=True), 'incompetech': MusicLibrary(name='incompetech', author='Kevin MacLeod', license_url='http://creativecommons.org/licenses/by/4.0/', track_url=<function title_url('https://incompetech.com/music/royalty-free/mp3-royaltyfree/{title}.mp3')>, attribution='"{title}" {author} (incompetech.com)\\nLicensed under Creative Commons: By Attribution 4.0 License\\n{license_url}', author_url='https://incompetech.com', aliases=('Kevin MacLeod', 'incompetech', 'incompetech.com'), file_name=<function safe_file_name>, subscription_bound=None)}*
 
 The registered libraries, by name.
 
-### *class* foley.sources.music_library.libraries.MusicLibrary(name, author, license_url=None, track_url=None, attribution='"{title}" {author}', author_url=None, aliases=(), file_name=<function safe_file_name>)
+### *class* foley.sources.music_library.libraries.MusicLibrary(name, author, license_url=None, track_url=None, attribution='"{title}" {author}', author_url=None, aliases=(), file_name=<function safe_file_name>, subscription_bound=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -115,6 +115,11 @@ Whether the library has no free licence (wishlist rows only).
 #### *property* rights_verified *: [bool](https://docs.python.org/3/builtins/functions.html#bool)*
 
 Whether foley recognises the licence outright (never for a paid library).
+
+#### subscription_bound *: [Optional](https://docs.python.org/3/library/typing.html#typing.Optional)[[bool](https://docs.python.org/3/builtins/functions.html#bool)]* *= None*
+
+Whether the rights end with the subscription (`LicenseRecord.subscription_bound`):
+`None` = not stated, which is not “no”.
 
 ### *exception* foley.sources.music_library.libraries.MusicLibraryError
 
