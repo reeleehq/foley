@@ -39,6 +39,7 @@ file-format I/O that both ingest (reading) and export (writing) use, stdlib-only
 
 from __future__ import annotations
 
+import contextlib
 import io
 import re
 import struct
@@ -491,10 +492,13 @@ LIST_PARSERS = {LIST_INFO: (INFO, parse_list_info)}
 # --------------------------------------------------------------------------------------
 
 
-def _open_wav(src) -> BinaryIO:
-    """A binary file object over ``src``: a path, or the WAV's bytes."""
+def _open_wav(src):
+    """A context manager over a binary file for ``src``: a path (opened, then closed), the
+    WAV's bytes, or an open binary file object (used as it is, left open for its owner)."""
     if isinstance(src, (bytes, bytearray, memoryview)):
         return io.BytesIO(src)
+    if hasattr(src, "read"):
+        return contextlib.nullcontext(src)
     return open(src, "rb")
 
 
@@ -504,17 +508,19 @@ def read_metadata_chunks(
     max_chunk_bytes: int = MAX_METADATA_CHUNK_BYTES,
     parsers=CHUNK_PARSERS,
     list_parsers=LIST_PARSERS,
+    chunks=None,
 ) -> "dict[str, dict[str, str]]":
     """The parsed, non-empty metadata chunks of a WAV (``{"bext": ..., "ixml": ...}``).
 
-    ``path`` is a file path or the WAV's bytes. Chunks larger than ``max_chunk_bytes``
-    are skipped unread. A file that is not a WAV gives ``{}``; one that cannot be
+    ``path`` is a file path, the WAV's bytes or an open binary file. ``chunks`` is the
+    already walked :func:`iter_riff_chunks` list of that file (it is walked when ``None``).
+    Chunks larger than ``max_chunk_bytes`` are skipped unread. A file that is not a WAV gives ``{}``; one that cannot be
     opened (missing, a directory, no permission) raises the ``OSError``, so a wrong
     path is not mistaken for a file without metadata.
     """
     raw = {}
     with _open_wav(path) as f:
-        for chunk_id, offset, size in iter_riff_chunks(f):
+        for chunk_id, offset, size in iter_riff_chunks(f) if chunks is None else chunks:
             if size > max_chunk_bytes:
                 continue
             if chunk_id in parsers:
@@ -531,16 +537,18 @@ def read_metadata_chunks(
 
 
 def read_cue_points(
-    path, *, max_chunk_bytes: int = MAX_METADATA_CHUNK_BYTES
+    path, *, max_chunk_bytes: int = MAX_METADATA_CHUNK_BYTES, chunks=None
 ) -> "list[dict]":
     """The cue points of a WAV with their ``adtl`` labels (see :func:`parse_cue_points`), or ``[]``.
 
-    ``path`` is a file path or the WAV's bytes; headers only, the audio is not read.
+    ``path`` is a file path, the WAV's bytes or an open binary file; ``chunks`` is the
+    already walked :func:`iter_riff_chunks` list (see :func:`read_metadata_chunks`);
+    headers only, the audio is not read.
     """
     cue = b""
     adtl: "list[bytes]" = []
     with _open_wav(path) as f:
-        for chunk_id, offset, size in iter_riff_chunks(f):
+        for chunk_id, offset, size in iter_riff_chunks(f) if chunks is None else chunks:
             if size > max_chunk_bytes:
                 continue
             if chunk_id == b"cue ":

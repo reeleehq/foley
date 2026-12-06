@@ -15,6 +15,7 @@ their facts need a tag reader (see :mod:`foley.index.inventory`). Stdlib only.
 
 from __future__ import annotations
 
+import contextlib
 import io
 import math
 import struct
@@ -28,10 +29,13 @@ _FLAC_STREAMINFO_BYTES = 34
 _FLAC_PACKED_AT = 10
 
 
-def _open(src) -> BinaryIO:
-    """A binary file object over ``src``: a path, or the file's bytes."""
+def _open(src):
+    """A context manager over a binary file for ``src``: a path (opened, then closed), the
+    file's bytes, or an open binary file object (used as it is, left open for its owner)."""
     if isinstance(src, (bytes, bytearray, memoryview)):
         return io.BytesIO(src)
+    if hasattr(src, "read"):
+        return contextlib.nullcontext(src)
     return open(src, "rb")
 
 
@@ -48,9 +52,9 @@ def _facts(fmt: str, rate: int, channels: int, bits: int, frames) -> dict:
     }
 
 
-def _read_wav(f: BinaryIO) -> dict:
+def _read_wav(f: BinaryIO, chunks=None) -> dict:
     fmt, data_size = None, None
-    for chunk_id, offset, size in iter_riff_chunks(f):
+    for chunk_id, offset, size in iter_riff_chunks(f) if chunks is None else chunks:
         if chunk_id == b"fmt " and size >= 16 and fmt is None:
             f.seek(offset)
             fmt = struct.unpack("<HHIIHH", f.read(16))
@@ -124,20 +128,23 @@ def _read_flac(f: BinaryIO) -> dict:
     return _facts("flac", rate, channels, bits, frames)
 
 
-def read_audio_header(src) -> "dict[str, Any]":
+def read_audio_header(src, *, chunks=None) -> "dict[str, Any]":
     """Format, ``sample_rate``, ``channels``, ``bits_per_sample``, ``frames``, ``duration_s``.
 
-    ``src`` is a path or the file's bytes. WAV (RIFF / RF64 / BW64), AIFF / AIFF-C and
+    ``src`` is a path, the file's bytes, or an open binary file. ``chunks`` is the WAV's
+    already walked ``iter_riff_chunks`` list, so a caller that walked it for other reasons
+    does not walk it again. WAV (RIFF / RF64 / BW64), AIFF / AIFF-C and
     FLAC are read from their headers; anything else, or a file too damaged to read,
     gives ``{}``; ``frames`` and ``duration_s`` are ``None`` when the header does not
     say. A missing file raises :class:`OSError`.
     """
     with _open(src) as f:
+        f.seek(0)  # an open file is read from its start, wherever its owner left it
         head = f.read(12)
         f.seek(0)
         try:
             if head[:4] in (b"RIFF", b"RF64", b"BW64") and head[8:12] == b"WAVE":
-                return _read_wav(f)
+                return _read_wav(f, chunks)
             if head[:4] == b"FORM" and head[8:12] in (b"AIFF", b"AIFC"):
                 return _read_aiff(f)
             if head[:4] == b"fLaC" or head[:3] == b"ID3":
