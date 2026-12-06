@@ -8,7 +8,10 @@ foley.index
 
    .. autosummary::
    
+      full_content_hash
+      hash_shared
       partial_content_id
+      promote
       scan_folder
       update_inventory
       default_embedder
@@ -37,9 +40,11 @@ foley.index
 
    .. autosummary::
    
+      HashReport
       InventoryReport
       InventoryRow
       JsonlStore
+      PromotedRecord
       Embedder
       VectorIndex
       KeywordIndex
@@ -62,6 +67,7 @@ foley.index
    .. autosummary::
    
       MissingTagReaderError
+      PromotionError
       IngestSkip
       SidecarError
    

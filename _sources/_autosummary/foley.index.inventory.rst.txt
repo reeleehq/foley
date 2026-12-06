@@ -11,14 +11,19 @@ foley.index.inventory
       AUDIO_EXTENSIONS
       RIFF_EXTENSIONS
       PARTIAL_ID_WINDOW_BYTES
+      CONTENT_HASH_CHUNK_BYTES
       TAGS_EXTRA
       TAG_NAMES
+      PROMOTED_ID_PREFIX
    
    .. rubric:: Functions
 
    .. autosummary::
    
+      full_content_hash
+      hash_shared
       partial_content_id
+      promote
       read_row
       read_tags
       scan_folder
@@ -28,13 +33,16 @@ foley.index.inventory
 
    .. autosummary::
    
+      HashReport
       InventoryReport
       InventoryRow
       JsonlStore
+      PromotedRecord
    
    .. rubric:: Exceptions
 
    .. autosummary::
    
       MissingTagReaderError
+      PromotionError
    

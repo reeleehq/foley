@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=dd8d4017"></script>
+    <script src="../../../_static/documentation_options.js?v=79f5c40e"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.164" />
+  <meta name="docsearch:version" content="0.0.165" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -741,15 +741,27 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">(a dict, a ``dol`` store, a :class:`JsonlStore`) and reports what it added, kept, changed</span>
 <span class="sd">and removed.</span>
 
+<span class="sd">**One open.** A file is opened once for its id, header, metadata chunks and cue points</span>
+<span class="sd">(a RIFF's chunks are walked once), which matters on a network drive. A custom ``id_fn``</span>
+<span class="sd">opens it again for itself, and ``mutagen`` opens a non-RIFF file for its tags.</span>
+
 <span class="sd">**Identity.** ``partial_id`` is a cheap pre-key (:func:`partial_content_id`: the size plus</span>
 <span class="sd">the first and last 64 KiB hashed). It survives renames, but two files of equal length</span>
-<span class="sd">whose head and tail are silent can share it, so it is **not** a record id: a later pass</span>
-<span class="sd">hashes the full content of files that share a ``partial_id`` before one is promoted to a</span>
-<span class="sd">:class:`~foley.base.SoundRecord`. Swap the function with ``id_fn=``.</span>
+<span class="sd">whose head and tail are silent can share it, so it is **not** a record id. On request,</span>
+<span class="sd">:func:`hash_shared` reads the whole content, in chunks, of just the files that share a</span>
+<span class="sd">``partial_id`` and keeps the ``sha256`` in the row (so a rescan skips it). Swap the</span>
+<span class="sd">pre-key function with ``id_fn=``.</span>
+
+<span class="sd">**Promotion.** :func:`promote` turns a row into a :class:`PromotedRecord` (a</span>
+<span class="sd">:class:`~foley.base.SoundRecord` that also carries the file's ``cues``): fail-closed on</span>
+<span class="sd">licence, which comes only from the folder's sidecar (:mod:`foley.index.license_sidecar`),</span>
+<span class="sd">never from what the file's own text claims. A cue point is not a record of its own until</span>
+<span class="sd">a consumer asks for segments.</span>
 <span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">contextlib</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">hashlib</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">importlib.util</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
@@ -760,12 +772,15 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Optional</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">..audio_headers</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_audio_header</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..base</span><span class="w"> </span><span class="kn">import</span> <span class="n">SoundRecord</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">..embedded_metadata</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">READ_FIELDS</span><span class="p">,</span>
     <span class="n">fields_from_chunks</span><span class="p">,</span>
+    <span class="n">iter_riff_chunks</span><span class="p">,</span>
     <span class="n">read_cue_points</span><span class="p">,</span>
     <span class="n">read_metadata_chunks</span><span class="p">,</span>
 <span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.license_sidecar</span><span class="w"> </span><span class="kn">import</span> <span class="n">as_walked</span><span class="p">,</span> <span class="n">sidecar_license</span>
 
 <span class="c1">#: Extensions listed by default (lower-case, with the dot).</span>
 <span class="n">AUDIO_EXTENSIONS</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">(</span>
@@ -789,6 +804,9 @@ window.runMermaid = runMermaid;</script>
 
 <span class="c1">#: How much of each end of a file :func:`partial_content_id` hashes.</span>
 <span class="n">PARTIAL_ID_WINDOW_BYTES</span> <span class="o">=</span> <span class="mi">64</span> <span class="o">*</span> <span class="mi">1024</span>
+
+<span class="c1">#: How many bytes :func:`full_content_hash` reads at a time (a library file may be gigabytes).</span>
+<span class="n">CONTENT_HASH_CHUNK_BYTES</span> <span class="o">=</span> <span class="mi">1024</span> <span class="o">*</span> <span class="mi">1024</span>
 
 <span class="c1">#: The extra that provides the tag reader, quoted when it is needed and absent.</span>
 <span class="n">TAGS_EXTRA</span> <span class="o">=</span> <span class="s2">"foley[tags]"</span>
@@ -828,6 +846,11 @@ window.runMermaid = runMermaid;</script>
     <span class="k">return</span> <span class="n">importlib</span><span class="o">.</span><span class="n">util</span><span class="o">.</span><span class="n">find_spec</span><span class="p">(</span><span class="s2">"mutagen"</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_opened</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""``path`` opened for binary reading, or an already open file as it is (not closed)."""</span>
+    <span class="k">return</span> <span class="n">contextlib</span><span class="o">.</span><span class="n">nullcontext</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="s2">"read"</span><span class="p">)</span> <span class="k">else</span> <span class="nb">open</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="s2">"rb"</span><span class="p">)</span>
+
+
 <div class="viewcode-block" id="partial_content_id">
 <a class="viewcode-back" href="../../../_autosummary/foley.index.inventory.html#foley.index.partial_content_id">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">partial_content_id</span><span class="p">(</span>
@@ -840,9 +863,13 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    3</span>
 <span class="sd">    &gt;&gt;&gt; partial_content_id(name, 3) == partial_content_id(name, 3)</span>
 <span class="sd">    True</span>
+
+<span class="sd">    ``path`` may also be an open binary file (read from its start, left open), so a reader</span>
+<span class="sd">    that has the file open anyway does not open it again.</span>
 <span class="sd">    """</span>
     <span class="n">digest</span> <span class="o">=</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha1</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">size</span><span class="p">)</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span>
-    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="s2">"rb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="k">with</span> <span class="n">_opened</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+        <span class="n">f</span><span class="o">.</span><span class="n">seek</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
         <span class="n">digest</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">window</span><span class="p">))</span>
         <span class="k">if</span> <span class="n">size</span> <span class="o">&gt;</span> <span class="n">window</span><span class="p">:</span>
             <span class="n">f</span><span class="o">.</span><span class="n">seek</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="n">window</span><span class="p">,</span> <span class="n">size</span> <span class="o">-</span> <span class="n">window</span><span class="p">))</span>
@@ -931,6 +958,10 @@ window.runMermaid = runMermaid;</script>
     <span class="n">cues</span><span class="p">:</span> <span class="nb">list</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>
     <span class="n">tags</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">dict</span><span class="p">)</span>
     <span class="n">error</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="c1">#: ``sha256`` of the whole file: ``None`` until :func:`hash_shared` (or :func:`promote`)</span>
+    <span class="c1">#: computes it. It lives in the row, so it is kept while the file's resume key</span>
+    <span class="c1">#: matches and dropped with the row when the file changes: that is its cache.</span>
+    <span class="n">content_sha256</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="c1">#: How the row was read (the id function's name, whether tags were read): a</span>
     <span class="c1">#: rescan re-reads a row read differently from how it is asked to now.</span>
     <span class="n">read_with</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">dict</span><span class="p">)</span>
@@ -1000,15 +1031,24 @@ window.runMermaid = runMermaid;</script>
         <span class="n">mtime_ns</span><span class="o">=</span><span class="n">stat</span><span class="o">.</span><span class="n">st_mtime_ns</span><span class="p">,</span>
         <span class="n">read_with</span><span class="o">=</span><span class="n">_signature</span><span class="p">(</span><span class="n">id_fn</span><span class="p">,</span> <span class="n">tags_on</span><span class="p">,</span> <span class="n">path</span><span class="p">),</span>
     <span class="p">)</span>
+    <span class="n">riff</span> <span class="o">=</span> <span class="n">path</span><span class="o">.</span><span class="n">suffix</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">in</span> <span class="n">RIFF_EXTENSIONS</span>
     <span class="k">try</span><span class="p">:</span>
-        <span class="n">row</span><span class="o">.</span><span class="n">partial_id</span> <span class="o">=</span> <span class="n">id_fn</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">stat</span><span class="o">.</span><span class="n">st_size</span><span class="p">)</span>
-        <span class="n">row</span><span class="o">.</span><span class="n">header</span> <span class="o">=</span> <span class="n">read_audio_header</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">path</span><span class="o">.</span><span class="n">suffix</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">in</span> <span class="n">RIFF_EXTENSIONS</span><span class="p">:</span>
-            <span class="n">row</span><span class="o">.</span><span class="n">fields</span> <span class="o">=</span> <span class="n">fields_from_chunks</span><span class="p">(</span>
-                <span class="n">read_metadata_chunks</span><span class="p">(</span><span class="n">path</span><span class="p">),</span> <span class="n">fields</span><span class="o">=</span><span class="n">READ_FIELDS</span>
+        <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="s2">"rb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>  <span class="c1"># the one open of the header pass (tags aside)</span>
+            <span class="n">row</span><span class="o">.</span><span class="n">partial_id</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="n">partial_content_id</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">stat</span><span class="o">.</span><span class="n">st_size</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">id_fn</span> <span class="ow">is</span> <span class="n">partial_content_id</span>  <span class="c1"># a custom id_fn opens the file itself</span>
+                <span class="k">else</span> <span class="n">id_fn</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">stat</span><span class="o">.</span><span class="n">st_size</span><span class="p">)</span>
             <span class="p">)</span>
-            <span class="n">row</span><span class="o">.</span><span class="n">cues</span> <span class="o">=</span> <span class="n">read_cue_points</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
-        <span class="k">elif</span> <span class="n">tags_on</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">riff</span><span class="p">:</span>
+                <span class="n">chunks</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">iter_riff_chunks</span><span class="p">(</span><span class="n">f</span><span class="p">))</span>  <span class="c1"># walked once, read three ways</span>
+                <span class="n">row</span><span class="o">.</span><span class="n">header</span> <span class="o">=</span> <span class="n">read_audio_header</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">chunks</span><span class="o">=</span><span class="n">chunks</span><span class="p">)</span>
+                <span class="n">row</span><span class="o">.</span><span class="n">fields</span> <span class="o">=</span> <span class="n">fields_from_chunks</span><span class="p">(</span>
+                    <span class="n">read_metadata_chunks</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">chunks</span><span class="o">=</span><span class="n">chunks</span><span class="p">),</span> <span class="n">fields</span><span class="o">=</span><span class="n">READ_FIELDS</span>
+                <span class="p">)</span>
+                <span class="n">row</span><span class="o">.</span><span class="n">cues</span> <span class="o">=</span> <span class="n">read_cue_points</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">chunks</span><span class="o">=</span><span class="n">chunks</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">row</span><span class="o">.</span><span class="n">header</span> <span class="o">=</span> <span class="n">read_audio_header</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">riff</span> <span class="ow">and</span> <span class="n">tags_on</span><span class="p">:</span>
             <span class="n">row</span><span class="o">.</span><span class="n">tags</span> <span class="o">=</span> <span class="n">read_tags</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
             <span class="n">row</span><span class="o">.</span><span class="n">fields</span> <span class="o">=</span> <span class="n">_fields_from_tags</span><span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">tags</span><span class="p">)</span>
     <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>  <span class="c1"># one bad file must not stop a scan of thousands</span>
@@ -1209,6 +1249,190 @@ window.runMermaid = runMermaid;</script>
                 <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_rows</span><span class="p">[</span><span class="n">path</span><span class="p">],</span> <span class="n">sort_keys</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
         <span class="n">tmp</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">filepath</span><span class="p">)</span></div>
 </div>
+
+
+
+<span class="c1"># --------------------------------------------------------------------------------------</span>
+<span class="c1"># The full-content hash pass, on request</span>
+<span class="c1"># --------------------------------------------------------------------------------------</span>
+
+
+<div class="viewcode-block" id="full_content_hash">
+<a class="viewcode-back" href="../../../_autosummary/foley.index.inventory.html#foley.index.full_content_hash">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">full_content_hash</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">chunk_bytes</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">CONTENT_HASH_CHUNK_BYTES</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""``sha256`` of the whole file, read ``chunk_bytes`` at a time.</span>
+
+<span class="sd">    &gt;&gt;&gt; import tempfile, os</span>
+<span class="sd">    &gt;&gt;&gt; fd, name = tempfile.mkstemp(); os.write(fd, b"abc"); os.close(fd)</span>
+<span class="sd">    3</span>
+<span class="sd">    &gt;&gt;&gt; full_content_hash(name)[:8]</span>
+<span class="sd">    'ba7816bf'</span>
+<span class="sd">    """</span>
+    <span class="n">digest</span> <span class="o">=</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">()</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="s2">"rb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+        <span class="k">while</span> <span class="n">block</span> <span class="o">:=</span> <span class="n">f</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">chunk_bytes</span><span class="p">):</span>
+            <span class="n">digest</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">block</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">digest</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span></div>
+
+
+
+<div class="viewcode-block" id="HashReport">
+<a class="viewcode-back" href="../../../_autosummary/foley.index.inventory.html#foley.index.HashReport">[docs]</a>
+<span class="nd">@dataclass</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">HashReport</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""What :func:`hash_shared` did, in counts of files.</span>
+
+<span class="sd">    ``groups`` is the number of ``partial_id`` values shared by two files or more;</span>
+<span class="sd">    ``hashed`` files were read in full now, ``cached`` already had their hash, and</span>
+<span class="sd">    ``stale`` changed since the scan (rescan, then hash). ``duplicates`` lists the paths of</span>
+<span class="sd">    each set of byte-identical files; ``collisions`` counts the ``partial_id`` groups whose</span>
+<span class="sd">    files differ in content (the pre-key was not enough there).</span>
+<span class="sd">    """</span>
+
+    <span class="n">groups</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">hashed</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">cached</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">stale</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">collisions</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">duplicates</span><span class="p">:</span> <span class="nb">list</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="hash_shared">
+<a class="viewcode-back" href="../../../_autosummary/foley.index.inventory.html#foley.index.hash_shared">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">hash_shared</span><span class="p">(</span>
+    <span class="n">store</span><span class="p">:</span> <span class="n">MutableMapping</span><span class="p">,</span>
+    <span class="n">root</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">hash_fn</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Path</span><span class="p">],</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">full_content_hash</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">HashReport</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Hash in full the files of ``store`` that share a ``partial_id``, and keep the hash</span>
+<span class="sd">    in their rows (``content_sha256``). Run only when asked: it reads whole files.</span>
+
+<span class="sd">    A row that already has its hash is not read again, and a rescan</span>
+<span class="sd">    (:func:`update_inventory`) keeps the hash of every file that did not change, so the</span>
+<span class="sd">    pass is paid once per file and per change. Error rows, and files that changed since</span>
+<span class="sd">    the scan, are skipped (``stale``).</span>
+<span class="sd">    """</span>
+    <span class="n">root</span> <span class="o">=</span> <span class="n">as_walked</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="p">{</span><span class="n">path</span><span class="p">:</span> <span class="n">_row_of</span><span class="p">(</span><span class="n">store</span><span class="p">[</span><span class="n">path</span><span class="p">])</span> <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="n">store</span><span class="p">}</span>
+    <span class="n">groups</span><span class="p">:</span> <span class="s2">"dict[str, list[InventoryRow]]"</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">rows</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
+        <span class="k">if</span> <span class="n">row</span><span class="o">.</span><span class="n">partial_id</span> <span class="ow">and</span> <span class="n">row</span><span class="o">.</span><span class="n">error</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">groups</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">partial_id</span><span class="p">,</span> <span class="p">[])</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">row</span><span class="p">)</span>
+    <span class="n">report</span> <span class="o">=</span> <span class="n">HashReport</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">members</span> <span class="ow">in</span> <span class="n">groups</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">members</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="n">report</span><span class="o">.</span><span class="n">groups</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="n">by_sha</span><span class="p">:</span> <span class="s2">"dict[str, list[str]]"</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">members</span><span class="p">:</span>
+            <span class="n">path</span> <span class="o">=</span> <span class="n">root</span> <span class="o">/</span> <span class="n">row</span><span class="o">.</span><span class="n">path</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">stat</span> <span class="o">=</span> <span class="n">path</span><span class="o">.</span><span class="n">stat</span><span class="p">()</span>
+            <span class="k">except</span> <span class="ne">OSError</span><span class="p">:</span>
+                <span class="n">stat</span> <span class="o">=</span> <span class="kc">None</span>
+            <span class="k">if</span> <span class="n">stat</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">row</span><span class="o">.</span><span class="n">key</span> <span class="o">!=</span> <span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">path</span><span class="p">,</span> <span class="n">stat</span><span class="o">.</span><span class="n">st_size</span><span class="p">,</span> <span class="n">stat</span><span class="o">.</span><span class="n">st_mtime_ns</span><span class="p">):</span>
+                <span class="n">report</span><span class="o">.</span><span class="n">stale</span> <span class="o">+=</span> <span class="mi">1</span>  <span class="c1"># changed since the scan: its row, hash included, is old</span>
+                <span class="k">continue</span>
+            <span class="k">if</span> <span class="n">row</span><span class="o">.</span><span class="n">content_sha256</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">row</span><span class="o">.</span><span class="n">content_sha256</span> <span class="o">=</span> <span class="n">hash_fn</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+                <span class="n">store</span><span class="p">[</span><span class="n">row</span><span class="o">.</span><span class="n">path</span><span class="p">]</span> <span class="o">=</span> <span class="n">row</span><span class="o">.</span><span class="n">to_dict</span><span class="p">()</span>
+                <span class="n">report</span><span class="o">.</span><span class="n">hashed</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">report</span><span class="o">.</span><span class="n">cached</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="n">by_sha</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">content_sha256</span><span class="p">,</span> <span class="p">[])</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">path</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">by_sha</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="n">report</span><span class="o">.</span><span class="n">collisions</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="n">report</span><span class="o">.</span><span class="n">duplicates</span> <span class="o">+=</span> <span class="p">[</span><span class="nb">sorted</span><span class="p">(</span><span class="n">paths</span><span class="p">)</span> <span class="k">for</span> <span class="n">paths</span> <span class="ow">in</span> <span class="n">by_sha</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">paths</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">]</span>
+    <span class="n">report</span><span class="o">.</span><span class="n">duplicates</span><span class="o">.</span><span class="n">sort</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">report</span></div>
+
+
+
+<span class="c1"># --------------------------------------------------------------------------------------</span>
+<span class="c1"># Promotion: a row becomes a SoundRecord</span>
+<span class="c1"># --------------------------------------------------------------------------------------</span>
+
+
+<div class="viewcode-block" id="PromotionError">
+<a class="viewcode-back" href="../../../_autosummary/foley.index.inventory.html#foley.index.PromotionError">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">PromotionError</span><span class="p">(</span><span class="ne">ValueError</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""A row cannot be promoted now (it had an error, or its file changed since the scan)."""</span></div>
+
+
+
+<div class="viewcode-block" id="PromotedRecord">
+<a class="viewcode-back" href="../../../_autosummary/foley.index.inventory.html#foley.index.PromotedRecord">[docs]</a>
+<span class="nd">@dataclass</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">PromotedRecord</span><span class="p">(</span><span class="n">SoundRecord</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""A :class:`~foley.base.SoundRecord` promoted from an inventory row, with the file's</span>
+<span class="sd">    labelled cue points as ``cues`` (id, sample position, label, note): carried, not</span>
+<span class="sd">    split into segment records, until a consumer asks for segments."""</span>
+
+    <span class="n">cues</span><span class="p">:</span> <span class="nb">list</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span></div>
+
+
+
+<span class="c1">#: ``SoundRecord.id`` prefix of a promoted file: its id is the ``sha256`` of the file's</span>
+<span class="c1">#: bytes, which is not the PCM hash :func:`foley.index.ingest.content_id` mints on ingest.</span>
+<span class="n">PROMOTED_ID_PREFIX</span> <span class="o">=</span> <span class="s2">"file-"</span>
+
+
+<div class="viewcode-block" id="promote">
+<a class="viewcode-back" href="../../../_autosummary/foley.index.inventory.html#foley.index.promote">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">promote</span><span class="p">(</span>
+    <span class="n">row</span><span class="p">,</span>
+    <span class="n">root</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">hash_fn</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Path</span><span class="p">],</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">full_content_hash</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">PromotedRecord</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The :class:`PromotedRecord` for one inventory ``row`` (a row, or its dict), under ``root``.</span>
+
+<span class="sd">    Fail-closed on licence: the licence is the one the folder's sidecar asserts</span>
+<span class="sd">    (:func:`~foley.index.license_sidecar.sidecar_license`), so no sidecar raises</span>
+<span class="sd">    :class:`~foley.index.license_sidecar.SidecarError` and nothing is promoted. What the</span>
+<span class="sd">    file's own metadata says about its licence is never read, so nothing widens a grant.</span>
+
+<span class="sd">    The id is ``file-`` plus the ``sha256`` of the file (``row.content_sha256``, else</span>
+<span class="sd">    hashed now), so a promoted record is keyed by real content, never by the cheap</span>
+<span class="sd">    ``partial_id``. ``caption``, ``tags`` and the UCS CatID (``ucs_category``, as</span>
+<span class="sd">    everywhere in foley) come from the row's ``fields``, the audio facts from its header,</span>
+<span class="sd">    and ``uri`` is the file's path; nothing is decoded.</span>
+
+<span class="sd">    Raises:</span>
+<span class="sd">        SidecarError: No valid sidecar covers the file.</span>
+<span class="sd">        PromotionError: The row had an error, or the file changed since it was scanned.</span>
+<span class="sd">    """</span>
+    <span class="n">row</span> <span class="o">=</span> <span class="n">_row_of</span><span class="p">(</span><span class="n">row</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">row</span><span class="o">.</span><span class="n">error</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">PromotionError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">row</span><span class="o">.</span><span class="n">path</span><span class="si">}</span><span class="s2">: the scan could not read it (</span><span class="si">{</span><span class="n">row</span><span class="o">.</span><span class="n">error</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
+    <span class="n">root</span> <span class="o">=</span> <span class="n">as_walked</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>
+    <span class="n">path</span> <span class="o">=</span> <span class="n">root</span> <span class="o">/</span> <span class="n">row</span><span class="o">.</span><span class="n">path</span>
+    <span class="n">license_</span> <span class="o">=</span> <span class="n">sidecar_license</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">root</span><span class="o">=</span><span class="n">root</span><span class="p">)</span>  <span class="c1"># SidecarError: no sidecar, no promotion</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">stat</span> <span class="o">=</span> <span class="n">path</span><span class="o">.</span><span class="n">stat</span><span class="p">()</span>
+    <span class="k">except</span> <span class="ne">OSError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">PromotionError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">row</span><span class="o">.</span><span class="n">path</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">exc</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
+    <span class="k">if</span> <span class="n">row</span><span class="o">.</span><span class="n">key</span> <span class="o">!=</span> <span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">path</span><span class="p">,</span> <span class="n">stat</span><span class="o">.</span><span class="n">st_size</span><span class="p">,</span> <span class="n">stat</span><span class="o">.</span><span class="n">st_mtime_ns</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="n">PromotionError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">row</span><span class="o">.</span><span class="n">path</span><span class="si">}</span><span class="s2">: changed since it was scanned; rescan first"</span><span class="p">)</span>
+    <span class="n">sha</span> <span class="o">=</span> <span class="n">row</span><span class="o">.</span><span class="n">content_sha256</span> <span class="ow">or</span> <span class="n">hash_fn</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+    <span class="n">header</span><span class="p">,</span> <span class="n">about</span> <span class="o">=</span> <span class="n">row</span><span class="o">.</span><span class="n">header</span><span class="p">,</span> <span class="n">row</span><span class="o">.</span><span class="n">fields</span>
+    <span class="k">return</span> <span class="n">PromotedRecord</span><span class="p">(</span>
+        <span class="nb">id</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">PROMOTED_ID_PREFIX</span><span class="si">}{</span><span class="n">sha</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+        <span class="n">uri</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">path</span><span class="p">),</span>
+        <span class="n">license</span><span class="o">=</span><span class="n">license_</span><span class="p">,</span>
+        <span class="n">caption</span><span class="o">=</span><span class="n">about</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"caption"</span><span class="p">),</span>
+        <span class="n">tags</span><span class="o">=</span><span class="nb">list</span><span class="p">(</span><span class="n">about</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"tags"</span><span class="p">,</span> <span class="p">[])),</span>
+        <span class="n">ucs_category</span><span class="o">=</span><span class="n">about</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"ucs_catid"</span><span class="p">),</span>
+        <span class="n">duration_s</span><span class="o">=</span><span class="n">header</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"duration_s"</span><span class="p">),</span>
+        <span class="n">sample_rate</span><span class="o">=</span><span class="n">header</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"sample_rate"</span><span class="p">),</span>
+        <span class="n">source_sample_rate</span><span class="o">=</span><span class="n">header</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"sample_rate"</span><span class="p">),</span>
+        <span class="n">source_bit_depth</span><span class="o">=</span><span class="n">header</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"bits_per_sample"</span><span class="p">),</span>
+        <span class="n">channels</span><span class="o">=</span><span class="n">header</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"channels"</span><span class="p">),</span>
+        <span class="nb">format</span><span class="o">=</span><span class="n">header</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"format"</span><span class="p">),</span>
+        <span class="n">cues</span><span class="o">=</span><span class="p">[</span><span class="nb">dict</span><span class="p">(</span><span class="n">c</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">row</span><span class="o">.</span><span class="n">cues</span><span class="p">],</span>
+    <span class="p">)</span></div>
 
 </pre></div>
 

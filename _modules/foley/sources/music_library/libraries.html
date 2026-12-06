@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../../_static/documentation_options.js?v=dd8d4017"></script>
+    <script src="../../../../_static/documentation_options.js?v=79f5c40e"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.164" />
+  <meta name="docsearch:version" content="0.0.165" />
   
     
     <script src="../../../../_static/searchtools.js"></script>
@@ -919,7 +919,10 @@ window.runMermaid = runMermaid;</script>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_check_library</span><span class="p">(</span><span class="n">library</span><span class="p">:</span> <span class="n">MusicLibrary</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">replace</span><span class="p">:</span> <span class="nb">bool</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""The checks every registration makes (the built-ins' too)."""</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">library</span><span class="o">.</span><span class="n">subscription_bound</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">library</span><span class="o">.</span><span class="n">subscription_bound</span><span class="p">,</span> <span class="nb">bool</span><span class="p">)):</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span>
+        <span class="n">library</span><span class="o">.</span><span class="n">subscription_bound</span> <span class="ow">is</span> <span class="kc">None</span>
+        <span class="ow">or</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">library</span><span class="o">.</span><span class="n">subscription_bound</span><span class="p">,</span> <span class="nb">bool</span><span class="p">)</span>
+    <span class="p">):</span>
         <span class="k">raise</span> <span class="n">MusicLibraryError</span><span class="p">(</span>
             <span class="sa">f</span><span class="s2">"music library </span><span class="si">{</span><span class="n">library</span><span class="o">.</span><span class="n">name</span><span class="si">!r}</span><span class="s2">: subscription_bound="</span>
             <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">library</span><span class="o">.</span><span class="n">subscription_bound</span><span class="si">!r}</span><span class="s2">; use True, False or None"</span>
@@ -1015,7 +1018,8 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    """</span>
     <span class="n">paid</span> <span class="o">=</span> <span class="n">library</span><span class="o">.</span><span class="n">paid</span>
     <span class="n">stated</span> <span class="o">=</span> <span class="p">(</span>
-        <span class="p">{}</span> <span class="k">if</span> <span class="n">library</span><span class="o">.</span><span class="n">subscription_bound</span> <span class="ow">is</span> <span class="kc">None</span>
+        <span class="p">{}</span>
+        <span class="k">if</span> <span class="n">library</span><span class="o">.</span><span class="n">subscription_bound</span> <span class="ow">is</span> <span class="kc">None</span>
         <span class="k">else</span> <span class="p">{</span><span class="s2">"subscription_bound"</span><span class="p">:</span> <span class="n">library</span><span class="o">.</span><span class="n">subscription_bound</span><span class="p">}</span>
     <span class="p">)</span>
     <span class="n">record</span> <span class="o">=</span> <span class="n">api_license</span><span class="p">(</span>

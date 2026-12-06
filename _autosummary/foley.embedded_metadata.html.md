@@ -66,24 +66,24 @@ file-format I/O that both ingest (reading) and export (writing) use, stdlib-only
 
 ### Functions
 
-| [`build_bext`](#foley.embedded_metadata.build_bext)(fields, \*[, base, report])         | A `bext` payload with `fields` ([`BEXT_FIELDS`](#foley.embedded_metadata.BEXT_FIELDS) names) written over `base`.                                                                                                   |
-|-------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| [`build_ixml`](#foley.embedded_metadata.build_ixml)(fields, \*[, base, report])         | An iXML payload (UTF-8) with `fields` as `<USER>` children, written into `base`.                                                                                                                                           |
-| [`chunks_from_fields`](#foley.embedded_metadata.chunks_from_fields)(meta, \*[, fields, ...])    | Where a writer puts each of foley's fields: `{chunk: {key: text}}` (`write_to`).                                                                                                                                           |
-| [`fields_from_chunks`](#foley.embedded_metadata.fields_from_chunks)(raw, \*[, fields, ...])     | foley's fields from parsed chunks (`{"bext": {...}, "ixml": {...}}`), non-empty only.                                                                                                                                      |
-| [`iter_riff_chunks`](#foley.embedded_metadata.iter_riff_chunks)(f, \*[, forms, ...])          | `(chunk_id, offset, size)` for each top-level chunk of a RIFF / RF64 / BW64 WAVE.                                                                                                                                          |
-| [`join_keywords`](#foley.embedded_metadata.join_keywords)(tags)                            | The `KEYWORDS` string for `tags` (the inverse of [`split_keywords()`](#foley.embedded_metadata.split_keywords)).                                                                                                       |
-| [`parse_bext`](#foley.embedded_metadata.parse_bext)(payload)                            | The text fields of a `bext` chunk (NUL-padded; UTF-8 or Latin-1), non-empty only.                                                                                                                                          |
-| [`parse_cue_points`](#foley.embedded_metadata.parse_cue_points)(cue_payload, \*adtl_payloads) | Cue points as `{"id", "position", "label"?, "note"?, "length"?}`, in file order.                                                                                                                                           |
-| [`parse_ixml_user`](#foley.embedded_metadata.parse_ixml_user)(payload)                       | The `<USER>` fields of an iXML chunk (upper-cased tag -> text), or `{}`.                                                                                                                                                   |
-| [`parse_list_info`](#foley.embedded_metadata.parse_list_info)(payload)                       | The text fields of a `LIST` chunk of form `INFO` (`INAM`, `ICMT`, ...), non-empty only.                                                                                                                                    |
-| [`read_cue_points`](#foley.embedded_metadata.read_cue_points)(path, \*[, max_chunk_bytes])   | The cue points of a WAV with their `adtl` labels (see [`parse_cue_points()`](#foley.embedded_metadata.parse_cue_points)), or `[]`.                                                                                       |
-| [`read_embedded_metadata`](#foley.embedded_metadata.read_embedded_metadata)(path, \*[, ...])        | foley's view of a WAV's `bext` and iXML metadata (see the module docs), or `{}`.                                                                                                                                           |
-| [`read_metadata_chunks`](#foley.embedded_metadata.read_metadata_chunks)(path, \*[, ...])          | The parsed, non-empty metadata chunks of a WAV (`{"bext": ..., "ixml": ...}`).                                                                                                                                             |
-| [`split_keywords`](#foley.embedded_metadata.split_keywords)(text)                           | Keywords from a `KEYWORDS` string: split on , and ;, de-duplicated ignoring case.                                                                                                                                          |
-| [`unique_words`](#foley.embedded_metadata.unique_words)(words)                            | `words` stripped, without blanks or repeats (ignoring case), first spelling kept.                                                                                                                                          |
-| [`write_embedded_metadata`](#foley.embedded_metadata.write_embedded_metadata)(wav, meta, \*[, ...])  | `wav` with foley's fields `meta` written where [`FIELDS`](#foley.embedded_metadata.FIELDS) says (`bext` and `iXML`): the inverse of [`read_embedded_metadata()`](#foley.embedded_metadata.read_embedded_metadata). |
-| [`write_metadata_chunks`](#foley.embedded_metadata.write_metadata_chunks)(wav, chunks, \*[, ...])  | `wav` (RIFF WAVE bytes) with `chunks` (`{"bext": {...}, "ixml": {...}}`) written.                                                                                                                                          |
+| [`build_bext`](#foley.embedded_metadata.build_bext)(fields, \*[, base, report])            | A `bext` payload with `fields` ([`BEXT_FIELDS`](#foley.embedded_metadata.BEXT_FIELDS) names) written over `base`.                                                                                                   |
+|----------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`build_ixml`](#foley.embedded_metadata.build_ixml)(fields, \*[, base, report])            | An iXML payload (UTF-8) with `fields` as `<USER>` children, written into `base`.                                                                                                                                           |
+| [`chunks_from_fields`](#foley.embedded_metadata.chunks_from_fields)(meta, \*[, fields, ...])       | Where a writer puts each of foley's fields: `{chunk: {key: text}}` (`write_to`).                                                                                                                                           |
+| [`fields_from_chunks`](#foley.embedded_metadata.fields_from_chunks)(raw, \*[, fields, ...])        | foley's fields from parsed chunks (`{"bext": {...}, "ixml": {...}}`), non-empty only.                                                                                                                                      |
+| [`iter_riff_chunks`](#foley.embedded_metadata.iter_riff_chunks)(f, \*[, forms, ...])             | `(chunk_id, offset, size)` for each top-level chunk of a RIFF / RF64 / BW64 WAVE.                                                                                                                                          |
+| [`join_keywords`](#foley.embedded_metadata.join_keywords)(tags)                               | The `KEYWORDS` string for `tags` (the inverse of [`split_keywords()`](#foley.embedded_metadata.split_keywords)).                                                                                                       |
+| [`parse_bext`](#foley.embedded_metadata.parse_bext)(payload)                               | The text fields of a `bext` chunk (NUL-padded; UTF-8 or Latin-1), non-empty only.                                                                                                                                          |
+| [`parse_cue_points`](#foley.embedded_metadata.parse_cue_points)(cue_payload, \*adtl_payloads)    | Cue points as `{"id", "position", "label"?, "note"?, "length"?}`, in file order.                                                                                                                                           |
+| [`parse_ixml_user`](#foley.embedded_metadata.parse_ixml_user)(payload)                          | The `<USER>` fields of an iXML chunk (upper-cased tag -> text), or `{}`.                                                                                                                                                   |
+| [`parse_list_info`](#foley.embedded_metadata.parse_list_info)(payload)                          | The text fields of a `LIST` chunk of form `INFO` (`INAM`, `ICMT`, ...), non-empty only.                                                                                                                                    |
+| [`read_cue_points`](#foley.embedded_metadata.read_cue_points)(path, \*[, max_chunk_bytes, ...]) | The cue points of a WAV with their `adtl` labels (see [`parse_cue_points()`](#foley.embedded_metadata.parse_cue_points)), or `[]`.                                                                                       |
+| [`read_embedded_metadata`](#foley.embedded_metadata.read_embedded_metadata)(path, \*[, ...])           | foley's view of a WAV's `bext` and iXML metadata (see the module docs), or `{}`.                                                                                                                                           |
+| [`read_metadata_chunks`](#foley.embedded_metadata.read_metadata_chunks)(path, \*[, ...])             | The parsed, non-empty metadata chunks of a WAV (`{"bext": ..., "ixml": ...}`).                                                                                                                                             |
+| [`split_keywords`](#foley.embedded_metadata.split_keywords)(text)                              | Keywords from a `KEYWORDS` string: split on , and ;, de-duplicated ignoring case.                                                                                                                                          |
+| [`unique_words`](#foley.embedded_metadata.unique_words)(words)                               | `words` stripped, without blanks or repeats (ignoring case), first spelling kept.                                                                                                                                          |
+| [`write_embedded_metadata`](#foley.embedded_metadata.write_embedded_metadata)(wav, meta, \*[, ...])     | `wav` with foley's fields `meta` written where [`FIELDS`](#foley.embedded_metadata.FIELDS) says (`bext` and `iXML`): the inverse of [`read_embedded_metadata()`](#foley.embedded_metadata.read_embedded_metadata). |
+| [`write_metadata_chunks`](#foley.embedded_metadata.write_metadata_chunks)(wav, chunks, \*[, ...])     | `wav` (RIFF WAVE bytes) with `chunks` (`{"bext": {...}, "ixml": {...}}`) written.                                                                                                                                          |
 
 ### Classes
 
@@ -363,11 +363,13 @@ The text fields of a `LIST` chunk of form `INFO` (`INAM`, `ICMT`, …), non-empt
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### foley.embedded_metadata.read_cue_points(path, , max_chunk_bytes=4194304)
+### foley.embedded_metadata.read_cue_points(path, , max_chunk_bytes=4194304, chunks=None)
 
 The cue points of a WAV with their `adtl` labels (see [`parse_cue_points()`](#foley.embedded_metadata.parse_cue_points)), or `[]`.
 
-`path` is a file path or the WAV’s bytes; headers only, the audio is not read.
+`path` is a file path, the WAV’s bytes or an open binary file; `chunks` is the
+already walked [`iter_riff_chunks()`](#foley.embedded_metadata.iter_riff_chunks) list (see [`read_metadata_chunks()`](#foley.embedded_metadata.read_metadata_chunks));
+headers only, the audio is not read.
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
@@ -386,12 +388,13 @@ foley’s view of a WAV’s `bext` and iXML metadata (see the module docs), or `
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### foley.embedded_metadata.read_metadata_chunks(path, \*, max_chunk_bytes=4194304, parsers={b'bext': ('bext', <function parse_bext>), b'iXML': ('ixml', <function parse_ixml_user>)}, list_parsers={b'INFO': ('info', <function parse_list_info>)})
+### foley.embedded_metadata.read_metadata_chunks(path, \*, max_chunk_bytes=4194304, parsers={b'bext': ('bext', <function parse_bext>), b'iXML': ('ixml', <function parse_ixml_user>)}, list_parsers={b'INFO': ('info', <function parse_list_info>)}, chunks=None)
 
 The parsed, non-empty metadata chunks of a WAV (`{"bext": ..., "ixml": ...}`).
 
-`path` is a file path or the WAV’s bytes. Chunks larger than `max_chunk_bytes`
-are skipped unread. A file that is not a WAV gives `{}`; one that cannot be
+`path` is a file path, the WAV’s bytes or an open binary file. `chunks` is the
+already walked [`iter_riff_chunks()`](#foley.embedded_metadata.iter_riff_chunks) list of that file (it is walked when `None`).
+Chunks larger than `max_chunk_bytes` are skipped unread. A file that is not a WAV gives `{}`; one that cannot be
 opened (missing, a directory, no permission) raises the `OSError`, so a wrong
 path is not mistaken for a file without metadata.
 

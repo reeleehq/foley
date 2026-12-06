@@ -18,14 +18,16 @@ their facts need a tag reader (see [`foley.index.inventory`](foley.index.invento
 
 ### Functions
 
-| [`read_audio_header`](#foley.audio_headers.read_audio_header)(src)   | Format, `sample_rate`, `channels`, `bits_per_sample`, `frames`, `duration_s`.   |
-|---------------------------------------------------------------------------|---------------------------------------------------------------------------------|
+| [`read_audio_header`](#foley.audio_headers.read_audio_header)(src, \*[, chunks])   | Format, `sample_rate`, `channels`, `bits_per_sample`, `frames`, `duration_s`.   |
+|-----------------------------------------------------------------------------------------|---------------------------------------------------------------------------------|
 
-### foley.audio_headers.read_audio_header(src)
+### foley.audio_headers.read_audio_header(src, , chunks=None)
 
 Format, `sample_rate`, `channels`, `bits_per_sample`, `frames`, `duration_s`.
 
-`src` is a path or the file’s bytes. WAV (RIFF / RF64 / BW64), AIFF / AIFF-C and
+`src` is a path, the file’s bytes, or an open binary file. `chunks` is the WAV’s
+already walked `iter_riff_chunks` list, so a caller that walked it for other reasons
+does not walk it again. WAV (RIFF / RF64 / BW64), AIFF / AIFF-C and
 FLAC are read from their headers; anything else, or a file too damaged to read,
 gives `{}`; `frames` and `duration_s` are `None` when the header does not
 say. A missing file raises [`OSError`](https://docs.python.org/3/builtins/exceptions.html#OSError).

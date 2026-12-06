@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="_static/documentation_options.js?v=dd8d4017"></script>
+    <script src="_static/documentation_options.js?v=79f5c40e"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.164" />
+  <meta name="docsearch:version" content="0.0.165" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -1559,14 +1559,14 @@ window.runMermaid = runMermaid;</script>
         <li><a href="_autosummary/foley.index.embedders.html#foley.index.embedders.ClapEmbedder">(class in foley.index.embedders)</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="_autosummary/foley.agent.html#foley.agent.ClapJudge">ClapJudge (class in foley.agent)</a>
 
       <ul>
         <li><a href="_autosummary/foley.agent.verify.html#foley.agent.verify.ClapJudge">(class in foley.agent.verify)</a>
 </li>
       </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="_autosummary/foley.html#foley.ClapZeroShotTagger">ClapZeroShotTagger (class in foley)</a>
 
       <ul>
@@ -1667,12 +1667,20 @@ window.runMermaid = runMermaid;</script>
 </li>
       <li><a href="_autosummary/foley.sources.http.html#foley.sources.http.Response.content">content (foley.sources.http.Response attribute)</a>
 </li>
+      <li><a href="_autosummary/foley.index.inventory.html#foley.index.inventory.CONTENT_HASH_CHUNK_BYTES">CONTENT_HASH_CHUNK_BYTES (in module foley.index.inventory)</a>
+</li>
       <li><a href="_autosummary/foley.index.ingest.html#foley.index.ingest.content_id">content_id() (in module foley.index.ingest)</a>
 </li>
       <li><a href="_autosummary/foley.html#foley.content_key">content_key() (in module foley)</a>
 
       <ul>
         <li><a href="_autosummary/foley.stores.html#foley.stores.content_key">(in module foley.stores)</a>
+</li>
+      </ul></li>
+      <li><a href="_autosummary/foley.index.inventory.html#foley.index.inventory.InventoryRow.content_sha256">content_sha256 (foley.index.inventory.InventoryRow attribute)</a>
+
+      <ul>
+        <li><a href="_autosummary/foley.index.html#foley.index.InventoryRow.content_sha256">(foley.index.InventoryRow attribute)</a>
 </li>
       </ul></li>
       <li><a href="_autosummary/foley.eval.golden.html#foley.eval.golden.GoldenItem.context">context (foley.eval.golden.GoldenItem attribute)</a>
@@ -3097,8 +3105,6 @@ window.runMermaid = runMermaid;</script>
         <li><a href="_autosummary/foley.prompt_match.html#module-foley.prompt_match">module</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li>
     foley.provenance
 
@@ -3106,6 +3112,8 @@ window.runMermaid = runMermaid;</script>
         <li><a href="_autosummary/foley.provenance.html#module-foley.provenance">module</a>
 </li>
       </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li>
     foley.provenance.credits
 
@@ -3736,6 +3744,12 @@ window.runMermaid = runMermaid;</script>
         <li><a href="_autosummary/foley.sources.fsd50k.html#foley.sources.fsd50k.Fsd50kCorpus">(class in foley.sources.fsd50k)</a>
 </li>
       </ul></li>
+      <li><a href="_autosummary/foley.index.html#foley.index.full_content_hash">full_content_hash() (in module foley.index)</a>
+
+      <ul>
+        <li><a href="_autosummary/foley.index.inventory.html#foley.index.inventory.full_content_hash">(in module foley.index.inventory)</a>
+</li>
+      </ul></li>
       <li><a href="_autosummary/foley.weave.html#foley.weave.FullRender">FullRender (class in foley.weave)</a>
 </li>
       <li><a href="_autosummary/foley.html#foley.fuse_hits">fuse_hits() (in module foley)</a>
@@ -3974,16 +3988,28 @@ window.runMermaid = runMermaid;</script>
 </li>
       <li><a href="_autosummary/foley.stores.html#foley.stores.HASH_ALGO">HASH_ALGO (in module foley.stores)</a>
 </li>
+      <li><a href="_autosummary/foley.index.html#foley.index.hash_shared">hash_shared() (in module foley.index)</a>
+
+      <ul>
+        <li><a href="_autosummary/foley.index.inventory.html#foley.index.inventory.hash_shared">(in module foley.index.inventory)</a>
+</li>
+      </ul></li>
       <li><a href="_autosummary/foley.eval.html#foley.eval.HashingBowEmbedder">HashingBowEmbedder (class in foley.eval)</a>
 
       <ul>
         <li><a href="_autosummary/foley.eval.embedder.html#foley.eval.embedder.HashingBowEmbedder">(class in foley.eval.embedder)</a>
 </li>
       </ul></li>
-      <li><a href="_autosummary/foley.sources.music_library.acquisition.html#foley.sources.music_library.acquisition.HELD">HELD (in module foley.sources.music_library.acquisition)</a>
+      <li><a href="_autosummary/foley.index.html#foley.index.HashReport">HashReport (class in foley.index)</a>
+
+      <ul>
+        <li><a href="_autosummary/foley.index.inventory.html#foley.index.inventory.HashReport">(class in foley.index.inventory)</a>
 </li>
+      </ul></li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="_autosummary/foley.sources.music_library.acquisition.html#foley.sources.music_library.acquisition.HELD">HELD (in module foley.sources.music_library.acquisition)</a>
+</li>
       <li><a href="_autosummary/foley.sources.music_library.html#foley.sources.music_library.held_rows">held_rows() (in module foley.sources.music_library)</a>
 
       <ul>
@@ -5775,8 +5801,6 @@ window.runMermaid = runMermaid;</script>
 </li>
       <li><a href="_autosummary/foley.sources.base.html#foley.sources.base.per_clip_license_meta">per_clip_license_meta() (in module foley.sources.base)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="_autosummary/foley.sources.resilience.html#foley.sources.resilience.per_host">per_host() (in module foley.sources.resilience)</a>
 </li>
       <li><a href="_autosummary/foley.eval.html#foley.eval.percent_agreement">percent_agreement() (in module foley.eval)</a>
@@ -5785,6 +5809,8 @@ window.runMermaid = runMermaid;</script>
         <li><a href="_autosummary/foley.eval.reliability.html#foley.eval.reliability.percent_agreement">(in module foley.eval.reliability)</a>
 </li>
       </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="_autosummary/foley.index.taxonomy.html#foley.index.taxonomy.MatchPolicy.phrase_bonus">phrase_bonus (foley.index.taxonomy.MatchPolicy attribute)</a>
 
       <ul>
@@ -5885,6 +5911,22 @@ window.runMermaid = runMermaid;</script>
         <li><a href="_autosummary/foley.base.html#foley.base.Processing">(class in foley.base)</a>
 </li>
       </ul></li>
+      <li><a href="_autosummary/foley.index.html#foley.index.promote">promote() (in module foley.index)</a>
+
+      <ul>
+        <li><a href="_autosummary/foley.index.inventory.html#foley.index.inventory.promote">(in module foley.index.inventory)</a>
+</li>
+      </ul></li>
+      <li><a href="_autosummary/foley.index.inventory.html#foley.index.inventory.PROMOTED_ID_PREFIX">PROMOTED_ID_PREFIX (in module foley.index.inventory)</a>
+</li>
+      <li><a href="_autosummary/foley.index.html#foley.index.PromotedRecord">PromotedRecord (class in foley.index)</a>
+
+      <ul>
+        <li><a href="_autosummary/foley.index.inventory.html#foley.index.inventory.PromotedRecord">(class in foley.index.inventory)</a>
+</li>
+      </ul></li>
+      <li><a href="_autosummary/foley.index.html#foley.index.PromotionError">PromotionError</a>, <a href="_autosummary/foley.index.inventory.html#foley.index.inventory.PromotionError">[1]</a>
+</li>
       <li><a href="_autosummary/foley.sources.edit.html#foley.sources.edit.EditCall.prompt">prompt (foley.sources.edit.EditCall attribute)</a>
 </li>
       <li><a href="_autosummary/foley.prompt_match.html#foley.prompt_match.prompt_match">prompt_match() (in module foley.prompt_match)</a>

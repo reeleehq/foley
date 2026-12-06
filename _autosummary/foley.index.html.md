@@ -15,8 +15,11 @@ only the stdlib; install the capability you use via the matching extra
 
 ### Functions
 
-| [`partial_content_id`](#foley.index.partial_content_id)(path, size, \*[, window])       | `sha1` of the size and the first and last `window` bytes: a cheap pre-key.                                                          |
+| [`full_content_hash`](#foley.index.full_content_hash)(path, \*[, chunk_bytes])         | `sha256` of the whole file, read `chunk_bytes` at a time.                                                                           |
 |-----------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------|
+| [`hash_shared`](#foley.index.hash_shared)(store, root, \*[, hash_fn])            | Hash in full the files of `store` that share a `partial_id`, and keep the hash in their rows (`content_sha256`).                    |
+| [`partial_content_id`](#foley.index.partial_content_id)(path, size, \*[, window])       | `sha1` of the size and the first and last `window` bytes: a cheap pre-key.                                                          |
+| [`promote`](#foley.index.promote)(row, root, \*[, hash_fn])                  | The [`PromotedRecord`](#foley.index.PromotedRecord) for one inventory `row` (a row, or its dict), under `root`.     |
 | [`scan_folder`](#foley.index.scan_folder)(root, \*[, previous, id_fn, ...])      | Yield one [`InventoryRow`](#foley.index.InventoryRow) per audio file under `root`, headers only.                  |
 | [`update_inventory`](#foley.index.update_inventory)(store, root, \*[, prune])         | Rescan `root` into `store` (`path -> row dict`), re-reading only what changed.                                                      |
 | [`default_embedder`](#foley.index.default_embedder)()                                 | Return a process-wide default [`ClapEmbedder`](#foley.index.ClapEmbedder) (loaded once, reused).                  |
@@ -43,31 +46,34 @@ only the stdlib; install the capability you use via the matching extra
 
 ### Classes
 
-| [`InventoryReport`](#foley.index.InventoryReport)([added, kept, changed, ...])      | What [`update_inventory()`](#foley.index.update_inventory) did: counts of paths added, kept, changed, removed.   |
-|----------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------|
-| [`InventoryRow`](#foley.index.InventoryRow)(path, size, mtime_ns[, ...])         | One file of the inventory: identity, header facts and embedded text.                                                           |
-| [`JsonlStore`](#foley.index.JsonlStore)(filepath)                              | A `path -> row dict` mapping kept in one JSON-lines file, written on `save()`.                                                 |
-| [`Embedder`](#foley.index.Embedder)(\*args, \*\*kwargs)                      | A joint text<->audio embedding space (CLAP by default).                                                                        |
-| [`VectorIndex`](#foley.index.VectorIndex)(\*args, \*\*kwargs)                   | Approximate-nearest-neighbour store over embedding vectors.                                                                    |
-| [`KeywordIndex`](#foley.index.KeywordIndex)(\*args, \*\*kwargs)                  | BM25 / full-text index over each sound's tags + caption.                                                                       |
-| [`Tagger`](#foley.index.Tagger)(\*args, \*\*kwargs)                        | Map a clip to `(label, score)` pairs against a label vocabulary.                                                               |
-| [`Captioner`](#foley.index.Captioner)(\*args, \*\*kwargs)                     | Produce one natural-language sentence describing a clip (report 03).                                                           |
-| [`ClapEmbedder`](#foley.index.ClapEmbedder)([model_id, device, ...])             | LAION-CLAP text<->audio embedder (the default retrieval engine).                                                               |
-| [`ClapZeroShotTagger`](#foley.index.ClapZeroShotTagger)(\*[, embedder, labels, ...])   | Zero-shot tagger: score a clip against a label set via CLAP cosine.                                                            |
-| [`PannsTagger`](#foley.index.PannsTagger)(\*[, device, threshold])              | PANNs CNN14 supervised tagger over the 527 AudioSet classes (`foley[tag]`).                                                    |
-| [`IngestResult`](#foley.index.IngestResult)(id, status[, record, qc, ...])       | The outcome of ingesting one clip.                                                                                             |
-| [`IngestReport`](#foley.index.IngestReport)(root[, results, notes])              | The rolled-up outcome of a folder ingest (JSON-serializable).                                                                  |
-| [`MemoryIndex`](#foley.index.MemoryIndex)(\*[, dim])                            | In-memory vector + keyword index (numpy cosine + compact BM25).                                                                |
-| [`LanceIndex`](#foley.index.LanceIndex)(\*, uri, dim[, table_name])            | LanceDB-backed index: one table with a vector column + a native FTS index.                                                     |
-| [`SqliteVecIndex`](#foley.index.SqliteVecIndex)(\*, path, dim)                     | Single-file index: sqlite-vec `vec0` KNN + stdlib FTS5 keyword search.                                                         |
-| [`FusedHit`](#foley.index.FusedHit)(id[, rrf_score, clap_score, bm25_score]) | One fused retrieval hit: an id plus the scores that produced it.                                                               |
-| [`SoundLibrary`](#foley.index.SoundLibrary)(\*[, sounds, meta, vindex, ...])     | A searchable, license-aware library of sounds (the foley INDEX façade).                                                        |
-| [`CatIdResolution`](#foley.index.CatIdResolution)([catid, category, ...])           | The result of resolving free tags/caption/labels to a UCS CatID.                                                               |
+| [`HashReport`](#foley.index.HashReport)([groups, hashed, cached, stale, ...])   | What [`hash_shared()`](#foley.index.hash_shared) did, in counts of files.                                                                                                                                                                                         |
+|-----------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`InventoryReport`](#foley.index.InventoryReport)([added, kept, changed, ...])       | What [`update_inventory()`](#foley.index.update_inventory) did: counts of paths added, kept, changed, removed.                                                                                                                                                         |
+| [`InventoryRow`](#foley.index.InventoryRow)(path, size, mtime_ns[, ...])          | One file of the inventory: identity, header facts and embedded text.                                                                                                                                                                                                                 |
+| [`JsonlStore`](#foley.index.JsonlStore)(filepath)                               | A `path -> row dict` mapping kept in one JSON-lines file, written on `save()`.                                                                                                                                                                                                       |
+| [`PromotedRecord`](#foley.index.PromotedRecord)(id[, content_sha256, ...])          | A [`SoundRecord`](foley.base.html.md#foley.base.SoundRecord) promoted from an inventory row, with the file's labelled cue points as `cues` (id, sample position, label, note): carried, not split into segment records, until a consumer asks for segments. |
+| [`Embedder`](#foley.index.Embedder)(\*args, \*\*kwargs)                       | A joint text<->audio embedding space (CLAP by default).                                                                                                                                                                                                                              |
+| [`VectorIndex`](#foley.index.VectorIndex)(\*args, \*\*kwargs)                    | Approximate-nearest-neighbour store over embedding vectors.                                                                                                                                                                                                                          |
+| [`KeywordIndex`](#foley.index.KeywordIndex)(\*args, \*\*kwargs)                   | BM25 / full-text index over each sound's tags + caption.                                                                                                                                                                                                                             |
+| [`Tagger`](#foley.index.Tagger)(\*args, \*\*kwargs)                         | Map a clip to `(label, score)` pairs against a label vocabulary.                                                                                                                                                                                                                     |
+| [`Captioner`](#foley.index.Captioner)(\*args, \*\*kwargs)                      | Produce one natural-language sentence describing a clip (report 03).                                                                                                                                                                                                                 |
+| [`ClapEmbedder`](#foley.index.ClapEmbedder)([model_id, device, ...])              | LAION-CLAP text<->audio embedder (the default retrieval engine).                                                                                                                                                                                                                     |
+| [`ClapZeroShotTagger`](#foley.index.ClapZeroShotTagger)(\*[, embedder, labels, ...])    | Zero-shot tagger: score a clip against a label set via CLAP cosine.                                                                                                                                                                                                                  |
+| [`PannsTagger`](#foley.index.PannsTagger)(\*[, device, threshold])               | PANNs CNN14 supervised tagger over the 527 AudioSet classes (`foley[tag]`).                                                                                                                                                                                                          |
+| [`IngestResult`](#foley.index.IngestResult)(id, status[, record, qc, ...])        | The outcome of ingesting one clip.                                                                                                                                                                                                                                                   |
+| [`IngestReport`](#foley.index.IngestReport)(root[, results, notes])               | The rolled-up outcome of a folder ingest (JSON-serializable).                                                                                                                                                                                                                        |
+| [`MemoryIndex`](#foley.index.MemoryIndex)(\*[, dim])                             | In-memory vector + keyword index (numpy cosine + compact BM25).                                                                                                                                                                                                                      |
+| [`LanceIndex`](#foley.index.LanceIndex)(\*, uri, dim[, table_name])             | LanceDB-backed index: one table with a vector column + a native FTS index.                                                                                                                                                                                                           |
+| [`SqliteVecIndex`](#foley.index.SqliteVecIndex)(\*, path, dim)                      | Single-file index: sqlite-vec `vec0` KNN + stdlib FTS5 keyword search.                                                                                                                                                                                                               |
+| [`FusedHit`](#foley.index.FusedHit)(id[, rrf_score, clap_score, bm25_score])  | One fused retrieval hit: an id plus the scores that produced it.                                                                                                                                                                                                                     |
+| [`SoundLibrary`](#foley.index.SoundLibrary)(\*[, sounds, meta, vindex, ...])      | A searchable, license-aware library of sounds (the foley INDEX façade).                                                                                                                                                                                                              |
+| [`CatIdResolution`](#foley.index.CatIdResolution)([catid, category, ...])            | The result of resolving free tags/caption/labels to a UCS CatID.                                                                                                                                                                                                                     |
 
 ### Exceptions
 
 | [`MissingTagReaderError`](#foley.index.MissingTagReaderError)            | `mutagen` is needed to read tags and is not installed.                                                                |
 |-----------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------|
+| [`PromotionError`](#foley.index.PromotionError)                   | A row cannot be promoted now (it had an error, or its file changed since the scan).                                   |
 | [`IngestSkip`](#foley.index.IngestSkip)(reason, \*[, status]) | Raised by an [`ingest_folder()`](#foley.index.ingest_folder) `file_kwargs` plan to decline one file. |
 | [`SidecarError`](#foley.index.SidecarError)                     | A missing, unreadable or invalid licence sidecar: the file is not ingested.                                           |
 
@@ -304,6 +310,18 @@ appeared only in the vector list).
 * **Type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]
 
+### *class* foley.index.HashReport(groups=0, hashed=0, cached=0, stale=0, collisions=0, duplicates=list())
+
+Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
+
+What [`hash_shared()`](#foley.index.hash_shared) did, in counts of files.
+
+`groups` is the number of `partial_id` values shared by two files or more;
+`hashed` files were read in full now, `cached` already had their hash, and
+`stale` changed since the scan (rescan, then hash). `duplicates` lists the paths of
+each set of byte-identical files; `collisions` counts the `partial_id` groups whose
+files differ in content (the pre-key was not enough there).
+
 ### *class* foley.index.IngestReport(root, results=list(), notes=list())
 
 Bases: [`SerializableMixin`](foley.base.html.md#foley.base.SerializableMixin)
@@ -416,7 +434,7 @@ What [`update_inventory()`](#foley.index.update_inventory) did: counts of paths 
 `unreadable` lists the folders that could not be read (their rows were left
 alone); `pruned` is `False` when pruning was refused (see [`update_inventory()`](#foley.index.update_inventory)).
 
-### *class* foley.index.InventoryRow(path, size, mtime_ns, partial_id='', header=dict(), fields=dict(), cues=list(), tags=dict(), error=None, read_with=dict())
+### *class* foley.index.InventoryRow(path, size, mtime_ns, partial_id='', header=dict(), fields=dict(), cues=list(), tags=dict(), error=None, content_sha256=None, read_with=dict())
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -424,6 +442,15 @@ One file of the inventory: identity, header facts and embedded text.
 
 `key` is the resume key; `fields` are foley’s names for the descriptive text
 (`caption`, `tags`, `ucs_*`, …), ready to promote to a `SoundRecord`.
+
+#### content_sha256 *: [Optional](https://docs.python.org/3/library/typing.html#typing.Optional)[[str](https://docs.python.org/3/builtins/stdtypes.html#str)]* *= None*
+
+`None` until [`hash_shared()`](#foley.index.hash_shared) (or [`promote()`](#foley.index.promote))
+computes it. It lives in the row, so it is kept while the file’s resume key
+matches and dropped with the row when the file changes: that is its cache.
+
+* **Type:**
+  `sha256` of the whole file
 
 #### *classmethod* from_dict(data)
 
@@ -650,6 +677,20 @@ Return the top-`k` `(AudioSet label, score)` tags, best first.
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`float`](https://docs.python.org/3/builtins/functions.html#float)]]
+
+### *class* foley.index.PromotedRecord(id, content_sha256=None, hash_algo='sha256', uri=None, storage_mode=StorageMode.by_reference, archive_format=None, source_sample_rate=None, source_bit_depth=None, license=<factory>, caption=None, tags=list(), ucs_category=None, ucs_subcategory=None, audioset_labels=list(), duration_s=None, sample_rate=None, channels=None, loudness_lufs=None, format=None, qc=None, embedding_model=None, embedding_dim=None, embedding_ref=None, named_cue=None, schema_version=1, cues=list())
+
+Bases: [`SoundRecord`](foley.base.html.md#foley.base.SoundRecord)
+
+A [`SoundRecord`](foley.base.html.md#foley.base.SoundRecord) promoted from an inventory row, with the file’s
+labelled cue points as `cues` (id, sample position, label, note): carried, not
+split into segment records, until a consumer asks for segments.
+
+### *exception* foley.index.PromotionError
+
+Bases: [`ValueError`](https://docs.python.org/3/builtins/exceptions.html#ValueError)
+
+A row cannot be promoted now (it had an error, or its file changed since the scan).
 
 ### *exception* foley.index.SidecarError
 
@@ -1019,6 +1060,21 @@ symlinks, so a linked file takes the sidecar of the folder it is listed in.
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)]
 
+### foley.index.full_content_hash(path, , chunk_bytes=1048576)
+
+`sha256` of the whole file, read `chunk_bytes` at a time.
+
+```pycon
+>>> import tempfile, os
+>>> fd, name = tempfile.mkstemp(); os.write(fd, b"abc"); os.close(fd)
+3
+>>> full_content_hash(name)[:8]
+'ba7816bf'
+```
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
+
 ### foley.index.fuse_hits(vector_hits, keyword_hits, , k, rrf_k=60)
 
 RRF-fuse a vector ranker’s hits with a keyword ranker’s hits.
@@ -1040,6 +1096,19 @@ RRF-fuse a vector ranker’s hits with a keyword ranker’s hits.
   ```
 
   FusedHit\`s, each carrying its raw component scores.
+
+### foley.index.hash_shared(store, root, \*, hash_fn=<function full_content_hash>)
+
+Hash in full the files of `store` that share a `partial_id`, and keep the hash
+in their rows (`content_sha256`). Run only when asked: it reads whole files.
+
+A row that already has its hash is not read again, and a rescan
+([`update_inventory()`](#foley.index.update_inventory)) keeps the hash of every file that did not change, so the
+pass is paid once per file and per change. Error rows, and files that changed since
+the scan, are skipped (`stale`).
+
+* **Return type:**
+  [`HashReport`](foley.index.inventory.html.md#foley.index.inventory.HashReport)
 
 ### foley.index.hybrid_search(query, , embedder, vindex, kindex, k=10, candidate_k=50, rrf_k=60, where=None)
 
@@ -1239,8 +1308,32 @@ its CatID token is unknown (so a wrong subcategory is never emitted).
 True
 ```
 
+`path` may also be an open binary file (read from its start, left open), so a reader
+that has the file open anyway does not open it again.
+
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
+
+### foley.index.promote(row, root, \*, hash_fn=<function full_content_hash>)
+
+The [`PromotedRecord`](#foley.index.PromotedRecord) for one inventory `row` (a row, or its dict), under `root`.
+
+Fail-closed on licence: the licence is the one the folder’s sidecar asserts
+([`sidecar_license()`](foley.index.license_sidecar.html.md#foley.index.license_sidecar.sidecar_license)), so no sidecar raises
+[`SidecarError`](foley.index.license_sidecar.html.md#foley.index.license_sidecar.SidecarError) and nothing is promoted. What the
+file’s own metadata says about its licence is never read, so nothing widens a grant.
+
+The id is `file-` plus the `sha256` of the file (`row.content_sha256`, else
+hashed now), so a promoted record is keyed by real content, never by the cheap
+`partial_id`. `caption`, `tags` and the UCS CatID (`ucs_category`, as
+everywhere in foley) come from the row’s `fields`, the audio facts from its header,
+and `uri` is the file’s path; nothing is decoded.
+
+* **Raises:**
+  * [**SidecarError**](#foley.index.SidecarError) – No valid sidecar covers the file.
+  * [**PromotionError**](#foley.index.PromotionError) – The row had an error, or the file changed since it was scanned.
+* **Return type:**
+  [`PromotedRecord`](foley.index.inventory.html.md#foley.index.inventory.PromotedRecord)
 
 ### foley.index.read_embedded_metadata(path, \*, max_chunk_bytes=4194304, fields=(Field(name='caption', write=Location(chunk='ixml', key='DESCRIPTION'), read_also=(Location(chunk='ixml', key='FXNAME'), ), decode=<class 'str'>, encode=<class 'str'>, write_also=(Location(chunk='bext', key='description'), )), Field(name='tags', write=Location(chunk='ixml', key='KEYWORDS'), read_also=(), decode=<function split_keywords>, encode=<function join_keywords>, write_also=()), Field(name='fx_name', write=Location(chunk='ixml', key='FXNAME'), read_also=(), decode=<class 'str'>, encode=<class 'str'>, write_also=()), Field(name='ucs_catid', write=Location(chunk='ixml', key='CATID'), read_also=(), decode=<class 'str'>, encode=<class 'str'>, write_also=()), Field(name='ucs_category', write=Location(chunk='ixml', key='CATEGORY'), read_also=(), decode=<class 'str'>, encode=<class 'str'>, write_also=()), Field(name='ucs_subcategory', write=Location(chunk='ixml', key='SUBCATEGORY'), read_also=(), decode=<class 'str'>, encode=<class 'str'>, write_also=()), Field(name='library', write=Location(chunk='ixml', key='LIBRARY'), read_also=(), decode=<class 'str'>, encode=<class 'str'>, write_also=()), Field(name='manufacturer', write=Location(chunk='ixml', key='MANUFACTURER'), read_also=(Location(chunk='bext', key='originator'), ), decode=<class 'str'>, encode=<class 'str'>, write_also=()), Field(name='designer', write=Location(chunk='ixml', key='DESIGNER'), read_also=(), decode=<class 'str'>, encode=<class 'str'>, write_also=()), Field(name='license', write=Location(chunk='ixml', key='LICENSE'), read_also=(), decode=<class 'str'>, encode=<class 'str'>, write_also=()), Field(name='license_url', write=Location(chunk='ixml', key='LICENSE_URL'), read_also=(), decode=<class 'str'>, encode=<class 'str'>, write_also=()), Field(name='attribution', write=Location(chunk='ixml', key='ATTRIBUTION'), read_also=(), decode=<class 'str'>, encode=<class 'str'>, write_also=())))
 
@@ -1270,7 +1363,7 @@ Fuse several ranked id lists into one, by reciprocal rank.
   `[(id, fused_score), ...]` sorted by fused score descending, ties
   broken by `id` ascending (so the fusion is fully deterministic).
 
-### foley.index.resolve_catid(\*, tags=(), caption=None, audioset_labels=(), filename=None, catid=None, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'with', 'we', 'also', 'me', 'it', 'this', 'i', 'of', 'its', 'into', 'the', 'was', 'when', 'could', 'do', 'did', 'or', 'to', 'at', 'not', 'such', 'would', 'those', 'most', 'where', 'him', 'have', 'under', 'more', 'a', 'she', 'every', 'their', 'had', 'being', 'then', 'he', 'my', 'his', 'as', 'nor', 'on', 'that', 'an', 'only', 'so', 'in', 'own', 'might', 'same', 'other', 'has', 'they', 'too', 'be', 'does', 'us', 'about', 'any', 'which', 'here', 'should', 'very', 'some', 'am', 'these', 'must', 'how', 'all', 'there', 'you', 'can', 'and', 'were', 'your', 'from', 'may', 'who', 'but', 'our', 'why', 'onto', 'are', 'them', 'if', 'each', 'been', 'her', 'without', 'than', 'will', 'few', 'just', 'for', 'what', 'is', 'by', 'no'}), ambiguous_words=frozenset({'quiet', 'person', 'meeting', 'beat', 'hit', 'release', 'work', 'long', 'hold', 'general', 'little', 'side', 'night', 'way', 'place', 'piece', 'heavy', 'light', 'set', 'large', 'arc', 'open', 'big', 'sound', 'off', 'bang', 'part', 'break', 'catch', 'thing', 'drop', 'day', 'handle', 'shot', 'small', 'up', 'out', 'down', 'fall', 'tone', 'time', 'run', 'blue', 'over', 'misc'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
+### foley.index.resolve_catid(\*, tags=(), caption=None, audioset_labels=(), filename=None, catid=None, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'but', 'into', 'where', 'must', 'if', 'their', 'without', 'all', 'such', 'she', 'a', 'than', 'more', 'was', 'our', 'may', 'have', 'that', 'under', 'same', 'then', 'who', 'in', 'here', 'his', 'your', 'been', 'had', 'my', 'it', 'an', 'some', 'only', 'to', 'being', 'other', 'did', 'which', 'this', 'not', 'be', 'me', 'he', 'her', 'the', 'you', 'these', 'few', 'with', 'i', 'at', 'could', 'so', 'no', 'does', 'from', 'can', 'each', 'too', 'are', 'how', 'just', 'and', 'those', 'us', 'him', 'am', 'what', 'when', 'for', 'on', 'of', 'is', 'own', 'they', 'any', 'might', 'would', 'them', 'every', 'most', 'onto', 'will', 'by', 'as', 'there', 'were', 'should', 'very', 'or', 'why', 'also', 'about', 'its', 'we', 'has', 'nor', 'do'}), ambiguous_words=frozenset({'way', 'off', 'run', 'open', 'blue', 'fall', 'time', 'release', 'misc', 'beat', 'shot', 'general', 'down', 'night', 'hit', 'big', 'day', 'long', 'little', 'heavy', 'set', 'hold', 'sound', 'out', 'place', 'person', 'catch', 'light', 'work', 'quiet', 'drop', 'meeting', 'part', 'large', 'break', 'handle', 'thing', 'tone', 'bang', 'piece', 'arc', 'side', 'small', 'over', 'up'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
 
 Resolve inputs to a best UCS CatID by the staged precedence.
 

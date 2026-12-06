@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=dd8d4017"></script>
+    <script src="../_static/documentation_options.js?v=79f5c40e"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.164" />
+  <meta name="docsearch:version" content="0.0.165" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -539,11 +539,20 @@ for each file whose resume key (<code class="docutils literal notranslate"><span
 the headers of the rest. <a class="reference internal" href="#foley.index.inventory.update_inventory" title="foley.index.inventory.update_inventory"><code class="xref py py-func docutils literal notranslate"><span class="pre">update_inventory()</span></code></a> applies a scan to any <code class="docutils literal notranslate"><span class="pre">MutableMapping</span></code>
 (a dict, a <code class="docutils literal notranslate"><span class="pre">dol</span></code> store, a <a class="reference internal" href="#foley.index.inventory.JsonlStore" title="foley.index.inventory.JsonlStore"><code class="xref py py-class docutils literal notranslate"><span class="pre">JsonlStore</span></code></a>) and reports what it added, kept, changed
 and removed.</p>
+<p><strong>One open.</strong> A file is opened once for its id, header, metadata chunks and cue points
+(a RIFF’s chunks are walked once), which matters on a network drive. A custom <code class="docutils literal notranslate"><span class="pre">id_fn</span></code>
+opens it again for itself, and <code class="docutils literal notranslate"><span class="pre">mutagen</span></code> opens a non-RIFF file for its tags.</p>
 <p><strong>Identity.</strong> <code class="docutils literal notranslate"><span class="pre">partial_id</span></code> is a cheap pre-key (<a class="reference internal" href="#foley.index.inventory.partial_content_id" title="foley.index.inventory.partial_content_id"><code class="xref py py-func docutils literal notranslate"><span class="pre">partial_content_id()</span></code></a>: the size plus
 the first and last 64 KiB hashed). It survives renames, but two files of equal length
-whose head and tail are silent can share it, so it is <strong>not</strong> a record id: a later pass
-hashes the full content of files that share a <code class="docutils literal notranslate"><span class="pre">partial_id</span></code> before one is promoted to a
-<a class="reference internal" href="foley.base.html#foley.base.SoundRecord" title="foley.base.SoundRecord"><code class="xref py py-class docutils literal notranslate"><span class="pre">SoundRecord</span></code></a>. Swap the function with <code class="docutils literal notranslate"><span class="pre">id_fn=</span></code>.</p>
+whose head and tail are silent can share it, so it is <strong>not</strong> a record id. On request,
+<a class="reference internal" href="#foley.index.inventory.hash_shared" title="foley.index.inventory.hash_shared"><code class="xref py py-func docutils literal notranslate"><span class="pre">hash_shared()</span></code></a> reads the whole content, in chunks, of just the files that share a
+<code class="docutils literal notranslate"><span class="pre">partial_id</span></code> and keeps the <code class="docutils literal notranslate"><span class="pre">sha256</span></code> in the row (so a rescan skips it). Swap the
+pre-key function with <code class="docutils literal notranslate"><span class="pre">id_fn=</span></code>.</p>
+<p><strong>Promotion.</strong> <a class="reference internal" href="#foley.index.inventory.promote" title="foley.index.inventory.promote"><code class="xref py py-func docutils literal notranslate"><span class="pre">promote()</span></code></a> turns a row into a <a class="reference internal" href="#foley.index.inventory.PromotedRecord" title="foley.index.inventory.PromotedRecord"><code class="xref py py-class docutils literal notranslate"><span class="pre">PromotedRecord</span></code></a> (a
+<a class="reference internal" href="foley.base.html#foley.base.SoundRecord" title="foley.base.SoundRecord"><code class="xref py py-class docutils literal notranslate"><span class="pre">SoundRecord</span></code></a> that also carries the file’s <code class="docutils literal notranslate"><span class="pre">cues</span></code>): fail-closed on
+licence, which comes only from the folder’s sidecar (<a class="reference internal" href="foley.index.license_sidecar.html#module-foley.index.license_sidecar" title="foley.index.license_sidecar"><code class="xref py py-mod docutils literal notranslate"><span class="pre">foley.index.license_sidecar</span></code></a>),
+never from what the file’s own text claims. A cue point is not a record of its own until
+a consumer asks for segments.</p>
 <p class="rubric">Module Attributes</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
@@ -556,11 +565,17 @@ hashes the full content of files that share a <code class="docutils literal notr
 <tr class="row-odd"><td><p><a class="reference internal" href="#foley.index.inventory.PARTIAL_ID_WINDOW_BYTES" title="foley.index.inventory.PARTIAL_ID_WINDOW_BYTES"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PARTIAL_ID_WINDOW_BYTES</span></code></a></p></td>
 <td><p>How much of each end of a file <a class="reference internal" href="#foley.index.inventory.partial_content_id" title="foley.index.inventory.partial_content_id"><code class="xref py py-func docutils literal notranslate"><span class="pre">partial_content_id()</span></code></a> hashes.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#foley.index.inventory.TAGS_EXTRA" title="foley.index.inventory.TAGS_EXTRA"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TAGS_EXTRA</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#foley.index.inventory.CONTENT_HASH_CHUNK_BYTES" title="foley.index.inventory.CONTENT_HASH_CHUNK_BYTES"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CONTENT_HASH_CHUNK_BYTES</span></code></a></p></td>
+<td><p>How many bytes <a class="reference internal" href="#foley.index.inventory.full_content_hash" title="foley.index.inventory.full_content_hash"><code class="xref py py-func docutils literal notranslate"><span class="pre">full_content_hash()</span></code></a> reads at a time (a library file may be gigabytes).</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#foley.index.inventory.TAGS_EXTRA" title="foley.index.inventory.TAGS_EXTRA"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TAGS_EXTRA</span></code></a></p></td>
 <td><p>The extra that provides the tag reader, quoted when it is needed and absent.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#foley.index.inventory.TAG_NAMES" title="foley.index.inventory.TAG_NAMES"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TAG_NAMES</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#foley.index.inventory.TAG_NAMES" title="foley.index.inventory.TAG_NAMES"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TAG_NAMES</span></code></a></p></td>
 <td><p>Tag names (ID3 frame ids, MP4 atoms, Vorbis keys) -&gt; one vocabulary, lower-case.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#foley.index.inventory.PROMOTED_ID_PREFIX" title="foley.index.inventory.PROMOTED_ID_PREFIX"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PROMOTED_ID_PREFIX</span></code></a></p></td>
+<td><p>its id is the <code class="docutils literal notranslate"><span class="pre">sha256</span></code> of the file's bytes, which is not the PCM hash <a class="reference internal" href="foley.index.ingest.html#foley.index.ingest.content_id" title="foley.index.ingest.content_id"><code class="xref py py-func docutils literal notranslate"><span class="pre">foley.index.ingest.content_id()</span></code></a> mints on ingest.</p></td>
 </tr>
 </tbody>
 </table>
@@ -568,19 +583,28 @@ hashes the full content of files that share a <code class="docutils literal notr
 <p class="rubric">Functions</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#foley.index.inventory.full_content_hash" title="foley.index.inventory.full_content_hash"><code class="xref py py-obj docutils literal notranslate"><span class="pre">full_content_hash</span></code></a>(path, *[, chunk_bytes])</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">sha256</span></code> of the whole file, read <code class="docutils literal notranslate"><span class="pre">chunk_bytes</span></code> at a time.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#foley.index.inventory.hash_shared" title="foley.index.inventory.hash_shared"><code class="xref py py-obj docutils literal notranslate"><span class="pre">hash_shared</span></code></a>(store, root, *[, hash_fn])</p></td>
+<td><p>Hash in full the files of <code class="docutils literal notranslate"><span class="pre">store</span></code> that share a <code class="docutils literal notranslate"><span class="pre">partial_id</span></code>, and keep the hash in their rows (<code class="docutils literal notranslate"><span class="pre">content_sha256</span></code>).</p></td>
+</tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#foley.index.inventory.partial_content_id" title="foley.index.inventory.partial_content_id"><code class="xref py py-obj docutils literal notranslate"><span class="pre">partial_content_id</span></code></a>(path, size, *[, window])</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">sha1</span></code> of the size and the first and last <code class="docutils literal notranslate"><span class="pre">window</span></code> bytes: a cheap pre-key.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#foley.index.inventory.read_row" title="foley.index.inventory.read_row"><code class="xref py py-obj docutils literal notranslate"><span class="pre">read_row</span></code></a>(path, *, root[, id_fn, tags])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#foley.index.inventory.promote" title="foley.index.inventory.promote"><code class="xref py py-obj docutils literal notranslate"><span class="pre">promote</span></code></a>(row, root, *[, hash_fn])</p></td>
+<td><p>The <a class="reference internal" href="#foley.index.inventory.PromotedRecord" title="foley.index.inventory.PromotedRecord"><code class="xref py py-class docutils literal notranslate"><span class="pre">PromotedRecord</span></code></a> for one inventory <code class="docutils literal notranslate"><span class="pre">row</span></code> (a row, or its dict), under <code class="docutils literal notranslate"><span class="pre">root</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#foley.index.inventory.read_row" title="foley.index.inventory.read_row"><code class="xref py py-obj docutils literal notranslate"><span class="pre">read_row</span></code></a>(path, *, root[, id_fn, tags])</p></td>
 <td><p>The inventory row for one file (headers only).</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#foley.index.inventory.read_tags" title="foley.index.inventory.read_tags"><code class="xref py py-obj docutils literal notranslate"><span class="pre">read_tags</span></code></a>(path)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#foley.index.inventory.read_tags" title="foley.index.inventory.read_tags"><code class="xref py py-obj docutils literal notranslate"><span class="pre">read_tags</span></code></a>(path)</p></td>
 <td><p>The text tags <code class="docutils literal notranslate"><span class="pre">mutagen</span></code> finds in <code class="docutils literal notranslate"><span class="pre">path</span></code> as <code class="docutils literal notranslate"><span class="pre">{name:</span> <span class="pre">[text,</span> <span class="pre">...]}</span></code> (<code class="docutils literal notranslate"><span class="pre">{}</span></code> for none).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#foley.index.inventory.scan_folder" title="foley.index.inventory.scan_folder"><code class="xref py py-obj docutils literal notranslate"><span class="pre">scan_folder</span></code></a>(root, *[, previous, id_fn, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#foley.index.inventory.scan_folder" title="foley.index.inventory.scan_folder"><code class="xref py py-obj docutils literal notranslate"><span class="pre">scan_folder</span></code></a>(root, *[, previous, id_fn, ...])</p></td>
 <td><p>Yield one <a class="reference internal" href="#foley.index.inventory.InventoryRow" title="foley.index.inventory.InventoryRow"><code class="xref py py-class docutils literal notranslate"><span class="pre">InventoryRow</span></code></a> per audio file under <code class="docutils literal notranslate"><span class="pre">root</span></code>, headers only.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#foley.index.inventory.update_inventory" title="foley.index.inventory.update_inventory"><code class="xref py py-obj docutils literal notranslate"><span class="pre">update_inventory</span></code></a>(store, root, *[, prune])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#foley.index.inventory.update_inventory" title="foley.index.inventory.update_inventory"><code class="xref py py-obj docutils literal notranslate"><span class="pre">update_inventory</span></code></a>(store, root, *[, prune])</p></td>
 <td><p>Rescan <code class="docutils literal notranslate"><span class="pre">root</span></code> into <code class="docutils literal notranslate"><span class="pre">store</span></code> (<code class="docutils literal notranslate"><span class="pre">path</span> <span class="pre">-&gt;</span> <span class="pre">row</span> <span class="pre">dict</span></code>), re-reading only what changed.</p></td>
 </tr>
 </tbody>
@@ -589,14 +613,20 @@ hashes the full content of files that share a <code class="docutils literal notr
 <p class="rubric">Classes</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="#foley.index.inventory.InventoryReport" title="foley.index.inventory.InventoryReport"><code class="xref py py-obj docutils literal notranslate"><span class="pre">InventoryReport</span></code></a>([added, kept, changed, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#foley.index.inventory.HashReport" title="foley.index.inventory.HashReport"><code class="xref py py-obj docutils literal notranslate"><span class="pre">HashReport</span></code></a>([groups, hashed, cached, stale, ...])</p></td>
+<td><p>What <a class="reference internal" href="#foley.index.inventory.hash_shared" title="foley.index.inventory.hash_shared"><code class="xref py py-func docutils literal notranslate"><span class="pre">hash_shared()</span></code></a> did, in counts of files.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#foley.index.inventory.InventoryReport" title="foley.index.inventory.InventoryReport"><code class="xref py py-obj docutils literal notranslate"><span class="pre">InventoryReport</span></code></a>([added, kept, changed, ...])</p></td>
 <td><p>What <a class="reference internal" href="#foley.index.inventory.update_inventory" title="foley.index.inventory.update_inventory"><code class="xref py py-func docutils literal notranslate"><span class="pre">update_inventory()</span></code></a> did: counts of paths added, kept, changed, removed.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#foley.index.inventory.InventoryRow" title="foley.index.inventory.InventoryRow"><code class="xref py py-obj docutils literal notranslate"><span class="pre">InventoryRow</span></code></a>(path, size, mtime_ns[, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#foley.index.inventory.InventoryRow" title="foley.index.inventory.InventoryRow"><code class="xref py py-obj docutils literal notranslate"><span class="pre">InventoryRow</span></code></a>(path, size, mtime_ns[, ...])</p></td>
 <td><p>One file of the inventory: identity, header facts and embedded text.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#foley.index.inventory.JsonlStore" title="foley.index.inventory.JsonlStore"><code class="xref py py-obj docutils literal notranslate"><span class="pre">JsonlStore</span></code></a>(filepath)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#foley.index.inventory.JsonlStore" title="foley.index.inventory.JsonlStore"><code class="xref py py-obj docutils literal notranslate"><span class="pre">JsonlStore</span></code></a>(filepath)</p></td>
 <td><p>A <code class="docutils literal notranslate"><span class="pre">path</span> <span class="pre">-&gt;</span> <span class="pre">row</span> <span class="pre">dict</span></code> mapping kept in one JSON-lines file, written on <code class="xref py py-meth docutils literal notranslate"><span class="pre">save()</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#foley.index.inventory.PromotedRecord" title="foley.index.inventory.PromotedRecord"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PromotedRecord</span></code></a>(id[, content_sha256, ...])</p></td>
+<td><p>A <a class="reference internal" href="foley.base.html#foley.base.SoundRecord" title="foley.base.SoundRecord"><code class="xref py py-class docutils literal notranslate"><span class="pre">SoundRecord</span></code></a> promoted from an inventory row, with the file's labelled cue points as <code class="docutils literal notranslate"><span class="pre">cues</span></code> (id, sample position, label, note): carried, not split into segment records, until a consumer asks for segments.</p></td>
 </tr>
 </tbody>
 </table>
@@ -607,6 +637,9 @@ hashes the full content of files that share a <code class="docutils literal notr
 <tr class="row-odd"><td><p><a class="reference internal" href="#foley.index.inventory.MissingTagReaderError" title="foley.index.inventory.MissingTagReaderError"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MissingTagReaderError</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">mutagen</span></code> is needed to read tags and is not installed.</p></td>
 </tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#foley.index.inventory.PromotionError" title="foley.index.inventory.PromotionError"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PromotionError</span></code></a></p></td>
+<td><p>A row cannot be promoted now (it had an error, or its file changed since the scan).</p></td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -614,6 +647,26 @@ hashes the full content of files that share a <code class="docutils literal notr
 <dt class="sig sig-object py" id="foley.index.inventory.AUDIO_EXTENSIONS">
 <span class="sig-prename descclassname"><span class="pre">foley.index.inventory.</span></span><span class="sig-name descname"><span class="pre">AUDIO_EXTENSIONS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">frozenset({'.aif',</span> <span class="pre">'.aifc',</span> <span class="pre">'.aiff',</span> <span class="pre">'.bwf',</span> <span class="pre">'.flac',</span> <span class="pre">'.m4a',</span> <span class="pre">'.mp3',</span> <span class="pre">'.ogg',</span> <span class="pre">'.opus',</span> <span class="pre">'.wav',</span> <span class="pre">'.wave'})</span></span><a class="headerlink" href="#foley.index.inventory.AUDIO_EXTENSIONS" title="Link to this definition">#</a></dt>
 <dd><p>Extensions listed by default (lower-case, with the dot).</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="foley.index.inventory.CONTENT_HASH_CHUNK_BYTES">
+<span class="sig-prename descclassname"><span class="pre">foley.index.inventory.</span></span><span class="sig-name descname"><span class="pre">CONTENT_HASH_CHUNK_BYTES</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1048576</span></span><a class="headerlink" href="#foley.index.inventory.CONTENT_HASH_CHUNK_BYTES" title="Link to this definition">#</a></dt>
+<dd><p>How many bytes <a class="reference internal" href="#foley.index.inventory.full_content_hash" title="foley.index.inventory.full_content_hash"><code class="xref py py-func docutils literal notranslate"><span class="pre">full_content_hash()</span></code></a> reads at a time (a library file may be gigabytes).</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="foley.index.inventory.HashReport">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">foley.index.inventory.</span></span><span class="sig-name descname"><span class="pre">HashReport</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">groups</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hashed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cached</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stale</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">collisions</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">duplicates</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">list()</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/foley/index/inventory.html#HashReport"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#foley.index.inventory.HashReport" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>What <a class="reference internal" href="#foley.index.inventory.hash_shared" title="foley.index.inventory.hash_shared"><code class="xref py py-func docutils literal notranslate"><span class="pre">hash_shared()</span></code></a> did, in counts of files.</p>
+<p><code class="docutils literal notranslate"><span class="pre">groups</span></code> is the number of <code class="docutils literal notranslate"><span class="pre">partial_id</span></code> values shared by two files or more;
+<code class="docutils literal notranslate"><span class="pre">hashed</span></code> files were read in full now, <code class="docutils literal notranslate"><span class="pre">cached</span></code> already had their hash, and
+<code class="docutils literal notranslate"><span class="pre">stale</span></code> changed since the scan (rescan, then hash). <code class="docutils literal notranslate"><span class="pre">duplicates</span></code> lists the paths of
+each set of byte-identical files; <code class="docutils literal notranslate"><span class="pre">collisions</span></code> counts the <code class="docutils literal notranslate"><span class="pre">partial_id</span></code> groups whose
+files differ in content (the pre-key was not enough there).</p>
+<dl class="field-list simple">
+</dl>
 </dd></dl>
 
 <dl class="py class">
@@ -629,13 +682,26 @@ alone); <code class="docutils literal notranslate"><span class="pre">pruned</spa
 
 <dl class="py class">
 <dt class="sig sig-object py" id="foley.index.inventory.InventoryRow">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">foley.index.inventory.</span></span><span class="sig-name descname"><span class="pre">InventoryRow</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">size</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mtime_ns</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">partial_id</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">header</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">dict()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fields</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">dict()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cues</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">list()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tags</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">dict()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">error</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">read_with</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">dict()</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/foley/index/inventory.html#InventoryRow"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#foley.index.inventory.InventoryRow" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">foley.index.inventory.</span></span><span class="sig-name descname"><span class="pre">InventoryRow</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">size</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mtime_ns</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">partial_id</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">header</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">dict()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fields</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">dict()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cues</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">list()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tags</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">dict()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">error</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">content_sha256</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">read_with</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">dict()</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/foley/index/inventory.html#InventoryRow"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#foley.index.inventory.InventoryRow" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
 <p>One file of the inventory: identity, header facts and embedded text.</p>
 <p><code class="docutils literal notranslate"><span class="pre">key</span></code> is the resume key; <code class="docutils literal notranslate"><span class="pre">fields</span></code> are foley’s names for the descriptive text
 (<code class="docutils literal notranslate"><span class="pre">caption</span></code>, <code class="docutils literal notranslate"><span class="pre">tags</span></code>, <code class="docutils literal notranslate"><span class="pre">ucs_*</span></code>, …), ready to promote to a <code class="docutils literal notranslate"><span class="pre">SoundRecord</span></code>.</p>
 <dl class="field-list simple">
 </dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="foley.index.inventory.InventoryRow.content_sha256">
+<span class="sig-name descname"><span class="pre">content_sha256</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><span class="pre">Optional</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#foley.index.inventory.InventoryRow.content_sha256" title="Link to this definition">#</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">None</span></code> until <a class="reference internal" href="#foley.index.inventory.hash_shared" title="foley.index.inventory.hash_shared"><code class="xref py py-func docutils literal notranslate"><span class="pre">hash_shared()</span></code></a> (or <a class="reference internal" href="#foley.index.inventory.promote" title="foley.index.inventory.promote"><code class="xref py py-func docutils literal notranslate"><span class="pre">promote()</span></code></a>)
+computes it. It lives in the row, so it is kept while the file’s resume key
+matches and dropped with the row when the file changes: that is its cache.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">sha256</span></code> of the whole file</p>
+</dd>
+</dl>
+</dd></dl>
+
 <dl class="py method">
 <dt class="sig sig-object py" id="foley.index.inventory.InventoryRow.from_dict">
 <span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_dict</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/foley/index/inventory.html#InventoryRow.from_dict"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#foley.index.inventory.InventoryRow.from_dict" title="Link to this definition">#</a></dt>
@@ -719,6 +785,36 @@ rescan re-reads a row read differently from how it is asked to now.</p>
 </dd></dl>
 
 <dl class="py data">
+<dt class="sig sig-object py" id="foley.index.inventory.PROMOTED_ID_PREFIX">
+<span class="sig-prename descclassname"><span class="pre">foley.index.inventory.</span></span><span class="sig-name descname"><span class="pre">PROMOTED_ID_PREFIX</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'file-'</span></span><a class="headerlink" href="#foley.index.inventory.PROMOTED_ID_PREFIX" title="Link to this definition">#</a></dt>
+<dd><p>its id is the <code class="docutils literal notranslate"><span class="pre">sha256</span></code> of the file’s
+bytes, which is not the PCM hash <a class="reference internal" href="foley.index.ingest.html#foley.index.ingest.content_id" title="foley.index.ingest.content_id"><code class="xref py py-func docutils literal notranslate"><span class="pre">foley.index.ingest.content_id()</span></code></a> mints on ingest.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">SoundRecord.id</span></code> prefix of a promoted file</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="foley.index.inventory.PromotedRecord">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">foley.index.inventory.</span></span><span class="sig-name descname"><span class="pre">PromotedRecord</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">content_sha256</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hash_algo</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'sha256'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">uri</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">storage_mode</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">StorageMode.by_reference</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">archive_format</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">source_sample_rate</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">source_bit_depth</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">license</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">caption</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tags</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">list()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ucs_category</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ucs_subcategory</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">audioset_labels</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">list()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">duration_s</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sample_rate</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">channels</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">loudness_lufs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">format</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">qc</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">embedding_model</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">embedding_dim</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">embedding_ref</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">named_cue</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">schema_version</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cues</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">list()</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/foley/index/inventory.html#PromotedRecord"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#foley.index.inventory.PromotedRecord" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference internal" href="foley.base.html#foley.base.SoundRecord" title="foley.base.SoundRecord"><code class="xref py py-class docutils literal notranslate"><span class="pre">SoundRecord</span></code></a></p>
+<p>A <a class="reference internal" href="foley.base.html#foley.base.SoundRecord" title="foley.base.SoundRecord"><code class="xref py py-class docutils literal notranslate"><span class="pre">SoundRecord</span></code></a> promoted from an inventory row, with the file’s
+labelled cue points as <code class="docutils literal notranslate"><span class="pre">cues</span></code> (id, sample position, label, note): carried, not
+split into segment records, until a consumer asks for segments.</p>
+<dl class="field-list simple">
+</dl>
+</dd></dl>
+
+<dl class="py exception">
+<dt class="sig sig-object py" id="foley.index.inventory.PromotionError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">foley.index.inventory.</span></span><span class="sig-name descname"><span class="pre">PromotionError</span></span><a class="reference internal" href="../_modules/foley/index/inventory.html#PromotionError"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#foley.index.inventory.PromotionError" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">ValueError</span></code></a></p>
+<p>A row cannot be promoted now (it had an error, or its file changed since the scan).</p>
+</dd></dl>
+
+<dl class="py data">
 <dt class="sig sig-object py" id="foley.index.inventory.RIFF_EXTENSIONS">
 <span class="sig-prename descclassname"><span class="pre">foley.index.inventory.</span></span><span class="sig-name descname"><span class="pre">RIFF_EXTENSIONS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">frozenset({'.bwf',</span> <span class="pre">'.wav',</span> <span class="pre">'.wave'})</span></span><a class="headerlink" href="#foley.index.inventory.RIFF_EXTENSIONS" title="Link to this definition">#</a></dt>
 <dd><p>Extensions whose chunks <a class="reference internal" href="foley.embedded_metadata.html#module-foley.embedded_metadata" title="foley.embedded_metadata"><code class="xref py py-mod docutils literal notranslate"><span class="pre">foley.embedded_metadata</span></code></a> walks (RIFF WAVE).</p>
@@ -737,6 +833,40 @@ rescan re-reads a row read differently from how it is asked to now.</p>
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="foley.index.inventory.full_content_hash">
+<span class="sig-prename descclassname"><span class="pre">foley.index.inventory.</span></span><span class="sig-name descname"><span class="pre">full_content_hash</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">chunk_bytes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1048576</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/foley/index/inventory.html#full_content_hash"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#foley.index.inventory.full_content_hash" title="Link to this definition">#</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">sha256</span></code> of the whole file, read <code class="docutils literal notranslate"><span class="pre">chunk_bytes</span></code> at a time.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span><span class="o">,</span><span class="w"> </span><span class="nn">os</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">fd</span><span class="p">,</span> <span class="n">name</span> <span class="o">=</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">mkstemp</span><span class="p">();</span> <span class="n">os</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">fd</span><span class="p">,</span> <span class="sa">b</span><span class="s2">"abc"</span><span class="p">);</span> <span class="n">os</span><span class="o">.</span><span class="n">close</span><span class="p">(</span><span class="n">fd</span><span class="p">)</span>
+<span class="go">3</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">full_content_hash</span><span class="p">(</span><span class="n">name</span><span class="p">)[:</span><span class="mi">8</span><span class="p">]</span>
+<span class="go">'ba7816bf'</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="foley.index.inventory.hash_shared">
+<span class="sig-prename descclassname"><span class="pre">foley.index.inventory.</span></span><span class="sig-name descname"><span class="pre">hash_shared</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">store</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">root</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hash_fn</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;function</span> <span class="pre">full_content_hash&gt;</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/foley/index/inventory.html#hash_shared"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#foley.index.inventory.hash_shared" title="Link to this definition">#</a></dt>
+<dd><p>Hash in full the files of <code class="docutils literal notranslate"><span class="pre">store</span></code> that share a <code class="docutils literal notranslate"><span class="pre">partial_id</span></code>, and keep the hash
+in their rows (<code class="docutils literal notranslate"><span class="pre">content_sha256</span></code>). Run only when asked: it reads whole files.</p>
+<p>A row that already has its hash is not read again, and a rescan
+(<a class="reference internal" href="#foley.index.inventory.update_inventory" title="foley.index.inventory.update_inventory"><code class="xref py py-func docutils literal notranslate"><span class="pre">update_inventory()</span></code></a>) keeps the hash of every file that did not change, so the
+pass is paid once per file and per change. Error rows, and files that changed since
+the scan, are skipped (<code class="docutils literal notranslate"><span class="pre">stale</span></code>).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="#foley.index.inventory.HashReport" title="foley.index.inventory.HashReport"><code class="xref py py-class docutils literal notranslate"><span class="pre">HashReport</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="foley.index.inventory.partial_content_id">
 <span class="sig-prename descclassname"><span class="pre">foley.index.inventory.</span></span><span class="sig-name descname"><span class="pre">partial_content_id</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">size</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">window</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">65536</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/foley/index/inventory.html#partial_content_id"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#foley.index.inventory.partial_content_id" title="Link to this definition">#</a></dt>
 <dd><p><code class="docutils literal notranslate"><span class="pre">sha1</span></code> of the size and the first and last <code class="docutils literal notranslate"><span class="pre">window</span></code> bytes: a cheap pre-key.</p>
@@ -747,9 +877,37 @@ rescan re-reads a row read differently from how it is asked to now.</p>
 <span class="go">True</span>
 </pre></div>
 </div>
+<p><code class="docutils literal notranslate"><span class="pre">path</span></code> may also be an open binary file (read from its start, left open), so a reader
+that has the file open anyway does not open it again.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="foley.index.inventory.promote">
+<span class="sig-prename descclassname"><span class="pre">foley.index.inventory.</span></span><span class="sig-name descname"><span class="pre">promote</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">row</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">root</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hash_fn</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;function</span> <span class="pre">full_content_hash&gt;</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/foley/index/inventory.html#promote"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#foley.index.inventory.promote" title="Link to this definition">#</a></dt>
+<dd><p>The <a class="reference internal" href="#foley.index.inventory.PromotedRecord" title="foley.index.inventory.PromotedRecord"><code class="xref py py-class docutils literal notranslate"><span class="pre">PromotedRecord</span></code></a> for one inventory <code class="docutils literal notranslate"><span class="pre">row</span></code> (a row, or its dict), under <code class="docutils literal notranslate"><span class="pre">root</span></code>.</p>
+<p>Fail-closed on licence: the licence is the one the folder’s sidecar asserts
+(<a class="reference internal" href="foley.index.license_sidecar.html#foley.index.license_sidecar.sidecar_license" title="foley.index.license_sidecar.sidecar_license"><code class="xref py py-func docutils literal notranslate"><span class="pre">sidecar_license()</span></code></a>), so no sidecar raises
+<a class="reference internal" href="foley.index.license_sidecar.html#foley.index.license_sidecar.SidecarError" title="foley.index.license_sidecar.SidecarError"><code class="xref py py-class docutils literal notranslate"><span class="pre">SidecarError</span></code></a> and nothing is promoted. What the
+file’s own metadata says about its licence is never read, so nothing widens a grant.</p>
+<p>The id is <code class="docutils literal notranslate"><span class="pre">file-</span></code> plus the <code class="docutils literal notranslate"><span class="pre">sha256</span></code> of the file (<code class="docutils literal notranslate"><span class="pre">row.content_sha256</span></code>, else
+hashed now), so a promoted record is keyed by real content, never by the cheap
+<code class="docutils literal notranslate"><span class="pre">partial_id</span></code>. <code class="docutils literal notranslate"><span class="pre">caption</span></code>, <code class="docutils literal notranslate"><span class="pre">tags</span></code> and the UCS CatID (<code class="docutils literal notranslate"><span class="pre">ucs_category</span></code>, as
+everywhere in foley) come from the row’s <code class="docutils literal notranslate"><span class="pre">fields</span></code>, the audio facts from its header,
+and <code class="docutils literal notranslate"><span class="pre">uri</span></code> is the file’s path; nothing is decoded.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><a class="reference internal" href="foley.index.html#foley.index.SidecarError" title="foley.index.SidecarError"><strong>SidecarError</strong></a> – No valid sidecar covers the file.</p></li>
+<li><p><a class="reference internal" href="#foley.index.inventory.PromotionError" title="foley.index.inventory.PromotionError"><strong>PromotionError</strong></a> – The row had an error, or the file changed since it was scanned.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="#foley.index.inventory.PromotedRecord" title="foley.index.inventory.PromotedRecord"><code class="xref py py-class docutils literal notranslate"><span class="pre">PromotedRecord</span></code></a></span></p>
 </dd>
 </dl>
 </dd></dl>
@@ -877,8 +1035,11 @@ looks like “everything was deleted”; the report says <code class="docutils l
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.index.inventory.AUDIO_EXTENSIONS"><code class="docutils literal notranslate"><span class="pre">AUDIO_EXTENSIONS</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.index.inventory.CONTENT_HASH_CHUNK_BYTES"><code class="docutils literal notranslate"><span class="pre">CONTENT_HASH_CHUNK_BYTES</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.index.inventory.HashReport"><code class="docutils literal notranslate"><span class="pre">HashReport</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.index.inventory.InventoryReport"><code class="docutils literal notranslate"><span class="pre">InventoryReport</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.index.inventory.InventoryRow"><code class="docutils literal notranslate"><span class="pre">InventoryRow</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.index.inventory.InventoryRow.content_sha256"><code class="docutils literal notranslate"><span class="pre">InventoryRow.content_sha256</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.index.inventory.InventoryRow.from_dict"><code class="docutils literal notranslate"><span class="pre">InventoryRow.from_dict()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.index.inventory.InventoryRow.key"><code class="docutils literal notranslate"><span class="pre">InventoryRow.key</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.index.inventory.InventoryRow.read_with"><code class="docutils literal notranslate"><span class="pre">InventoryRow.read_with</span></code></a></li>
@@ -891,10 +1052,16 @@ looks like “everything was deleted”; the report says <code class="docutils l
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.index.inventory.MissingTagReaderError"><code class="docutils literal notranslate"><span class="pre">MissingTagReaderError</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.index.inventory.PARTIAL_ID_WINDOW_BYTES"><code class="docutils literal notranslate"><span class="pre">PARTIAL_ID_WINDOW_BYTES</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.index.inventory.PROMOTED_ID_PREFIX"><code class="docutils literal notranslate"><span class="pre">PROMOTED_ID_PREFIX</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.index.inventory.PromotedRecord"><code class="docutils literal notranslate"><span class="pre">PromotedRecord</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.index.inventory.PromotionError"><code class="docutils literal notranslate"><span class="pre">PromotionError</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.index.inventory.RIFF_EXTENSIONS"><code class="docutils literal notranslate"><span class="pre">RIFF_EXTENSIONS</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.index.inventory.TAGS_EXTRA"><code class="docutils literal notranslate"><span class="pre">TAGS_EXTRA</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.index.inventory.TAG_NAMES"><code class="docutils literal notranslate"><span class="pre">TAG_NAMES</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.index.inventory.full_content_hash"><code class="docutils literal notranslate"><span class="pre">full_content_hash()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.index.inventory.hash_shared"><code class="docutils literal notranslate"><span class="pre">hash_shared()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.index.inventory.partial_content_id"><code class="docutils literal notranslate"><span class="pre">partial_content_id()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.index.inventory.promote"><code class="docutils literal notranslate"><span class="pre">promote()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.index.inventory.read_row"><code class="docutils literal notranslate"><span class="pre">read_row()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.index.inventory.read_tags"><code class="docutils literal notranslate"><span class="pre">read_tags()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.index.inventory.scan_folder"><code class="docutils literal notranslate"><span class="pre">scan_folder()</span></code></a></li>

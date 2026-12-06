@@ -28,45 +28,80 @@ the headers of the rest. [`update_inventory()`](#foley.index.inventory.update_in
 (a dict, a `dol` store, a [`JsonlStore`](#foley.index.inventory.JsonlStore)) and reports what it added, kept, changed
 and removed.
 
+**One open.** A file is opened once for its id, header, metadata chunks and cue points
+(a RIFF’s chunks are walked once), which matters on a network drive. A custom `id_fn`
+opens it again for itself, and `mutagen` opens a non-RIFF file for its tags.
+
 **Identity.** `partial_id` is a cheap pre-key ([`partial_content_id()`](#foley.index.inventory.partial_content_id): the size plus
 the first and last 64 KiB hashed). It survives renames, but two files of equal length
-whose head and tail are silent can share it, so it is **not** a record id: a later pass
-hashes the full content of files that share a `partial_id` before one is promoted to a
-[`SoundRecord`](foley.base.html.md#foley.base.SoundRecord). Swap the function with `id_fn=`.
+whose head and tail are silent can share it, so it is **not** a record id. On request,
+[`hash_shared()`](#foley.index.inventory.hash_shared) reads the whole content, in chunks, of just the files that share a
+`partial_id` and keeps the `sha256` in the row (so a rescan skips it). Swap the
+pre-key function with `id_fn=`.
+
+**Promotion.** [`promote()`](#foley.index.inventory.promote) turns a row into a [`PromotedRecord`](#foley.index.inventory.PromotedRecord) (a
+[`SoundRecord`](foley.base.html.md#foley.base.SoundRecord) that also carries the file’s `cues`): fail-closed on
+licence, which comes only from the folder’s sidecar ([`foley.index.license_sidecar`](foley.index.license_sidecar.html.md#module-foley.index.license_sidecar)),
+never from what the file’s own text claims. A cue point is not a record of its own until
+a consumer asks for segments.
 
 ### Module Attributes
 
-| [`AUDIO_EXTENSIONS`](#foley.index.inventory.AUDIO_EXTENSIONS)        | Extensions listed by default (lower-case, with the dot).                                                                                           |
-|--------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------|
-| [`RIFF_EXTENSIONS`](#foley.index.inventory.RIFF_EXTENSIONS)         | Extensions whose chunks [`foley.embedded_metadata`](foley.embedded_metadata.html.md#module-foley.embedded_metadata) walks (RIFF WAVE). |
-| [`PARTIAL_ID_WINDOW_BYTES`](#foley.index.inventory.PARTIAL_ID_WINDOW_BYTES) | How much of each end of a file [`partial_content_id()`](#foley.index.inventory.partial_content_id) hashes.                                       |
-| [`TAGS_EXTRA`](#foley.index.inventory.TAGS_EXTRA)              | The extra that provides the tag reader, quoted when it is needed and absent.                                                                       |
-| [`TAG_NAMES`](#foley.index.inventory.TAG_NAMES)               | Tag names (ID3 frame ids, MP4 atoms, Vorbis keys) -> one vocabulary, lower-case.                                                                   |
+| [`AUDIO_EXTENSIONS`](#foley.index.inventory.AUDIO_EXTENSIONS)         | Extensions listed by default (lower-case, with the dot).                                                                                                                                              |
+|---------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`RIFF_EXTENSIONS`](#foley.index.inventory.RIFF_EXTENSIONS)          | Extensions whose chunks [`foley.embedded_metadata`](foley.embedded_metadata.html.md#module-foley.embedded_metadata) walks (RIFF WAVE).                                                    |
+| [`PARTIAL_ID_WINDOW_BYTES`](#foley.index.inventory.PARTIAL_ID_WINDOW_BYTES)  | How much of each end of a file [`partial_content_id()`](#foley.index.inventory.partial_content_id) hashes.                                                                                          |
+| [`CONTENT_HASH_CHUNK_BYTES`](#foley.index.inventory.CONTENT_HASH_CHUNK_BYTES) | How many bytes [`full_content_hash()`](#foley.index.inventory.full_content_hash) reads at a time (a library file may be gigabytes).                                                                |
+| [`TAGS_EXTRA`](#foley.index.inventory.TAGS_EXTRA)               | The extra that provides the tag reader, quoted when it is needed and absent.                                                                                                                          |
+| [`TAG_NAMES`](#foley.index.inventory.TAG_NAMES)                | Tag names (ID3 frame ids, MP4 atoms, Vorbis keys) -> one vocabulary, lower-case.                                                                                                                      |
+| [`PROMOTED_ID_PREFIX`](#foley.index.inventory.PROMOTED_ID_PREFIX)       | its id is the `sha256` of the file's bytes, which is not the PCM hash [`foley.index.ingest.content_id()`](foley.index.ingest.html.md#foley.index.ingest.content_id) mints on ingest. |
 
 ### Functions
 
-| [`partial_content_id`](#foley.index.inventory.partial_content_id)(path, size, \*[, window])   | `sha1` of the size and the first and last `window` bytes: a cheap pre-key.                                         |
-|-------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------|
-| [`read_row`](#foley.index.inventory.read_row)(path, \*, root[, id_fn, tags])        | The inventory row for one file (headers only).                                                                     |
-| [`read_tags`](#foley.index.inventory.read_tags)(path)                                | The text tags `mutagen` finds in `path` as `{name: [text, ...]}` (`{}` for none).                                  |
-| [`scan_folder`](#foley.index.inventory.scan_folder)(root, \*[, previous, id_fn, ...])  | Yield one [`InventoryRow`](#foley.index.inventory.InventoryRow) per audio file under `root`, headers only. |
-| [`update_inventory`](#foley.index.inventory.update_inventory)(store, root, \*[, prune])     | Rescan `root` into `store` (`path -> row dict`), re-reading only what changed.                                     |
+| [`full_content_hash`](#foley.index.inventory.full_content_hash)(path, \*[, chunk_bytes])    | `sha256` of the whole file, read `chunk_bytes` at a time.                                                                       |
+|------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------|
+| [`hash_shared`](#foley.index.inventory.hash_shared)(store, root, \*[, hash_fn])       | Hash in full the files of `store` that share a `partial_id`, and keep the hash in their rows (`content_sha256`).                |
+| [`partial_content_id`](#foley.index.inventory.partial_content_id)(path, size, \*[, window])  | `sha1` of the size and the first and last `window` bytes: a cheap pre-key.                                                      |
+| [`promote`](#foley.index.inventory.promote)(row, root, \*[, hash_fn])             | The [`PromotedRecord`](#foley.index.inventory.PromotedRecord) for one inventory `row` (a row, or its dict), under `root`. |
+| [`read_row`](#foley.index.inventory.read_row)(path, \*, root[, id_fn, tags])       | The inventory row for one file (headers only).                                                                                  |
+| [`read_tags`](#foley.index.inventory.read_tags)(path)                               | The text tags `mutagen` finds in `path` as `{name: [text, ...]}` (`{}` for none).                                               |
+| [`scan_folder`](#foley.index.inventory.scan_folder)(root, \*[, previous, id_fn, ...]) | Yield one [`InventoryRow`](#foley.index.inventory.InventoryRow) per audio file under `root`, headers only.              |
+| [`update_inventory`](#foley.index.inventory.update_inventory)(store, root, \*[, prune])    | Rescan `root` into `store` (`path -> row dict`), re-reading only what changed.                                                  |
 
 ### Classes
 
-| [`InventoryReport`](#foley.index.inventory.InventoryReport)([added, kept, changed, ...])   | What [`update_inventory()`](#foley.index.inventory.update_inventory) did: counts of paths added, kept, changed, removed.   |
-|-------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------|
-| [`InventoryRow`](#foley.index.inventory.InventoryRow)(path, size, mtime_ns[, ...])      | One file of the inventory: identity, header facts and embedded text.                                                           |
-| [`JsonlStore`](#foley.index.inventory.JsonlStore)(filepath)                           | A `path -> row dict` mapping kept in one JSON-lines file, written on `save()`.                                                 |
+| [`HashReport`](#foley.index.inventory.HashReport)([groups, hashed, cached, stale, ...])   | What [`hash_shared()`](#foley.index.inventory.hash_shared) did, in counts of files.                                                                                                                                                                                         |
+|-----------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`InventoryReport`](#foley.index.inventory.InventoryReport)([added, kept, changed, ...])       | What [`update_inventory()`](#foley.index.inventory.update_inventory) did: counts of paths added, kept, changed, removed.                                                                                                                                                         |
+| [`InventoryRow`](#foley.index.inventory.InventoryRow)(path, size, mtime_ns[, ...])          | One file of the inventory: identity, header facts and embedded text.                                                                                                                                                                                                                 |
+| [`JsonlStore`](#foley.index.inventory.JsonlStore)(filepath)                               | A `path -> row dict` mapping kept in one JSON-lines file, written on `save()`.                                                                                                                                                                                                       |
+| [`PromotedRecord`](#foley.index.inventory.PromotedRecord)(id[, content_sha256, ...])          | A [`SoundRecord`](foley.base.html.md#foley.base.SoundRecord) promoted from an inventory row, with the file's labelled cue points as `cues` (id, sample position, label, note): carried, not split into segment records, until a consumer asks for segments. |
 
 ### Exceptions
 
-| [`MissingTagReaderError`](#foley.index.inventory.MissingTagReaderError)   | `mutagen` is needed to read tags and is not installed.   |
-|--------------------------------------------------------------------------|----------------------------------------------------------|
+| [`MissingTagReaderError`](#foley.index.inventory.MissingTagReaderError)   | `mutagen` is needed to read tags and is not installed.                              |
+|--------------------------------------------------------------------------|-------------------------------------------------------------------------------------|
+| [`PromotionError`](#foley.index.inventory.PromotionError)          | A row cannot be promoted now (it had an error, or its file changed since the scan). |
 
 ### foley.index.inventory.AUDIO_EXTENSIONS *= frozenset({'.aif', '.aifc', '.aiff', '.bwf', '.flac', '.m4a', '.mp3', '.ogg', '.opus', '.wav', '.wave'})*
 
 Extensions listed by default (lower-case, with the dot).
+
+### foley.index.inventory.CONTENT_HASH_CHUNK_BYTES *= 1048576*
+
+How many bytes [`full_content_hash()`](#foley.index.inventory.full_content_hash) reads at a time (a library file may be gigabytes).
+
+### *class* foley.index.inventory.HashReport(groups=0, hashed=0, cached=0, stale=0, collisions=0, duplicates=list())
+
+Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
+
+What [`hash_shared()`](#foley.index.inventory.hash_shared) did, in counts of files.
+
+`groups` is the number of `partial_id` values shared by two files or more;
+`hashed` files were read in full now, `cached` already had their hash, and
+`stale` changed since the scan (rescan, then hash). `duplicates` lists the paths of
+each set of byte-identical files; `collisions` counts the `partial_id` groups whose
+files differ in content (the pre-key was not enough there).
 
 ### *class* foley.index.inventory.InventoryReport(added=0, kept=0, changed=0, removed=0, unreadable=list(), pruned=True)
 
@@ -77,7 +112,7 @@ What [`update_inventory()`](#foley.index.inventory.update_inventory) did: counts
 `unreadable` lists the folders that could not be read (their rows were left
 alone); `pruned` is `False` when pruning was refused (see [`update_inventory()`](#foley.index.inventory.update_inventory)).
 
-### *class* foley.index.inventory.InventoryRow(path, size, mtime_ns, partial_id='', header=dict(), fields=dict(), cues=list(), tags=dict(), error=None, read_with=dict())
+### *class* foley.index.inventory.InventoryRow(path, size, mtime_ns, partial_id='', header=dict(), fields=dict(), cues=list(), tags=dict(), error=None, content_sha256=None, read_with=dict())
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -85,6 +120,15 @@ One file of the inventory: identity, header facts and embedded text.
 
 `key` is the resume key; `fields` are foley’s names for the descriptive text
 (`caption`, `tags`, `ucs_*`, …), ready to promote to a `SoundRecord`.
+
+#### content_sha256 *: [Optional](https://docs.python.org/3/library/typing.html#typing.Optional)[[str](https://docs.python.org/3/builtins/stdtypes.html#str)]* *= None*
+
+`None` until [`hash_shared()`](#foley.index.inventory.hash_shared) (or [`promote()`](#foley.index.inventory.promote))
+computes it. It lives in the row, so it is kept while the file’s resume key
+matches and dropped with the row when the file changes: that is its cache.
+
+* **Type:**
+  `sha256` of the whole file
 
 #### *classmethod* from_dict(data)
 
@@ -141,6 +185,28 @@ Bases: [`ImportError`](https://docs.python.org/3/builtins/exceptions.html#Import
 
 How much of each end of a file [`partial_content_id()`](#foley.index.inventory.partial_content_id) hashes.
 
+### foley.index.inventory.PROMOTED_ID_PREFIX *= 'file-'*
+
+its id is the `sha256` of the file’s
+bytes, which is not the PCM hash [`foley.index.ingest.content_id()`](foley.index.ingest.html.md#foley.index.ingest.content_id) mints on ingest.
+
+* **Type:**
+  `SoundRecord.id` prefix of a promoted file
+
+### *class* foley.index.inventory.PromotedRecord(id, content_sha256=None, hash_algo='sha256', uri=None, storage_mode=StorageMode.by_reference, archive_format=None, source_sample_rate=None, source_bit_depth=None, license=<factory>, caption=None, tags=list(), ucs_category=None, ucs_subcategory=None, audioset_labels=list(), duration_s=None, sample_rate=None, channels=None, loudness_lufs=None, format=None, qc=None, embedding_model=None, embedding_dim=None, embedding_ref=None, named_cue=None, schema_version=1, cues=list())
+
+Bases: [`SoundRecord`](foley.base.html.md#foley.base.SoundRecord)
+
+A [`SoundRecord`](foley.base.html.md#foley.base.SoundRecord) promoted from an inventory row, with the file’s
+labelled cue points as `cues` (id, sample position, label, note): carried, not
+split into segment records, until a consumer asks for segments.
+
+### *exception* foley.index.inventory.PromotionError
+
+Bases: [`ValueError`](https://docs.python.org/3/builtins/exceptions.html#ValueError)
+
+A row cannot be promoted now (it had an error, or its file changed since the scan).
+
 ### foley.index.inventory.RIFF_EXTENSIONS *= frozenset({'.bwf', '.wav', '.wave'})*
 
 Extensions whose chunks [`foley.embedded_metadata`](foley.embedded_metadata.html.md#module-foley.embedded_metadata) walks (RIFF WAVE).
@@ -152,6 +218,34 @@ The extra that provides the tag reader, quoted when it is needed and absent.
 ### foley.index.inventory.TAG_NAMES *= {'COMM': 'comment', 'TCON': 'genre', 'TIT2': 'title', 'TKEY': 'keywords', 'desc': 'description', '©cmt': 'comment', '©gen': 'genre', '©nam': 'title'}*
 
 Tag names (ID3 frame ids, MP4 atoms, Vorbis keys) -> one vocabulary, lower-case.
+
+### foley.index.inventory.full_content_hash(path, , chunk_bytes=1048576)
+
+`sha256` of the whole file, read `chunk_bytes` at a time.
+
+```pycon
+>>> import tempfile, os
+>>> fd, name = tempfile.mkstemp(); os.write(fd, b"abc"); os.close(fd)
+3
+>>> full_content_hash(name)[:8]
+'ba7816bf'
+```
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
+
+### foley.index.inventory.hash_shared(store, root, \*, hash_fn=<function full_content_hash>)
+
+Hash in full the files of `store` that share a `partial_id`, and keep the hash
+in their rows (`content_sha256`). Run only when asked: it reads whole files.
+
+A row that already has its hash is not read again, and a rescan
+([`update_inventory()`](#foley.index.inventory.update_inventory)) keeps the hash of every file that did not change, so the
+pass is paid once per file and per change. Error rows, and files that changed since
+the scan, are skipped (`stale`).
+
+* **Return type:**
+  [`HashReport`](#foley.index.inventory.HashReport)
 
 ### foley.index.inventory.partial_content_id(path, size, , window=65536)
 
@@ -165,8 +259,32 @@ Tag names (ID3 frame ids, MP4 atoms, Vorbis keys) -> one vocabulary, lower-case.
 True
 ```
 
+`path` may also be an open binary file (read from its start, left open), so a reader
+that has the file open anyway does not open it again.
+
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
+
+### foley.index.inventory.promote(row, root, \*, hash_fn=<function full_content_hash>)
+
+The [`PromotedRecord`](#foley.index.inventory.PromotedRecord) for one inventory `row` (a row, or its dict), under `root`.
+
+Fail-closed on licence: the licence is the one the folder’s sidecar asserts
+([`sidecar_license()`](foley.index.license_sidecar.html.md#foley.index.license_sidecar.sidecar_license)), so no sidecar raises
+[`SidecarError`](foley.index.license_sidecar.html.md#foley.index.license_sidecar.SidecarError) and nothing is promoted. What the
+file’s own metadata says about its licence is never read, so nothing widens a grant.
+
+The id is `file-` plus the `sha256` of the file (`row.content_sha256`, else
+hashed now), so a promoted record is keyed by real content, never by the cheap
+`partial_id`. `caption`, `tags` and the UCS CatID (`ucs_category`, as
+everywhere in foley) come from the row’s `fields`, the audio facts from its header,
+and `uri` is the file’s path; nothing is decoded.
+
+* **Raises:**
+  * [**SidecarError**](foley.index.html.md#foley.index.SidecarError) – No valid sidecar covers the file.
+  * [**PromotionError**](#foley.index.inventory.PromotionError) – The row had an error, or the file changed since it was scanned.
+* **Return type:**
+  [`PromotedRecord`](#foley.index.inventory.PromotedRecord)
 
 ### foley.index.inventory.read_row(path, \*, root, id_fn=<function partial_content_id>, tags=None)
 
