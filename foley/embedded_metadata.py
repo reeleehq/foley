@@ -43,7 +43,7 @@ import io
 import re
 import struct
 import xml.etree.ElementTree as ET
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any, BinaryIO, Callable, Iterator, Mapping, Optional
 
 #: The RIFF form types read: classic RIFF, EBU RF64 (Tech 3306), ITU-R BS.2088 BW64.
@@ -66,7 +66,7 @@ KEYWORD_SEPARATORS = re.compile(r"[,;]")
 KEYWORD_JOINER = ", "
 
 #: The names :data:`FIELDS` locations use for the two chunks (also the ``raw`` keys).
-BEXT, IXML = "bext", "ixml"
+BEXT, IXML, INFO = "bext", "ixml", "info"
 
 #: The size of a ``bext`` chunk's fixed part (EBU Tech 3285), before its CodingHistory.
 BEXT_FIXED_BYTES = 602
@@ -180,6 +180,36 @@ FIELDS: "tuple[Field, ...]" = (
     Field("license_url", Location(IXML, "LICENSE_URL")),
     Field("attribution", Location(IXML, "ATTRIBUTION")),
 )
+
+
+#: Where a ``LIST-INFO`` text field is read from when the field's own locations are
+#: empty (field name -> the ``INFO`` keys, in order). Read-only fallbacks: they are
+#: not part of :data:`FIELDS`, so a writer's ``clear=`` and round-trips are untouched.
+INFO_FALLBACKS: "dict[str, tuple[str, ...]]" = {
+    "caption": ("ICMT",),
+    "tags": ("IKEY",),
+    "fx_name": ("INAM",),
+    "designer": ("IART",),
+}
+
+
+def _with_info_fallbacks(fields=FIELDS) -> "tuple[Field, ...]":
+    """``fields`` with :data:`INFO_FALLBACKS` appended to each one's ``read_also``."""
+    return tuple(
+        replace(
+            fld,
+            read_also=(
+                *fld.read_also,
+                *(Location(INFO, key) for key in INFO_FALLBACKS.get(fld.name, ())),
+            ),
+        )
+        for fld in fields
+    )
+
+
+#: :data:`FIELDS` for READING a file that may carry only ``LIST-INFO`` text
+#: (the header-only inventory, :mod:`foley.index.inventory`).
+READ_FIELDS: "tuple[Field, ...]" = _with_info_fallbacks()
 
 
 def fields_from_chunks(raw: Mapping, *, fields=FIELDS) -> dict:
@@ -369,6 +399,90 @@ def parse_ixml_user(payload: bytes) -> "dict[str, str]":
 CHUNK_PARSERS = {b"bext": (BEXT, parse_bext), b"iXML": (IXML, parse_ixml_user)}
 
 
+#: The ``LIST`` form types read: file-level text (``INFO``) and cue labels (``adtl``).
+LIST_INFO, LIST_ADTL = b"INFO", b"adtl"
+
+#: The size of one cue point in a ``cue `` chunk, and of an ``ltxt`` header.
+_CUE_POINT_BYTES = 24
+_LTXT_HEADER_BYTES = 20
+
+
+def _sub_chunks(payload: bytes) -> "Iterator[tuple[bytes, bytes]]":
+    """``(id, data)`` for each ``id + size + data`` sub-chunk of ``payload`` (word-aligned)."""
+    pos = 0
+    while pos + 8 <= len(payload):
+        sub_id = payload[pos : pos + 4]
+        (size,) = struct.unpack("<I", payload[pos + 4 : pos + 8])
+        data = payload[pos + 8 : pos + 8 + size]
+        yield sub_id, data
+        pos += 8 + size + (size & 1)
+
+
+def _c_string(data: bytes) -> str:
+    """Text up to the first NUL, UTF-8 else Latin-1, stripped."""
+    return _decode_text(data.split(b"\0", 1)[0]).strip()
+
+
+def parse_list_info(payload: bytes) -> "dict[str, str]":
+    """The text fields of a ``LIST`` chunk of form ``INFO`` (``INAM``, ``ICMT``, ...), non-empty only.
+
+    ``payload`` is the whole ``LIST`` payload, form type included; any other form gives ``{}``.
+
+    >>> body = b"INFO" + b"INAM" + struct.pack("<I", 5) + b"Rain\\0" + b"\\0"
+    >>> parse_list_info(body)
+    {'INAM': 'Rain'}
+    """
+    if payload[:4] != LIST_INFO:
+        return {}
+    pairs = ((sid.decode("latin-1").upper(), _c_string(d)) for sid, d in _sub_chunks(payload[4:]))
+    return {key: text for key, text in pairs if text}
+
+
+def parse_cue_points(cue_payload: bytes, *adtl_payloads: bytes) -> "list[dict]":
+    """Cue points as ``{"id", "position", "label"?, "note"?, "length"?}``, in file order.
+
+    ``cue_payload`` is the ``cue `` chunk's payload; each of ``adtl_payloads`` the
+    payload of a ``LIST`` of form ``adtl`` (form type included) whose ``labl`` / ``note``
+    / ``ltxt`` sub-chunks name the points. ``position`` is the point's sample offset.
+    """
+    if len(cue_payload) < 4:
+        return []
+    (count,) = struct.unpack("<I", cue_payload[:4])
+    cues: "dict[int, dict]" = {}
+    for i in range(count):
+        at = 4 + i * _CUE_POINT_BYTES
+        if at + _CUE_POINT_BYTES > len(cue_payload):
+            break
+        cue_id, _order, _chunk, _start, _block, offset = struct.unpack(
+            "<I I 4s I I I", cue_payload[at : at + _CUE_POINT_BYTES]
+        )
+        cues[cue_id] = {"id": cue_id, "position": offset}
+    for adtl_payload in adtl_payloads:
+        if adtl_payload[:4] != LIST_ADTL:
+            continue
+        for sub_id, data in _sub_chunks(adtl_payload[4:]):
+            if len(data) < 4:
+                continue
+            (cue_id,) = struct.unpack("<I", data[:4])
+            cue = cues.get(cue_id)
+            if cue is None:
+                continue
+            if sub_id in (b"labl", b"note"):
+                text = _c_string(data[4:])
+                if text:
+                    cue["label" if sub_id == b"labl" else "note"] = text
+            elif sub_id == b"ltxt" and len(data) >= _LTXT_HEADER_BYTES:
+                cue["length"] = struct.unpack("<I", data[4:8])[0]
+                text = _c_string(data[_LTXT_HEADER_BYTES:])
+                if text:
+                    cue.setdefault("label", text)
+    return list(cues.values())
+
+
+#: ``LIST`` form type -> (its name in ``raw``, its parser); the parser takes the whole payload.
+LIST_PARSERS = {LIST_INFO: (INFO, parse_list_info)}
+
+
 # --------------------------------------------------------------------------------------
 # The reader
 # --------------------------------------------------------------------------------------
@@ -382,7 +496,11 @@ def _open_wav(src) -> BinaryIO:
 
 
 def read_metadata_chunks(
-    path, *, max_chunk_bytes: int = MAX_METADATA_CHUNK_BYTES, parsers=CHUNK_PARSERS
+    path,
+    *,
+    max_chunk_bytes: int = MAX_METADATA_CHUNK_BYTES,
+    parsers=CHUNK_PARSERS,
+    list_parsers=LIST_PARSERS,
 ) -> "dict[str, dict[str, str]]":
     """The parsed, non-empty metadata chunks of a WAV (``{"bext": ..., "ixml": ...}``).
 
@@ -394,11 +512,41 @@ def read_metadata_chunks(
     raw = {}
     with _open_wav(path) as f:
         for chunk_id, offset, size in iter_riff_chunks(f):
-            if chunk_id in parsers and size <= max_chunk_bytes:
+            if size > max_chunk_bytes:
+                continue
+            if chunk_id in parsers:
                 name, parse = parsers[chunk_id]
                 f.seek(offset)
                 raw[name] = parse(f.read(size))
+            elif chunk_id == b"LIST" and list_parsers:
+                f.seek(offset)
+                payload = f.read(size)
+                if payload[:4] in list_parsers:
+                    name, parse = list_parsers[payload[:4]]
+                    raw[name] = {**raw.get(name, {}), **parse(payload)}
     return {name: fields for name, fields in raw.items() if fields}
+
+
+def read_cue_points(path, *, max_chunk_bytes: int = MAX_METADATA_CHUNK_BYTES) -> "list[dict]":
+    """The cue points of a WAV with their ``adtl`` labels (see :func:`parse_cue_points`), or ``[]``.
+
+    ``path`` is a file path or the WAV's bytes; headers only, the audio is not read.
+    """
+    cue = b""
+    adtl: "list[bytes]" = []
+    with _open_wav(path) as f:
+        for chunk_id, offset, size in iter_riff_chunks(f):
+            if size > max_chunk_bytes:
+                continue
+            if chunk_id == b"cue ":
+                f.seek(offset)
+                cue = f.read(size)
+            elif chunk_id == b"LIST":
+                f.seek(offset)
+                payload = f.read(size)
+                if payload[:4] == LIST_ADTL:
+                    adtl.append(payload)
+    return parse_cue_points(cue, *adtl)
 
 
 def read_embedded_metadata(

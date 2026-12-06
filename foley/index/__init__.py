@@ -39,6 +39,15 @@ from .ingest import (
     resolve_ingest_license,
     restamp_rights,
 )
+from .inventory import (
+    InventoryReport,
+    InventoryRow,
+    JsonlStore,
+    MissingTagReaderError,
+    partial_content_id,
+    scan_folder,
+    update_inventory,
+)
 from .licensed_library import ingest_licensed_folder
 from .library import SoundLibrary, default_library
 from .protocols import Captioner, Embedder, KeywordIndex, Tagger, VectorIndex
@@ -60,6 +69,14 @@ from .taggers import (
 from .taxonomy import CatIdResolution, parse_ucs_filename, resolve_catid
 
 __all__ = [
+    # header-only inventory (#329)
+    "InventoryReport",
+    "InventoryRow",
+    "JsonlStore",
+    "MissingTagReaderError",
+    "partial_content_id",
+    "scan_folder",
+    "update_inventory",
     # protocols
     "Embedder",
     "VectorIndex",
