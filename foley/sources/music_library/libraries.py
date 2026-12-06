@@ -184,7 +184,10 @@ def _refuse_source_name(library: MusicLibrary) -> None:
 
 def _check_library(library: MusicLibrary, *, replace: bool) -> None:
     """The checks every registration makes (the built-ins' too)."""
-    if not (library.subscription_bound is None or isinstance(library.subscription_bound, bool)):
+    if not (
+        library.subscription_bound is None
+        or isinstance(library.subscription_bound, bool)
+    ):
         raise MusicLibraryError(
             f"music library {library.name!r}: subscription_bound="
             f"{library.subscription_bound!r}; use True, False or None"
@@ -275,7 +278,8 @@ def track_license(
     """
     paid = library.paid
     stated = (
-        {} if library.subscription_bound is None
+        {}
+        if library.subscription_bound is None
         else {"subscription_bound": library.subscription_bound}
     )
     record = api_license(

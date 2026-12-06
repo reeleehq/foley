@@ -917,9 +917,7 @@ def _checked_stated(name: str, value):
         raise ValueError(f"{name}={value!r}; use one of {allowed} or None")
     if name == "vendor_trains_on_output" and value not in (True, False, None):
         raise ValueError(f"vendor_trains_on_output={value!r}; use True, False or None")
-    if name == "subscription_bound" and not (
-        value is None or isinstance(value, bool)
-    ):
+    if name == "subscription_bound" and not (value is None or isinstance(value, bool)):
         # a string or a number is not a statement: it is refused, never read as "no"
         raise ValueError(f"subscription_bound={value!r}; use True, False or None")
     if name == "terms_notes" and (
@@ -1610,7 +1608,9 @@ def narrow_to_source(output: LicenseRecord, source: LicenseRecord) -> LicenseRec
     if source.subscription_bound:  # an edit of a subscriber sound is as bound as it
         output.subscription_bound = True
     elif source.subscription_bound is None and output.subscription_bound is False:
-        output.subscription_bound = None  # "not bound" is not claimed of an unknown source
+        output.subscription_bound = (
+            None  # "not bound" is not claimed of an unknown source
+        )
     notices = (output.notice_text_required, source.notice_text_required)
     output.notice_text_required = (
         "\n".join(dict.fromkeys(n for n in notices if n)) or None
@@ -1838,7 +1838,10 @@ def _with_fresh_notes(
     """A copy of ``stored`` with ``fresh``'s terms notes (and a newly stated subscription
     bound: more obligation, never more right) added, or ``None`` when it has them."""
     newly_bound = bool(fresh.subscription_bound) and not stored.subscription_bound
-    if set(fresh.terms_notes or ()) <= set(stored.terms_notes or ()) and not newly_bound:
+    if (
+        set(fresh.terms_notes or ()) <= set(stored.terms_notes or ())
+        and not newly_bound
+    ):
         return None
     kept = carry_lineage(replace(stored), stored)
     kept.terms_notes = _merged_notes(stored.terms_notes, fresh.terms_notes)
