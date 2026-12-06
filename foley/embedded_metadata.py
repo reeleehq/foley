@@ -43,7 +43,7 @@ import io
 import re
 import struct
 import xml.etree.ElementTree as ET
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any, BinaryIO, Callable, Iterator, Mapping, Optional
 
 #: The RIFF form types read: classic RIFF, EBU RF64 (Tech 3306), ITU-R BS.2088 BW64.
@@ -160,16 +160,12 @@ FIELDS: "tuple[Field, ...]" = (
         "caption",
         Location(IXML, "DESCRIPTION"),
         write_also=(Location(BEXT, "description"),),
-        read_also=(Location(IXML, "FXNAME"), Location(INFO, "ICMT")),
+        read_also=(Location(IXML, "FXNAME"),),
     ),
     Field(
-        "tags",
-        Location(IXML, "KEYWORDS"),
-        read_also=(Location(INFO, "IKEY"),),
-        decode=split_keywords,
-        encode=join_keywords,
+        "tags", Location(IXML, "KEYWORDS"), decode=split_keywords, encode=join_keywords
     ),
-    Field("fx_name", Location(IXML, "FXNAME"), read_also=(Location(INFO, "INAM"),)),
+    Field("fx_name", Location(IXML, "FXNAME")),
     Field("ucs_catid", Location(IXML, "CATID")),
     Field("ucs_category", Location(IXML, "CATEGORY")),
     Field("ucs_subcategory", Location(IXML, "SUBCATEGORY")),
@@ -179,11 +175,41 @@ FIELDS: "tuple[Field, ...]" = (
         Location(IXML, "MANUFACTURER"),
         read_also=(Location(BEXT, "originator"),),
     ),
-    Field("designer", Location(IXML, "DESIGNER"), read_also=(Location(INFO, "IART"),)),
+    Field("designer", Location(IXML, "DESIGNER")),
     Field("license", Location(IXML, "LICENSE")),
     Field("license_url", Location(IXML, "LICENSE_URL")),
     Field("attribution", Location(IXML, "ATTRIBUTION")),
 )
+
+
+#: Where a ``LIST-INFO`` text field is read from when the field's own locations are
+#: empty (field name -> the ``INFO`` keys, in order). Read-only fallbacks: they are
+#: not part of :data:`FIELDS`, so a writer's ``clear=`` and round-trips are untouched.
+INFO_FALLBACKS: "dict[str, tuple[str, ...]]" = {
+    "caption": ("ICMT",),
+    "tags": ("IKEY",),
+    "fx_name": ("INAM",),
+    "designer": ("IART",),
+}
+
+
+def _with_info_fallbacks(fields=FIELDS) -> "tuple[Field, ...]":
+    """``fields`` with :data:`INFO_FALLBACKS` appended to each one's ``read_also``."""
+    return tuple(
+        replace(
+            fld,
+            read_also=(
+                *fld.read_also,
+                *(Location(INFO, key) for key in INFO_FALLBACKS.get(fld.name, ())),
+            ),
+        )
+        for fld in fields
+    )
+
+
+#: :data:`FIELDS` for READING a file that may carry only ``LIST-INFO`` text
+#: (the header-only inventory, :mod:`foley.index.inventory`).
+READ_FIELDS: "tuple[Field, ...]" = _with_info_fallbacks()
 
 
 def fields_from_chunks(raw: Mapping, *, fields=FIELDS) -> dict:
@@ -412,12 +438,12 @@ def parse_list_info(payload: bytes) -> "dict[str, str]":
     return {key: text for key, text in pairs if text}
 
 
-def parse_cue_points(cue_payload: bytes, adtl_payload: bytes = b"") -> "list[dict]":
+def parse_cue_points(cue_payload: bytes, *adtl_payloads: bytes) -> "list[dict]":
     """Cue points as ``{"id", "position", "label"?, "note"?, "length"?}``, in file order.
 
-    ``cue_payload`` is the ``cue `` chunk's payload; ``adtl_payload`` the payload of a
-    ``LIST`` of form ``adtl`` (form type included) whose ``labl`` / ``note`` / ``ltxt``
-    sub-chunks name the points. ``position`` is the point's sample offset.
+    ``cue_payload`` is the ``cue `` chunk's payload; each of ``adtl_payloads`` the
+    payload of a ``LIST`` of form ``adtl`` (form type included) whose ``labl`` / ``note``
+    / ``ltxt`` sub-chunks name the points. ``position`` is the point's sample offset.
     """
     if len(cue_payload) < 4:
         return []
@@ -431,7 +457,9 @@ def parse_cue_points(cue_payload: bytes, adtl_payload: bytes = b"") -> "list[dic
             "<I I 4s I I I", cue_payload[at : at + _CUE_POINT_BYTES]
         )
         cues[cue_id] = {"id": cue_id, "position": offset}
-    if adtl_payload[:4] == LIST_ADTL:
+    for adtl_payload in adtl_payloads:
+        if adtl_payload[:4] != LIST_ADTL:
+            continue
         for sub_id, data in _sub_chunks(adtl_payload[4:]):
             if len(data) < 4:
                 continue
@@ -451,6 +479,10 @@ def parse_cue_points(cue_payload: bytes, adtl_payload: bytes = b"") -> "list[dic
     return list(cues.values())
 
 
+#: ``LIST`` form type -> (its name in ``raw``, its parser); the parser takes the whole payload.
+LIST_PARSERS = {LIST_INFO: (INFO, parse_list_info)}
+
+
 # --------------------------------------------------------------------------------------
 # The reader
 # --------------------------------------------------------------------------------------
@@ -464,7 +496,11 @@ def _open_wav(src) -> BinaryIO:
 
 
 def read_metadata_chunks(
-    path, *, max_chunk_bytes: int = MAX_METADATA_CHUNK_BYTES, parsers=CHUNK_PARSERS
+    path,
+    *,
+    max_chunk_bytes: int = MAX_METADATA_CHUNK_BYTES,
+    parsers=CHUNK_PARSERS,
+    list_parsers=LIST_PARSERS,
 ) -> "dict[str, dict[str, str]]":
     """The parsed, non-empty metadata chunks of a WAV (``{"bext": ..., "ixml": ...}``).
 
@@ -482,11 +518,12 @@ def read_metadata_chunks(
                 name, parse = parsers[chunk_id]
                 f.seek(offset)
                 raw[name] = parse(f.read(size))
-            elif chunk_id == b"LIST":
+            elif chunk_id == b"LIST" and list_parsers:
                 f.seek(offset)
-                info = parse_list_info(f.read(size))
-                if info:
-                    raw[INFO] = {**raw.get(INFO, {}), **info}
+                payload = f.read(size)
+                if payload[:4] in list_parsers:
+                    name, parse = list_parsers[payload[:4]]
+                    raw[name] = {**raw.get(name, {}), **parse(payload)}
     return {name: fields for name, fields in raw.items() if fields}
 
 
@@ -496,7 +533,7 @@ def read_cue_points(path, *, max_chunk_bytes: int = MAX_METADATA_CHUNK_BYTES) ->
     ``path`` is a file path or the WAV's bytes; headers only, the audio is not read.
     """
     cue = b""
-    adtl = b""
+    adtl: "list[bytes]" = []
     with _open_wav(path) as f:
         for chunk_id, offset, size in iter_riff_chunks(f):
             if size > max_chunk_bytes:
@@ -508,8 +545,8 @@ def read_cue_points(path, *, max_chunk_bytes: int = MAX_METADATA_CHUNK_BYTES) ->
                 f.seek(offset)
                 payload = f.read(size)
                 if payload[:4] == LIST_ADTL:
-                    adtl += payload if not adtl else payload[4:]
-    return parse_cue_points(cue, adtl)
+                    adtl.append(payload)
+    return parse_cue_points(cue, *adtl)
 
 
 def read_embedded_metadata(

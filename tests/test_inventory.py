@@ -10,7 +10,11 @@ import pytest
 
 from foley import audio_headers
 from foley.embedded_metadata import (
+    READ_FIELDS,
+    FIELDS,
     fields_from_chunks,
+    read_embedded_metadata,
+    write_embedded_metadata,
     parse_cue_points,
     parse_list_info,
     read_cue_points,
@@ -106,7 +110,10 @@ def test_list_info_and_cue_labels_are_read():
     assert parse_list_info(b"INFO" + _chunk(b"INAM", b"Rain\0")) == {"INAM": "Rain"}
     assert parse_list_info(b"adtl") == {}
     assert read_metadata_chunks(wav)["info"] == {"INAM": "Rain", "ICMT": "Heavy"}
-    assert fields_from_chunks(read_metadata_chunks(wav)) == {"caption": "Heavy", "fx_name": "Rain"}
+    raw = read_metadata_chunks(wav)
+    assert fields_from_chunks(raw, fields=READ_FIELDS) == {"caption": "Heavy", "fx_name": "Rain"}
+    assert fields_from_chunks(raw) == {}  # FIELDS, the writers' table, is unchanged
+    assert read_metadata_chunks(wav, list_parsers={}) == {}  # INFO honours the parser seam
     assert read_cue_points(wav) == [
         {"id": 7, "position": 100, "label": "start"},
         {"id": 9, "position": 300, "label": "drip"},
@@ -169,9 +176,6 @@ def test_partial_id_is_a_pre_key_not_a_content_hash(tmp_path):
     c = tmp_path / "c"
     c.write_bytes(b"x" + a.read_bytes()[1:])
     assert partial_content_id(c, size) != partial_content_id(a, size)
-    # the id function is a seam
-    rows = list(scan_folder(tmp_path, extensions={".none"}, id_fn=lambda p, s: "x"))
-    assert rows == []
 
 
 def test_id_fn_seam_and_damaged_file(tmp_path):
@@ -196,3 +200,119 @@ def test_tags_from_mutagen_when_installed(library):
     pytest.importorskip("mutagen")
     rows = {r.path: r for r in scan_folder(library, tags=True)}
     assert rows["tone.flac"].tags == {}  # a fixture with no tags reads as none
+
+
+def test_a_clear_still_clears_a_caption_that_info_also_carries():
+    """INFO is a read fallback of the inventory only: a writer's ``clear=`` is as before."""
+    wav = make_wav(_info(ICMT="old comment"))
+    out = write_embedded_metadata(wav, {"caption": "new"})
+    cleared = write_embedded_metadata(out, {}, clear=["caption"])
+    assert "caption" not in read_embedded_metadata(cleared)
+    assert all(f.name != "caption" or all(loc.chunk != "info" for loc in f.read_from) for f in FIELDS)
+
+
+def test_two_adtl_lists_are_parsed_separately():
+    odd = b"adtl" + _chunk(b"labl", struct.pack("<I", 1) + b"a\0")  # an odd-sized sub-chunk, padded
+    odd2 = b"adtl" + _chunk(b"note", struct.pack("<I", 2) + b"second\0")
+    cue = _chunk(b"cue ", struct.pack("<I", 2) + b"".join(
+        struct.pack("<I I 4s I I I", i, i * 10, b"data", 0, 0, i * 10) for i in (1, 2)))
+    wav = make_wav(cue, _chunk(b"LIST", odd), _chunk(b"LIST", odd2))
+    assert read_cue_points(wav) == [
+        {"id": 1, "position": 10, "label": "a"},
+        {"id": 2, "position": 20, "note": "second"},
+    ]
+
+
+def test_unknown_lengths_and_damaged_headers_are_none_or_empty():
+    truncated = make_wav(frames=480)[:-100]
+    head = audio_headers.read_audio_header(truncated)
+    assert head["frames"] is None and head["duration_s"] is None
+    assert audio_headers.read_audio_header(make_aiff()[:20]) == {}  # cut inside COMM
+    stream = audio_headers.read_audio_header(make_flac(frames=0))
+    assert stream["frames"] is None and stream["duration_s"] is None
+    tagged = b"ID3\x04\0\0\0\0\0\x05" + b"\0" * 5 + make_flac(frames=1000)
+    assert audio_headers.read_audio_header(tagged)["frames"] == 1000  # an ID3v2 prefix
+    assert audio_headers.read_audio_header(b"ID3\x04\0\0\0\0\0\0notflac") == {}
+
+
+def test_a_dangling_symlink_is_an_error_row_not_a_crash(tmp_path):
+    (tmp_path / "ok.wav").write_bytes(make_wav())
+    (tmp_path / "gone.wav").symlink_to(tmp_path / "missing.wav")
+    rows = {r.path: r for r in scan_folder(tmp_path, tags=False)}
+    assert rows["ok.wav"].error is None
+    assert rows["gone.wav"].error and "FileNotFoundError" in rows["gone.wav"].error
+
+
+def test_resume_rereads_error_rows_and_rows_read_differently(tmp_path, monkeypatch):
+    (tmp_path / "a.flac").write_bytes(make_flac())
+    first = {r.path: r for r in scan_folder(tmp_path, tags=False)}
+    calls = []
+    real = inventory.read_row
+    monkeypatch.setattr(inventory, "read_row", lambda p, **kw: calls.append(p.name) or real(p, **kw))
+    # same key, but asked to read with another id function: re-read
+    list(scan_folder(tmp_path, previous=first, tags=False, id_fn=lambda p, s: "other"))
+    assert calls == ["a.flac"]
+    # an earlier error is retried
+    calls.clear()
+    first["a.flac"].error = "OSError: transient"
+    assert list(scan_folder(tmp_path, previous=first, tags=False))[0].error is None
+    assert calls == ["a.flac"]
+    # rows read without tags are re-read once tags are asked for
+    without_tags = {r.path: r for r in scan_folder(tmp_path, tags=False)}
+    calls.clear()
+    monkeypatch.setattr(inventory, "_mutagen_installed", lambda: True)
+    monkeypatch.setattr(inventory, "read_tags", lambda p: {})
+    list(scan_folder(tmp_path, previous=without_tags, tags=True))
+    assert calls == ["a.flac"]
+
+
+def test_prune_leaves_unreadable_folders_and_empty_roots_alone(tmp_path):
+    root = tmp_path / "lib"
+    (root / "locked").mkdir(parents=True)
+    (root / "locked" / "x.wav").write_bytes(make_wav())
+    (root / "y.wav").write_bytes(make_wav())
+    store: dict = {}
+    assert update_inventory(store, root, tags=False).added == 2
+    # the whole root is empty now (an unmounted volume looks the same): nothing is pruned
+    for f in (root / "y.wav", root / "locked" / "x.wav"):
+        f.unlink()
+    rep = update_inventory(store, root, tags=False)
+    assert rep.pruned is False and rep.removed == 0 and len(store) == 2
+    # a still-non-empty root prunes what is really gone
+    (root / "z.wav").write_bytes(make_wav())
+    rep = update_inventory(store, root, tags=False)
+    assert rep.pruned and rep.removed == 2 and set(store) == {"z.wav"}
+    # a folder the walk cannot read keeps its rows
+    store["locked/x.wav"] = {"path": "locked/x.wav", "size": 1, "mtime_ns": 1}
+    (root / "locked").chmod(0)
+    try:
+        if os.access(root / "locked", os.R_OK):  # running as root: permissions do not bite
+            pytest.skip("directory permissions are not enforced for this user")
+        rep = update_inventory(store, root, tags=False)
+        assert "locked" in rep.unreadable and "locked/x.wav" in store
+    finally:
+        (root / "locked").chmod(0o755)
+
+
+def test_extensions_may_be_given_without_the_dot(library):
+    assert [r.path for r in scan_folder(library, extensions=["FLAC"], tags=False)] == ["tone.flac"]
+
+
+def test_aiff_id3_tags_become_caption_and_tags(library):
+    mutagen = pytest.importorskip("mutagen")
+    from mutagen.aiff import AIFF
+    from mutagen.id3 import APIC, COMM, TCON, TIT2
+
+    path = library / "hit.aiff"
+    audio = AIFF(path)
+    audio.add_tags()
+    audio.tags.add(TIT2(encoding=3, text="Door slam"))
+    audio.tags.add(COMM(encoding=3, lang="eng", desc="", text="A heavy wooden door"))
+    audio.tags.add(TCON(encoding=3, text="foley"))
+    audio.tags.add(APIC(encoding=3, mime="image/png", type=3, desc="", data=b"\x89PNG"))
+    audio.save()
+    row = {r.path: r for r in scan_folder(library, tags=True)}["hit.aiff"]
+    assert row.error is None
+    assert row.tags["title"] == ["Door slam"] and row.tags["comment"] == ["A heavy wooden door"]
+    assert "APIC" not in row.tags and not any("PNG" in v for vs in row.tags.values() for v in vs)
+    assert row.fields == {"caption": "A heavy wooden door", "tags": ["foley"]}

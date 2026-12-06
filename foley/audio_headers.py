@@ -35,15 +35,16 @@ def _open(src) -> BinaryIO:
     return open(src, "rb")
 
 
-def _facts(fmt: str, rate: int, channels: int, bits: int, frames: int) -> dict:
-    """The common header dict (``duration_s`` is ``None`` when the rate is unknown)."""
+def _facts(fmt: str, rate: int, channels: int, bits: int, frames) -> dict:
+    """The common header dict; ``frames`` and ``duration_s`` are ``None`` when the
+    header does not say (a truncated file, a FLAC streamed without a length)."""
     return {
         "format": fmt,
         "sample_rate": rate,
         "channels": channels,
         "bits_per_sample": bits,
         "frames": frames,
-        "duration_s": frames / rate if rate else None,
+        "duration_s": frames / rate if rate and frames is not None else None,
     }
 
 
@@ -60,7 +61,7 @@ def _read_wav(f: BinaryIO) -> dict:
     if fmt is None:
         return {}
     _tag, channels, rate, _byte_rate, align, bits = fmt
-    frames = (data_size or 0) // align if align else 0
+    frames = data_size // align if data_size is not None and align else None
     return _facts("wav", rate, channels, bits, frames)
 
 
@@ -81,14 +82,32 @@ def _read_aiff(f: BinaryIO) -> dict:
         f.seek(pos)
         chunk_id, size = struct.unpack(">4sI", f.read(8))
         if chunk_id == b"COMM" and size >= 18:
-            channels, frames, bits, rate = struct.unpack(">HIH10s", f.read(18))
+            raw = f.read(18)
+            if len(raw) < 18:
+                return {}
+            channels, frames, bits, rate = struct.unpack(">HIH10s", raw)
             return _facts("aiff", int(round(_extended_to_float(rate))), channels, bits, frames)
         pos += 8 + size + (size & 1)
     return {}
 
 
+def _flac_start(f: BinaryIO) -> int:
+    """Where ``fLaC`` starts: 0, or after a leading ID3v2 tag (a common wrapper)."""
+    f.seek(0)
+    head = f.read(10)
+    if head[:3] != b"ID3" or len(head) < 10:
+        return 0
+    size = 0
+    for byte in head[6:10]:  # a 28-bit "synchsafe" integer
+        size = (size << 7) | (byte & 0x7F)
+    return 10 + size
+
+
 def _read_flac(f: BinaryIO) -> dict:
-    f.seek(4)
+    start = _flac_start(f)
+    f.seek(start)
+    if f.read(4) != b"fLaC":  # an ID3-tagged MP3, say
+        return {}
     header = f.read(4)
     if len(header) < 4 or header[0] & 0x7F != 0:  # first block must be STREAMINFO
         return {}
@@ -99,7 +118,7 @@ def _read_flac(f: BinaryIO) -> dict:
     rate = packed >> 44
     channels = ((packed >> 41) & 0x7) + 1
     bits = ((packed >> 36) & 0x1F) + 1
-    frames = packed & ((1 << 36) - 1)
+    frames = packed & ((1 << 36) - 1) or None  # 0 = unknown (a stream)
     return _facts("flac", rate, channels, bits, frames)
 
 
@@ -108,15 +127,19 @@ def read_audio_header(src) -> "dict[str, Any]":
 
     ``src`` is a path or the file's bytes. WAV (RIFF / RF64 / BW64), AIFF / AIFF-C and
     FLAC are read from their headers; anything else, or a file too damaged to read,
-    gives ``{}``. A missing file raises :class:`OSError`.
+    gives ``{}``; ``frames`` and ``duration_s`` are ``None`` when the header does not
+    say. A missing file raises :class:`OSError`.
     """
     with _open(src) as f:
         head = f.read(12)
         f.seek(0)
-        if head[:4] in (b"RIFF", b"RF64", b"BW64") and head[8:12] == b"WAVE":
-            return _read_wav(f)
-        if head[:4] == b"FORM" and head[8:12] in (b"AIFF", b"AIFC"):
-            return _read_aiff(f)
-        if head[:4] == b"fLaC":
-            return _read_flac(f)
+        try:
+            if head[:4] in (b"RIFF", b"RF64", b"BW64") and head[8:12] == b"WAVE":
+                return _read_wav(f)
+            if head[:4] == b"FORM" and head[8:12] in (b"AIFF", b"AIFC"):
+                return _read_aiff(f)
+            if head[:4] == b"fLaC" or head[:3] == b"ID3":
+                return _read_flac(f)
+        except (struct.error, OverflowError, ValueError):  # a damaged header
+            return {}
     return {}
