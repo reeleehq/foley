@@ -572,7 +572,9 @@ def hash_shared(
             except OSError:
                 stat = None
             if stat is None or row.key != (row.path, stat.st_size, stat.st_mtime_ns):
-                report.stale += 1  # changed since the scan: its row, hash included, is old
+                report.stale += (
+                    1  # changed since the scan: its row, hash included, is old
+                )
                 continue
             if row.content_sha256 is None:
                 row.content_sha256 = hash_fn(path)
@@ -583,7 +585,9 @@ def hash_shared(
             by_sha.setdefault(row.content_sha256, []).append(row.path)
         if len(by_sha) > 1:
             report.collisions += 1
-        report.duplicates += [sorted(paths) for paths in by_sha.values() if len(paths) > 1]
+        report.duplicates += [
+            sorted(paths) for paths in by_sha.values() if len(paths) > 1
+        ]
     report.duplicates.sort()
     return report
 
@@ -639,7 +643,9 @@ def promote(
         raise PromotionError(f"{row.path}: the scan could not read it ({row.error})")
     root = as_walked(root)
     path = root / row.path
-    license_ = sidecar_license(path, root=root)  # SidecarError: no sidecar, no promotion
+    license_ = sidecar_license(
+        path, root=root
+    )  # SidecarError: no sidecar, no promotion
     try:
         stat = path.stat()
     except OSError as exc:

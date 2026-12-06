@@ -127,7 +127,10 @@ def _cmd_inventory(args) -> int:
     store = JsonlStore(args.store)
     try:
         report = update_inventory(
-            store, args.path, prune=not args.no_prune, tags=False if args.no_tags else None
+            store,
+            args.path,
+            prune=not args.no_prune,
+            tags=False if args.no_tags else None,
         )
     except (NotADirectoryError, FileNotFoundError) as exc:
         print(f"foley inventory: {exc}", file=sys.stderr)
@@ -516,9 +519,15 @@ def build_parser() -> argparse.ArgumentParser:
         help="header-only, resumable inventory of a folder of audio files into a JSON-lines store",
     )
     p_inv.add_argument("path")
-    p_inv.add_argument("--store", required=True, help="the JSON-lines file of rows (created if absent)")
-    p_inv.add_argument("--no-prune", action="store_true", help="keep rows of files gone from disk")
-    p_inv.add_argument("--no-tags", action="store_true", help="do not read ID3/Vorbis tags")
+    p_inv.add_argument(
+        "--store", required=True, help="the JSON-lines file of rows (created if absent)"
+    )
+    p_inv.add_argument(
+        "--no-prune", action="store_true", help="keep rows of files gone from disk"
+    )
+    p_inv.add_argument(
+        "--no-tags", action="store_true", help="do not read ID3/Vorbis tags"
+    )
     p_inv.add_argument(
         "--hash-shared",
         action="store_true",
