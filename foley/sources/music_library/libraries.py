@@ -38,7 +38,12 @@ from typing import Optional, Union
 from urllib.parse import quote
 
 from ...base import LicenseRecord
-from ...licensing import cc_refused_terms, derive_license_flags, license_id_from_cc_url
+from ...licensing import (
+    cc_refused_terms,
+    derive_license_flags,
+    license_id_from_cc_url,
+    stamp_source_terms,
+)
 from ..base import api_license
 
 #: The :mod:`foley.sources` sub-package whose sources the libraries are (the
@@ -103,6 +108,9 @@ class MusicLibrary:
     author_url: Optional[str] = None
     aliases: tuple[str, ...] = ()
     file_name: Callable[[str], str] = safe_file_name
+    #: Whether the rights end with the subscription (``LicenseRecord.subscription_bound``):
+    #: ``None`` = not stated, which is not "no".
+    subscription_bound: Optional[bool] = None
 
     @property
     def paid(self) -> bool:
@@ -272,9 +280,12 @@ def track_license(
         creator_name=library.author,
         attribution_text=None if paid else library.attribution_for(title),
     )
-    return dataclasses.replace(
+    record = dataclasses.replace(
         record, creator_url=library.author_url, content_sha256=sha256
     )
+    if library.subscription_bound is not None:
+        stamp_source_terms(record, {"subscription_bound": library.subscription_bound})
+    return record
 
 
 #: The libraries foley ships, registered on import.
@@ -295,11 +306,20 @@ BUILTIN_LIBRARIES: tuple[MusicLibrary, ...] = (
         ),
         aliases=("Kevin MacLeod", "incompetech", "incompetech.com"),
     ),
-    MusicLibrary(name="artlist", author="Artlist", aliases=("Artlist",)),
+    # The two subscriber libraries: report 14 §6.13 lists both as subscription-bound
+    # (Epidemic's rights survive cancellation for work already published; that is a
+    # note on the bound, not its absence).
+    MusicLibrary(
+        name="artlist",
+        author="Artlist",
+        aliases=("Artlist",),
+        subscription_bound=True,
+    ),
     MusicLibrary(
         name="epidemic_sound",
         author="Epidemic Sound",
         aliases=("Epidemic Sound", "Epidemic"),
+        subscription_bound=True,
     ),
 )
 
