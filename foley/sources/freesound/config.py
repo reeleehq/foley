@@ -94,7 +94,7 @@ SOURCE_CONFIG = {
     "on_unsupported_param": "warn",
     "api": {
         "base_url": "https://freesound.org/apiv2",
-        "search_endpoint": {"method": "GET", "path": "/search/text/"},
+        "search_endpoint": {"method": "GET", "path": "/search/"},
         "sound_endpoint": {"method": "GET", "path": "/sounds/{id}/"},
         # #5 embeds from previews[preview-hq-mp3] (token-tier); OAuth2 /download/
         # (full-quality original) is deferred.
