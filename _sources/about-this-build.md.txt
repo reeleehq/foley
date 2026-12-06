@@ -5,19 +5,17 @@ orphan: true
 
 # About this build
 
-This documentation was built on **2026-12-03 10:23 UTC** from commit <a href="https://github.com/reeleehq/foley/commit/fb320c6e70b08da57109e24d52a72b86d35770bd"><code>fb320c6</code></a> on branch <code>main</code>, for **foley 0.0.158** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-06 12:37 UTC** from commit <a href="https://github.com/reeleehq/foley/commit/61c2aef70510fdcc64f0936efd368fac2f6c48b6"><code>61c2aef</code></a> on branch <code>main</code>, for **foley 0.0.159** (from <code>pyproject.toml</code>).
 
-:::{warning}
-The documentation and the package may be misaligned:
-
-- The documented version (0.0.158) is behind the latest release on PyPI (0.0.159): `pip install foley` gives newer code than these docs describe.
+:::{note}
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 :::
 
 ## Source
 
 | | |
 |---|---|
-| Commit | <a href="https://github.com/reeleehq/foley/commit/fb320c6e70b08da57109e24d52a72b86d35770bd"><code>fb320c6e70b08da57109e24d52a72b86d35770bd</code></a> |
+| Commit | <a href="https://github.com/reeleehq/foley/commit/61c2aef70510fdcc64f0936efd368fac2f6c48b6"><code>61c2aef70510fdcc64f0936efd368fac2f6c48b6</code></a> |
 | Branch | <code>main</code> |
 | Tags at this commit | none |
 | Working tree | clean |
@@ -28,15 +26,15 @@ The documentation and the package may be misaligned:
 | | |
 |---|---|
 | Repository | <code>reeleehq/foley</code> |
-| Run | <a href="https://github.com/reeleehq/foley/actions/runs/47085099014">47085099014</a> |
+| Run | <a href="https://github.com/reeleehq/foley/actions/runs/47650041304">47650041304</a> |
 | Ref | <code>refs/heads/main</code> |
-| Event commit | <code>fb320c6e70b08da57109e24d52a72b86d35770bd</code> (in the history of the built commit) |
+| Event commit | <code>61c2aef70510fdcc64f0936efd368fac2f6c48b6</code> (in the history of the built commit) |
 
 ## Tools
 
 | | |
 |---|---|
-| epythet | 0.2.25 |
+| epythet | 0.2.26 |
 | Sphinx | 9.1.1 |
 | docutils | 0.22.4 |
 | Python | 3.12.16 |
@@ -55,14 +53,14 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/foley/0.0.159/">0.0.159</a>, newer than the documented version (0.0.158).
+Latest release: <a href="https://pypi.org/project/foley/0.0.159/">0.0.159</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/foley && cd foley
-git checkout fb320c6e70b08da57109e24d52a72b86d35770bd
-pip install "epythet==0.2.25"
+git checkout 61c2aef70510fdcc64f0936efd368fac2f6c48b6
+pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 
