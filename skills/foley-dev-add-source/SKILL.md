@@ -127,6 +127,7 @@ SOURCE_CONFIG = {
         # "license_basis": "model-licence" | "vendor-tos" | "aggregator-label",
         # "license_basis_confidence": "confirmed" | "unverified",
         # "vendor_trains_on_output": True,  # the vendor reuses (trains on / sublicenses) output
+        # "subscription_bound": True,       # the rights end with the subscriber plan (a subscriber library)
         # "terms_notes": ["API-level obligation, one sentence"],  # e.g. Freesound ToS §3
     },
     # The vendor's own watermark: capabilities["watermarked"] (+ "watermark_statement"),

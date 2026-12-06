@@ -318,3 +318,89 @@ def test_a_restamp_never_undiscloses_ai_provenance():
         new, _ = restamped_license(stored, fresh, widen=False, remade=remade)
         assert new.is_ai_generated and new.disclosure_recommended
         assert (new.generator_model, new.c2pa_manifest_ref) == ("m", "c2pa://x")
+
+
+# -- subscription_bound (#249): the first field, from the first source that can state it --
+
+
+def test_the_subscriber_libraries_state_that_their_rights_are_subscription_bound():
+    from foley.sources.music_library.libraries import MUSIC_LIBRARIES, track_license
+
+    for name in ("artlist", "epidemic_sound"):
+        rec = track_license(MUSIC_LIBRARIES[name], "A title")
+        assert rec.subscription_bound is True
+        assert rec.commercial_ok is False and rec.rights_verified is False  # it grants nothing
+    # a free CC library says nothing about it: unknown, never "no"
+    assert track_license(MUSIC_LIBRARIES["incompetech"], "A").subscription_bound is None
+
+
+def test_a_missing_subscription_bound_is_unknown_never_no():
+    assert LicenseRecord(source="s").subscription_bound is None
+    assert "subscription_bound" not in source_stated_terms({"license": {}})  # nothing stated
+    assert source_stated_terms({"license": {"subscription_bound": True}}) == {
+        "subscription_bound": True
+    }
+    stored = LicenseRecord(source="s").to_dict()
+    stored.pop("subscription_bound")
+    assert SoundRecord.from_dict({"id": "x", "license": stored}).license.subscription_bound is None
+
+
+@pytest.mark.parametrize("bad", ["yes", "unknown", 1, 0, [True], {}])
+def test_an_unknown_subscription_bound_value_is_refused_not_stored(bad):
+    rec = LicenseRecord(source="s")
+    with pytest.raises(ValueError, match="subscription_bound"):
+        stamp_source_terms(rec, {"subscription_bound": bad})
+    assert rec.subscription_bound is None
+
+
+def test_a_restamp_or_an_edit_never_frees_a_sound_from_its_subscription():
+    bound = LicenseRecord(source="epidemic_sound", subscription_bound=True)
+    assert carry_lineage(LicenseRecord(source="g"), bound).subscription_bound is True
+    for stated in (None, False):
+        fresh = LicenseRecord(source="g", subscription_bound=stated)
+        assert carry_lineage(fresh, bound).subscription_bound is True
+    out = apply_license_flags(LicenseRecord(source="g", license_id="CC0-1.0", subscription_bound=False))
+    assert narrow_to_source(out, bound).subscription_bound is True
+    # and the other way round it adds nothing: a free source does not bind its edit
+    free = apply_license_flags(LicenseRecord(source="s", license_id="CC0-1.0"))
+    plain = apply_license_flags(LicenseRecord(source="g", license_id="CC0-1.0"))
+    assert narrow_to_source(plain, free).subscription_bound is None
+
+
+def test_subscription_bound_round_trips_through_json():
+    rec = stamp_source_terms(LicenseRecord(source="epidemic_sound"), {"subscription_bound": True})
+    assert LicenseRecord.from_json(rec.to_json()) == rec
+
+
+def test_an_edit_does_not_claim_not_bound_of_a_source_that_does_not_say():
+    out = apply_license_flags(LicenseRecord(source="g", license_id="CC0-1.0", subscription_bound=False))
+    src = apply_license_flags(LicenseRecord(source="s", license_id="CC0-1.0"))  # unknown
+    assert narrow_to_source(out, src).subscription_bound is None
+
+
+def test_a_stored_subscriber_track_picks_the_bound_up_on_a_restamp():
+    from foley.licensing import restamped_license
+
+    stored = LicenseRecord(source="epidemic_sound")  # stored before the field existed
+    fresh = LicenseRecord(source="epidemic_sound", subscription_bound=True)
+    new, _ = restamped_license(stored, fresh, widen=False)
+    assert new is not None and new.subscription_bound is True
+    # a fresh record that says nothing (or "no") does not clear a stored True
+    kept, _ = restamped_license(new, LicenseRecord(source="epidemic_sound", subscription_bound=False), widen=False)
+    assert (kept or new).subscription_bound is True
+
+
+def test_a_human_asserted_licence_keeps_the_bound():
+    from foley.licensing import restamped_license
+
+    stored = LicenseRecord(source="epidemic_sound", subscription_bound=True)
+    asserted = apply_license_flags(LicenseRecord(source="user", license_id="CC0-1.0", rights_verified=True))
+    new, _ = restamped_license(stored, asserted, widen=True)
+    assert new.subscription_bound is True
+
+
+def test_registering_a_library_with_a_non_bool_bound_is_refused_at_once():
+    from foley.sources.music_library.libraries import MusicLibrary, MusicLibraryError, _check_library
+
+    with pytest.raises(MusicLibraryError, match="subscription_bound"):
+        _check_library(MusicLibrary(name="x", author="X", subscription_bound="yes"), replace=True)

@@ -248,6 +248,7 @@ def sound_provenance(
         "license_basis": lic.license_basis,
         "license_basis_confidence": lic.license_basis_confidence,
         "vendor_trains_on_output": lic.vendor_trains_on_output,
+        "subscription_bound": lic.subscription_bound,
         "vendor_watermark": lic.vendor_watermark,
         "excluded_territories": excluded_territories(lic),
         "contains_recognizable_voice": lic.contains_recognizable_voice,

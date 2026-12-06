@@ -38,7 +38,11 @@ from typing import Optional, Union
 from urllib.parse import quote
 
 from ...base import LicenseRecord
-from ...licensing import cc_refused_terms, derive_license_flags, license_id_from_cc_url
+from ...licensing import (
+    cc_refused_terms,
+    derive_license_flags,
+    license_id_from_cc_url,
+)
 from ..base import api_license
 
 #: The :mod:`foley.sources` sub-package whose sources the libraries are (the
@@ -103,6 +107,9 @@ class MusicLibrary:
     author_url: Optional[str] = None
     aliases: tuple[str, ...] = ()
     file_name: Callable[[str], str] = safe_file_name
+    #: Whether the rights end with the subscription (``LicenseRecord.subscription_bound``):
+    #: ``None`` = not stated, which is not "no".
+    subscription_bound: Optional[bool] = None
 
     @property
     def paid(self) -> bool:
@@ -177,6 +184,11 @@ def _refuse_source_name(library: MusicLibrary) -> None:
 
 def _check_library(library: MusicLibrary, *, replace: bool) -> None:
     """The checks every registration makes (the built-ins' too)."""
+    if not (library.subscription_bound is None or isinstance(library.subscription_bound, bool)):
+        raise MusicLibraryError(
+            f"music library {library.name!r}: subscription_bound="
+            f"{library.subscription_bound!r}; use True, False or None"
+        )
     if library.name in MUSIC_LIBRARIES and not replace:
         raise MusicLibraryError(
             f"music library {library.name!r} is already registered; pass replace=True"
@@ -262,6 +274,10 @@ def track_license(
     ('unknown', False, False, None)
     """
     paid = library.paid
+    stated = (
+        {} if library.subscription_bound is None
+        else {"subscription_bound": library.subscription_bound}
+    )
     record = api_license(
         source=library.name,
         source_id=title,
@@ -271,6 +287,7 @@ def track_license(
         rights_verified=library.rights_verified,
         creator_name=library.author,
         attribution_text=None if paid else library.attribution_for(title),
+        terms=stated,
     )
     return dataclasses.replace(
         record, creator_url=library.author_url, content_sha256=sha256
@@ -295,11 +312,20 @@ BUILTIN_LIBRARIES: tuple[MusicLibrary, ...] = (
         ),
         aliases=("Kevin MacLeod", "incompetech", "incompetech.com"),
     ),
-    MusicLibrary(name="artlist", author="Artlist", aliases=("Artlist",)),
+    # The two subscriber libraries: report 14 §6.13 lists both as subscription-bound
+    # (Epidemic's rights survive cancellation for work already published; that is a
+    # note on the bound, not its absence).
+    MusicLibrary(
+        name="artlist",
+        author="Artlist",
+        aliases=("Artlist",),
+        subscription_bound=True,
+    ),
     MusicLibrary(
         name="epidemic_sound",
         author="Epidemic Sound",
         aliases=("Epidemic Sound", "Epidemic"),
+        subscription_bound=True,
     ),
 )
 

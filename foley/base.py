@@ -772,6 +772,10 @@ class LicenseRecord(SerializableMixin):
     # Whether the vendor that made the clip keeps a licence to reuse it (trains on it,
     # or sublicenses it to other users): None = unknown, never "no". Not a grant.
     vendor_trains_on_output: Optional[bool] = None
+    # Whether the rights end with the subscription that granted them (a subscriber
+    # library: Epidemic Sound, Artlist): None = unknown, never "no". Not a grant: only
+    # a source that states it sets it, and a derivative of a bound sound stays bound.
+    subscription_bound: Optional[bool] = None
     # Obligations of the source's API terms that are not a credit line (Freesound API
     # ToS §3), one sentence each; a credit's notice goes in notice_text_required.
     terms_notes: list = field(default_factory=list)

@@ -730,6 +730,8 @@ def carry_lineage(new: LicenseRecord, old: LicenseRecord) -> LicenseRecord:
     new.terms_notes = _merged_notes(new.terms_notes, old.terms_notes)
     if old.vendor_trains_on_output:
         new.vendor_trains_on_output = True
+    if old.subscription_bound:  # a restamp never frees a sound from its subscription
+        new.subscription_bound = True
     new.vendor_watermark = new.vendor_watermark or old.vendor_watermark
     # AI provenance is sticky: a restamp never un-discloses what made the bytes.
     new.is_ai_generated = bool(new.is_ai_generated or old.is_ai_generated)
@@ -898,6 +900,7 @@ SOURCE_STATED_FIELDS: "tuple[str, ...]" = (
     "license_basis",
     "license_basis_confidence",
     "vendor_trains_on_output",
+    "subscription_bound",
     "terms_notes",
     "vendor_watermark",
 )
@@ -914,6 +917,11 @@ def _checked_stated(name: str, value):
         raise ValueError(f"{name}={value!r}; use one of {allowed} or None")
     if name == "vendor_trains_on_output" and value not in (True, False, None):
         raise ValueError(f"vendor_trains_on_output={value!r}; use True, False or None")
+    if name == "subscription_bound" and not (
+        value is None or isinstance(value, bool)
+    ):
+        # a string or a number is not a statement: it is refused, never read as "no"
+        raise ValueError(f"subscription_bound={value!r}; use True, False or None")
     if name == "terms_notes" and (
         isinstance(value, str) or not all(isinstance(n, str) for n in value or ())
     ):
@@ -1599,6 +1607,10 @@ def narrow_to_source(output: LicenseRecord, source: LicenseRecord) -> LicenseRec
     )
     output.gen_ai_preference = source.gen_ai_preference or output.gen_ai_preference
     output.terms_notes = _merged_notes(output.terms_notes, source.terms_notes)
+    if source.subscription_bound:  # an edit of a subscriber sound is as bound as it
+        output.subscription_bound = True
+    elif source.subscription_bound is None and output.subscription_bound is False:
+        output.subscription_bound = None  # "not bound" is not claimed of an unknown source
     notices = (output.notice_text_required, source.notice_text_required)
     output.notice_text_required = (
         "\n".join(dict.fromkeys(n for n in notices if n)) or None
@@ -1823,11 +1835,15 @@ def restamped_license(
 def _with_fresh_notes(
     stored: LicenseRecord, fresh: LicenseRecord
 ) -> Optional[LicenseRecord]:
-    """A copy of ``stored`` with ``fresh``'s terms notes added, or ``None`` when it has them."""
-    if set(fresh.terms_notes or ()) <= set(stored.terms_notes or ()):
+    """A copy of ``stored`` with ``fresh``'s terms notes (and a newly stated subscription
+    bound: more obligation, never more right) added, or ``None`` when it has them."""
+    newly_bound = bool(fresh.subscription_bound) and not stored.subscription_bound
+    if set(fresh.terms_notes or ()) <= set(stored.terms_notes or ()) and not newly_bound:
         return None
     kept = carry_lineage(replace(stored), stored)
     kept.terms_notes = _merged_notes(stored.terms_notes, fresh.terms_notes)
+    if newly_bound:
+        kept.subscription_bound = True
     return kept
 
 
