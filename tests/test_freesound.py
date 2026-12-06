@@ -111,7 +111,7 @@ def _transport(*, download_bytes=None, item=SOUND_12345, search_page=SEARCH_PAGE
     data = download_bytes if download_bytes is not None else _flac(_tone(440))
     return FakeTransport(
         [
-            ("/search/text/", FakeResponse(200, search_page, b"")),
+            ("/search/", FakeResponse(200, search_page, b"")),
             ("cdn.freesound.org", FakeResponse(200, None, data)),  # preview bytes
             (f"/sounds/{item['id']}/", FakeResponse(200, item, b"")),  # instance
         ]
@@ -386,7 +386,7 @@ def test_label_form_non_cc0_is_dropped_fail_closed(label):
 
 def test_search_non_200_raises_with_detail():
     transport = FakeTransport(
-        [("/search/text/", FakeResponse(429, {"detail": "Rate limit exceeded"}, b""))]
+        [("/search/", FakeResponse(429, {"detail": "Rate limit exceeded"}, b""))]
     )
     with pytest.raises(RuntimeError, match="429"):
         _adapter(transport).search("rain")
@@ -434,7 +434,7 @@ def test_add_from_one_bad_hit_does_not_abort_batch(library):
     page = {"count": 2, "results": [bad, SOUND_12345]}
     transport = FakeTransport(
         [
-            ("/search/text/", FakeResponse(200, page, b"")),
+            ("/search/", FakeResponse(200, page, b"")),
             ("777-bad.mp3", FakeResponse(404, {"detail": "gone"}, b"")),  # bad hit 404s
             ("cdn.freesound.org", FakeResponse(200, None, _flac(_tone(440)))),  # good hit
         ]
@@ -447,7 +447,7 @@ def test_add_from_one_bad_hit_does_not_abort_batch(library):
 
 def test_add_from_search_error_returns_report_not_exception(library):
     transport = FakeTransport(
-        [("/search/text/", FakeResponse(429, {"detail": "throttled"}, b""))]
+        [("/search/", FakeResponse(429, {"detail": "throttled"}, b""))]
     )
     report = add_from("freesound", query="rain", library=library, adapter=_adapter(transport))
     assert [r.status for r in report.results] == ["error"]  # inspectable, not raised
@@ -724,7 +724,7 @@ def test_candidates_carry_the_item_json_as_transient_raw():
 
 def test_invoke_native_returns_the_parsed_json():
     transport = _transport()
-    data = _adapter(transport).invoke_native("/search/text/", query="rain", filter=BRIGHT)
+    data = _adapter(transport).invoke_native("/search/", query="rain", filter=BRIGHT)
     assert data == SEARCH_PAGE
     assert transport.calls[0].params == {"query": "rain", "filter": BRIGHT}
     assert transport.calls[0].headers["Authorization"].endswith("test-token")
