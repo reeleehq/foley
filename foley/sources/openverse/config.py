@@ -53,11 +53,11 @@ SOURCE_CONFIG = {
     ],
     # A person *saying* a word is not a sound effect (#295, #319): the Lingua Libre
     # files Commons drops reach Openverse too (provider ``wikimedia_audio``). A row is
-    # dropped when its title matches ``pronunciation_title`` or Openverse files it under
-    # the ``pronunciation_category``; ``include_pronunciations=True`` keeps them.
+    # dropped by :func:`foley.sources.pronunciation.is_pronunciation` (the same rule and
+    # config shape as Commons); ``include_pronunciations=True`` keeps them.
     "exclude": {
         "pronunciation_title": r"^(File:)?LL-Q\d+ ",
-        "pronunciation_category": "pronunciation",
+        "pronunciation_category_words": ["pronunciation"],
     },
     "on_unsupported_param": "warn",
     "api": {

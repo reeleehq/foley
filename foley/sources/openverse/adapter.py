@@ -13,7 +13,6 @@ the row's ``url`` (cached from search, else resolved from ``/audio/{id}/``). HTT
 
 from __future__ import annotations
 
-import re
 from typing import Optional
 
 from ...base import Candidate, CandidateOrigin, SoundRecord
@@ -30,6 +29,7 @@ from ..base import (
     provider_params_policy,
 )
 from ..http import Transport, requests_transport
+from ..pronunciation import is_pronunciation
 from .config import SOURCE_CONFIG
 
 _PREFIX = "openverse:"
@@ -148,12 +148,11 @@ class OpenverseAdapter:
 
     def _is_pronunciation(self, row: dict) -> bool:
         """Whether a row is a person saying a word, not a sound effect (#295, #319)."""
-        rule = self.config.get("exclude") or {}
-        pattern = rule.get("pronunciation_title")
-        if pattern and re.search(pattern, str(row.get("title") or "")):
-            return True
-        category = rule.get("pronunciation_category")
-        return bool(category) and str(row.get("category") or "").lower() == category
+        return is_pronunciation(
+            self.config.get("exclude"),
+            title=row.get("title") or "",
+            categories=[row.get("category") or ""],
+        )
 
     def invoke_native(self, path: str, **params) -> dict:
         """GET an Openverse API ``path`` with native ``params``; return the parsed JSON (#61).
