@@ -453,7 +453,7 @@ def test_promote_builds_a_record_with_the_sidecar_licence_and_the_cues(tmp_path)
     assert record.id == "file-" + full_content_hash(pack / "door.wav")
     assert (record.caption, record.tags, record.ucs_category) == ("A door", ["door", "slam"], "DOORWood")
     assert (record.format, record.sample_rate, record.channels) == ("wav", 48000, 2)
-    assert record.uri.endswith("pack/door.wav")
+    assert Path(record.uri) == pack / "door.wav"  # os-native separators on Windows
     assert [c["label"] for c in record.cues] == ["slam"]
     assert record.license.license_id == "owned-pack" and record.license.rights_verified
 
