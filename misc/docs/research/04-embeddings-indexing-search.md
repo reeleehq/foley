@@ -294,7 +294,7 @@ industry-oriented — rather than invent its own.
 - **Why for foley**: it is the label space of PANNs/PaSST/VGGish, so tagging models
   **emit AudioSet labels directly** — free structured tags on ingest. The hierarchy
   powers "show me all *Vehicle* sounds" (roll up children) filters.
-- **License**: ontology is **CC-BY** [16].
+- **License**: the ontology is **CC BY-SA 4.0** (ShareAlike: adaptations of it carry the same licence; see the ontology repo's README); the dataset's label CSVs are CC BY 4.0, a different licence [16].
 
 ### 5.2 UCS — Universal Category System (industry standard)
 
@@ -410,7 +410,7 @@ searchable with no manual tagging.
 13. LanceDB (GitHub) — embedded multimodal retrieval on the Lance columnar format; local dir or S3. [github.com/lancedb/lancedb](https://github.com/lancedb/lancedb)
 14. LanceDB Docs — *Hybrid Search* (vector + BM25 FTS + `RRFReranker`, custom rerankers). [docs.lancedb.com/search/hybrid-search](https://docs.lancedb.com/search/hybrid-search)
 15. Asg017. *sqlite-vec* — vector search as a SQLite extension (BLOB vectors, KNN, metadata bitmaps; pair with FTS5). [github.com/asg017/sqlite-vec](https://github.com/asg017/sqlite-vec)
-16. Gemmeke JF, Ellis DPW, Freedman D, et al. *Audio Set: An Ontology and Human-Labeled Dataset for Audio Events* (632 classes, 6-level hierarchy, JSON w/ `child_ids`, CC-BY), ICASSP 2017. [research.google.com/pubs/archive/45857.pdf](https://research.google.com/pubs/archive/45857.pdf) · ontology JSON: [github.com/audioset/ontology](https://github.com/audioset/ontology)
+16. Gemmeke JF, Ellis DPW, Freedman D, et al. *Audio Set: An Ontology and Human-Labeled Dataset for Audio Events* (632 classes, 6-level hierarchy, JSON w/ `child_ids`; ontology CC BY-SA 4.0, label CSVs CC BY 4.0), ICASSP 2017. [research.google.com/pubs/archive/45857.pdf](https://research.google.com/pubs/archive/45857.pdf) · ontology JSON: [github.com/audioset/ontology](https://github.com/audioset/ontology)
 17. Universal Category System (UCS) — official site (82 categories, 750+ subcategories, CatID + filename convention, public domain). [universalcategorysystem.com](https://universalcategorysystem.com/)
 18. *Sound Effects Dataset Unification With the Universal Category System*, arXiv:2606.05571, 2026. [arxiv.org/abs/2606.05571](https://arxiv.org/abs/2606.05571)
 19. LAION-CLAP v4 (feature fusion + keyword-to-caption) — retrieval results on AudioCaps/Clotho and the in-distribution caveat. [arxiv.org/html/2211.06687v4](https://arxiv.org/html/2211.06687v4)
