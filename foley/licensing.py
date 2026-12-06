@@ -1609,6 +1609,8 @@ def narrow_to_source(output: LicenseRecord, source: LicenseRecord) -> LicenseRec
     output.terms_notes = _merged_notes(output.terms_notes, source.terms_notes)
     if source.subscription_bound:  # an edit of a subscriber sound is as bound as it
         output.subscription_bound = True
+    elif source.subscription_bound is None and output.subscription_bound is False:
+        output.subscription_bound = None  # "not bound" is not claimed of an unknown source
     notices = (output.notice_text_required, source.notice_text_required)
     output.notice_text_required = (
         "\n".join(dict.fromkeys(n for n in notices if n)) or None
@@ -1833,11 +1835,15 @@ def restamped_license(
 def _with_fresh_notes(
     stored: LicenseRecord, fresh: LicenseRecord
 ) -> Optional[LicenseRecord]:
-    """A copy of ``stored`` with ``fresh``'s terms notes added, or ``None`` when it has them."""
-    if set(fresh.terms_notes or ()) <= set(stored.terms_notes or ()):
+    """A copy of ``stored`` with ``fresh``'s terms notes (and a newly stated subscription
+    bound: more obligation, never more right) added, or ``None`` when it has them."""
+    newly_bound = bool(fresh.subscription_bound) and not stored.subscription_bound
+    if set(fresh.terms_notes or ()) <= set(stored.terms_notes or ()) and not newly_bound:
         return None
     kept = carry_lineage(replace(stored), stored)
     kept.terms_notes = _merged_notes(stored.terms_notes, fresh.terms_notes)
+    if newly_bound:
+        kept.subscription_bound = True
     return kept
 
 

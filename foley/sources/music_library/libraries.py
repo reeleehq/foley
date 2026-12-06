@@ -42,7 +42,6 @@ from ...licensing import (
     cc_refused_terms,
     derive_license_flags,
     license_id_from_cc_url,
-    stamp_source_terms,
 )
 from ..base import api_license
 
@@ -185,6 +184,11 @@ def _refuse_source_name(library: MusicLibrary) -> None:
 
 def _check_library(library: MusicLibrary, *, replace: bool) -> None:
     """The checks every registration makes (the built-ins' too)."""
+    if not (library.subscription_bound is None or isinstance(library.subscription_bound, bool)):
+        raise MusicLibraryError(
+            f"music library {library.name!r}: subscription_bound="
+            f"{library.subscription_bound!r}; use True, False or None"
+        )
     if library.name in MUSIC_LIBRARIES and not replace:
         raise MusicLibraryError(
             f"music library {library.name!r} is already registered; pass replace=True"
@@ -270,6 +274,10 @@ def track_license(
     ('unknown', False, False, None)
     """
     paid = library.paid
+    stated = (
+        {} if library.subscription_bound is None
+        else {"subscription_bound": library.subscription_bound}
+    )
     record = api_license(
         source=library.name,
         source_id=title,
@@ -279,13 +287,11 @@ def track_license(
         rights_verified=library.rights_verified,
         creator_name=library.author,
         attribution_text=None if paid else library.attribution_for(title),
+        terms=stated,
     )
-    record = dataclasses.replace(
+    return dataclasses.replace(
         record, creator_url=library.author_url, content_sha256=sha256
     )
-    if library.subscription_bound is not None:
-        stamp_source_terms(record, {"subscription_bound": library.subscription_bound})
-    return record
 
 
 #: The libraries foley ships, registered on import.

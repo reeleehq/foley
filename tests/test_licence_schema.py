@@ -370,3 +370,37 @@ def test_a_restamp_or_an_edit_never_frees_a_sound_from_its_subscription():
 def test_subscription_bound_round_trips_through_json():
     rec = stamp_source_terms(LicenseRecord(source="epidemic_sound"), {"subscription_bound": True})
     assert LicenseRecord.from_json(rec.to_json()) == rec
+
+
+def test_an_edit_does_not_claim_not_bound_of_a_source_that_does_not_say():
+    out = apply_license_flags(LicenseRecord(source="g", license_id="CC0-1.0", subscription_bound=False))
+    src = apply_license_flags(LicenseRecord(source="s", license_id="CC0-1.0"))  # unknown
+    assert narrow_to_source(out, src).subscription_bound is None
+
+
+def test_a_stored_subscriber_track_picks_the_bound_up_on_a_restamp():
+    from foley.licensing import restamped_license
+
+    stored = LicenseRecord(source="epidemic_sound")  # stored before the field existed
+    fresh = LicenseRecord(source="epidemic_sound", subscription_bound=True)
+    new, _ = restamped_license(stored, fresh, widen=False)
+    assert new is not None and new.subscription_bound is True
+    # a fresh record that says nothing (or "no") does not clear a stored True
+    kept, _ = restamped_license(new, LicenseRecord(source="epidemic_sound", subscription_bound=False), widen=False)
+    assert (kept or new).subscription_bound is True
+
+
+def test_a_human_asserted_licence_keeps_the_bound():
+    from foley.licensing import restamped_license
+
+    stored = LicenseRecord(source="epidemic_sound", subscription_bound=True)
+    asserted = apply_license_flags(LicenseRecord(source="user", license_id="CC0-1.0", rights_verified=True))
+    new, _ = restamped_license(stored, asserted, widen=True)
+    assert new.subscription_bound is True
+
+
+def test_registering_a_library_with_a_non_bool_bound_is_refused_at_once():
+    from foley.sources.music_library.libraries import MusicLibrary, MusicLibraryError, _check_library
+
+    with pytest.raises(MusicLibraryError, match="subscription_bound"):
+        _check_library(MusicLibrary(name="x", author="X", subscription_bound="yes"), replace=True)

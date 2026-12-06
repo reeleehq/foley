@@ -1083,7 +1083,7 @@ def source_stated_terms(config: Mapping) -> dict:
     Only what is stated, so a record's ``None`` keeps meaning "unknown":
 
     * ``license_basis`` / ``license_basis_confidence`` / ``vendor_trains_on_output`` /
-      ``terms_notes`` from the config's ``license`` block;
+      ``subscription_bound`` / ``terms_notes`` from the config's ``license`` block;
     * ``vendor_watermark`` from ``capabilities['watermarked']`` (the vendor-side fact
       :func:`foley.sources.capabilities.capabilities_of` already serves) and
       ``capabilities['watermark_statement']`` (what the vendor says about it);
