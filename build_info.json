@@ -1,32 +1,32 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-06T12:37:43Z",
+  "built_at": "2026-12-06T12:42:11Z",
   "package": {
     "name": "foley",
-    "version": "0.0.159",
+    "version": "0.0.160",
     "display_name": "foley",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "61c2aef70510fdcc64f0936efd368fac2f6c48b6",
-    "short_commit": "61c2aef",
+    "commit": "6193f3c46413bd2d4359809e1741a1af865e38c4",
+    "short_commit": "6193f3c",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/reeleehq/foley",
-    "commit_url": "https://github.com/reeleehq/foley/commit/61c2aef70510fdcc64f0936efd368fac2f6c48b6",
+    "commit_url": "https://github.com/reeleehq/foley/commit/6193f3c46413bd2d4359809e1741a1af865e38c4",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "reeleehq/foley",
-    "sha": "61c2aef70510fdcc64f0936efd368fac2f6c48b6",
+    "sha": "6193f3c46413bd2d4359809e1741a1af865e38c4",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "47650041304",
-    "run_url": "https://github.com/reeleehq/foley/actions/runs/47650041304",
+    "run_id": "47650426233",
+    "run_url": "https://github.com/reeleehq/foley/actions/runs/47650426233",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -60,14 +60,16 @@
   },
   "pypi": {
     "checked": true,
-    "latest": "0.0.159",
-    "relation": "same",
+    "latest": "0.0.161",
+    "relation": "behind",
     "error": null
   },
-  "reproduce": "git clone https://github.com/reeleehq/foley && cd foley\ngit checkout 61c2aef70510fdcc64f0936efd368fac2f6c48b6\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/reeleehq/foley && cd foley\ngit checkout 6193f3c46413bd2d4359809e1741a1af865e38c4\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
-    "aligned": true,
-    "notes": []
+    "aligned": false,
+    "notes": [
+      "The documented version (0.0.160) is behind the latest release on PyPI (0.0.161): `pip install foley` gives newer code than these docs describe."
+    ]
   }
 }
