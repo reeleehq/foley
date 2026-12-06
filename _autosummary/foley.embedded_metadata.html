@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=b27c54c3"></script>
+    <script src="../_static/documentation_options.js?v=1604d0da"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.162" />
+  <meta name="docsearch:version" content="0.0.163" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -327,6 +327,7 @@
 <li class="toctree-l3"><a class="reference internal" href="foley.index.embedders.html">foley.index.embedders</a></li>
 <li class="toctree-l3"><a class="reference internal" href="foley.index.indexes.html">foley.index.indexes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="foley.index.ingest.html">foley.index.ingest</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.index.inventory.html">foley.index.inventory</a></li>
 <li class="toctree-l3"><a class="reference internal" href="foley.index.library.html">foley.index.library</a></li>
 <li class="toctree-l3"><a class="reference internal" href="foley.index.license_sidecar.html">foley.index.license_sidecar</a></li>
 <li class="toctree-l3"><a class="reference internal" href="foley.index.licensed_library.html">foley.index.licensed_library</a></li>
@@ -403,6 +404,7 @@
 </details></li>
 <li class="toctree-l2"><a class="reference internal" href="foley.agent_kit.html">foley.agent_kit</a></li>
 <li class="toctree-l2"><a class="reference internal" href="foley.analysis.html">foley.analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="foley.audio_headers.html">foley.audio_headers</a></li>
 <li class="toctree-l2"><a class="reference internal" href="foley.base.html">foley.base</a></li>
 <li class="toctree-l2"><a class="reference internal" href="foley.cli.html">foley.cli</a></li>
 <li class="toctree-l2"><a class="reference internal" href="foley.cost.html">foley.cost</a></li>
@@ -564,23 +566,41 @@ file-format I/O that both ingest (reading) and export (writing) use, stdlib-only
 <tr class="row-even"><td><p><a class="reference internal" href="#foley.embedded_metadata.IXML" title="foley.embedded_metadata.IXML"><code class="xref py py-obj docutils literal notranslate"><span class="pre">IXML</span></code></a></p></td>
 <td><p>The names <a class="reference internal" href="#foley.embedded_metadata.FIELDS" title="foley.embedded_metadata.FIELDS"><code class="xref py py-data docutils literal notranslate"><span class="pre">FIELDS</span></code></a> locations use for the two chunks (also the <code class="docutils literal notranslate"><span class="pre">raw</span></code> keys).</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#foley.embedded_metadata.BEXT_FIXED_BYTES" title="foley.embedded_metadata.BEXT_FIXED_BYTES"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BEXT_FIXED_BYTES</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#foley.embedded_metadata.INFO" title="foley.embedded_metadata.INFO"><code class="xref py py-obj docutils literal notranslate"><span class="pre">INFO</span></code></a></p></td>
+<td><p>The names <a class="reference internal" href="#foley.embedded_metadata.FIELDS" title="foley.embedded_metadata.FIELDS"><code class="xref py py-data docutils literal notranslate"><span class="pre">FIELDS</span></code></a> locations use for the two chunks (also the <code class="docutils literal notranslate"><span class="pre">raw</span></code> keys).</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#foley.embedded_metadata.BEXT_FIXED_BYTES" title="foley.embedded_metadata.BEXT_FIXED_BYTES"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BEXT_FIXED_BYTES</span></code></a></p></td>
 <td><p>The size of a <code class="docutils literal notranslate"><span class="pre">bext</span></code> chunk's fixed part (EBU Tech 3285), before its CodingHistory.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#foley.embedded_metadata.IXML_ROOT" title="foley.embedded_metadata.IXML_ROOT"><code class="xref py py-obj docutils literal notranslate"><span class="pre">IXML_ROOT</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#foley.embedded_metadata.IXML_ROOT" title="foley.embedded_metadata.IXML_ROOT"><code class="xref py py-obj docutils literal notranslate"><span class="pre">IXML_ROOT</span></code></a></p></td>
 <td><p>The root and <code class="docutils literal notranslate"><span class="pre">&lt;USER&gt;</span></code> tags of a new iXML document, and the iXML version it states.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#foley.embedded_metadata.IXML_USER" title="foley.embedded_metadata.IXML_USER"><code class="xref py py-obj docutils literal notranslate"><span class="pre">IXML_USER</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#foley.embedded_metadata.IXML_USER" title="foley.embedded_metadata.IXML_USER"><code class="xref py py-obj docutils literal notranslate"><span class="pre">IXML_USER</span></code></a></p></td>
 <td><p>The root and <code class="docutils literal notranslate"><span class="pre">&lt;USER&gt;</span></code> tags of a new iXML document, and the iXML version it states.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#foley.embedded_metadata.IXML_VERSION" title="foley.embedded_metadata.IXML_VERSION"><code class="xref py py-obj docutils literal notranslate"><span class="pre">IXML_VERSION</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#foley.embedded_metadata.IXML_VERSION" title="foley.embedded_metadata.IXML_VERSION"><code class="xref py py-obj docutils literal notranslate"><span class="pre">IXML_VERSION</span></code></a></p></td>
 <td><p>The root and <code class="docutils literal notranslate"><span class="pre">&lt;USER&gt;</span></code> tags of a new iXML document, and the iXML version it states.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#foley.embedded_metadata.FIELDS" title="foley.embedded_metadata.FIELDS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">FIELDS</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#foley.embedded_metadata.FIELDS" title="foley.embedded_metadata.FIELDS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">FIELDS</span></code></a></p></td>
 <td><p>foley field &lt;-&gt; chunk locations (see <a class="reference internal" href="#foley.embedded_metadata.Field" title="foley.embedded_metadata.Field"><code class="xref py py-class docutils literal notranslate"><span class="pre">Field</span></code></a>).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#foley.embedded_metadata.CHUNK_PARSERS" title="foley.embedded_metadata.CHUNK_PARSERS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CHUNK_PARSERS</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#foley.embedded_metadata.INFO_FALLBACKS" title="foley.embedded_metadata.INFO_FALLBACKS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">INFO_FALLBACKS</span></code></a></p></td>
+<td><p>Where a <code class="docutils literal notranslate"><span class="pre">LIST-INFO</span></code> text field is read from when the field's own locations are empty (field name -&gt; the <code class="docutils literal notranslate"><span class="pre">INFO</span></code> keys, in order).</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#foley.embedded_metadata.READ_FIELDS" title="foley.embedded_metadata.READ_FIELDS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">READ_FIELDS</span></code></a></p></td>
+<td><p><a class="reference internal" href="#foley.embedded_metadata.FIELDS" title="foley.embedded_metadata.FIELDS"><code class="xref py py-data docutils literal notranslate"><span class="pre">FIELDS</span></code></a> for READING a file that may carry only <code class="docutils literal notranslate"><span class="pre">LIST-INFO</span></code> text (the header-only inventory, <a class="reference internal" href="foley.index.inventory.html#module-foley.index.inventory" title="foley.index.inventory"><code class="xref py py-mod docutils literal notranslate"><span class="pre">foley.index.inventory</span></code></a>).</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#foley.embedded_metadata.CHUNK_PARSERS" title="foley.embedded_metadata.CHUNK_PARSERS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CHUNK_PARSERS</span></code></a></p></td>
 <td><p>Chunk id -&gt; (its name in <code class="docutils literal notranslate"><span class="pre">raw</span></code> and <a class="reference internal" href="#foley.embedded_metadata.FIELDS" title="foley.embedded_metadata.FIELDS"><code class="xref py py-data docutils literal notranslate"><span class="pre">FIELDS</span></code></a>, its parser).</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#foley.embedded_metadata.LIST_INFO" title="foley.embedded_metadata.LIST_INFO"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LIST_INFO</span></code></a></p></td>
+<td><p>file-level text (<code class="docutils literal notranslate"><span class="pre">INFO</span></code>) and cue labels (<code class="docutils literal notranslate"><span class="pre">adtl</span></code>).</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#foley.embedded_metadata.LIST_ADTL" title="foley.embedded_metadata.LIST_ADTL"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LIST_ADTL</span></code></a></p></td>
+<td><p>file-level text (<code class="docutils literal notranslate"><span class="pre">INFO</span></code>) and cue labels (<code class="docutils literal notranslate"><span class="pre">adtl</span></code>).</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#foley.embedded_metadata.LIST_PARSERS" title="foley.embedded_metadata.LIST_PARSERS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LIST_PARSERS</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">LIST</span></code> form type -&gt; (its name in <code class="docutils literal notranslate"><span class="pre">raw</span></code>, its parser); the parser takes the whole payload.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#foley.embedded_metadata.CHUNK_BUILDERS" title="foley.embedded_metadata.CHUNK_BUILDERS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CHUNK_BUILDERS</span></code></a></p></td>
 <td><p>Chunk name (as in <a class="reference internal" href="#foley.embedded_metadata.FIELDS" title="foley.embedded_metadata.FIELDS"><code class="xref py py-data docutils literal notranslate"><span class="pre">FIELDS</span></code></a> and <code class="docutils literal notranslate"><span class="pre">raw</span></code>) -&gt; (its chunk id, its builder).</p></td>
@@ -615,25 +635,34 @@ file-format I/O that both ingest (reading) and export (writing) use, stdlib-only
 <tr class="row-odd"><td><p><a class="reference internal" href="#foley.embedded_metadata.parse_bext" title="foley.embedded_metadata.parse_bext"><code class="xref py py-obj docutils literal notranslate"><span class="pre">parse_bext</span></code></a>(payload)</p></td>
 <td><p>The text fields of a <code class="docutils literal notranslate"><span class="pre">bext</span></code> chunk (NUL-padded; UTF-8 or Latin-1), non-empty only.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#foley.embedded_metadata.parse_ixml_user" title="foley.embedded_metadata.parse_ixml_user"><code class="xref py py-obj docutils literal notranslate"><span class="pre">parse_ixml_user</span></code></a>(payload)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#foley.embedded_metadata.parse_cue_points" title="foley.embedded_metadata.parse_cue_points"><code class="xref py py-obj docutils literal notranslate"><span class="pre">parse_cue_points</span></code></a>(cue_payload, *adtl_payloads)</p></td>
+<td><p>Cue points as <code class="docutils literal notranslate"><span class="pre">{&quot;id&quot;,</span> <span class="pre">&quot;position&quot;,</span> <span class="pre">&quot;label&quot;?,</span> <span class="pre">&quot;note&quot;?,</span> <span class="pre">&quot;length&quot;?}</span></code>, in file order.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#foley.embedded_metadata.parse_ixml_user" title="foley.embedded_metadata.parse_ixml_user"><code class="xref py py-obj docutils literal notranslate"><span class="pre">parse_ixml_user</span></code></a>(payload)</p></td>
 <td><p>The <code class="docutils literal notranslate"><span class="pre">&lt;USER&gt;</span></code> fields of an iXML chunk (upper-cased tag -&gt; text), or <code class="docutils literal notranslate"><span class="pre">{}</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#foley.embedded_metadata.read_embedded_metadata" title="foley.embedded_metadata.read_embedded_metadata"><code class="xref py py-obj docutils literal notranslate"><span class="pre">read_embedded_metadata</span></code></a>(path, *[, ...])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#foley.embedded_metadata.parse_list_info" title="foley.embedded_metadata.parse_list_info"><code class="xref py py-obj docutils literal notranslate"><span class="pre">parse_list_info</span></code></a>(payload)</p></td>
+<td><p>The text fields of a <code class="docutils literal notranslate"><span class="pre">LIST</span></code> chunk of form <code class="docutils literal notranslate"><span class="pre">INFO</span></code> (<code class="docutils literal notranslate"><span class="pre">INAM</span></code>, <code class="docutils literal notranslate"><span class="pre">ICMT</span></code>, ...), non-empty only.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#foley.embedded_metadata.read_cue_points" title="foley.embedded_metadata.read_cue_points"><code class="xref py py-obj docutils literal notranslate"><span class="pre">read_cue_points</span></code></a>(path, *[, max_chunk_bytes])</p></td>
+<td><p>The cue points of a WAV with their <code class="docutils literal notranslate"><span class="pre">adtl</span></code> labels (see <a class="reference internal" href="#foley.embedded_metadata.parse_cue_points" title="foley.embedded_metadata.parse_cue_points"><code class="xref py py-func docutils literal notranslate"><span class="pre">parse_cue_points()</span></code></a>), or <code class="docutils literal notranslate"><span class="pre">[]</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#foley.embedded_metadata.read_embedded_metadata" title="foley.embedded_metadata.read_embedded_metadata"><code class="xref py py-obj docutils literal notranslate"><span class="pre">read_embedded_metadata</span></code></a>(path, *[, ...])</p></td>
 <td><p>foley's view of a WAV's <code class="docutils literal notranslate"><span class="pre">bext</span></code> and iXML metadata (see the module docs), or <code class="docutils literal notranslate"><span class="pre">{}</span></code>.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#foley.embedded_metadata.read_metadata_chunks" title="foley.embedded_metadata.read_metadata_chunks"><code class="xref py py-obj docutils literal notranslate"><span class="pre">read_metadata_chunks</span></code></a>(path, *[, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#foley.embedded_metadata.read_metadata_chunks" title="foley.embedded_metadata.read_metadata_chunks"><code class="xref py py-obj docutils literal notranslate"><span class="pre">read_metadata_chunks</span></code></a>(path, *[, ...])</p></td>
 <td><p>The parsed, non-empty metadata chunks of a WAV (<code class="docutils literal notranslate"><span class="pre">{&quot;bext&quot;:</span> <span class="pre">...,</span> <span class="pre">&quot;ixml&quot;:</span> <span class="pre">...}</span></code>).</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#foley.embedded_metadata.split_keywords" title="foley.embedded_metadata.split_keywords"><code class="xref py py-obj docutils literal notranslate"><span class="pre">split_keywords</span></code></a>(text)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#foley.embedded_metadata.split_keywords" title="foley.embedded_metadata.split_keywords"><code class="xref py py-obj docutils literal notranslate"><span class="pre">split_keywords</span></code></a>(text)</p></td>
 <td><p>Keywords from a <code class="docutils literal notranslate"><span class="pre">KEYWORDS</span></code> string: split on , and ;, de-duplicated ignoring case.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#foley.embedded_metadata.unique_words" title="foley.embedded_metadata.unique_words"><code class="xref py py-obj docutils literal notranslate"><span class="pre">unique_words</span></code></a>(words)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#foley.embedded_metadata.unique_words" title="foley.embedded_metadata.unique_words"><code class="xref py py-obj docutils literal notranslate"><span class="pre">unique_words</span></code></a>(words)</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">words</span></code> stripped, without blanks or repeats (ignoring case), first spelling kept.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#foley.embedded_metadata.write_embedded_metadata" title="foley.embedded_metadata.write_embedded_metadata"><code class="xref py py-obj docutils literal notranslate"><span class="pre">write_embedded_metadata</span></code></a>(wav, meta, *[, ...])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#foley.embedded_metadata.write_embedded_metadata" title="foley.embedded_metadata.write_embedded_metadata"><code class="xref py py-obj docutils literal notranslate"><span class="pre">write_embedded_metadata</span></code></a>(wav, meta, *[, ...])</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">wav</span></code> with foley's fields <code class="docutils literal notranslate"><span class="pre">meta</span></code> written where <a class="reference internal" href="#foley.embedded_metadata.FIELDS" title="foley.embedded_metadata.FIELDS"><code class="xref py py-data docutils literal notranslate"><span class="pre">FIELDS</span></code></a> says (<code class="docutils literal notranslate"><span class="pre">bext</span></code> and <code class="docutils literal notranslate"><span class="pre">iXML</span></code>): the inverse of <a class="reference internal" href="#foley.embedded_metadata.read_embedded_metadata" title="foley.embedded_metadata.read_embedded_metadata"><code class="xref py py-func docutils literal notranslate"><span class="pre">read_embedded_metadata()</span></code></a>.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#foley.embedded_metadata.write_metadata_chunks" title="foley.embedded_metadata.write_metadata_chunks"><code class="xref py py-obj docutils literal notranslate"><span class="pre">write_metadata_chunks</span></code></a>(wav, chunks, *[, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#foley.embedded_metadata.write_metadata_chunks" title="foley.embedded_metadata.write_metadata_chunks"><code class="xref py py-obj docutils literal notranslate"><span class="pre">write_metadata_chunks</span></code></a>(wav, chunks, *[, ...])</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">wav</span></code> (RIFF WAVE bytes) with <code class="docutils literal notranslate"><span class="pre">chunks</span></code> (<code class="docutils literal notranslate"><span class="pre">{&quot;bext&quot;:</span> <span class="pre">{...},</span> <span class="pre">&quot;ixml&quot;:</span> <span class="pre">{...}}</span></code>) written.</p></td>
 </tr>
 </tbody>
@@ -735,6 +764,20 @@ read only there), read next. <code class="docutils literal notranslate"><span cl
 </dd></dl>
 
 <dl class="py data">
+<dt class="sig sig-object py" id="foley.embedded_metadata.INFO">
+<span class="sig-prename descclassname"><span class="pre">foley.embedded_metadata.</span></span><span class="sig-name descname"><span class="pre">INFO</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'info'</span></span><a class="headerlink" href="#foley.embedded_metadata.INFO" title="Link to this definition">#</a></dt>
+<dd><p>The names <a class="reference internal" href="#foley.embedded_metadata.FIELDS" title="foley.embedded_metadata.FIELDS"><code class="xref py py-data docutils literal notranslate"><span class="pre">FIELDS</span></code></a> locations use for the two chunks (also the <code class="docutils literal notranslate"><span class="pre">raw</span></code> keys).</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="foley.embedded_metadata.INFO_FALLBACKS">
+<span class="sig-prename descclassname"><span class="pre">foley.embedded_metadata.</span></span><span class="sig-name descname"><span class="pre">INFO_FALLBACKS</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{'caption':</span> <span class="pre">('ICMT',),</span> <span class="pre">'designer':</span> <span class="pre">('IART',),</span> <span class="pre">'fx_name':</span> <span class="pre">('INAM',),</span> <span class="pre">'tags':</span> <span class="pre">('IKEY',)}</span></span><a class="headerlink" href="#foley.embedded_metadata.INFO_FALLBACKS" title="Link to this definition">#</a></dt>
+<dd><p>Where a <code class="docutils literal notranslate"><span class="pre">LIST-INFO</span></code> text field is read from when the field’s own locations are
+empty (field name -&gt; the <code class="docutils literal notranslate"><span class="pre">INFO</span></code> keys, in order). Read-only fallbacks: they are
+not part of <a class="reference internal" href="#foley.embedded_metadata.FIELDS" title="foley.embedded_metadata.FIELDS"><code class="xref py py-data docutils literal notranslate"><span class="pre">FIELDS</span></code></a>, so a writer’s <code class="docutils literal notranslate"><span class="pre">clear=</span></code> and round-trips are untouched.</p>
+</dd></dl>
+
+<dl class="py data">
 <dt class="sig sig-object py" id="foley.embedded_metadata.INSERT_BEFORE">
 <span class="sig-prename descclassname"><span class="pre">foley.embedded_metadata.</span></span><span class="sig-name descname"><span class="pre">INSERT_BEFORE</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">b'data'</span></span><a class="headerlink" href="#foley.embedded_metadata.INSERT_BEFORE" title="Link to this definition">#</a></dt>
 <dd><p>A metadata chunk the file does not have yet is inserted before this one.</p>
@@ -770,6 +813,34 @@ read only there), read next. <code class="docutils literal notranslate"><span cl
 <dd><p>How keywords are separated in the wild, and how foley writes them.</p>
 </dd></dl>
 
+<dl class="py data">
+<dt class="sig sig-object py" id="foley.embedded_metadata.LIST_ADTL">
+<span class="sig-prename descclassname"><span class="pre">foley.embedded_metadata.</span></span><span class="sig-name descname"><span class="pre">LIST_ADTL</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">b'adtl'</span></span><a class="headerlink" href="#foley.embedded_metadata.LIST_ADTL" title="Link to this definition">#</a></dt>
+<dd><p>file-level text (<code class="docutils literal notranslate"><span class="pre">INFO</span></code>) and cue labels (<code class="docutils literal notranslate"><span class="pre">adtl</span></code>).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The <code class="docutils literal notranslate"><span class="pre">LIST</span></code> form types read</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="foley.embedded_metadata.LIST_INFO">
+<span class="sig-prename descclassname"><span class="pre">foley.embedded_metadata.</span></span><span class="sig-name descname"><span class="pre">LIST_INFO</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">b'INFO'</span></span><a class="headerlink" href="#foley.embedded_metadata.LIST_INFO" title="Link to this definition">#</a></dt>
+<dd><p>file-level text (<code class="docutils literal notranslate"><span class="pre">INFO</span></code>) and cue labels (<code class="docutils literal notranslate"><span class="pre">adtl</span></code>).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The <code class="docutils literal notranslate"><span class="pre">LIST</span></code> form types read</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="foley.embedded_metadata.LIST_PARSERS">
+<span class="sig-prename descclassname"><span class="pre">foley.embedded_metadata.</span></span><span class="sig-name descname"><span class="pre">LIST_PARSERS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{b'INFO':</span> <span class="pre">('info',</span> <span class="pre">&lt;function</span> <span class="pre">parse_list_info&gt;)}</span></span><a class="headerlink" href="#foley.embedded_metadata.LIST_PARSERS" title="Link to this definition">#</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">LIST</span></code> form type -&gt; (its name in <code class="docutils literal notranslate"><span class="pre">raw</span></code>, its parser); the parser takes the whole payload.</p>
+</dd></dl>
+
 <dl class="py class">
 <dt class="sig sig-object py" id="foley.embedded_metadata.Location">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">foley.embedded_metadata.</span></span><span class="sig-name descname"><span class="pre">Location</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">chunk</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">key</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/foley/embedded_metadata.html#Location"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#foley.embedded_metadata.Location" title="Link to this definition">#</a></dt>
@@ -783,6 +854,13 @@ read only there), read next. <code class="docutils literal notranslate"><span cl
 <dt class="sig sig-object py" id="foley.embedded_metadata.MAX_METADATA_CHUNK_BYTES">
 <span class="sig-prename descclassname"><span class="pre">foley.embedded_metadata.</span></span><span class="sig-name descname"><span class="pre">MAX_METADATA_CHUNK_BYTES</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">4194304</span></span><a class="headerlink" href="#foley.embedded_metadata.MAX_METADATA_CHUNK_BYTES" title="Link to this definition">#</a></dt>
 <dd><p>A bext or iXML chunk bigger than this is skipped (real ones are a few kB).</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="foley.embedded_metadata.READ_FIELDS">
+<span class="sig-prename descclassname"><span class="pre">foley.embedded_metadata.</span></span><span class="sig-name descname"><span class="pre">READ_FIELDS</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#foley.embedded_metadata.Field" title="foley.embedded_metadata.Field"><span class="pre">Field</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">(Field(name='caption',</span> <span class="pre">write=Location(chunk='ixml',</span> <span class="pre">key='DESCRIPTION'),</span> <span class="pre">read_also=(Location(chunk='ixml',</span> <span class="pre">key='FXNAME'),</span> <span class="pre">Location(chunk='info',</span> <span class="pre">key='ICMT')),</span> <span class="pre">decode=&lt;class</span> <span class="pre">'str'&gt;,</span> <span class="pre">encode=&lt;class</span> <span class="pre">'str'&gt;,</span> <span class="pre">write_also=(Location(chunk='bext',</span> <span class="pre">key='description'),)),</span> <span class="pre">Field(name='tags',</span> <span class="pre">write=Location(chunk='ixml',</span> <span class="pre">key='KEYWORDS'),</span> <span class="pre">read_also=(Location(chunk='info',</span> <span class="pre">key='IKEY'),),</span> <span class="pre">decode=&lt;function</span> <span class="pre">split_keywords&gt;,</span> <span class="pre">encode=&lt;function</span> <span class="pre">join_keywords&gt;,</span> <span class="pre">write_also=()),</span> <span class="pre">Field(name='fx_name',</span> <span class="pre">write=Location(chunk='ixml',</span> <span class="pre">key='FXNAME'),</span> <span class="pre">read_also=(Location(chunk='info',</span> <span class="pre">key='INAM'),),</span> <span class="pre">decode=&lt;class</span> <span class="pre">'str'&gt;,</span> <span class="pre">encode=&lt;class</span> <span class="pre">'str'&gt;,</span> <span class="pre">write_also=()),</span> <span class="pre">Field(name='ucs_catid',</span> <span class="pre">write=Location(chunk='ixml',</span> <span class="pre">key='CATID'),</span> <span class="pre">read_also=(),</span> <span class="pre">decode=&lt;class</span> <span class="pre">'str'&gt;,</span> <span class="pre">encode=&lt;class</span> <span class="pre">'str'&gt;,</span> <span class="pre">write_also=()),</span> <span class="pre">Field(name='ucs_category',</span> <span class="pre">write=Location(chunk='ixml',</span> <span class="pre">key='CATEGORY'),</span> <span class="pre">read_also=(),</span> <span class="pre">decode=&lt;class</span> <span class="pre">'str'&gt;,</span> <span class="pre">encode=&lt;class</span> <span class="pre">'str'&gt;,</span> <span class="pre">write_also=()),</span> <span class="pre">Field(name='ucs_subcategory',</span> <span class="pre">write=Location(chunk='ixml',</span> <span class="pre">key='SUBCATEGORY'),</span> <span class="pre">read_also=(),</span> <span class="pre">decode=&lt;class</span> <span class="pre">'str'&gt;,</span> <span class="pre">encode=&lt;class</span> <span class="pre">'str'&gt;,</span> <span class="pre">write_also=()),</span> <span class="pre">Field(name='library',</span> <span class="pre">write=Location(chunk='ixml',</span> <span class="pre">key='LIBRARY'),</span> <span class="pre">read_also=(),</span> <span class="pre">decode=&lt;class</span> <span class="pre">'str'&gt;,</span> <span class="pre">encode=&lt;class</span> <span class="pre">'str'&gt;,</span> <span class="pre">write_also=()),</span> <span class="pre">Field(name='manufacturer',</span> <span class="pre">write=Location(chunk='ixml',</span> <span class="pre">key='MANUFACTURER'),</span> <span class="pre">read_also=(Location(chunk='bext',</span> <span class="pre">key='originator'),),</span> <span class="pre">decode=&lt;class</span> <span class="pre">'str'&gt;,</span> <span class="pre">encode=&lt;class</span> <span class="pre">'str'&gt;,</span> <span class="pre">write_also=()),</span> <span class="pre">Field(name='designer',</span> <span class="pre">write=Location(chunk='ixml',</span> <span class="pre">key='DESIGNER'),</span> <span class="pre">read_also=(Location(chunk='info',</span> <span class="pre">key='IART'),),</span> <span class="pre">decode=&lt;class</span> <span class="pre">'str'&gt;,</span> <span class="pre">encode=&lt;class</span> <span class="pre">'str'&gt;,</span> <span class="pre">write_also=()),</span> <span class="pre">Field(name='license',</span> <span class="pre">write=Location(chunk='ixml',</span> <span class="pre">key='LICENSE'),</span> <span class="pre">read_also=(),</span> <span class="pre">decode=&lt;class</span> <span class="pre">'str'&gt;,</span> <span class="pre">encode=&lt;class</span> <span class="pre">'str'&gt;,</span> <span class="pre">write_also=()),</span> <span class="pre">Field(name='license_url',</span> <span class="pre">write=Location(chunk='ixml',</span> <span class="pre">key='LICENSE_URL'),</span> <span class="pre">read_also=(),</span> <span class="pre">decode=&lt;class</span> <span class="pre">'str'&gt;,</span> <span class="pre">encode=&lt;class</span> <span class="pre">'str'&gt;,</span> <span class="pre">write_also=()),</span> <span class="pre">Field(name='attribution',</span> <span class="pre">write=Location(chunk='ixml',</span> <span class="pre">key='ATTRIBUTION'),</span> <span class="pre">read_also=(),</span> <span class="pre">decode=&lt;class</span> <span class="pre">'str'&gt;,</span> <span class="pre">encode=&lt;class</span> <span class="pre">'str'&gt;,</span> <span class="pre">write_also=()))</span></span><a class="headerlink" href="#foley.embedded_metadata.READ_FIELDS" title="Link to this definition">#</a></dt>
+<dd><p><a class="reference internal" href="#foley.embedded_metadata.FIELDS" title="foley.embedded_metadata.FIELDS"><code class="xref py py-data docutils literal notranslate"><span class="pre">FIELDS</span></code></a> for READING a file that may carry only <code class="docutils literal notranslate"><span class="pre">LIST-INFO</span></code> text
+(the header-only inventory, <a class="reference internal" href="foley.index.inventory.html#module-foley.index.inventory" title="foley.index.inventory"><code class="xref py py-mod docutils literal notranslate"><span class="pre">foley.index.inventory</span></code></a>).</p>
 </dd></dl>
 
 <dl class="py data">
@@ -920,6 +998,20 @@ BW64, a <code class="docutils literal notranslate"><span class="pre">data</span>
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="foley.embedded_metadata.parse_cue_points">
+<span class="sig-prename descclassname"><span class="pre">foley.embedded_metadata.</span></span><span class="sig-name descname"><span class="pre">parse_cue_points</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cue_payload</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">adtl_payloads</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/foley/embedded_metadata.html#parse_cue_points"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#foley.embedded_metadata.parse_cue_points" title="Link to this definition">#</a></dt>
+<dd><p>Cue points as <code class="docutils literal notranslate"><span class="pre">{&quot;id&quot;,</span> <span class="pre">&quot;position&quot;,</span> <span class="pre">&quot;label&quot;?,</span> <span class="pre">&quot;note&quot;?,</span> <span class="pre">&quot;length&quot;?}</span></code>, in file order.</p>
+<p><code class="docutils literal notranslate"><span class="pre">cue_payload</span></code> is the <code class="docutils literal notranslate"><span class="pre">cue</span> <span class="pre">``</span> <span class="pre">chunk's</span> <span class="pre">payload;</span> <span class="pre">each</span> <span class="pre">of</span> <span class="pre">``adtl_payloads</span></code> the
+payload of a <code class="docutils literal notranslate"><span class="pre">LIST</span></code> of form <code class="docutils literal notranslate"><span class="pre">adtl</span></code> (form type included) whose <code class="docutils literal notranslate"><span class="pre">labl</span></code> / <code class="docutils literal notranslate"><span class="pre">note</span></code>
+/ <code class="docutils literal notranslate"><span class="pre">ltxt</span></code> sub-chunks name the points. <code class="docutils literal notranslate"><span class="pre">position</span></code> is the point’s sample offset.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="foley.embedded_metadata.parse_ixml_user">
 <span class="sig-prename descclassname"><span class="pre">foley.embedded_metadata.</span></span><span class="sig-name descname"><span class="pre">parse_ixml_user</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">payload</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/foley/embedded_metadata.html#parse_ixml_user"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#foley.embedded_metadata.parse_ixml_user" title="Link to this definition">#</a></dt>
 <dd><p>The <code class="docutils literal notranslate"><span class="pre">&lt;USER&gt;</span></code> fields of an iXML chunk (upper-cased tag -&gt; text), or <code class="docutils literal notranslate"><span class="pre">{}</span></code>.</p>
@@ -928,6 +1020,35 @@ declaration (UTF-8, Latin-1, UTF-16, …) is honoured.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="foley.embedded_metadata.parse_list_info">
+<span class="sig-prename descclassname"><span class="pre">foley.embedded_metadata.</span></span><span class="sig-name descname"><span class="pre">parse_list_info</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">payload</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/foley/embedded_metadata.html#parse_list_info"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#foley.embedded_metadata.parse_list_info" title="Link to this definition">#</a></dt>
+<dd><p>The text fields of a <code class="docutils literal notranslate"><span class="pre">LIST</span></code> chunk of form <code class="docutils literal notranslate"><span class="pre">INFO</span></code> (<code class="docutils literal notranslate"><span class="pre">INAM</span></code>, <code class="docutils literal notranslate"><span class="pre">ICMT</span></code>, …), non-empty only.</p>
+<p><code class="docutils literal notranslate"><span class="pre">payload</span></code> is the whole <code class="docutils literal notranslate"><span class="pre">LIST</span></code> payload, form type included; any other form gives <code class="docutils literal notranslate"><span class="pre">{}</span></code>.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">body</span> <span class="o">=</span> <span class="sa">b</span><span class="s2">"INFO"</span> <span class="o">+</span> <span class="sa">b</span><span class="s2">"INAM"</span> <span class="o">+</span> <span class="n">struct</span><span class="o">.</span><span class="n">pack</span><span class="p">(</span><span class="s2">"&lt;I"</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span> <span class="o">+</span> <span class="sa">b</span><span class="s2">"Rain</span><span class="se">\0</span><span class="s2">"</span> <span class="o">+</span> <span class="sa">b</span><span class="s2">"</span><span class="se">\0</span><span class="s2">"</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">parse_list_info</span><span class="p">(</span><span class="n">body</span><span class="p">)</span>
+<span class="go">{'INAM': 'Rain'}</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="foley.embedded_metadata.read_cue_points">
+<span class="sig-prename descclassname"><span class="pre">foley.embedded_metadata.</span></span><span class="sig-name descname"><span class="pre">read_cue_points</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_chunk_bytes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">4194304</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/foley/embedded_metadata.html#read_cue_points"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#foley.embedded_metadata.read_cue_points" title="Link to this definition">#</a></dt>
+<dd><p>The cue points of a WAV with their <code class="docutils literal notranslate"><span class="pre">adtl</span></code> labels (see <a class="reference internal" href="#foley.embedded_metadata.parse_cue_points" title="foley.embedded_metadata.parse_cue_points"><code class="xref py py-func docutils literal notranslate"><span class="pre">parse_cue_points()</span></code></a>), or <code class="docutils literal notranslate"><span class="pre">[]</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">path</span></code> is a file path or the WAV’s bytes; headers only, the audio is not read.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a>]</span></p>
 </dd>
 </dl>
 </dd></dl>
@@ -950,7 +1071,7 @@ declaration (UTF-8, Latin-1, UTF-16, …) is honoured.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="foley.embedded_metadata.read_metadata_chunks">
-<span class="sig-prename descclassname"><span class="pre">foley.embedded_metadata.</span></span><span class="sig-name descname"><span class="pre">read_metadata_chunks</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_chunk_bytes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">4194304</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parsers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">{b'bext':</span> <span class="pre">('bext'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">&lt;function</span> <span class="pre">parse_bext&gt;)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">b'iXML'</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">('ixml'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">&lt;function</span> <span class="pre">parse_ixml_user&gt;)}</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/foley/embedded_metadata.html#read_metadata_chunks"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#foley.embedded_metadata.read_metadata_chunks" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">foley.embedded_metadata.</span></span><span class="sig-name descname"><span class="pre">read_metadata_chunks</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_chunk_bytes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">4194304</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parsers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">{b'bext':</span> <span class="pre">('bext'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">&lt;function</span> <span class="pre">parse_bext&gt;)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">b'iXML'</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">('ixml'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">&lt;function</span> <span class="pre">parse_ixml_user&gt;)}</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">list_parsers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">{b'INFO':</span> <span class="pre">('info'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">&lt;function</span> <span class="pre">parse_list_info&gt;)}</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/foley/embedded_metadata.html#read_metadata_chunks"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#foley.embedded_metadata.read_metadata_chunks" title="Link to this definition">#</a></dt>
 <dd><p>The parsed, non-empty metadata chunks of a WAV (<code class="docutils literal notranslate"><span class="pre">{&quot;bext&quot;:</span> <span class="pre">...,</span> <span class="pre">&quot;ixml&quot;:</span> <span class="pre">...}</span></code>).</p>
 <p><code class="docutils literal notranslate"><span class="pre">path</span></code> is a file path or the WAV’s bytes. Chunks larger than <code class="docutils literal notranslate"><span class="pre">max_chunk_bytes</span></code>
 are skipped unread. A file that is not a WAV gives <code class="docutils literal notranslate"><span class="pre">{}</span></code>; one that cannot be
@@ -1096,14 +1217,20 @@ declared end (dropped).</p>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.embedded_metadata.Field.write_to"><code class="docutils literal notranslate"><span class="pre">Field.write_to</span></code></a></li>
 </ul>
 </li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.embedded_metadata.INFO"><code class="docutils literal notranslate"><span class="pre">INFO</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.embedded_metadata.INFO_FALLBACKS"><code class="docutils literal notranslate"><span class="pre">INFO_FALLBACKS</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.embedded_metadata.INSERT_BEFORE"><code class="docutils literal notranslate"><span class="pre">INSERT_BEFORE</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.embedded_metadata.IXML"><code class="docutils literal notranslate"><span class="pre">IXML</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.embedded_metadata.IXML_ROOT"><code class="docutils literal notranslate"><span class="pre">IXML_ROOT</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.embedded_metadata.IXML_USER"><code class="docutils literal notranslate"><span class="pre">IXML_USER</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.embedded_metadata.IXML_VERSION"><code class="docutils literal notranslate"><span class="pre">IXML_VERSION</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.embedded_metadata.KEYWORD_SEPARATORS"><code class="docutils literal notranslate"><span class="pre">KEYWORD_SEPARATORS</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.embedded_metadata.LIST_ADTL"><code class="docutils literal notranslate"><span class="pre">LIST_ADTL</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.embedded_metadata.LIST_INFO"><code class="docutils literal notranslate"><span class="pre">LIST_INFO</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.embedded_metadata.LIST_PARSERS"><code class="docutils literal notranslate"><span class="pre">LIST_PARSERS</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.embedded_metadata.Location"><code class="docutils literal notranslate"><span class="pre">Location</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.embedded_metadata.MAX_METADATA_CHUNK_BYTES"><code class="docutils literal notranslate"><span class="pre">MAX_METADATA_CHUNK_BYTES</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.embedded_metadata.READ_FIELDS"><code class="docutils literal notranslate"><span class="pre">READ_FIELDS</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.embedded_metadata.RIFF_FORMS"><code class="docutils literal notranslate"><span class="pre">RIFF_FORMS</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.embedded_metadata.build_bext"><code class="docutils literal notranslate"><span class="pre">build_bext()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.embedded_metadata.build_ixml"><code class="docutils literal notranslate"><span class="pre">build_ixml()</span></code></a></li>
@@ -1112,7 +1239,10 @@ declared end (dropped).</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.embedded_metadata.iter_riff_chunks"><code class="docutils literal notranslate"><span class="pre">iter_riff_chunks()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.embedded_metadata.join_keywords"><code class="docutils literal notranslate"><span class="pre">join_keywords()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.embedded_metadata.parse_bext"><code class="docutils literal notranslate"><span class="pre">parse_bext()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.embedded_metadata.parse_cue_points"><code class="docutils literal notranslate"><span class="pre">parse_cue_points()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.embedded_metadata.parse_ixml_user"><code class="docutils literal notranslate"><span class="pre">parse_ixml_user()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.embedded_metadata.parse_list_info"><code class="docutils literal notranslate"><span class="pre">parse_list_info()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.embedded_metadata.read_cue_points"><code class="docutils literal notranslate"><span class="pre">read_cue_points()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.embedded_metadata.read_embedded_metadata"><code class="docutils literal notranslate"><span class="pre">read_embedded_metadata()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.embedded_metadata.read_metadata_chunks"><code class="docutils literal notranslate"><span class="pre">read_metadata_chunks()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.embedded_metadata.split_keywords"><code class="docutils literal notranslate"><span class="pre">split_keywords()</span></code></a></li>

@@ -1,0 +1,12 @@
+foley.audio\_headers
+====================
+
+.. automodule:: foley.audio_headers
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      read_audio_header
+   

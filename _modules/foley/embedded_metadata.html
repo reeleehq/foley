@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=b27c54c3"></script>
+    <script src="../../_static/documentation_options.js?v=1604d0da"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.162" />
+  <meta name="docsearch:version" content="0.0.163" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -760,7 +760,7 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">struct</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">xml.etree.ElementTree</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">ET</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">replace</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">BinaryIO</span><span class="p">,</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Iterator</span><span class="p">,</span> <span class="n">Mapping</span><span class="p">,</span> <span class="n">Optional</span>
 
 <span class="c1">#: The RIFF form types read: classic RIFF, EBU RF64 (Tech 3306), ITU-R BS.2088 BW64.</span>
@@ -783,7 +783,7 @@ window.runMermaid = runMermaid;</script>
 <span class="n">KEYWORD_JOINER</span> <span class="o">=</span> <span class="s2">", "</span>
 
 <span class="c1">#: The names :data:`FIELDS` locations use for the two chunks (also the ``raw`` keys).</span>
-<span class="n">BEXT</span><span class="p">,</span> <span class="n">IXML</span> <span class="o">=</span> <span class="s2">"bext"</span><span class="p">,</span> <span class="s2">"ixml"</span>
+<span class="n">BEXT</span><span class="p">,</span> <span class="n">IXML</span><span class="p">,</span> <span class="n">INFO</span> <span class="o">=</span> <span class="s2">"bext"</span><span class="p">,</span> <span class="s2">"ixml"</span><span class="p">,</span> <span class="s2">"info"</span>
 
 <span class="c1">#: The size of a ``bext`` chunk's fixed part (EBU Tech 3285), before its CodingHistory.</span>
 <span class="n">BEXT_FIXED_BYTES</span> <span class="o">=</span> <span class="mi">602</span>
@@ -912,6 +912,36 @@ window.runMermaid = runMermaid;</script>
     <span class="n">Field</span><span class="p">(</span><span class="s2">"license_url"</span><span class="p">,</span> <span class="n">Location</span><span class="p">(</span><span class="n">IXML</span><span class="p">,</span> <span class="s2">"LICENSE_URL"</span><span class="p">)),</span>
     <span class="n">Field</span><span class="p">(</span><span class="s2">"attribution"</span><span class="p">,</span> <span class="n">Location</span><span class="p">(</span><span class="n">IXML</span><span class="p">,</span> <span class="s2">"ATTRIBUTION"</span><span class="p">)),</span>
 <span class="p">)</span>
+
+
+<span class="c1">#: Where a ``LIST-INFO`` text field is read from when the field's own locations are</span>
+<span class="c1">#: empty (field name -&gt; the ``INFO`` keys, in order). Read-only fallbacks: they are</span>
+<span class="c1">#: not part of :data:`FIELDS`, so a writer's ``clear=`` and round-trips are untouched.</span>
+<span class="n">INFO_FALLBACKS</span><span class="p">:</span> <span class="s2">"dict[str, tuple[str, ...]]"</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"caption"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"ICMT"</span><span class="p">,),</span>
+    <span class="s2">"tags"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"IKEY"</span><span class="p">,),</span>
+    <span class="s2">"fx_name"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"INAM"</span><span class="p">,),</span>
+    <span class="s2">"designer"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"IART"</span><span class="p">,),</span>
+<span class="p">}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_with_info_fallbacks</span><span class="p">(</span><span class="n">fields</span><span class="o">=</span><span class="n">FIELDS</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"tuple[Field, ...]"</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""``fields`` with :data:`INFO_FALLBACKS` appended to each one's ``read_also``."""</span>
+    <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span>
+        <span class="n">replace</span><span class="p">(</span>
+            <span class="n">fld</span><span class="p">,</span>
+            <span class="n">read_also</span><span class="o">=</span><span class="p">(</span>
+                <span class="o">*</span><span class="n">fld</span><span class="o">.</span><span class="n">read_also</span><span class="p">,</span>
+                <span class="o">*</span><span class="p">(</span><span class="n">Location</span><span class="p">(</span><span class="n">INFO</span><span class="p">,</span> <span class="n">key</span><span class="p">)</span> <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">INFO_FALLBACKS</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">fld</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="p">())),</span>
+            <span class="p">),</span>
+        <span class="p">)</span>
+        <span class="k">for</span> <span class="n">fld</span> <span class="ow">in</span> <span class="n">fields</span>
+    <span class="p">)</span>
+
+
+<span class="c1">#: :data:`FIELDS` for READING a file that may carry only ``LIST-INFO`` text</span>
+<span class="c1">#: (the header-only inventory, :mod:`foley.index.inventory`).</span>
+<span class="n">READ_FIELDS</span><span class="p">:</span> <span class="s2">"tuple[Field, ...]"</span> <span class="o">=</span> <span class="n">_with_info_fallbacks</span><span class="p">()</span>
 
 
 <div class="viewcode-block" id="fields_from_chunks">
@@ -1116,6 +1146,96 @@ window.runMermaid = runMermaid;</script>
 <span class="n">CHUNK_PARSERS</span> <span class="o">=</span> <span class="p">{</span><span class="sa">b</span><span class="s2">"bext"</span><span class="p">:</span> <span class="p">(</span><span class="n">BEXT</span><span class="p">,</span> <span class="n">parse_bext</span><span class="p">),</span> <span class="sa">b</span><span class="s2">"iXML"</span><span class="p">:</span> <span class="p">(</span><span class="n">IXML</span><span class="p">,</span> <span class="n">parse_ixml_user</span><span class="p">)}</span>
 
 
+<span class="c1">#: The ``LIST`` form types read: file-level text (``INFO``) and cue labels (``adtl``).</span>
+<span class="n">LIST_INFO</span><span class="p">,</span> <span class="n">LIST_ADTL</span> <span class="o">=</span> <span class="sa">b</span><span class="s2">"INFO"</span><span class="p">,</span> <span class="sa">b</span><span class="s2">"adtl"</span>
+
+<span class="c1">#: The size of one cue point in a ``cue `` chunk, and of an ``ltxt`` header.</span>
+<span class="n">_CUE_POINT_BYTES</span> <span class="o">=</span> <span class="mi">24</span>
+<span class="n">_LTXT_HEADER_BYTES</span> <span class="o">=</span> <span class="mi">20</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_sub_chunks</span><span class="p">(</span><span class="n">payload</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"Iterator[tuple[bytes, bytes]]"</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""``(id, data)`` for each ``id + size + data`` sub-chunk of ``payload`` (word-aligned)."""</span>
+    <span class="n">pos</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">while</span> <span class="n">pos</span> <span class="o">+</span> <span class="mi">8</span> <span class="o">&lt;=</span> <span class="nb">len</span><span class="p">(</span><span class="n">payload</span><span class="p">):</span>
+        <span class="n">sub_id</span> <span class="o">=</span> <span class="n">payload</span><span class="p">[</span><span class="n">pos</span> <span class="p">:</span> <span class="n">pos</span> <span class="o">+</span> <span class="mi">4</span><span class="p">]</span>
+        <span class="p">(</span><span class="n">size</span><span class="p">,)</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">unpack</span><span class="p">(</span><span class="s2">"&lt;I"</span><span class="p">,</span> <span class="n">payload</span><span class="p">[</span><span class="n">pos</span> <span class="o">+</span> <span class="mi">4</span> <span class="p">:</span> <span class="n">pos</span> <span class="o">+</span> <span class="mi">8</span><span class="p">])</span>
+        <span class="n">data</span> <span class="o">=</span> <span class="n">payload</span><span class="p">[</span><span class="n">pos</span> <span class="o">+</span> <span class="mi">8</span> <span class="p">:</span> <span class="n">pos</span> <span class="o">+</span> <span class="mi">8</span> <span class="o">+</span> <span class="n">size</span><span class="p">]</span>
+        <span class="k">yield</span> <span class="n">sub_id</span><span class="p">,</span> <span class="n">data</span>
+        <span class="n">pos</span> <span class="o">+=</span> <span class="mi">8</span> <span class="o">+</span> <span class="n">size</span> <span class="o">+</span> <span class="p">(</span><span class="n">size</span> <span class="o">&amp;</span> <span class="mi">1</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_c_string</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Text up to the first NUL, UTF-8 else Latin-1, stripped."""</span>
+    <span class="k">return</span> <span class="n">_decode_text</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="sa">b</span><span class="s2">"</span><span class="se">\0</span><span class="s2">"</span><span class="p">,</span> <span class="mi">1</span><span class="p">)[</span><span class="mi">0</span><span class="p">])</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+
+
+<div class="viewcode-block" id="parse_list_info">
+<a class="viewcode-back" href="../../_autosummary/foley.embedded_metadata.html#foley.embedded_metadata.parse_list_info">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">parse_list_info</span><span class="p">(</span><span class="n">payload</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"dict[str, str]"</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The text fields of a ``LIST`` chunk of form ``INFO`` (``INAM``, ``ICMT``, ...), non-empty only.</span>
+
+<span class="sd">    ``payload`` is the whole ``LIST`` payload, form type included; any other form gives ``{}``.</span>
+
+<span class="sd">    &gt;&gt;&gt; body = b"INFO" + b"INAM" + struct.pack("&lt;I", 5) + b"Rain\\0" + b"\\0"</span>
+<span class="sd">    &gt;&gt;&gt; parse_list_info(body)</span>
+<span class="sd">    {'INAM': 'Rain'}</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">payload</span><span class="p">[:</span><span class="mi">4</span><span class="p">]</span> <span class="o">!=</span> <span class="n">LIST_INFO</span><span class="p">:</span>
+        <span class="k">return</span> <span class="p">{}</span>
+    <span class="n">pairs</span> <span class="o">=</span> <span class="p">((</span><span class="n">sid</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s2">"latin-1"</span><span class="p">)</span><span class="o">.</span><span class="n">upper</span><span class="p">(),</span> <span class="n">_c_string</span><span class="p">(</span><span class="n">d</span><span class="p">))</span> <span class="k">for</span> <span class="n">sid</span><span class="p">,</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">_sub_chunks</span><span class="p">(</span><span class="n">payload</span><span class="p">[</span><span class="mi">4</span><span class="p">:]))</span>
+    <span class="k">return</span> <span class="p">{</span><span class="n">key</span><span class="p">:</span> <span class="n">text</span> <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">text</span> <span class="ow">in</span> <span class="n">pairs</span> <span class="k">if</span> <span class="n">text</span><span class="p">}</span></div>
+
+
+
+<div class="viewcode-block" id="parse_cue_points">
+<a class="viewcode-back" href="../../_autosummary/foley.embedded_metadata.html#foley.embedded_metadata.parse_cue_points">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">parse_cue_points</span><span class="p">(</span><span class="n">cue_payload</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">,</span> <span class="o">*</span><span class="n">adtl_payloads</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"list[dict]"</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Cue points as ``{"id", "position", "label"?, "note"?, "length"?}``, in file order.</span>
+
+<span class="sd">    ``cue_payload`` is the ``cue `` chunk's payload; each of ``adtl_payloads`` the</span>
+<span class="sd">    payload of a ``LIST`` of form ``adtl`` (form type included) whose ``labl`` / ``note``</span>
+<span class="sd">    / ``ltxt`` sub-chunks name the points. ``position`` is the point's sample offset.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">cue_payload</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">4</span><span class="p">:</span>
+        <span class="k">return</span> <span class="p">[]</span>
+    <span class="p">(</span><span class="n">count</span><span class="p">,)</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">unpack</span><span class="p">(</span><span class="s2">"&lt;I"</span><span class="p">,</span> <span class="n">cue_payload</span><span class="p">[:</span><span class="mi">4</span><span class="p">])</span>
+    <span class="n">cues</span><span class="p">:</span> <span class="s2">"dict[int, dict]"</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">count</span><span class="p">):</span>
+        <span class="n">at</span> <span class="o">=</span> <span class="mi">4</span> <span class="o">+</span> <span class="n">i</span> <span class="o">*</span> <span class="n">_CUE_POINT_BYTES</span>
+        <span class="k">if</span> <span class="n">at</span> <span class="o">+</span> <span class="n">_CUE_POINT_BYTES</span> <span class="o">&gt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">cue_payload</span><span class="p">):</span>
+            <span class="k">break</span>
+        <span class="n">cue_id</span><span class="p">,</span> <span class="n">_order</span><span class="p">,</span> <span class="n">_chunk</span><span class="p">,</span> <span class="n">_start</span><span class="p">,</span> <span class="n">_block</span><span class="p">,</span> <span class="n">offset</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">unpack</span><span class="p">(</span>
+            <span class="s2">"&lt;I I 4s I I I"</span><span class="p">,</span> <span class="n">cue_payload</span><span class="p">[</span><span class="n">at</span> <span class="p">:</span> <span class="n">at</span> <span class="o">+</span> <span class="n">_CUE_POINT_BYTES</span><span class="p">]</span>
+        <span class="p">)</span>
+        <span class="n">cues</span><span class="p">[</span><span class="n">cue_id</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"id"</span><span class="p">:</span> <span class="n">cue_id</span><span class="p">,</span> <span class="s2">"position"</span><span class="p">:</span> <span class="n">offset</span><span class="p">}</span>
+    <span class="k">for</span> <span class="n">adtl_payload</span> <span class="ow">in</span> <span class="n">adtl_payloads</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">adtl_payload</span><span class="p">[:</span><span class="mi">4</span><span class="p">]</span> <span class="o">!=</span> <span class="n">LIST_ADTL</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="k">for</span> <span class="n">sub_id</span><span class="p">,</span> <span class="n">data</span> <span class="ow">in</span> <span class="n">_sub_chunks</span><span class="p">(</span><span class="n">adtl_payload</span><span class="p">[</span><span class="mi">4</span><span class="p">:]):</span>
+            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">4</span><span class="p">:</span>
+                <span class="k">continue</span>
+            <span class="p">(</span><span class="n">cue_id</span><span class="p">,)</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">unpack</span><span class="p">(</span><span class="s2">"&lt;I"</span><span class="p">,</span> <span class="n">data</span><span class="p">[:</span><span class="mi">4</span><span class="p">])</span>
+            <span class="n">cue</span> <span class="o">=</span> <span class="n">cues</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">cue_id</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">cue</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="k">continue</span>
+            <span class="k">if</span> <span class="n">sub_id</span> <span class="ow">in</span> <span class="p">(</span><span class="sa">b</span><span class="s2">"labl"</span><span class="p">,</span> <span class="sa">b</span><span class="s2">"note"</span><span class="p">):</span>
+                <span class="n">text</span> <span class="o">=</span> <span class="n">_c_string</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="mi">4</span><span class="p">:])</span>
+                <span class="k">if</span> <span class="n">text</span><span class="p">:</span>
+                    <span class="n">cue</span><span class="p">[</span><span class="s2">"label"</span> <span class="k">if</span> <span class="n">sub_id</span> <span class="o">==</span> <span class="sa">b</span><span class="s2">"labl"</span> <span class="k">else</span> <span class="s2">"note"</span><span class="p">]</span> <span class="o">=</span> <span class="n">text</span>
+            <span class="k">elif</span> <span class="n">sub_id</span> <span class="o">==</span> <span class="sa">b</span><span class="s2">"ltxt"</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="n">_LTXT_HEADER_BYTES</span><span class="p">:</span>
+                <span class="n">cue</span><span class="p">[</span><span class="s2">"length"</span><span class="p">]</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">unpack</span><span class="p">(</span><span class="s2">"&lt;I"</span><span class="p">,</span> <span class="n">data</span><span class="p">[</span><span class="mi">4</span><span class="p">:</span><span class="mi">8</span><span class="p">])[</span><span class="mi">0</span><span class="p">]</span>
+                <span class="n">text</span> <span class="o">=</span> <span class="n">_c_string</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="n">_LTXT_HEADER_BYTES</span><span class="p">:])</span>
+                <span class="k">if</span> <span class="n">text</span><span class="p">:</span>
+                    <span class="n">cue</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">"label"</span><span class="p">,</span> <span class="n">text</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="n">cues</span><span class="o">.</span><span class="n">values</span><span class="p">())</span></div>
+
+
+
+<span class="c1">#: ``LIST`` form type -&gt; (its name in ``raw``, its parser); the parser takes the whole payload.</span>
+<span class="n">LIST_PARSERS</span> <span class="o">=</span> <span class="p">{</span><span class="n">LIST_INFO</span><span class="p">:</span> <span class="p">(</span><span class="n">INFO</span><span class="p">,</span> <span class="n">parse_list_info</span><span class="p">)}</span>
+
+
 <span class="c1"># --------------------------------------------------------------------------------------</span>
 <span class="c1"># The reader</span>
 <span class="c1"># --------------------------------------------------------------------------------------</span>
@@ -1131,7 +1251,11 @@ window.runMermaid = runMermaid;</script>
 <div class="viewcode-block" id="read_metadata_chunks">
 <a class="viewcode-back" href="../../_autosummary/foley.embedded_metadata.html#foley.embedded_metadata.read_metadata_chunks">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">read_metadata_chunks</span><span class="p">(</span>
-    <span class="n">path</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">max_chunk_bytes</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">MAX_METADATA_CHUNK_BYTES</span><span class="p">,</span> <span class="n">parsers</span><span class="o">=</span><span class="n">CHUNK_PARSERS</span>
+    <span class="n">path</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">max_chunk_bytes</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">MAX_METADATA_CHUNK_BYTES</span><span class="p">,</span>
+    <span class="n">parsers</span><span class="o">=</span><span class="n">CHUNK_PARSERS</span><span class="p">,</span>
+    <span class="n">list_parsers</span><span class="o">=</span><span class="n">LIST_PARSERS</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"dict[str, dict[str, str]]"</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""The parsed, non-empty metadata chunks of a WAV (``{"bext": ..., "ixml": ...}``).</span>
 
@@ -1143,11 +1267,44 @@ window.runMermaid = runMermaid;</script>
     <span class="n">raw</span> <span class="o">=</span> <span class="p">{}</span>
     <span class="k">with</span> <span class="n">_open_wav</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
         <span class="k">for</span> <span class="n">chunk_id</span><span class="p">,</span> <span class="n">offset</span><span class="p">,</span> <span class="n">size</span> <span class="ow">in</span> <span class="n">iter_riff_chunks</span><span class="p">(</span><span class="n">f</span><span class="p">):</span>
-            <span class="k">if</span> <span class="n">chunk_id</span> <span class="ow">in</span> <span class="n">parsers</span> <span class="ow">and</span> <span class="n">size</span> <span class="o">&lt;=</span> <span class="n">max_chunk_bytes</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">size</span> <span class="o">&gt;</span> <span class="n">max_chunk_bytes</span><span class="p">:</span>
+                <span class="k">continue</span>
+            <span class="k">if</span> <span class="n">chunk_id</span> <span class="ow">in</span> <span class="n">parsers</span><span class="p">:</span>
                 <span class="n">name</span><span class="p">,</span> <span class="n">parse</span> <span class="o">=</span> <span class="n">parsers</span><span class="p">[</span><span class="n">chunk_id</span><span class="p">]</span>
                 <span class="n">f</span><span class="o">.</span><span class="n">seek</span><span class="p">(</span><span class="n">offset</span><span class="p">)</span>
                 <span class="n">raw</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">parse</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">size</span><span class="p">))</span>
+            <span class="k">elif</span> <span class="n">chunk_id</span> <span class="o">==</span> <span class="sa">b</span><span class="s2">"LIST"</span> <span class="ow">and</span> <span class="n">list_parsers</span><span class="p">:</span>
+                <span class="n">f</span><span class="o">.</span><span class="n">seek</span><span class="p">(</span><span class="n">offset</span><span class="p">)</span>
+                <span class="n">payload</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">size</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">payload</span><span class="p">[:</span><span class="mi">4</span><span class="p">]</span> <span class="ow">in</span> <span class="n">list_parsers</span><span class="p">:</span>
+                    <span class="n">name</span><span class="p">,</span> <span class="n">parse</span> <span class="o">=</span> <span class="n">list_parsers</span><span class="p">[</span><span class="n">payload</span><span class="p">[:</span><span class="mi">4</span><span class="p">]]</span>
+                    <span class="n">raw</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="n">raw</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="p">{}),</span> <span class="o">**</span><span class="n">parse</span><span class="p">(</span><span class="n">payload</span><span class="p">)}</span>
     <span class="k">return</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">fields</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">fields</span> <span class="ow">in</span> <span class="n">raw</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">fields</span><span class="p">}</span></div>
+
+
+
+<div class="viewcode-block" id="read_cue_points">
+<a class="viewcode-back" href="../../_autosummary/foley.embedded_metadata.html#foley.embedded_metadata.read_cue_points">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">read_cue_points</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">max_chunk_bytes</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">MAX_METADATA_CHUNK_BYTES</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"list[dict]"</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The cue points of a WAV with their ``adtl`` labels (see :func:`parse_cue_points`), or ``[]``.</span>
+
+<span class="sd">    ``path`` is a file path or the WAV's bytes; headers only, the audio is not read.</span>
+<span class="sd">    """</span>
+    <span class="n">cue</span> <span class="o">=</span> <span class="sa">b</span><span class="s2">""</span>
+    <span class="n">adtl</span><span class="p">:</span> <span class="s2">"list[bytes]"</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">with</span> <span class="n">_open_wav</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">chunk_id</span><span class="p">,</span> <span class="n">offset</span><span class="p">,</span> <span class="n">size</span> <span class="ow">in</span> <span class="n">iter_riff_chunks</span><span class="p">(</span><span class="n">f</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">size</span> <span class="o">&gt;</span> <span class="n">max_chunk_bytes</span><span class="p">:</span>
+                <span class="k">continue</span>
+            <span class="k">if</span> <span class="n">chunk_id</span> <span class="o">==</span> <span class="sa">b</span><span class="s2">"cue "</span><span class="p">:</span>
+                <span class="n">f</span><span class="o">.</span><span class="n">seek</span><span class="p">(</span><span class="n">offset</span><span class="p">)</span>
+                <span class="n">cue</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">size</span><span class="p">)</span>
+            <span class="k">elif</span> <span class="n">chunk_id</span> <span class="o">==</span> <span class="sa">b</span><span class="s2">"LIST"</span><span class="p">:</span>
+                <span class="n">f</span><span class="o">.</span><span class="n">seek</span><span class="p">(</span><span class="n">offset</span><span class="p">)</span>
+                <span class="n">payload</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">size</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">payload</span><span class="p">[:</span><span class="mi">4</span><span class="p">]</span> <span class="o">==</span> <span class="n">LIST_ADTL</span><span class="p">:</span>
+                    <span class="n">adtl</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">payload</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">parse_cue_points</span><span class="p">(</span><span class="n">cue</span><span class="p">,</span> <span class="o">*</span><span class="n">adtl</span><span class="p">)</span></div>
 
 
 

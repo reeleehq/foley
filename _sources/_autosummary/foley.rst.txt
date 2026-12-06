@@ -200,6 +200,7 @@
    provenance
    agent_kit
    analysis
+   audio_headers
    base
    cli
    cost

@@ -8,6 +8,9 @@ foley.index
 
    .. autosummary::
    
+      partial_content_id
+      scan_folder
+      update_inventory
       default_embedder
       default_tagger
       default_zeroshot_tagger
@@ -34,6 +37,9 @@ foley.index
 
    .. autosummary::
    
+      InventoryReport
+      InventoryRow
+      JsonlStore
       Embedder
       VectorIndex
       KeywordIndex
@@ -55,6 +61,7 @@ foley.index
 
    .. autosummary::
    
+      MissingTagReaderError
       IngestSkip
       SidecarError
    
@@ -68,6 +75,7 @@ foley.index
    embedders
    indexes
    ingest
+   inventory
    library
    license_sidecar
    licensed_library

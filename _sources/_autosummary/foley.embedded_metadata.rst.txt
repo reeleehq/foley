@@ -14,12 +14,18 @@ foley.embedded\_metadata
       KEYWORD_SEPARATORS
       BEXT
       IXML
+      INFO
       BEXT_FIXED_BYTES
       IXML_ROOT
       IXML_USER
       IXML_VERSION
       FIELDS
+      INFO_FALLBACKS
+      READ_FIELDS
       CHUNK_PARSERS
+      LIST_INFO
+      LIST_ADTL
+      LIST_PARSERS
       CHUNK_BUILDERS
       INSERT_BEFORE
    
@@ -34,7 +40,10 @@ foley.embedded\_metadata
       iter_riff_chunks
       join_keywords
       parse_bext
+      parse_cue_points
       parse_ixml_user
+      parse_list_info
+      read_cue_points
       read_embedded_metadata
       read_metadata_chunks
       split_keywords

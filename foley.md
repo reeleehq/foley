@@ -1,4 +1,4 @@
-> built 2026-12-06 12:50 UTC from 74ecead (main) · foley 0.0.162. Details: build_info.json
+> built 2026-12-06 18:28 UTC from 9393cb3 (main) · foley 0.0.163. Details: build_info.json
 
 # index.html.md
 
@@ -3324,6 +3324,44 @@ axis 0, preserving its channel layout.
 Lazy dependency: `librosa`.
 
 
+# _autosummary/foley.audio_headers.html.md
+
+# foley.audio_headers
+
+Audio facts from container headers alone: format, rate, channels, bit depth, length.
+
+[`read_audio_header()`](_autosummary/foley.audio_headers.html.md#foley.audio_headers.read_audio_header) reads a few dozen bytes of a WAV (RIFF / RF64 / BW64), AIFF
+(AIFF-C too) or FLAC file and never decodes a sample, so a library of tens of thousands
+of files is read in minutes (#329). Other containers (MP3, Ogg, M4A, …) give `{}`:
+their facts need a tag reader (see [`foley.index.inventory`](_autosummary/foley.index.inventory.html.md#module-foley.index.inventory)). Stdlib only.
+
+```pycon
+>>> import io, struct
+>>> fmt = struct.pack("<HHIIHH", 1, 2, 48000, 192000, 4, 16)
+>>> body = b"WAVE" + b"fmt " + struct.pack("<I", 16) + fmt + b"data" + struct.pack("<I", 192000) + bytes(192000)
+>>> wav = b"RIFF" + struct.pack("<I", len(body)) + body
+>>> read_audio_header(wav)["duration_s"]
+1.0
+```
+
+### Functions
+
+| [`read_audio_header`](_autosummary/foley.audio_headers.html.md#foley.audio_headers.read_audio_header)(src)   | Format, `sample_rate`, `channels`, `bits_per_sample`, `frames`, `duration_s`.   |
+|---------------------------------------------------------------------------|---------------------------------------------------------------------------------|
+
+### foley.audio_headers.read_audio_header(src)
+
+Format, `sample_rate`, `channels`, `bits_per_sample`, `frames`, `duration_s`.
+
+`src` is a path or the file’s bytes. WAV (RIFF / RF64 / BW64), AIFF / AIFF-C and
+FLAC are read from their headers; anything else, or a file too damaged to read,
+gives `{}`; `frames` and `duration_s` are `None` when the header does not
+say. A missing file raises [`OSError`](https://docs.python.org/3/builtins/exceptions.html#OSError).
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]
+
+
 # _autosummary/foley.base.html.md
 
 # foley.base
@@ -4511,39 +4549,48 @@ file-format I/O that both ingest (reading) and export (writing) use, stdlib-only
 
 ### Module Attributes
 
-| [`RIFF_FORMS`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.RIFF_FORMS)               | classic RIFF, EBU RF64 (Tech 3306), ITU-R BS.2088 BW64.                                                                   |
-|---------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------|
-| [`MAX_METADATA_CHUNK_BYTES`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.MAX_METADATA_CHUNK_BYTES) | A bext or iXML chunk bigger than this is skipped (real ones are a few kB).                                                |
-| [`BEXT_FIELDS`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.BEXT_FIELDS)              | The fixed-width text fields at the start of a `bext` chunk (EBU Tech 3285).                                               |
-| [`KEYWORD_SEPARATORS`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.KEYWORD_SEPARATORS)       | How keywords are separated in the wild, and how foley writes them.                                                        |
-| [`BEXT`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.BEXT)                     | The names [`FIELDS`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.FIELDS) locations use for the two chunks (also the `raw` keys). |
-| [`IXML`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.IXML)                     | The names [`FIELDS`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.FIELDS) locations use for the two chunks (also the `raw` keys). |
-| [`BEXT_FIXED_BYTES`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.BEXT_FIXED_BYTES)         | The size of a `bext` chunk's fixed part (EBU Tech 3285), before its CodingHistory.                                        |
-| [`IXML_ROOT`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.IXML_ROOT)                | The root and `<USER>` tags of a new iXML document, and the iXML version it states.                                        |
-| [`IXML_USER`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.IXML_USER)                | The root and `<USER>` tags of a new iXML document, and the iXML version it states.                                        |
-| [`IXML_VERSION`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.IXML_VERSION)             | The root and `<USER>` tags of a new iXML document, and the iXML version it states.                                        |
-| [`FIELDS`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.FIELDS)                   | foley field <-> chunk locations (see [`Field`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.Field)).                             |
-| [`CHUNK_PARSERS`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.CHUNK_PARSERS)            | Chunk id -> (its name in `raw` and [`FIELDS`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.FIELDS), its parser).                  |
-| [`CHUNK_BUILDERS`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.CHUNK_BUILDERS)           | Chunk name (as in [`FIELDS`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.FIELDS) and `raw`) -> (its chunk id, its builder).      |
-| [`INSERT_BEFORE`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.INSERT_BEFORE)            | A metadata chunk the file does not have yet is inserted before this one.                                                  |
+| [`RIFF_FORMS`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.RIFF_FORMS)               | classic RIFF, EBU RF64 (Tech 3306), ITU-R BS.2088 BW64.                                                                                                                                                                                           |
+|---------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`MAX_METADATA_CHUNK_BYTES`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.MAX_METADATA_CHUNK_BYTES) | A bext or iXML chunk bigger than this is skipped (real ones are a few kB).                                                                                                                                                                        |
+| [`BEXT_FIELDS`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.BEXT_FIELDS)              | The fixed-width text fields at the start of a `bext` chunk (EBU Tech 3285).                                                                                                                                                                       |
+| [`KEYWORD_SEPARATORS`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.KEYWORD_SEPARATORS)       | How keywords are separated in the wild, and how foley writes them.                                                                                                                                                                                |
+| [`BEXT`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.BEXT)                     | The names [`FIELDS`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.FIELDS) locations use for the two chunks (also the `raw` keys).                                                                                                                         |
+| [`IXML`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.IXML)                     | The names [`FIELDS`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.FIELDS) locations use for the two chunks (also the `raw` keys).                                                                                                                         |
+| [`INFO`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.INFO)                     | The names [`FIELDS`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.FIELDS) locations use for the two chunks (also the `raw` keys).                                                                                                                         |
+| [`BEXT_FIXED_BYTES`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.BEXT_FIXED_BYTES)         | The size of a `bext` chunk's fixed part (EBU Tech 3285), before its CodingHistory.                                                                                                                                                                |
+| [`IXML_ROOT`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.IXML_ROOT)                | The root and `<USER>` tags of a new iXML document, and the iXML version it states.                                                                                                                                                                |
+| [`IXML_USER`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.IXML_USER)                | The root and `<USER>` tags of a new iXML document, and the iXML version it states.                                                                                                                                                                |
+| [`IXML_VERSION`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.IXML_VERSION)             | The root and `<USER>` tags of a new iXML document, and the iXML version it states.                                                                                                                                                                |
+| [`FIELDS`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.FIELDS)                   | foley field <-> chunk locations (see [`Field`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.Field)).                                                                                                                                                     |
+| [`INFO_FALLBACKS`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.INFO_FALLBACKS)           | Where a `LIST-INFO` text field is read from when the field's own locations are empty (field name -> the `INFO` keys, in order).                                                                                                                   |
+| [`READ_FIELDS`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.READ_FIELDS)              | [`FIELDS`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.FIELDS) for READING a file that may carry only `LIST-INFO` text (the header-only inventory, [`foley.index.inventory`](_autosummary/foley.index.inventory.html.md#module-foley.index.inventory)). |
+| [`CHUNK_PARSERS`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.CHUNK_PARSERS)            | Chunk id -> (its name in `raw` and [`FIELDS`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.FIELDS), its parser).                                                                                                                                          |
+| [`LIST_INFO`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.LIST_INFO)                | file-level text (`INFO`) and cue labels (`adtl`).                                                                                                                                                                                                 |
+| [`LIST_ADTL`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.LIST_ADTL)                | file-level text (`INFO`) and cue labels (`adtl`).                                                                                                                                                                                                 |
+| [`LIST_PARSERS`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.LIST_PARSERS)             | `LIST` form type -> (its name in `raw`, its parser); the parser takes the whole payload.                                                                                                                                                          |
+| [`CHUNK_BUILDERS`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.CHUNK_BUILDERS)           | Chunk name (as in [`FIELDS`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.FIELDS) and `raw`) -> (its chunk id, its builder).                                                                                                                              |
+| [`INSERT_BEFORE`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.INSERT_BEFORE)            | A metadata chunk the file does not have yet is inserted before this one.                                                                                                                                                                          |
 
 ### Functions
 
-| [`build_bext`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.build_bext)(fields, \*[, base, report])        | A `bext` payload with `fields` ([`BEXT_FIELDS`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.BEXT_FIELDS) names) written over `base`.                                                                                                   |
-|------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| [`build_ixml`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.build_ixml)(fields, \*[, base, report])        | An iXML payload (UTF-8) with `fields` as `<USER>` children, written into `base`.                                                                                                                                           |
-| [`chunks_from_fields`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.chunks_from_fields)(meta, \*[, fields, ...])   | Where a writer puts each of foley's fields: `{chunk: {key: text}}` (`write_to`).                                                                                                                                           |
-| [`fields_from_chunks`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.fields_from_chunks)(raw, \*[, fields, ...])    | foley's fields from parsed chunks (`{"bext": {...}, "ixml": {...}}`), non-empty only.                                                                                                                                      |
-| [`iter_riff_chunks`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.iter_riff_chunks)(f, \*[, forms, ...])         | `(chunk_id, offset, size)` for each top-level chunk of a RIFF / RF64 / BW64 WAVE.                                                                                                                                          |
-| [`join_keywords`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.join_keywords)(tags)                           | The `KEYWORDS` string for `tags` (the inverse of [`split_keywords()`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.split_keywords)).                                                                                                       |
-| [`parse_bext`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.parse_bext)(payload)                           | The text fields of a `bext` chunk (NUL-padded; UTF-8 or Latin-1), non-empty only.                                                                                                                                          |
-| [`parse_ixml_user`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.parse_ixml_user)(payload)                      | The `<USER>` fields of an iXML chunk (upper-cased tag -> text), or `{}`.                                                                                                                                                   |
-| [`read_embedded_metadata`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.read_embedded_metadata)(path, \*[, ...])       | foley's view of a WAV's `bext` and iXML metadata (see the module docs), or `{}`.                                                                                                                                           |
-| [`read_metadata_chunks`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.read_metadata_chunks)(path, \*[, ...])         | The parsed, non-empty metadata chunks of a WAV (`{"bext": ..., "ixml": ...}`).                                                                                                                                             |
-| [`split_keywords`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.split_keywords)(text)                          | Keywords from a `KEYWORDS` string: split on , and ;, de-duplicated ignoring case.                                                                                                                                          |
-| [`unique_words`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.unique_words)(words)                           | `words` stripped, without blanks or repeats (ignoring case), first spelling kept.                                                                                                                                          |
-| [`write_embedded_metadata`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.write_embedded_metadata)(wav, meta, \*[, ...]) | `wav` with foley's fields `meta` written where [`FIELDS`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.FIELDS) says (`bext` and `iXML`): the inverse of [`read_embedded_metadata()`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.read_embedded_metadata). |
-| [`write_metadata_chunks`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.write_metadata_chunks)(wav, chunks, \*[, ...]) | `wav` (RIFF WAVE bytes) with `chunks` (`{"bext": {...}, "ixml": {...}}`) written.                                                                                                                                          |
+| [`build_bext`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.build_bext)(fields, \*[, base, report])         | A `bext` payload with `fields` ([`BEXT_FIELDS`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.BEXT_FIELDS) names) written over `base`.                                                                                                   |
+|-------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`build_ixml`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.build_ixml)(fields, \*[, base, report])         | An iXML payload (UTF-8) with `fields` as `<USER>` children, written into `base`.                                                                                                                                           |
+| [`chunks_from_fields`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.chunks_from_fields)(meta, \*[, fields, ...])    | Where a writer puts each of foley's fields: `{chunk: {key: text}}` (`write_to`).                                                                                                                                           |
+| [`fields_from_chunks`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.fields_from_chunks)(raw, \*[, fields, ...])     | foley's fields from parsed chunks (`{"bext": {...}, "ixml": {...}}`), non-empty only.                                                                                                                                      |
+| [`iter_riff_chunks`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.iter_riff_chunks)(f, \*[, forms, ...])          | `(chunk_id, offset, size)` for each top-level chunk of a RIFF / RF64 / BW64 WAVE.                                                                                                                                          |
+| [`join_keywords`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.join_keywords)(tags)                            | The `KEYWORDS` string for `tags` (the inverse of [`split_keywords()`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.split_keywords)).                                                                                                       |
+| [`parse_bext`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.parse_bext)(payload)                            | The text fields of a `bext` chunk (NUL-padded; UTF-8 or Latin-1), non-empty only.                                                                                                                                          |
+| [`parse_cue_points`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.parse_cue_points)(cue_payload, \*adtl_payloads) | Cue points as `{"id", "position", "label"?, "note"?, "length"?}`, in file order.                                                                                                                                           |
+| [`parse_ixml_user`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.parse_ixml_user)(payload)                       | The `<USER>` fields of an iXML chunk (upper-cased tag -> text), or `{}`.                                                                                                                                                   |
+| [`parse_list_info`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.parse_list_info)(payload)                       | The text fields of a `LIST` chunk of form `INFO` (`INAM`, `ICMT`, ...), non-empty only.                                                                                                                                    |
+| [`read_cue_points`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.read_cue_points)(path, \*[, max_chunk_bytes])   | The cue points of a WAV with their `adtl` labels (see [`parse_cue_points()`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.parse_cue_points)), or `[]`.                                                                                       |
+| [`read_embedded_metadata`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.read_embedded_metadata)(path, \*[, ...])        | foley's view of a WAV's `bext` and iXML metadata (see the module docs), or `{}`.                                                                                                                                           |
+| [`read_metadata_chunks`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.read_metadata_chunks)(path, \*[, ...])          | The parsed, non-empty metadata chunks of a WAV (`{"bext": ..., "ixml": ...}`).                                                                                                                                             |
+| [`split_keywords`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.split_keywords)(text)                           | Keywords from a `KEYWORDS` string: split on , and ;, de-duplicated ignoring case.                                                                                                                                          |
+| [`unique_words`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.unique_words)(words)                            | `words` stripped, without blanks or repeats (ignoring case), first spelling kept.                                                                                                                                          |
+| [`write_embedded_metadata`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.write_embedded_metadata)(wav, meta, \*[, ...])  | `wav` with foley's fields `meta` written where [`FIELDS`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.FIELDS) says (`bext` and `iXML`): the inverse of [`read_embedded_metadata()`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.read_embedded_metadata). |
+| [`write_metadata_chunks`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.write_metadata_chunks)(wav, chunks, \*[, ...])  | `wav` (RIFF WAVE bytes) with `chunks` (`{"bext": {...}, "ixml": {...}}`) written.                                                                                                                                          |
 
 ### Classes
 
@@ -4608,6 +4655,16 @@ the canonical one, then its copies.
 * **Type:**
   Every location a writer fills
 
+### foley.embedded_metadata.INFO *= 'info'*
+
+The names [`FIELDS`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.FIELDS) locations use for the two chunks (also the `raw` keys).
+
+### foley.embedded_metadata.INFO_FALLBACKS *: [dict](https://docs.python.org/3/builtins/stdtypes.html#dict)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), ...]]* *= {'caption': ('ICMT',), 'designer': ('IART',), 'fx_name': ('INAM',), 'tags': ('IKEY',)}*
+
+Where a `LIST-INFO` text field is read from when the field’s own locations are
+empty (field name -> the `INFO` keys, in order). Read-only fallbacks: they are
+not part of [`FIELDS`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.FIELDS), so a writer’s `clear=` and round-trips are untouched.
+
 ### foley.embedded_metadata.INSERT_BEFORE *= b'data'*
 
 A metadata chunk the file does not have yet is inserted before this one.
@@ -4632,6 +4689,24 @@ The root and `<USER>` tags of a new iXML document, and the iXML version it state
 
 How keywords are separated in the wild, and how foley writes them.
 
+### foley.embedded_metadata.LIST_ADTL *= b'adtl'*
+
+file-level text (`INFO`) and cue labels (`adtl`).
+
+* **Type:**
+  The `LIST` form types read
+
+### foley.embedded_metadata.LIST_INFO *= b'INFO'*
+
+file-level text (`INFO`) and cue labels (`adtl`).
+
+* **Type:**
+  The `LIST` form types read
+
+### foley.embedded_metadata.LIST_PARSERS *= {b'INFO': ('info', <function parse_list_info>)}*
+
+`LIST` form type -> (its name in `raw`, its parser); the parser takes the whole payload.
+
 ### *class* foley.embedded_metadata.Location(chunk, key)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
@@ -4641,6 +4716,11 @@ A place a value lives: a `bext` field name or an iXML `<USER>` tag.
 ### foley.embedded_metadata.MAX_METADATA_CHUNK_BYTES *= 4194304*
 
 A bext or iXML chunk bigger than this is skipped (real ones are a few kB).
+
+### foley.embedded_metadata.READ_FIELDS *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[Field](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.Field), ...]* *= (Field(name='caption', write=Location(chunk='ixml', key='DESCRIPTION'), read_also=(Location(chunk='ixml', key='FXNAME'), Location(chunk='info', key='ICMT')), decode=<class 'str'>, encode=<class 'str'>, write_also=(Location(chunk='bext', key='description'),)), Field(name='tags', write=Location(chunk='ixml', key='KEYWORDS'), read_also=(Location(chunk='info', key='IKEY'),), decode=<function split_keywords>, encode=<function join_keywords>, write_also=()), Field(name='fx_name', write=Location(chunk='ixml', key='FXNAME'), read_also=(Location(chunk='info', key='INAM'),), decode=<class 'str'>, encode=<class 'str'>, write_also=()), Field(name='ucs_catid', write=Location(chunk='ixml', key='CATID'), read_also=(), decode=<class 'str'>, encode=<class 'str'>, write_also=()), Field(name='ucs_category', write=Location(chunk='ixml', key='CATEGORY'), read_also=(), decode=<class 'str'>, encode=<class 'str'>, write_also=()), Field(name='ucs_subcategory', write=Location(chunk='ixml', key='SUBCATEGORY'), read_also=(), decode=<class 'str'>, encode=<class 'str'>, write_also=()), Field(name='library', write=Location(chunk='ixml', key='LIBRARY'), read_also=(), decode=<class 'str'>, encode=<class 'str'>, write_also=()), Field(name='manufacturer', write=Location(chunk='ixml', key='MANUFACTURER'), read_also=(Location(chunk='bext', key='originator'),), decode=<class 'str'>, encode=<class 'str'>, write_also=()), Field(name='designer', write=Location(chunk='ixml', key='DESIGNER'), read_also=(Location(chunk='info', key='IART'),), decode=<class 'str'>, encode=<class 'str'>, write_also=()), Field(name='license', write=Location(chunk='ixml', key='LICENSE'), read_also=(), decode=<class 'str'>, encode=<class 'str'>, write_also=()), Field(name='license_url', write=Location(chunk='ixml', key='LICENSE_URL'), read_also=(), decode=<class 'str'>, encode=<class 'str'>, write_also=()), Field(name='attribution', write=Location(chunk='ixml', key='ATTRIBUTION'), read_also=(), decode=<class 'str'>, encode=<class 'str'>, write_also=()))*
+
+[`FIELDS`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.FIELDS) for READING a file that may carry only `LIST-INFO` text
+(the header-only inventory, [`foley.index.inventory`](_autosummary/foley.index.inventory.html.md#module-foley.index.inventory)).
 
 ### foley.embedded_metadata.RIFF_FORMS *= (b'RIFF', b'RF64', b'BW64')*
 
@@ -4754,6 +4834,17 @@ The text fields of a `bext` chunk (NUL-padded; UTF-8 or Latin-1), non-empty only
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
+### foley.embedded_metadata.parse_cue_points(cue_payload, \*adtl_payloads)
+
+Cue points as `{"id", "position", "label"?, "note"?, "length"?}`, in file order.
+
+`cue_payload` is the `cue `` chunk's payload; each of ``adtl_payloads` the
+payload of a `LIST` of form `adtl` (form type included) whose `labl` / `note`
+/ `ltxt` sub-chunks name the points. `position` is the point’s sample offset.
+
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
+
 ### foley.embedded_metadata.parse_ixml_user(payload)
 
 The `<USER>` fields of an iXML chunk (upper-cased tag -> text), or `{}`.
@@ -4763,6 +4854,30 @@ declaration (UTF-8, Latin-1, UTF-16, …) is honoured.
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
+
+### foley.embedded_metadata.parse_list_info(payload)
+
+The text fields of a `LIST` chunk of form `INFO` (`INAM`, `ICMT`, …), non-empty only.
+
+`payload` is the whole `LIST` payload, form type included; any other form gives `{}`.
+
+```pycon
+>>> body = b"INFO" + b"INAM" + struct.pack("<I", 5) + b"Rain\0" + b"\0"
+>>> parse_list_info(body)
+{'INAM': 'Rain'}
+```
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
+
+### foley.embedded_metadata.read_cue_points(path, , max_chunk_bytes=4194304)
+
+The cue points of a WAV with their `adtl` labels (see [`parse_cue_points()`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.parse_cue_points)), or `[]`.
+
+`path` is a file path or the WAV’s bytes; headers only, the audio is not read.
+
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
 
 ### foley.embedded_metadata.read_embedded_metadata(path, \*, max_chunk_bytes=4194304, fields=(Field(name='caption', write=Location(chunk='ixml', key='DESCRIPTION'), read_also=(Location(chunk='ixml', key='FXNAME'), ), decode=<class 'str'>, encode=<class 'str'>, write_also=(Location(chunk='bext', key='description'), )), Field(name='tags', write=Location(chunk='ixml', key='KEYWORDS'), read_also=(), decode=<function split_keywords>, encode=<function join_keywords>, write_also=()), Field(name='fx_name', write=Location(chunk='ixml', key='FXNAME'), read_also=(), decode=<class 'str'>, encode=<class 'str'>, write_also=()), Field(name='ucs_catid', write=Location(chunk='ixml', key='CATID'), read_also=(), decode=<class 'str'>, encode=<class 'str'>, write_also=()), Field(name='ucs_category', write=Location(chunk='ixml', key='CATEGORY'), read_also=(), decode=<class 'str'>, encode=<class 'str'>, write_also=()), Field(name='ucs_subcategory', write=Location(chunk='ixml', key='SUBCATEGORY'), read_also=(), decode=<class 'str'>, encode=<class 'str'>, write_also=()), Field(name='library', write=Location(chunk='ixml', key='LIBRARY'), read_also=(), decode=<class 'str'>, encode=<class 'str'>, write_also=()), Field(name='manufacturer', write=Location(chunk='ixml', key='MANUFACTURER'), read_also=(Location(chunk='bext', key='originator'), ), decode=<class 'str'>, encode=<class 'str'>, write_also=()), Field(name='designer', write=Location(chunk='ixml', key='DESIGNER'), read_also=(), decode=<class 'str'>, encode=<class 'str'>, write_also=()), Field(name='license', write=Location(chunk='ixml', key='LICENSE'), read_also=(), decode=<class 'str'>, encode=<class 'str'>, write_also=()), Field(name='license_url', write=Location(chunk='ixml', key='LICENSE_URL'), read_also=(), decode=<class 'str'>, encode=<class 'str'>, write_also=()), Field(name='attribution', write=Location(chunk='ixml', key='ATTRIBUTION'), read_also=(), decode=<class 'str'>, encode=<class 'str'>, write_also=())))
 
@@ -4778,7 +4893,7 @@ foley’s view of a WAV’s `bext` and iXML metadata (see the module docs), or `
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### foley.embedded_metadata.read_metadata_chunks(path, \*, max_chunk_bytes=4194304, parsers={b'bext': ('bext', <function parse_bext>), b'iXML': ('ixml', <function parse_ixml_user>)})
+### foley.embedded_metadata.read_metadata_chunks(path, \*, max_chunk_bytes=4194304, parsers={b'bext': ('bext', <function parse_bext>), b'iXML': ('ixml', <function parse_ixml_user>)}, list_parsers={b'INFO': ('info', <function parse_list_info>)})
 
 The parsed, non-empty metadata chunks of a WAV (`{"bext": ..., "ixml": ...}`).
 
@@ -12397,7 +12512,7 @@ Resample `samples` to `target_sr` (a no-op when already there).
 
 Lazy dependency: `soxr`.
 
-### foley.resolve_catid(\*, tags=(), caption=None, audioset_labels=(), filename=None, catid=None, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'on', 'very', 'all', 'does', 'few', 'who', 'your', 'under', 'had', 'are', 'so', 'or', 'only', 'her', 'every', 'i', 'should', 'must', 'no', 'same', 'what', 'being', 'and', 'this', 'to', 'such', 'without', 'into', 'would', 'he', 'can', 'could', 'for', 'those', 'other', 'that', 'is', 'him', 'their', 'did', 'will', 'how', 'with', 'where', 'as', 'she', 'might', 'too', 'his', 'than', 'them', 'most', 'there', 'from', 'some', 'we', 'why', 'it', 'in', 'when', 'any', 'do', 'am', 'they', 'which', 'the', 'me', 'not', 'its', 'more', 'by', 'be', 'at', 'just', 'may', 'about', 'has', 'our', 'my', 'here', 'these', 'each', 'us', 'but', 'then', 'a', 'you', 'also', 'of', 'were', 'onto', 'own', 'was', 'nor', 'if', 'been', 'have', 'an'}), ambiguous_words=frozenset({'down', 'off', 'open', 'meeting', 'time', 'part', 'over', 'hit', 'heavy', 'large', 'general', 'set', 'thing', 'release', 'beat', 'place', 'work', 'arc', 'sound', 'fall', 'night', 'run', 'blue', 'tone', 'quiet', 'light', 'break', 'big', 'side', 'misc', 'way', 'piece', 'long', 'bang', 'hold', 'day', 'shot', 'small', 'out', 'up', 'catch', 'person', 'handle', 'drop', 'little'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
+### foley.resolve_catid(\*, tags=(), caption=None, audioset_labels=(), filename=None, catid=None, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'by', 'being', 'us', 'there', 'from', 'where', 'other', 'been', 'very', 'some', 'without', 'every', 'in', 'was', 'into', 'you', 'also', 'it', 'will', 'onto', 'could', 'of', 'his', 'she', 'to', 'do', 'just', 'with', 'who', 'then', 'would', 'them', 'more', 'my', 'we', 'him', 'than', 'if', 'here', 'they', 'when', 'most', 'at', 'under', 'their', 'not', 'does', 'how', 'on', 'why', 'too', 'may', 'are', 'did', 'any', 'had', 'this', 'such', 'me', 'i', 'has', 'its', 'that', 'each', 'be', 'or', 'should', 'am', 'those', 'your', 'he', 'were', 'her', 'but', 'all', 'is', 'can', 'nor', 'for', 'these', 'same', 'a', 'the', 'what', 'have', 'which', 'so', 'only', 'an', 'as', 'might', 'about', 'our', 'must', 'few', 'own', 'no', 'and'}), ambiguous_words=frozenset({'way', 'little', 'drop', 'small', 'side', 'piece', 'open', 'off', 'beat', 'part', 'tone', 'release', 'person', 'blue', 'heavy', 'out', 'quiet', 'set', 'hold', 'sound', 'time', 'long', 'bang', 'up', 'general', 'down', 'over', 'shot', 'fall', 'work', 'big', 'handle', 'thing', 'day', 'catch', 'misc', 'place', 'meeting', 'large', 'night', 'run', 'hit', 'break', 'light', 'arc'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
 
 Resolve inputs to a best UCS CatID by the staged precedence.
 
@@ -12940,6 +13055,7 @@ escalates to the injected/​default judge for that rung and returns *its* verdi
 | [`provenance`](_autosummary/foley.provenance.html.md#module-foley.provenance)               | Provenance layer for foley — attribution/credits (and, later, disclosure).                                                                           |
 | [`agent_kit`](_autosummary/foley.agent_kit.html.md#module-foley.agent_kit)                 | Install foley's shipped agent kit — the consumer skill + Claude slash command + subagent.                                                            |
 | [`analysis`](_autosummary/foley.analysis.html.md#module-foley.analysis)                   | The one text analyzer foley's keyword matchers share: lowercase `[a-z0-9]+` words.                                                                   |
+| [`audio_headers`](_autosummary/foley.audio_headers.html.md#module-foley.audio_headers)         | Audio facts from container headers alone: format, rate, channels, bit depth, length.                                                                 |
 | [`base`](_autosummary/foley.base.html.md#module-foley.base)                           | Canonical data models for foley — the single source of truth (SSOT) types.                                                                           |
 | [`cli`](_autosummary/foley.cli.html.md#module-foley.cli)                             | The `foley` command-line interface (`argparse`, the verbs generated by `cw`).                                                                        |
 | [`cost`](_autosummary/foley.cost.html.md#module-foley.cost)                           | Cost: what a call will cost before it is made, and a cumulative cap on a run (#57).                                                                  |
@@ -13108,8 +13224,11 @@ only the stdlib; install the capability you use via the matching extra
 
 ### Functions
 
-| [`default_embedder`](_autosummary/foley.index.html.md#foley.index.default_embedder)()                                 | Return a process-wide default [`ClapEmbedder`](_autosummary/foley.index.html.md#foley.index.ClapEmbedder) (loaded once, reused).                  |
+| [`partial_content_id`](_autosummary/foley.index.html.md#foley.index.partial_content_id)(path, size, \*[, window])       | `sha1` of the size and the first and last `window` bytes: a cheap pre-key.                                                          |
 |-----------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------|
+| [`scan_folder`](_autosummary/foley.index.html.md#foley.index.scan_folder)(root, \*[, previous, id_fn, ...])      | Yield one [`InventoryRow`](_autosummary/foley.index.html.md#foley.index.InventoryRow) per audio file under `root`, headers only.                  |
+| [`update_inventory`](_autosummary/foley.index.html.md#foley.index.update_inventory)(store, root, \*[, prune])         | Rescan `root` into `store` (`path -> row dict`), re-reading only what changed.                                                      |
+| [`default_embedder`](_autosummary/foley.index.html.md#foley.index.default_embedder)()                                 | Return a process-wide default [`ClapEmbedder`](_autosummary/foley.index.html.md#foley.index.ClapEmbedder) (loaded once, reused).                  |
 | [`default_tagger`](_autosummary/foley.index.html.md#foley.index.default_tagger)()                                   | The default supervised tagger (PANNs CNN14; `foley[tag]`).                                                                          |
 | [`default_zeroshot_tagger`](_autosummary/foley.index.html.md#foley.index.default_zeroshot_tagger)([embedder])                | The default zero-shot tagger (CLAP vs UCS subcategories; `foley[clap]`).                                                            |
 | [`ingest_one`](_autosummary/foley.index.html.md#foley.index.ingest_one)(src, \*[, library, sound_id, ...])      | Ingest one clip into `library` and return an [`IngestResult`](_autosummary/foley.index.html.md#foley.index.IngestResult).                         |
@@ -13133,29 +13252,33 @@ only the stdlib; install the capability you use via the matching extra
 
 ### Classes
 
-| [`Embedder`](_autosummary/foley.index.html.md#foley.index.Embedder)(\*args, \*\*kwargs)                      | A joint text<->audio embedding space (CLAP by default).                     |
-|----------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------|
-| [`VectorIndex`](_autosummary/foley.index.html.md#foley.index.VectorIndex)(\*args, \*\*kwargs)                   | Approximate-nearest-neighbour store over embedding vectors.                 |
-| [`KeywordIndex`](_autosummary/foley.index.html.md#foley.index.KeywordIndex)(\*args, \*\*kwargs)                  | BM25 / full-text index over each sound's tags + caption.                    |
-| [`Tagger`](_autosummary/foley.index.html.md#foley.index.Tagger)(\*args, \*\*kwargs)                        | Map a clip to `(label, score)` pairs against a label vocabulary.            |
-| [`Captioner`](_autosummary/foley.index.html.md#foley.index.Captioner)(\*args, \*\*kwargs)                     | Produce one natural-language sentence describing a clip (report 03).        |
-| [`ClapEmbedder`](_autosummary/foley.index.html.md#foley.index.ClapEmbedder)([model_id, device, ...])             | LAION-CLAP text<->audio embedder (the default retrieval engine).            |
-| [`ClapZeroShotTagger`](_autosummary/foley.index.html.md#foley.index.ClapZeroShotTagger)(\*[, embedder, labels, ...])   | Zero-shot tagger: score a clip against a label set via CLAP cosine.         |
-| [`PannsTagger`](_autosummary/foley.index.html.md#foley.index.PannsTagger)(\*[, device, threshold])              | PANNs CNN14 supervised tagger over the 527 AudioSet classes (`foley[tag]`). |
-| [`IngestResult`](_autosummary/foley.index.html.md#foley.index.IngestResult)(id, status[, record, qc, ...])       | The outcome of ingesting one clip.                                          |
-| [`IngestReport`](_autosummary/foley.index.html.md#foley.index.IngestReport)(root[, results, notes])              | The rolled-up outcome of a folder ingest (JSON-serializable).               |
-| [`MemoryIndex`](_autosummary/foley.index.html.md#foley.index.MemoryIndex)(\*[, dim])                            | In-memory vector + keyword index (numpy cosine + compact BM25).             |
-| [`LanceIndex`](_autosummary/foley.index.html.md#foley.index.LanceIndex)(\*, uri, dim[, table_name])            | LanceDB-backed index: one table with a vector column + a native FTS index.  |
-| [`SqliteVecIndex`](_autosummary/foley.index.html.md#foley.index.SqliteVecIndex)(\*, path, dim)                     | Single-file index: sqlite-vec `vec0` KNN + stdlib FTS5 keyword search.      |
-| [`FusedHit`](_autosummary/foley.index.html.md#foley.index.FusedHit)(id[, rrf_score, clap_score, bm25_score]) | One fused retrieval hit: an id plus the scores that produced it.            |
-| [`SoundLibrary`](_autosummary/foley.index.html.md#foley.index.SoundLibrary)(\*[, sounds, meta, vindex, ...])     | A searchable, license-aware library of sounds (the foley INDEX façade).     |
-| [`CatIdResolution`](_autosummary/foley.index.html.md#foley.index.CatIdResolution)([catid, category, ...])           | The result of resolving free tags/caption/labels to a UCS CatID.            |
+| [`InventoryReport`](_autosummary/foley.index.html.md#foley.index.InventoryReport)([added, kept, changed, ...])      | What [`update_inventory()`](_autosummary/foley.index.html.md#foley.index.update_inventory) did: counts of paths added, kept, changed, removed.   |
+|----------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------|
+| [`InventoryRow`](_autosummary/foley.index.html.md#foley.index.InventoryRow)(path, size, mtime_ns[, ...])         | One file of the inventory: identity, header facts and embedded text.                                                           |
+| [`JsonlStore`](_autosummary/foley.index.html.md#foley.index.JsonlStore)(filepath)                              | A `path -> row dict` mapping kept in one JSON-lines file, written on `save()`.                                                 |
+| [`Embedder`](_autosummary/foley.index.html.md#foley.index.Embedder)(\*args, \*\*kwargs)                      | A joint text<->audio embedding space (CLAP by default).                                                                        |
+| [`VectorIndex`](_autosummary/foley.index.html.md#foley.index.VectorIndex)(\*args, \*\*kwargs)                   | Approximate-nearest-neighbour store over embedding vectors.                                                                    |
+| [`KeywordIndex`](_autosummary/foley.index.html.md#foley.index.KeywordIndex)(\*args, \*\*kwargs)                  | BM25 / full-text index over each sound's tags + caption.                                                                       |
+| [`Tagger`](_autosummary/foley.index.html.md#foley.index.Tagger)(\*args, \*\*kwargs)                        | Map a clip to `(label, score)` pairs against a label vocabulary.                                                               |
+| [`Captioner`](_autosummary/foley.index.html.md#foley.index.Captioner)(\*args, \*\*kwargs)                     | Produce one natural-language sentence describing a clip (report 03).                                                           |
+| [`ClapEmbedder`](_autosummary/foley.index.html.md#foley.index.ClapEmbedder)([model_id, device, ...])             | LAION-CLAP text<->audio embedder (the default retrieval engine).                                                               |
+| [`ClapZeroShotTagger`](_autosummary/foley.index.html.md#foley.index.ClapZeroShotTagger)(\*[, embedder, labels, ...])   | Zero-shot tagger: score a clip against a label set via CLAP cosine.                                                            |
+| [`PannsTagger`](_autosummary/foley.index.html.md#foley.index.PannsTagger)(\*[, device, threshold])              | PANNs CNN14 supervised tagger over the 527 AudioSet classes (`foley[tag]`).                                                    |
+| [`IngestResult`](_autosummary/foley.index.html.md#foley.index.IngestResult)(id, status[, record, qc, ...])       | The outcome of ingesting one clip.                                                                                             |
+| [`IngestReport`](_autosummary/foley.index.html.md#foley.index.IngestReport)(root[, results, notes])              | The rolled-up outcome of a folder ingest (JSON-serializable).                                                                  |
+| [`MemoryIndex`](_autosummary/foley.index.html.md#foley.index.MemoryIndex)(\*[, dim])                            | In-memory vector + keyword index (numpy cosine + compact BM25).                                                                |
+| [`LanceIndex`](_autosummary/foley.index.html.md#foley.index.LanceIndex)(\*, uri, dim[, table_name])            | LanceDB-backed index: one table with a vector column + a native FTS index.                                                     |
+| [`SqliteVecIndex`](_autosummary/foley.index.html.md#foley.index.SqliteVecIndex)(\*, path, dim)                     | Single-file index: sqlite-vec `vec0` KNN + stdlib FTS5 keyword search.                                                         |
+| [`FusedHit`](_autosummary/foley.index.html.md#foley.index.FusedHit)(id[, rrf_score, clap_score, bm25_score]) | One fused retrieval hit: an id plus the scores that produced it.                                                               |
+| [`SoundLibrary`](_autosummary/foley.index.html.md#foley.index.SoundLibrary)(\*[, sounds, meta, vindex, ...])     | A searchable, license-aware library of sounds (the foley INDEX façade).                                                        |
+| [`CatIdResolution`](_autosummary/foley.index.html.md#foley.index.CatIdResolution)([catid, category, ...])           | The result of resolving free tags/caption/labels to a UCS CatID.                                                               |
 
 ### Exceptions
 
-| [`IngestSkip`](_autosummary/foley.index.html.md#foley.index.IngestSkip)(reason, \*[, status])   | Raised by an [`ingest_folder()`](_autosummary/foley.index.html.md#foley.index.ingest_folder) `file_kwargs` plan to decline one file.   |
-|-------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------|
-| [`SidecarError`](_autosummary/foley.index.html.md#foley.index.SidecarError)                       | A missing, unreadable or invalid licence sidecar: the file is not ingested.                                             |
+| [`MissingTagReaderError`](_autosummary/foley.index.html.md#foley.index.MissingTagReaderError)            | `mutagen` is needed to read tags and is not installed.                                                                |
+|-----------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------|
+| [`IngestSkip`](_autosummary/foley.index.html.md#foley.index.IngestSkip)(reason, \*[, status]) | Raised by an [`ingest_folder()`](_autosummary/foley.index.html.md#foley.index.ingest_folder) `file_kwargs` plan to decline one file. |
+| [`SidecarError`](_autosummary/foley.index.html.md#foley.index.SidecarError)                     | A missing, unreadable or invalid licence sidecar: the file is not ingested.                                           |
 
 ### *class* foley.index.Captioner(\*args, \*\*kwargs)
 
@@ -13493,6 +13616,69 @@ Not an error: the file is recorded with `status` (default
 `'skipped_license'`) and `reason` as its note, whatever `on_error` says,
 and the folder carries on.
 
+### *class* foley.index.InventoryReport(added=0, kept=0, changed=0, removed=0, unreadable=list(), pruned=True)
+
+Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
+
+What [`update_inventory()`](_autosummary/foley.index.html.md#foley.index.update_inventory) did: counts of paths added, kept, changed, removed.
+
+`unreadable` lists the folders that could not be read (their rows were left
+alone); `pruned` is `False` when pruning was refused (see [`update_inventory()`](_autosummary/foley.index.html.md#foley.index.update_inventory)).
+
+### *class* foley.index.InventoryRow(path, size, mtime_ns, partial_id='', header=dict(), fields=dict(), cues=list(), tags=dict(), error=None, read_with=dict())
+
+Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
+
+One file of the inventory: identity, header facts and embedded text.
+
+`key` is the resume key; `fields` are foley’s names for the descriptive text
+(`caption`, `tags`, `ucs_*`, …), ready to promote to a `SoundRecord`.
+
+#### *classmethod* from_dict(data)
+
+A row from [`to_dict()`](_autosummary/foley.index.html.md#foley.index.InventoryRow.to_dict)’s output (unknown keys are ignored).
+
+* **Return type:**
+  [`InventoryRow`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.InventoryRow)
+
+#### *property* key *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)*
+
+a file whose `(path, size, mtime_ns)` match is unchanged.
+
+* **Type:**
+  The resume key
+
+#### read_with *: [dict](https://docs.python.org/3/builtins/stdtypes.html#dict)*
+
+a
+rescan re-reads a row read differently from how it is asked to now.
+
+* **Type:**
+  How the row was read (the id function’s name, whether tags were read)
+
+#### to_dict()
+
+A JSON-ready dict ([`from_dict()`](_autosummary/foley.index.html.md#foley.index.InventoryRow.from_dict) is its inverse).
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
+
+### *class* foley.index.JsonlStore(filepath)
+
+Bases: [`MutableMapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.MutableMapping)
+
+A `path -> row dict` mapping kept in one JSON-lines file, written on [`save()`](_autosummary/foley.index.html.md#foley.index.JsonlStore.save).
+
+The smallest durable store for [`update_inventory()`](_autosummary/foley.index.html.md#foley.index.update_inventory); use any other
+`MutableMapping` (a `dol` store over a database, say) for more.
+
+#### save()
+
+Write every row, one JSON object per line, sorted by path.
+
+* **Return type:**
+  [`None`](https://docs.python.org/3/builtins/constants.html#None)
+
 ### *class* foley.index.KeywordIndex(\*args, \*\*kwargs)
 
 Bases: [`Protocol`](https://docs.python.org/3/library/typing.html#typing.Protocol)
@@ -13650,6 +13836,12 @@ Insert or replace the vector (and light metadata) for `id`.
 
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
+
+### *exception* foley.index.MissingTagReaderError
+
+Bases: [`ImportError`](https://docs.python.org/3/builtins/exceptions.html#ImportError)
+
+`mutagen` is needed to read tags and is not installed.
 
 ### *class* foley.index.PannsTagger(, device='cpu', threshold=0.1)
 
@@ -14244,6 +14436,21 @@ its CatID token is unknown (so a wrong subcategory is never emitted).
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)], [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]]
 
+### foley.index.partial_content_id(path, size, , window=65536)
+
+`sha1` of the size and the first and last `window` bytes: a cheap pre-key.
+
+```pycon
+>>> import tempfile, os
+>>> fd, name = tempfile.mkstemp(); os.write(fd, b"abc"); os.close(fd)
+3
+>>> partial_content_id(name, 3) == partial_content_id(name, 3)
+True
+```
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
+
 ### foley.index.read_embedded_metadata(path, \*, max_chunk_bytes=4194304, fields=(Field(name='caption', write=Location(chunk='ixml', key='DESCRIPTION'), read_also=(Location(chunk='ixml', key='FXNAME'), ), decode=<class 'str'>, encode=<class 'str'>, write_also=(Location(chunk='bext', key='description'), )), Field(name='tags', write=Location(chunk='ixml', key='KEYWORDS'), read_also=(), decode=<function split_keywords>, encode=<function join_keywords>, write_also=()), Field(name='fx_name', write=Location(chunk='ixml', key='FXNAME'), read_also=(), decode=<class 'str'>, encode=<class 'str'>, write_also=()), Field(name='ucs_catid', write=Location(chunk='ixml', key='CATID'), read_also=(), decode=<class 'str'>, encode=<class 'str'>, write_also=()), Field(name='ucs_category', write=Location(chunk='ixml', key='CATEGORY'), read_also=(), decode=<class 'str'>, encode=<class 'str'>, write_also=()), Field(name='ucs_subcategory', write=Location(chunk='ixml', key='SUBCATEGORY'), read_also=(), decode=<class 'str'>, encode=<class 'str'>, write_also=()), Field(name='library', write=Location(chunk='ixml', key='LIBRARY'), read_also=(), decode=<class 'str'>, encode=<class 'str'>, write_also=()), Field(name='manufacturer', write=Location(chunk='ixml', key='MANUFACTURER'), read_also=(Location(chunk='bext', key='originator'), ), decode=<class 'str'>, encode=<class 'str'>, write_also=()), Field(name='designer', write=Location(chunk='ixml', key='DESIGNER'), read_also=(), decode=<class 'str'>, encode=<class 'str'>, write_also=()), Field(name='license', write=Location(chunk='ixml', key='LICENSE'), read_also=(), decode=<class 'str'>, encode=<class 'str'>, write_also=()), Field(name='license_url', write=Location(chunk='ixml', key='LICENSE_URL'), read_also=(), decode=<class 'str'>, encode=<class 'str'>, write_also=()), Field(name='attribution', write=Location(chunk='ixml', key='ATTRIBUTION'), read_also=(), decode=<class 'str'>, encode=<class 'str'>, write_also=())))
 
 foley’s view of a WAV’s `bext` and iXML metadata (see the module docs), or `{}`.
@@ -14272,7 +14479,7 @@ Fuse several ranked id lists into one, by reciprocal rank.
   `[(id, fused_score), ...]` sorted by fused score descending, ties
   broken by `id` ascending (so the fusion is fully deterministic).
 
-### foley.index.resolve_catid(\*, tags=(), caption=None, audioset_labels=(), filename=None, catid=None, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'on', 'very', 'all', 'does', 'few', 'who', 'your', 'under', 'had', 'are', 'so', 'or', 'only', 'her', 'every', 'i', 'should', 'must', 'no', 'same', 'what', 'being', 'and', 'this', 'to', 'such', 'without', 'into', 'would', 'he', 'can', 'could', 'for', 'those', 'other', 'that', 'is', 'him', 'their', 'did', 'will', 'how', 'with', 'where', 'as', 'she', 'might', 'too', 'his', 'than', 'them', 'most', 'there', 'from', 'some', 'we', 'why', 'it', 'in', 'when', 'any', 'do', 'am', 'they', 'which', 'the', 'me', 'not', 'its', 'more', 'by', 'be', 'at', 'just', 'may', 'about', 'has', 'our', 'my', 'here', 'these', 'each', 'us', 'but', 'then', 'a', 'you', 'also', 'of', 'were', 'onto', 'own', 'was', 'nor', 'if', 'been', 'have', 'an'}), ambiguous_words=frozenset({'down', 'off', 'open', 'meeting', 'time', 'part', 'over', 'hit', 'heavy', 'large', 'general', 'set', 'thing', 'release', 'beat', 'place', 'work', 'arc', 'sound', 'fall', 'night', 'run', 'blue', 'tone', 'quiet', 'light', 'break', 'big', 'side', 'misc', 'way', 'piece', 'long', 'bang', 'hold', 'day', 'shot', 'small', 'out', 'up', 'catch', 'person', 'handle', 'drop', 'little'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
+### foley.index.resolve_catid(\*, tags=(), caption=None, audioset_labels=(), filename=None, catid=None, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'by', 'being', 'us', 'there', 'from', 'where', 'other', 'been', 'very', 'some', 'without', 'every', 'in', 'was', 'into', 'you', 'also', 'it', 'will', 'onto', 'could', 'of', 'his', 'she', 'to', 'do', 'just', 'with', 'who', 'then', 'would', 'them', 'more', 'my', 'we', 'him', 'than', 'if', 'here', 'they', 'when', 'most', 'at', 'under', 'their', 'not', 'does', 'how', 'on', 'why', 'too', 'may', 'are', 'did', 'any', 'had', 'this', 'such', 'me', 'i', 'has', 'its', 'that', 'each', 'be', 'or', 'should', 'am', 'those', 'your', 'he', 'were', 'her', 'but', 'all', 'is', 'can', 'nor', 'for', 'these', 'same', 'a', 'the', 'what', 'have', 'which', 'so', 'only', 'an', 'as', 'might', 'about', 'our', 'must', 'few', 'own', 'no', 'and'}), ambiguous_words=frozenset({'way', 'little', 'drop', 'small', 'side', 'piece', 'open', 'off', 'beat', 'part', 'tone', 'release', 'person', 'blue', 'heavy', 'out', 'quiet', 'set', 'hold', 'sound', 'time', 'long', 'bang', 'up', 'general', 'down', 'over', 'shot', 'fall', 'work', 'big', 'handle', 'thing', 'day', 'catch', 'misc', 'place', 'meeting', 'large', 'night', 'run', 'hit', 'break', 'light', 'arc'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
 
 Resolve inputs to a best UCS CatID by the staged precedence.
 
@@ -14356,6 +14563,27 @@ bounded by its parent’s licence, not its grandparent’s.
 * **Raises:**
   [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – If `license` or `select` is unknown.
 
+### foley.index.scan_folder(root, \*, previous=None, id_fn=<function partial_content_id>, extensions=frozenset({'.aif', '.aifc', '.aiff', '.bwf', '.flac', '.m4a', '.mp3', '.ogg', '.opus', '.wav', '.wave'}), tags=None, unreadable=None)
+
+Yield one [`InventoryRow`](_autosummary/foley.index.html.md#foley.index.InventoryRow) per audio file under `root`, headers only.
+
+* **Parameters:**
+  * **root** – The folder to walk (recursively, in sorted order; hidden files and
+    folders are skipped).
+  * **previous** – Rows from an earlier scan (a mapping `path -> row` or an iterable
+    of rows). A file whose resume key still matches, which was read without
+    error and the way it is asked to be read now (same `id_fn`, tags on or
+    off), yields its previous row untouched, with no read of the file.
+  * **id_fn** ([`Callable`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable)[[[`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path), [`int`](https://docs.python.org/3/builtins/functions.html#int)], [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – `id_fn(path, size) -> str` for `partial_id` (a cheap pre-key, see the
+    module docs).
+  * **extensions** ([`Iterable`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterable)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – Extensions to list (with or without the dot, any case).
+  * **tags** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`bool`](https://docs.python.org/3/builtins/functions.html#bool)]) – `None` reads `mutagen` tags when it is installed; `True` requires
+    it ([`MissingTagReaderError`](_autosummary/foley.index.html.md#foley.index.MissingTagReaderError) when absent); `False` never reads tags.
+  * **unreadable** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`list`](https://docs.python.org/3/builtins/stdtypes.html#list)]) – A list that receives the folders `os.walk` could not read, as
+    paths relative to `root` (so a caller does not mistake them for deleted).
+* **Return type:**
+  [`Iterator`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterator)[[`InventoryRow`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.InventoryRow)]
+
 ### foley.index.sidecar_license(path, , root=None)
 
 The [`LicenseRecord`](_autosummary/foley.base.html.md#foley.base.LicenseRecord) the nearest sidecar asserts for `path`.
@@ -14387,6 +14615,20 @@ pip install\`\`ed. This probes both.
 
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
+
+### foley.index.update_inventory(store, root, , prune=True, \*\*scan_options)
+
+Rescan `root` into `store` (`path -> row dict`), re-reading only what changed.
+
+`store` is any `MutableMapping` (a dict, a `dol` store, [`JsonlStore`](_autosummary/foley.index.html.md#foley.index.JsonlStore)).
+Files gone from disk are removed unless `prune=False`, with two safeguards: rows
+under a folder the walk could not read are kept, and nothing is pruned when the
+scan found no file at all while the store has rows (an unmounted or emptied root
+looks like “everything was deleted”; the report says `pruned=False`).
+`scan_options` go to [`scan_folder()`](_autosummary/foley.index.html.md#foley.index.scan_folder).
+
+* **Return type:**
+  [`InventoryReport`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.InventoryReport)
 
 ### foley.index.vector_search(qvec, , vindex, k=10, where=None)
 
@@ -14420,6 +14662,7 @@ fusion).
 | [`embedders`](_autosummary/foley.index.embedders.html.md#module-foley.index.embedders)               | Embedders — the joint text<->audio space that powers retrieval.                            |
 | [`indexes`](_autosummary/foley.index.indexes.html.md#module-foley.index.indexes)                   | Concrete vector + keyword index backends (the swappable retrieval engines).                |
 | [`ingest`](_autosummary/foley.index.ingest.html.md#module-foley.index.ingest)                     | The ingestion pipeline — turn any audio file into a searchable SoundRecord.                |
+| [`inventory`](_autosummary/foley.index.inventory.html.md#module-foley.index.inventory)               | A header-only, resumable inventory of a local folder of audio files (#329).                |
 | [`library`](_autosummary/foley.index.library.html.md#module-foley.index.library)                   | The `SoundLibrary` façade — one searchable, license-aware sound library.                   |
 | [`license_sidecar`](_autosummary/foley.index.license_sidecar.html.md#module-foley.index.license_sidecar)   | A licence stated once per folder: the sidecar for owned sound packs (#229).                |
 | [`licensed_library`](_autosummary/foley.index.licensed_library.html.md#module-foley.index.licensed_library) | A folder of owned sound packs, each ingested under its own licence (#230).                 |
@@ -15165,6 +15408,236 @@ bounded by its parent’s licence, not its grandparent’s.
   The ids that were (or, in a dry run, would be) re-stamped.
 * **Raises:**
   [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – If `license` or `select` is unknown.
+
+
+# _autosummary/foley.index.inventory.html.md
+
+# foley.index.inventory
+
+A header-only, resumable inventory of a local folder of audio files (#329).
+
+One row per file, from container headers alone (no decode, no vectors, no licence
+sidecar), so a library of tens of thousands of files is scanned in minutes and a rescan
+only re-reads what changed. Compare [`foley.index.ingest.ingest_folder()`](_autosummary/foley.index.ingest.html.md#foley.index.ingest.ingest_folder), the heavy
+pass that decodes and embeds: the inventory is the cheap first pass before it.
+
+```pycon
+>>> import tempfile, pathlib
+>>> root = pathlib.Path(tempfile.mkdtemp())
+>>> _ = (root / "a.txt").write_text("not audio")
+>>> list(scan_folder(root))  # only audio extensions are listed
+[]
+```
+
+A row carries what the headers say: the file’s identity (`path` relative to the root,
+`size`, `mtime_ns`), its audio facts ([`foley.audio_headers.read_audio_header()`](_autosummary/foley.audio_headers.html.md#foley.audio_headers.read_audio_header)),
+foley’s fields from `bext` / iXML / `LIST-INFO`
+([`foley.embedded_metadata.fields_from_chunks()`](_autosummary/foley.embedded_metadata.html.md#foley.embedded_metadata.fields_from_chunks)), the WAV’s cue points with their
+labels, and, for the other formats, the tags `mutagen` reads (ID3, Vorbis comments,
+AIFF / FLAC / MP4 atoms) when it is installed (the `foley[tags]` extra).
+
+**Resume.** `scan_folder(root, previous=rows)` yields the previous row, untouched,
+for each file whose resume key (`path`, `size`, `mtime_ns`) matches, and reads
+the headers of the rest. [`update_inventory()`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.update_inventory) applies a scan to any `MutableMapping`
+(a dict, a `dol` store, a [`JsonlStore`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.JsonlStore)) and reports what it added, kept, changed
+and removed.
+
+**Identity.** `partial_id` is a cheap pre-key ([`partial_content_id()`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.partial_content_id): the size plus
+the first and last 64 KiB hashed). It survives renames, but two files of equal length
+whose head and tail are silent can share it, so it is **not** a record id: a later pass
+hashes the full content of files that share a `partial_id` before one is promoted to a
+[`SoundRecord`](_autosummary/foley.base.html.md#foley.base.SoundRecord). Swap the function with `id_fn=`.
+
+### Module Attributes
+
+| [`AUDIO_EXTENSIONS`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.AUDIO_EXTENSIONS)        | Extensions listed by default (lower-case, with the dot).                                                                                           |
+|--------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`RIFF_EXTENSIONS`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.RIFF_EXTENSIONS)         | Extensions whose chunks [`foley.embedded_metadata`](_autosummary/foley.embedded_metadata.html.md#module-foley.embedded_metadata) walks (RIFF WAVE). |
+| [`PARTIAL_ID_WINDOW_BYTES`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.PARTIAL_ID_WINDOW_BYTES) | How much of each end of a file [`partial_content_id()`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.partial_content_id) hashes.                                       |
+| [`TAGS_EXTRA`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.TAGS_EXTRA)              | The extra that provides the tag reader, quoted when it is needed and absent.                                                                       |
+| [`TAG_NAMES`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.TAG_NAMES)               | Tag names (ID3 frame ids, MP4 atoms, Vorbis keys) -> one vocabulary, lower-case.                                                                   |
+
+### Functions
+
+| [`partial_content_id`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.partial_content_id)(path, size, \*[, window])   | `sha1` of the size and the first and last `window` bytes: a cheap pre-key.                                         |
+|-------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------|
+| [`read_row`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.read_row)(path, \*, root[, id_fn, tags])        | The inventory row for one file (headers only).                                                                     |
+| [`read_tags`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.read_tags)(path)                                | The text tags `mutagen` finds in `path` as `{name: [text, ...]}` (`{}` for none).                                  |
+| [`scan_folder`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.scan_folder)(root, \*[, previous, id_fn, ...])  | Yield one [`InventoryRow`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.InventoryRow) per audio file under `root`, headers only. |
+| [`update_inventory`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.update_inventory)(store, root, \*[, prune])     | Rescan `root` into `store` (`path -> row dict`), re-reading only what changed.                                     |
+
+### Classes
+
+| [`InventoryReport`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.InventoryReport)([added, kept, changed, ...])   | What [`update_inventory()`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.update_inventory) did: counts of paths added, kept, changed, removed.   |
+|-------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------|
+| [`InventoryRow`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.InventoryRow)(path, size, mtime_ns[, ...])      | One file of the inventory: identity, header facts and embedded text.                                                           |
+| [`JsonlStore`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.JsonlStore)(filepath)                           | A `path -> row dict` mapping kept in one JSON-lines file, written on `save()`.                                                 |
+
+### Exceptions
+
+| [`MissingTagReaderError`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.MissingTagReaderError)   | `mutagen` is needed to read tags and is not installed.   |
+|--------------------------------------------------------------------------|----------------------------------------------------------|
+
+### foley.index.inventory.AUDIO_EXTENSIONS *= frozenset({'.aif', '.aifc', '.aiff', '.bwf', '.flac', '.m4a', '.mp3', '.ogg', '.opus', '.wav', '.wave'})*
+
+Extensions listed by default (lower-case, with the dot).
+
+### *class* foley.index.inventory.InventoryReport(added=0, kept=0, changed=0, removed=0, unreadable=list(), pruned=True)
+
+Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
+
+What [`update_inventory()`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.update_inventory) did: counts of paths added, kept, changed, removed.
+
+`unreadable` lists the folders that could not be read (their rows were left
+alone); `pruned` is `False` when pruning was refused (see [`update_inventory()`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.update_inventory)).
+
+### *class* foley.index.inventory.InventoryRow(path, size, mtime_ns, partial_id='', header=dict(), fields=dict(), cues=list(), tags=dict(), error=None, read_with=dict())
+
+Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
+
+One file of the inventory: identity, header facts and embedded text.
+
+`key` is the resume key; `fields` are foley’s names for the descriptive text
+(`caption`, `tags`, `ucs_*`, …), ready to promote to a `SoundRecord`.
+
+#### *classmethod* from_dict(data)
+
+A row from [`to_dict()`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.InventoryRow.to_dict)’s output (unknown keys are ignored).
+
+* **Return type:**
+  [`InventoryRow`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.InventoryRow)
+
+#### *property* key *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)*
+
+a file whose `(path, size, mtime_ns)` match is unchanged.
+
+* **Type:**
+  The resume key
+
+#### read_with *: [dict](https://docs.python.org/3/builtins/stdtypes.html#dict)*
+
+a
+rescan re-reads a row read differently from how it is asked to now.
+
+* **Type:**
+  How the row was read (the id function’s name, whether tags were read)
+
+#### to_dict()
+
+A JSON-ready dict ([`from_dict()`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.InventoryRow.from_dict) is its inverse).
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
+
+### *class* foley.index.inventory.JsonlStore(filepath)
+
+Bases: [`MutableMapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.MutableMapping)
+
+A `path -> row dict` mapping kept in one JSON-lines file, written on [`save()`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.JsonlStore.save).
+
+The smallest durable store for [`update_inventory()`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.update_inventory); use any other
+`MutableMapping` (a `dol` store over a database, say) for more.
+
+#### save()
+
+Write every row, one JSON object per line, sorted by path.
+
+* **Return type:**
+  [`None`](https://docs.python.org/3/builtins/constants.html#None)
+
+### *exception* foley.index.inventory.MissingTagReaderError
+
+Bases: [`ImportError`](https://docs.python.org/3/builtins/exceptions.html#ImportError)
+
+`mutagen` is needed to read tags and is not installed.
+
+### foley.index.inventory.PARTIAL_ID_WINDOW_BYTES *= 65536*
+
+How much of each end of a file [`partial_content_id()`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.partial_content_id) hashes.
+
+### foley.index.inventory.RIFF_EXTENSIONS *= frozenset({'.bwf', '.wav', '.wave'})*
+
+Extensions whose chunks [`foley.embedded_metadata`](_autosummary/foley.embedded_metadata.html.md#module-foley.embedded_metadata) walks (RIFF WAVE).
+
+### foley.index.inventory.TAGS_EXTRA *= 'foley[tags]'*
+
+The extra that provides the tag reader, quoted when it is needed and absent.
+
+### foley.index.inventory.TAG_NAMES *= {'COMM': 'comment', 'TCON': 'genre', 'TIT2': 'title', 'TKEY': 'keywords', 'desc': 'description', '©cmt': 'comment', '©gen': 'genre', '©nam': 'title'}*
+
+Tag names (ID3 frame ids, MP4 atoms, Vorbis keys) -> one vocabulary, lower-case.
+
+### foley.index.inventory.partial_content_id(path, size, , window=65536)
+
+`sha1` of the size and the first and last `window` bytes: a cheap pre-key.
+
+```pycon
+>>> import tempfile, os
+>>> fd, name = tempfile.mkstemp(); os.write(fd, b"abc"); os.close(fd)
+3
+>>> partial_content_id(name, 3) == partial_content_id(name, 3)
+True
+```
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
+
+### foley.index.inventory.read_row(path, \*, root, id_fn=<function partial_content_id>, tags=None)
+
+The inventory row for one file (headers only). A damaged or vanished file gives
+a row with `error=` set instead of raising.
+
+* **Return type:**
+  [`InventoryRow`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.InventoryRow)
+
+### foley.index.inventory.read_tags(path)
+
+The text tags `mutagen` finds in `path` as `{name: [text, ...]}` (`{}` for none).
+
+Names are one vocabulary across formats ([`TAG_NAMES`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.TAG_NAMES): ID3 `TIT2` and
+MP4 `©nam` are `title`, `COMM` / `©cmt` `comment`, …; Vorbis
+comment keys are lower-cased). Pictures and other binary frames are skipped.
+
+Raises [`MissingTagReaderError`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.MissingTagReaderError) (an `ImportError` naming the extra) when
+`mutagen` is not installed.
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]]
+
+### foley.index.inventory.scan_folder(root, \*, previous=None, id_fn=<function partial_content_id>, extensions=frozenset({'.aif', '.aifc', '.aiff', '.bwf', '.flac', '.m4a', '.mp3', '.ogg', '.opus', '.wav', '.wave'}), tags=None, unreadable=None)
+
+Yield one [`InventoryRow`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.InventoryRow) per audio file under `root`, headers only.
+
+* **Parameters:**
+  * **root** – The folder to walk (recursively, in sorted order; hidden files and
+    folders are skipped).
+  * **previous** – Rows from an earlier scan (a mapping `path -> row` or an iterable
+    of rows). A file whose resume key still matches, which was read without
+    error and the way it is asked to be read now (same `id_fn`, tags on or
+    off), yields its previous row untouched, with no read of the file.
+  * **id_fn** ([`Callable`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable)[[[`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path), [`int`](https://docs.python.org/3/builtins/functions.html#int)], [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – `id_fn(path, size) -> str` for `partial_id` (a cheap pre-key, see the
+    module docs).
+  * **extensions** ([`Iterable`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterable)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – Extensions to list (with or without the dot, any case).
+  * **tags** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`bool`](https://docs.python.org/3/builtins/functions.html#bool)]) – `None` reads `mutagen` tags when it is installed; `True` requires
+    it ([`MissingTagReaderError`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.MissingTagReaderError) when absent); `False` never reads tags.
+  * **unreadable** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`list`](https://docs.python.org/3/builtins/stdtypes.html#list)]) – A list that receives the folders `os.walk` could not read, as
+    paths relative to `root` (so a caller does not mistake them for deleted).
+* **Return type:**
+  [`Iterator`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterator)[[`InventoryRow`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.InventoryRow)]
+
+### foley.index.inventory.update_inventory(store, root, , prune=True, \*\*scan_options)
+
+Rescan `root` into `store` (`path -> row dict`), re-reading only what changed.
+
+`store` is any `MutableMapping` (a dict, a `dol` store, [`JsonlStore`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.JsonlStore)).
+Files gone from disk are removed unless `prune=False`, with two safeguards: rows
+under a folder the walk could not read are kept, and nothing is pruned when the
+scan found no file at all while the store has rows (an unmounted or emptied root
+looks like “everything was deleted”; the report says `pruned=False`).
+`scan_options` go to [`scan_folder()`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.scan_folder).
+
+* **Return type:**
+  [`InventoryReport`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.InventoryReport)
 
 
 # _autosummary/foley.index.library.html.md
@@ -16404,7 +16877,7 @@ The result of resolving free tags/caption/labels to a UCS CatID.
 `subcategory` feeds `ucs_subcategory` on
 ingest, and `ucs_catid` on the query side.
 
-### *class* foley.index.taxonomy.KeywordResolver(\*, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'on', 'very', 'all', 'does', 'few', 'who', 'your', 'under', 'had', 'are', 'so', 'or', 'only', 'her', 'every', 'i', 'should', 'must', 'no', 'same', 'what', 'being', 'and', 'this', 'to', 'such', 'without', 'into', 'would', 'he', 'can', 'could', 'for', 'those', 'other', 'that', 'is', 'him', 'their', 'did', 'will', 'how', 'with', 'where', 'as', 'she', 'might', 'too', 'his', 'than', 'them', 'most', 'there', 'from', 'some', 'we', 'why', 'it', 'in', 'when', 'any', 'do', 'am', 'they', 'which', 'the', 'me', 'not', 'its', 'more', 'by', 'be', 'at', 'just', 'may', 'about', 'has', 'our', 'my', 'here', 'these', 'each', 'us', 'but', 'then', 'a', 'you', 'also', 'of', 'were', 'onto', 'own', 'was', 'nor', 'if', 'been', 'have', 'an'}), ambiguous_words=frozenset({'down', 'off', 'open', 'meeting', 'time', 'part', 'over', 'hit', 'heavy', 'large', 'general', 'set', 'thing', 'release', 'beat', 'place', 'work', 'arc', 'sound', 'fall', 'night', 'run', 'blue', 'tone', 'quiet', 'light', 'break', 'big', 'side', 'misc', 'way', 'piece', 'long', 'bang', 'hold', 'day', 'shot', 'small', 'out', 'up', 'catch', 'person', 'handle', 'drop', 'little'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
+### *class* foley.index.taxonomy.KeywordResolver(\*, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'by', 'being', 'us', 'there', 'from', 'where', 'other', 'been', 'very', 'some', 'without', 'every', 'in', 'was', 'into', 'you', 'also', 'it', 'will', 'onto', 'could', 'of', 'his', 'she', 'to', 'do', 'just', 'with', 'who', 'then', 'would', 'them', 'more', 'my', 'we', 'him', 'than', 'if', 'here', 'they', 'when', 'most', 'at', 'under', 'their', 'not', 'does', 'how', 'on', 'why', 'too', 'may', 'are', 'did', 'any', 'had', 'this', 'such', 'me', 'i', 'has', 'its', 'that', 'each', 'be', 'or', 'should', 'am', 'those', 'your', 'he', 'were', 'her', 'but', 'all', 'is', 'can', 'nor', 'for', 'these', 'same', 'a', 'the', 'what', 'have', 'which', 'so', 'only', 'an', 'as', 'might', 'about', 'our', 'must', 'few', 'own', 'no', 'and'}), ambiguous_words=frozenset({'way', 'little', 'drop', 'small', 'side', 'piece', 'open', 'off', 'beat', 'part', 'tone', 'release', 'person', 'blue', 'heavy', 'out', 'quiet', 'set', 'hold', 'sound', 'time', 'long', 'bang', 'up', 'general', 'down', 'over', 'shot', 'fall', 'work', 'big', 'handle', 'thing', 'day', 'catch', 'misc', 'place', 'meeting', 'large', 'night', 'run', 'hit', 'break', 'light', 'arc'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -16787,7 +17260,7 @@ True
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`UcsName`](_autosummary/foley.index.taxonomy.model.html.md#foley.index.taxonomy.model.UcsName)]
 
-### foley.index.taxonomy.resolve_catid(\*, tags=(), caption=None, audioset_labels=(), filename=None, catid=None, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'on', 'very', 'all', 'does', 'few', 'who', 'your', 'under', 'had', 'are', 'so', 'or', 'only', 'her', 'every', 'i', 'should', 'must', 'no', 'same', 'what', 'being', 'and', 'this', 'to', 'such', 'without', 'into', 'would', 'he', 'can', 'could', 'for', 'those', 'other', 'that', 'is', 'him', 'their', 'did', 'will', 'how', 'with', 'where', 'as', 'she', 'might', 'too', 'his', 'than', 'them', 'most', 'there', 'from', 'some', 'we', 'why', 'it', 'in', 'when', 'any', 'do', 'am', 'they', 'which', 'the', 'me', 'not', 'its', 'more', 'by', 'be', 'at', 'just', 'may', 'about', 'has', 'our', 'my', 'here', 'these', 'each', 'us', 'but', 'then', 'a', 'you', 'also', 'of', 'were', 'onto', 'own', 'was', 'nor', 'if', 'been', 'have', 'an'}), ambiguous_words=frozenset({'down', 'off', 'open', 'meeting', 'time', 'part', 'over', 'hit', 'heavy', 'large', 'general', 'set', 'thing', 'release', 'beat', 'place', 'work', 'arc', 'sound', 'fall', 'night', 'run', 'blue', 'tone', 'quiet', 'light', 'break', 'big', 'side', 'misc', 'way', 'piece', 'long', 'bang', 'hold', 'day', 'shot', 'small', 'out', 'up', 'catch', 'person', 'handle', 'drop', 'little'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
+### foley.index.taxonomy.resolve_catid(\*, tags=(), caption=None, audioset_labels=(), filename=None, catid=None, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'by', 'being', 'us', 'there', 'from', 'where', 'other', 'been', 'very', 'some', 'without', 'every', 'in', 'was', 'into', 'you', 'also', 'it', 'will', 'onto', 'could', 'of', 'his', 'she', 'to', 'do', 'just', 'with', 'who', 'then', 'would', 'them', 'more', 'my', 'we', 'him', 'than', 'if', 'here', 'they', 'when', 'most', 'at', 'under', 'their', 'not', 'does', 'how', 'on', 'why', 'too', 'may', 'are', 'did', 'any', 'had', 'this', 'such', 'me', 'i', 'has', 'its', 'that', 'each', 'be', 'or', 'should', 'am', 'those', 'your', 'he', 'were', 'her', 'but', 'all', 'is', 'can', 'nor', 'for', 'these', 'same', 'a', 'the', 'what', 'have', 'which', 'so', 'only', 'an', 'as', 'might', 'about', 'our', 'must', 'few', 'own', 'no', 'and'}), ambiguous_words=frozenset({'way', 'little', 'drop', 'small', 'side', 'piece', 'open', 'off', 'beat', 'part', 'tone', 'release', 'person', 'blue', 'heavy', 'out', 'quiet', 'set', 'hold', 'sound', 'time', 'long', 'bang', 'up', 'general', 'down', 'over', 'shot', 'fall', 'work', 'big', 'handle', 'thing', 'day', 'catch', 'misc', 'place', 'meeting', 'large', 'night', 'run', 'hit', 'break', 'light', 'arc'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
 
 Resolve inputs to a best UCS CatID by the staged precedence.
 
@@ -17063,7 +17536,7 @@ One term of a row found in the input.
 `words` are the term’s content lemmas (stop words dropped); `shared_by` is how
 many rows list the term.
 
-### *class* foley.index.taxonomy.resolver.KeywordResolver(\*, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'on', 'very', 'all', 'does', 'few', 'who', 'your', 'under', 'had', 'are', 'so', 'or', 'only', 'her', 'every', 'i', 'should', 'must', 'no', 'same', 'what', 'being', 'and', 'this', 'to', 'such', 'without', 'into', 'would', 'he', 'can', 'could', 'for', 'those', 'other', 'that', 'is', 'him', 'their', 'did', 'will', 'how', 'with', 'where', 'as', 'she', 'might', 'too', 'his', 'than', 'them', 'most', 'there', 'from', 'some', 'we', 'why', 'it', 'in', 'when', 'any', 'do', 'am', 'they', 'which', 'the', 'me', 'not', 'its', 'more', 'by', 'be', 'at', 'just', 'may', 'about', 'has', 'our', 'my', 'here', 'these', 'each', 'us', 'but', 'then', 'a', 'you', 'also', 'of', 'were', 'onto', 'own', 'was', 'nor', 'if', 'been', 'have', 'an'}), ambiguous_words=frozenset({'down', 'off', 'open', 'meeting', 'time', 'part', 'over', 'hit', 'heavy', 'large', 'general', 'set', 'thing', 'release', 'beat', 'place', 'work', 'arc', 'sound', 'fall', 'night', 'run', 'blue', 'tone', 'quiet', 'light', 'break', 'big', 'side', 'misc', 'way', 'piece', 'long', 'bang', 'hold', 'day', 'shot', 'small', 'out', 'up', 'catch', 'person', 'handle', 'drop', 'little'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
+### *class* foley.index.taxonomy.resolver.KeywordResolver(\*, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'by', 'being', 'us', 'there', 'from', 'where', 'other', 'been', 'very', 'some', 'without', 'every', 'in', 'was', 'into', 'you', 'also', 'it', 'will', 'onto', 'could', 'of', 'his', 'she', 'to', 'do', 'just', 'with', 'who', 'then', 'would', 'them', 'more', 'my', 'we', 'him', 'than', 'if', 'here', 'they', 'when', 'most', 'at', 'under', 'their', 'not', 'does', 'how', 'on', 'why', 'too', 'may', 'are', 'did', 'any', 'had', 'this', 'such', 'me', 'i', 'has', 'its', 'that', 'each', 'be', 'or', 'should', 'am', 'those', 'your', 'he', 'were', 'her', 'but', 'all', 'is', 'can', 'nor', 'for', 'these', 'same', 'a', 'the', 'what', 'have', 'which', 'so', 'only', 'an', 'as', 'might', 'about', 'our', 'must', 'few', 'own', 'no', 'and'}), ambiguous_words=frozenset({'way', 'little', 'drop', 'small', 'side', 'piece', 'open', 'off', 'beat', 'part', 'tone', 'release', 'person', 'blue', 'heavy', 'out', 'quiet', 'set', 'hold', 'sound', 'time', 'long', 'bang', 'up', 'general', 'down', 'over', 'shot', 'fall', 'work', 'big', 'handle', 'thing', 'day', 'catch', 'misc', 'place', 'meeting', 'large', 'night', 'run', 'hit', 'break', 'light', 'arc'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -17243,7 +17716,7 @@ weight: “car” (32 rows) a sixth, “doorknob” (one row) all of it.
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### foley.index.taxonomy.resolver.keyword_resolution(tags=(), caption=None, \*, table=None, policy=MatchPolicy(stop_words=frozenset({'on', 'very', 'all', 'does', 'few', 'who', 'your', 'under', 'had', 'are', 'so', 'or', 'only', 'her', 'every', 'i', 'should', 'must', 'no', 'same', 'what', 'being', 'and', 'this', 'to', 'such', 'without', 'into', 'would', 'he', 'can', 'could', 'for', 'those', 'other', 'that', 'is', 'him', 'their', 'did', 'will', 'how', 'with', 'where', 'as', 'she', 'might', 'too', 'his', 'than', 'them', 'most', 'there', 'from', 'some', 'we', 'why', 'it', 'in', 'when', 'any', 'do', 'am', 'they', 'which', 'the', 'me', 'not', 'its', 'more', 'by', 'be', 'at', 'just', 'may', 'about', 'has', 'our', 'my', 'here', 'these', 'each', 'us', 'but', 'then', 'a', 'you', 'also', 'of', 'were', 'onto', 'own', 'was', 'nor', 'if', 'been', 'have', 'an'}), ambiguous_words=frozenset({'down', 'off', 'open', 'meeting', 'time', 'part', 'over', 'hit', 'heavy', 'large', 'general', 'set', 'thing', 'release', 'beat', 'place', 'work', 'arc', 'sound', 'fall', 'night', 'run', 'blue', 'tone', 'quiet', 'light', 'break', 'big', 'side', 'misc', 'way', 'piece', 'long', 'bang', 'hold', 'day', 'shot', 'small', 'out', 'up', 'catch', 'person', 'handle', 'drop', 'little'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
+### foley.index.taxonomy.resolver.keyword_resolution(tags=(), caption=None, \*, table=None, policy=MatchPolicy(stop_words=frozenset({'by', 'being', 'us', 'there', 'from', 'where', 'other', 'been', 'very', 'some', 'without', 'every', 'in', 'was', 'into', 'you', 'also', 'it', 'will', 'onto', 'could', 'of', 'his', 'she', 'to', 'do', 'just', 'with', 'who', 'then', 'would', 'them', 'more', 'my', 'we', 'him', 'than', 'if', 'here', 'they', 'when', 'most', 'at', 'under', 'their', 'not', 'does', 'how', 'on', 'why', 'too', 'may', 'are', 'did', 'any', 'had', 'this', 'such', 'me', 'i', 'has', 'its', 'that', 'each', 'be', 'or', 'should', 'am', 'those', 'your', 'he', 'were', 'her', 'but', 'all', 'is', 'can', 'nor', 'for', 'these', 'same', 'a', 'the', 'what', 'have', 'which', 'so', 'only', 'an', 'as', 'might', 'about', 'our', 'must', 'few', 'own', 'no', 'and'}), ambiguous_words=frozenset({'way', 'little', 'drop', 'small', 'side', 'piece', 'open', 'off', 'beat', 'part', 'tone', 'release', 'person', 'blue', 'heavy', 'out', 'quiet', 'set', 'hold', 'sound', 'time', 'long', 'bang', 'up', 'general', 'down', 'over', 'shot', 'fall', 'work', 'big', 'handle', 'thing', 'day', 'catch', 'misc', 'place', 'meeting', 'large', 'night', 'run', 'hit', 'break', 'light', 'arc'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
 
 The keyword stage alone: the best row for `tags`/`caption`, banded.
 
@@ -17258,7 +17731,7 @@ The keyword stage alone: the best row for `tags`/`caption`, banded.
 * **Return type:**
   [`CatIdResolution`](_autosummary/foley.index.taxonomy.model.html.md#foley.index.taxonomy.model.CatIdResolution)
 
-### foley.index.taxonomy.resolver.resolve_catid(\*, tags=(), caption=None, audioset_labels=(), filename=None, catid=None, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'on', 'very', 'all', 'does', 'few', 'who', 'your', 'under', 'had', 'are', 'so', 'or', 'only', 'her', 'every', 'i', 'should', 'must', 'no', 'same', 'what', 'being', 'and', 'this', 'to', 'such', 'without', 'into', 'would', 'he', 'can', 'could', 'for', 'those', 'other', 'that', 'is', 'him', 'their', 'did', 'will', 'how', 'with', 'where', 'as', 'she', 'might', 'too', 'his', 'than', 'them', 'most', 'there', 'from', 'some', 'we', 'why', 'it', 'in', 'when', 'any', 'do', 'am', 'they', 'which', 'the', 'me', 'not', 'its', 'more', 'by', 'be', 'at', 'just', 'may', 'about', 'has', 'our', 'my', 'here', 'these', 'each', 'us', 'but', 'then', 'a', 'you', 'also', 'of', 'were', 'onto', 'own', 'was', 'nor', 'if', 'been', 'have', 'an'}), ambiguous_words=frozenset({'down', 'off', 'open', 'meeting', 'time', 'part', 'over', 'hit', 'heavy', 'large', 'general', 'set', 'thing', 'release', 'beat', 'place', 'work', 'arc', 'sound', 'fall', 'night', 'run', 'blue', 'tone', 'quiet', 'light', 'break', 'big', 'side', 'misc', 'way', 'piece', 'long', 'bang', 'hold', 'day', 'shot', 'small', 'out', 'up', 'catch', 'person', 'handle', 'drop', 'little'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
+### foley.index.taxonomy.resolver.resolve_catid(\*, tags=(), caption=None, audioset_labels=(), filename=None, catid=None, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'by', 'being', 'us', 'there', 'from', 'where', 'other', 'been', 'very', 'some', 'without', 'every', 'in', 'was', 'into', 'you', 'also', 'it', 'will', 'onto', 'could', 'of', 'his', 'she', 'to', 'do', 'just', 'with', 'who', 'then', 'would', 'them', 'more', 'my', 'we', 'him', 'than', 'if', 'here', 'they', 'when', 'most', 'at', 'under', 'their', 'not', 'does', 'how', 'on', 'why', 'too', 'may', 'are', 'did', 'any', 'had', 'this', 'such', 'me', 'i', 'has', 'its', 'that', 'each', 'be', 'or', 'should', 'am', 'those', 'your', 'he', 'were', 'her', 'but', 'all', 'is', 'can', 'nor', 'for', 'these', 'same', 'a', 'the', 'what', 'have', 'which', 'so', 'only', 'an', 'as', 'might', 'about', 'our', 'must', 'few', 'own', 'no', 'and'}), ambiguous_words=frozenset({'way', 'little', 'drop', 'small', 'side', 'piece', 'open', 'off', 'beat', 'part', 'tone', 'release', 'person', 'blue', 'heavy', 'out', 'quiet', 'set', 'hold', 'sound', 'time', 'long', 'bang', 'up', 'general', 'down', 'over', 'shot', 'fall', 'work', 'big', 'handle', 'thing', 'day', 'catch', 'misc', 'place', 'meeting', 'large', 'night', 'run', 'hit', 'break', 'light', 'arc'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
 
 Resolve inputs to a best UCS CatID by the staged precedence.
 
@@ -20638,7 +21111,7 @@ True if the prompt matched any trademark or recognizable-voice pattern.
 
 True if the prompt matched a branded-audio-logo entry.
 
-### foley.provenance.disclosure.TRADEMARK_REGISTRY *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[TrademarkEntry](_autosummary/foley.provenance.disclosure.html.md#foley.provenance.disclosure.TrademarkEntry), ...]* *= (TrademarkEntry(canonical='THX Deep Note', aliases=frozenset({'deep note', 'thx'})), TrademarkEntry(canonical='NBC chimes', aliases=frozenset({'nbc chimes', 'nbc three-note', 'nbc chime'})), TrademarkEntry(canonical='Netflix Ta-dum', aliases=frozenset({'ta-dum', 'ta dum', 'netflix chime', 'tudum', 'netflix intro', 'netflix sound'})), TrademarkEntry(canonical='MGM lion roar', aliases=frozenset({'metro-goldwyn-mayer lion', 'mgm roar', 'mgm lion'})), TrademarkEntry(canonical='20th Century Fox fanfare', aliases=frozenset({'20th century fox fanfare', 'century fox intro', 'fox fanfare'})), TrademarkEntry(canonical='Intel five-note bong', aliases=frozenset({'intel chime', 'intel jingle', 'intel bong', 'intel inside'})), TrademarkEntry(canonical="Homer Simpson D'oh", aliases=frozenset({'homer simpson doh', 'homer doh', "d'oh"})))*
+### foley.provenance.disclosure.TRADEMARK_REGISTRY *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[TrademarkEntry](_autosummary/foley.provenance.disclosure.html.md#foley.provenance.disclosure.TrademarkEntry), ...]* *= (TrademarkEntry(canonical='THX Deep Note', aliases=frozenset({'deep note', 'thx'})), TrademarkEntry(canonical='NBC chimes', aliases=frozenset({'nbc chime', 'nbc three-note', 'nbc chimes'})), TrademarkEntry(canonical='Netflix Ta-dum', aliases=frozenset({'netflix intro', 'netflix chime', 'ta dum', 'netflix sound', 'ta-dum', 'tudum'})), TrademarkEntry(canonical='MGM lion roar', aliases=frozenset({'metro-goldwyn-mayer lion', 'mgm lion', 'mgm roar'})), TrademarkEntry(canonical='20th Century Fox fanfare', aliases=frozenset({'fox fanfare', 'century fox intro', '20th century fox fanfare'})), TrademarkEntry(canonical='Intel five-note bong', aliases=frozenset({'intel inside', 'intel chime', 'intel jingle', 'intel bong'})), TrademarkEntry(canonical="Homer Simpson D'oh", aliases=frozenset({'homer doh', "d'oh", 'homer simpson doh'})))*
 
 Seed registry of branded audio logos foley must not knowingly generate for
 commercial use (report 07 §7.2). Each entry maps a canonical mark to a set of
@@ -32693,16 +33166,18 @@ Non-destructively mute/unmute an item — a NEW timeline.
 
 # About this build
 
-This documentation was built on **2026-12-06 12:50 UTC** from commit <a href="https://github.com/reeleehq/foley/commit/74eceadf8d65031ea7b632db828ce7aac3a6504b"><code>74ecead</code></a> on branch <code>main</code>, for **foley 0.0.162** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-06 18:28 UTC** from commit <a href="https://github.com/reeleehq/foley/commit/9393cb3be9d74c7ad457d0d4bf3e385f12861cfc"><code>9393cb3</code></a> on branch <code>main</code>, for **foley 0.0.163** (from <code>pyproject.toml</code>).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.0.163) is behind the latest release on PyPI (0.0.164): `pip install foley` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                                                                                                                                       |
 |---------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/reeleehq/foley/commit/74eceadf8d65031ea7b632db828ce7aac3a6504b"><code>74eceadf8d65031ea7b632db828ce7aac3a6504b</code></a> |
+| Commit              | <a href="https://github.com/reeleehq/foley/commit/9393cb3be9d74c7ad457d0d4bf3e385f12861cfc"><code>9393cb3be9d74c7ad457d0d4bf3e385f12861cfc</code></a> |
 | Branch              | <code>main</code>                                                                                                                                     |
 | Tags at this commit | none                                                                                                                                                  |
 | Working tree        | clean                                                                                                                                                 |
@@ -32713,9 +33188,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>reeleehq/foley</code>                                                                |
-| Run          | <a href="https://github.com/reeleehq/foley/actions/runs/47651238368">47651238368</a>       |
+| Run          | <a href="https://github.com/reeleehq/foley/actions/runs/47685180697">47685180697</a>       |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>74eceadf8d65031ea7b632db828ce7aac3a6504b</code> (in the history of the built commit) |
+| Event commit | <code>9393cb3be9d74c7ad457d0d4bf3e385f12861cfc</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -32740,13 +33215,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/foley/0.0.162/">0.0.162</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/foley/0.0.164/">0.0.164</a>, newer than the documented version (0.0.163).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/foley && cd foley
-git checkout 74eceadf8d65031ea7b632db828ce7aac3a6504b
+git checkout 9393cb3be9d74c7ad457d0d4bf3e385f12861cfc
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

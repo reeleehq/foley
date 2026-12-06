@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<link rel="alternate" type="text/markdown" href="foley.index.inventory.html.md">
+<link rel="describedby" href="../llms.txt" type="text/markdown">
+<link rel="alternate" type="text/markdown" href="foley.index.inventory.html.md">
+<link rel="describedby" href="llms.txt">
+    <title>foley.index.inventory &#8212; foley</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d75fae25" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx_autodoc_typehints.css?v=057ac668" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/epythet.css?v=e39d37f2" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+
+    <script src="../_static/documentation_options.js?v=1604d0da"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=fd10adb8"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = '_autosummary/foley.index.inventory';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="foley.index.library" href="foley.index.library.html" />
+    <link rel="prev" title="foley.index.ingest" href="foley.index.ingest.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.0.163" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">foley</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../api.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../ai-agents.html">
+    For AI agents
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/thorwhalen/foley" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../api.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../ai-agents.html">
+    For AI agents
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/thorwhalen/foley" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button type="button" id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+  <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">Collapse Sidebar</span>
+  <span class="pst-expand-sidebar-label">Expand Sidebar</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="Section Navigation">
+  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="foley.html">foley</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="foley.repair.html">foley.repair</a></li>
+<li class="toctree-l2"><a class="reference internal" href="foley.audio.html">foley.audio</a></li>
+<li class="toctree-l2 current active has-children"><a class="reference internal" href="foley.index.html">foley.index</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="foley.index.taxonomy.html">foley.index.taxonomy</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.index.embedders.html">foley.index.embedders</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.index.indexes.html">foley.index.indexes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.index.ingest.html">foley.index.ingest</a></li>
+<li class="toctree-l3 current active"><a aria-current="page" class="current reference internal" href="#">foley.index.inventory</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.index.library.html">foley.index.library</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.index.license_sidecar.html">foley.index.license_sidecar</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.index.licensed_library.html">foley.index.licensed_library</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.index.onnx_clap.html">foley.index.onnx_clap</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.index.protocols.html">foley.index.protocols</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.index.search.html">foley.index.search</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.index.taggers.html">foley.index.taggers</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="foley.obs.html">foley.obs</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="foley.obs.recorder.html">foley.obs.recorder</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.obs.redact.html">foley.obs.redact</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.obs.run_artifact.html">foley.obs.run_artifact</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.obs.trace.html">foley.obs.trace</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="foley.agent.html">foley.agent</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="foley.agent.decompose.html">foley.agent.decompose</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.agent.llm.html">foley.agent.llm</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.agent.local_llm.html">foley.agent.local_llm</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.agent.mcp.html">foley.agent.mcp</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.agent.policy.html">foley.agent.policy</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.agent.preview.html">foley.agent.preview</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.agent.protocols.html">foley.agent.protocols</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.agent.refine.html">foley.agent.refine</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.agent.session.html">foley.agent.session</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.agent.tools.html">foley.agent.tools</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.agent.verbs.html">foley.agent.verbs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.agent.verify.html">foley.agent.verify</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="foley.weave.html">foley.weave</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="foley.weave.align.html">foley.weave.align</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.weave.anchor.html">foley.weave.anchor</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.weave.broadcast.html">foley.weave.broadcast</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.weave.cli_aligners.html">foley.weave.cli_aligners</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.weave.master.html">foley.weave.master</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.weave.mix.html">foley.weave.mix</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.weave.protocols.html">foley.weave.protocols</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.weave.reaction.html">foley.weave.reaction</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.weave.requirements.html">foley.weave.requirements</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.weave.timeline.html">foley.weave.timeline</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="foley.eval.html">foley.eval</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="foley.eval.bradley_terry.html">foley.eval.bradley_terry</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.eval.panel.html">foley.eval.panel</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.eval.aesthetics.html">foley.eval.aesthetics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.eval.baseline.html">foley.eval.baseline</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.eval.clip_checks.html">foley.eval.clip_checks</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.eval.embedder.html">foley.eval.embedder</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.eval.external_fidelity.html">foley.eval.external_fidelity</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.eval.external_toolkit.html">foley.eval.external_toolkit</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.eval.fadtk.html">foley.eval.fadtk</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.eval.fidelity.html">foley.eval.fidelity</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.eval.fit.html">foley.eval.fit</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.eval.golden.html">foley.eval.golden</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.eval.kadtk.html">foley.eval.kadtk</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.eval.pam.html">foley.eval.pam</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.eval.panel_page.html">foley.eval.panel_page</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.eval.prompt_match.html">foley.eval.prompt_match</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.eval.reliability.html">foley.eval.reliability</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.eval.retrieval.html">foley.eval.retrieval</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.eval.taste.html">foley.eval.taste</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.eval.toolkit_driver.html">foley.eval.toolkit_driver</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="foley.provenance.html">foley.provenance</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="foley.provenance.credits.html">foley.provenance.credits</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.provenance.disclosure.html">foley.provenance.disclosure</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.provenance.rights.html">foley.provenance.rights</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.provenance.signing.html">foley.provenance.signing</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2"><a class="reference internal" href="foley.agent_kit.html">foley.agent_kit</a></li>
+<li class="toctree-l2"><a class="reference internal" href="foley.analysis.html">foley.analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="foley.audio_headers.html">foley.audio_headers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="foley.base.html">foley.base</a></li>
+<li class="toctree-l2"><a class="reference internal" href="foley.cli.html">foley.cli</a></li>
+<li class="toctree-l2"><a class="reference internal" href="foley.cost.html">foley.cost</a></li>
+<li class="toctree-l2"><a class="reference internal" href="foley.dataset.html">foley.dataset</a></li>
+<li class="toctree-l2"><a class="reference internal" href="foley.embedded_metadata.html">foley.embedded_metadata</a></li>
+<li class="toctree-l2"><a class="reference internal" href="foley.external.html">foley.external</a></li>
+<li class="toctree-l2"><a class="reference internal" href="foley.level.html">foley.level</a></li>
+<li class="toctree-l2"><a class="reference internal" href="foley.licensing.html">foley.licensing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="foley.prompt_match.html">foley.prompt_match</a></li>
+<li class="toctree-l2"><a class="reference internal" href="foley.qc.html">foley.qc</a></li>
+<li class="toctree-l2"><a class="reference internal" href="foley.requirements.html">foley.requirements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="foley.runtime.html">foley.runtime</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="foley.sources.html">foley.sources</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="foley.sources.base.html">foley.sources.base</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.sources.bbc_remarc.html">foley.sources.bbc_remarc</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.sources.capabilities.html">foley.sources.capabilities</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.sources.clotho.html">foley.sources.clotho</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.sources.edit.html">foley.sources.edit</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.sources.elevenlabs.html">foley.sources.elevenlabs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.sources.fal.html">foley.sources.fal</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.sources.foleyset.html">foley.sources.foleyset</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.sources.freesound.html">foley.sources.freesound</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.sources.fsd50k.html">foley.sources.fsd50k</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.sources.http.html">foley.sources.http</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.sources.internet_archive.html">foley.sources.internet_archive</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.sources.media.html">foley.sources.media</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.sources.music_library.html">foley.sources.music_library</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.sources.openverse.html">foley.sources.openverse</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.sources.pronunciation.html">foley.sources.pronunciation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.sources.pull.html">foley.sources.pull</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.sources.pyfxr.html">foley.sources.pyfxr</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.sources.registry.html">foley.sources.registry</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.sources.resilience.html">foley.sources.resilience</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.sources.sonniss.html">foley.sources.sonniss</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.sources.stable_audio.html">foley.sources.stable_audio</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.sources.stable_audio_3.html">foley.sources.stable_audio_3</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.sources.video.html">foley.sources.video</a></li>
+<li class="toctree-l3"><a class="reference internal" href="foley.sources.wikimedia_commons.html">foley.sources.wikimedia_commons</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2"><a class="reference internal" href="foley.stores.html">foley.stores</a></li>
+</ul>
+</details></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="../api.html" class="nav-link">API reference</a></li>
+    
+    
+    <li class="breadcrumb-item"><a href="foley.html" class="nav-link">foley</a></li>
+    
+    
+    <li class="breadcrumb-item"><a href="foley.index.html" class="nav-link">foley.index</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">foley.index.inventory</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="module-foley.index.inventory">
+<span id="foley-index-inventory"></span><h1>foley.index.inventory<a class="headerlink" href="#module-foley.index.inventory" title="Link to this heading">#</a></h1>
+<p>A header-only, resumable inventory of a local folder of audio files (#329).</p>
+<p>One row per file, from container headers alone (no decode, no vectors, no licence
+sidecar), so a library of tens of thousands of files is scanned in minutes and a rescan
+only re-reads what changed. Compare <a class="reference internal" href="foley.index.ingest.html#foley.index.ingest.ingest_folder" title="foley.index.ingest.ingest_folder"><code class="xref py py-func docutils literal notranslate"><span class="pre">foley.index.ingest.ingest_folder()</span></code></a>, the heavy
+pass that decodes and embeds: the inventory is the cheap first pass before it.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span><span class="o">,</span><span class="w"> </span><span class="nn">pathlib</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">root</span> <span class="o">=</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="n">tempfile</span><span class="o">.</span><span class="n">mkdtemp</span><span class="p">())</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_</span> <span class="o">=</span> <span class="p">(</span><span class="n">root</span> <span class="o">/</span> <span class="s2">"a.txt"</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="s2">"not audio"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">list</span><span class="p">(</span><span class="n">scan_folder</span><span class="p">(</span><span class="n">root</span><span class="p">))</span>  <span class="c1"># only audio extensions are listed</span>
+<span class="go">[]</span>
+</pre></div>
+</div>
+<p>A row carries what the headers say: the file’s identity (<code class="docutils literal notranslate"><span class="pre">path</span></code> relative to the root,
+<code class="docutils literal notranslate"><span class="pre">size</span></code>, <code class="docutils literal notranslate"><span class="pre">mtime_ns</span></code>), its audio facts (<a class="reference internal" href="foley.audio_headers.html#foley.audio_headers.read_audio_header" title="foley.audio_headers.read_audio_header"><code class="xref py py-func docutils literal notranslate"><span class="pre">foley.audio_headers.read_audio_header()</span></code></a>),
+foley’s fields from <code class="docutils literal notranslate"><span class="pre">bext</span></code> / iXML / <code class="docutils literal notranslate"><span class="pre">LIST-INFO</span></code>
+(<a class="reference internal" href="foley.embedded_metadata.html#foley.embedded_metadata.fields_from_chunks" title="foley.embedded_metadata.fields_from_chunks"><code class="xref py py-func docutils literal notranslate"><span class="pre">foley.embedded_metadata.fields_from_chunks()</span></code></a>), the WAV’s cue points with their
+labels, and, for the other formats, the tags <code class="docutils literal notranslate"><span class="pre">mutagen</span></code> reads (ID3, Vorbis comments,
+AIFF / FLAC / MP4 atoms) when it is installed (the <code class="docutils literal notranslate"><span class="pre">foley[tags]</span></code> extra).</p>
+<p><strong>Resume.</strong> <code class="docutils literal notranslate"><span class="pre">scan_folder(root,</span> <span class="pre">previous=rows)</span></code> yields the previous row, untouched,
+for each file whose resume key (<code class="docutils literal notranslate"><span class="pre">path</span></code>, <code class="docutils literal notranslate"><span class="pre">size</span></code>, <code class="docutils literal notranslate"><span class="pre">mtime_ns</span></code>) matches, and reads
+the headers of the rest. <a class="reference internal" href="#foley.index.inventory.update_inventory" title="foley.index.inventory.update_inventory"><code class="xref py py-func docutils literal notranslate"><span class="pre">update_inventory()</span></code></a> applies a scan to any <code class="docutils literal notranslate"><span class="pre">MutableMapping</span></code>
+(a dict, a <code class="docutils literal notranslate"><span class="pre">dol</span></code> store, a <a class="reference internal" href="#foley.index.inventory.JsonlStore" title="foley.index.inventory.JsonlStore"><code class="xref py py-class docutils literal notranslate"><span class="pre">JsonlStore</span></code></a>) and reports what it added, kept, changed
+and removed.</p>
+<p><strong>Identity.</strong> <code class="docutils literal notranslate"><span class="pre">partial_id</span></code> is a cheap pre-key (<a class="reference internal" href="#foley.index.inventory.partial_content_id" title="foley.index.inventory.partial_content_id"><code class="xref py py-func docutils literal notranslate"><span class="pre">partial_content_id()</span></code></a>: the size plus
+the first and last 64 KiB hashed). It survives renames, but two files of equal length
+whose head and tail are silent can share it, so it is <strong>not</strong> a record id: a later pass
+hashes the full content of files that share a <code class="docutils literal notranslate"><span class="pre">partial_id</span></code> before one is promoted to a
+<a class="reference internal" href="foley.base.html#foley.base.SoundRecord" title="foley.base.SoundRecord"><code class="xref py py-class docutils literal notranslate"><span class="pre">SoundRecord</span></code></a>. Swap the function with <code class="docutils literal notranslate"><span class="pre">id_fn=</span></code>.</p>
+<p class="rubric">Module Attributes</p>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#foley.index.inventory.AUDIO_EXTENSIONS" title="foley.index.inventory.AUDIO_EXTENSIONS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">AUDIO_EXTENSIONS</span></code></a></p></td>
+<td><p>Extensions listed by default (lower-case, with the dot).</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#foley.index.inventory.RIFF_EXTENSIONS" title="foley.index.inventory.RIFF_EXTENSIONS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RIFF_EXTENSIONS</span></code></a></p></td>
+<td><p>Extensions whose chunks <a class="reference internal" href="foley.embedded_metadata.html#module-foley.embedded_metadata" title="foley.embedded_metadata"><code class="xref py py-mod docutils literal notranslate"><span class="pre">foley.embedded_metadata</span></code></a> walks (RIFF WAVE).</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#foley.index.inventory.PARTIAL_ID_WINDOW_BYTES" title="foley.index.inventory.PARTIAL_ID_WINDOW_BYTES"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PARTIAL_ID_WINDOW_BYTES</span></code></a></p></td>
+<td><p>How much of each end of a file <a class="reference internal" href="#foley.index.inventory.partial_content_id" title="foley.index.inventory.partial_content_id"><code class="xref py py-func docutils literal notranslate"><span class="pre">partial_content_id()</span></code></a> hashes.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#foley.index.inventory.TAGS_EXTRA" title="foley.index.inventory.TAGS_EXTRA"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TAGS_EXTRA</span></code></a></p></td>
+<td><p>The extra that provides the tag reader, quoted when it is needed and absent.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#foley.index.inventory.TAG_NAMES" title="foley.index.inventory.TAG_NAMES"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TAG_NAMES</span></code></a></p></td>
+<td><p>Tag names (ID3 frame ids, MP4 atoms, Vorbis keys) -&gt; one vocabulary, lower-case.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="rubric">Functions</p>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#foley.index.inventory.partial_content_id" title="foley.index.inventory.partial_content_id"><code class="xref py py-obj docutils literal notranslate"><span class="pre">partial_content_id</span></code></a>(path, size, *[, window])</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">sha1</span></code> of the size and the first and last <code class="docutils literal notranslate"><span class="pre">window</span></code> bytes: a cheap pre-key.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#foley.index.inventory.read_row" title="foley.index.inventory.read_row"><code class="xref py py-obj docutils literal notranslate"><span class="pre">read_row</span></code></a>(path, *, root[, id_fn, tags])</p></td>
+<td><p>The inventory row for one file (headers only).</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#foley.index.inventory.read_tags" title="foley.index.inventory.read_tags"><code class="xref py py-obj docutils literal notranslate"><span class="pre">read_tags</span></code></a>(path)</p></td>
+<td><p>The text tags <code class="docutils literal notranslate"><span class="pre">mutagen</span></code> finds in <code class="docutils literal notranslate"><span class="pre">path</span></code> as <code class="docutils literal notranslate"><span class="pre">{name:</span> <span class="pre">[text,</span> <span class="pre">...]}</span></code> (<code class="docutils literal notranslate"><span class="pre">{}</span></code> for none).</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#foley.index.inventory.scan_folder" title="foley.index.inventory.scan_folder"><code class="xref py py-obj docutils literal notranslate"><span class="pre">scan_folder</span></code></a>(root, *[, previous, id_fn, ...])</p></td>
+<td><p>Yield one <a class="reference internal" href="#foley.index.inventory.InventoryRow" title="foley.index.inventory.InventoryRow"><code class="xref py py-class docutils literal notranslate"><span class="pre">InventoryRow</span></code></a> per audio file under <code class="docutils literal notranslate"><span class="pre">root</span></code>, headers only.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#foley.index.inventory.update_inventory" title="foley.index.inventory.update_inventory"><code class="xref py py-obj docutils literal notranslate"><span class="pre">update_inventory</span></code></a>(store, root, *[, prune])</p></td>
+<td><p>Rescan <code class="docutils literal notranslate"><span class="pre">root</span></code> into <code class="docutils literal notranslate"><span class="pre">store</span></code> (<code class="docutils literal notranslate"><span class="pre">path</span> <span class="pre">-&gt;</span> <span class="pre">row</span> <span class="pre">dict</span></code>), re-reading only what changed.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="rubric">Classes</p>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#foley.index.inventory.InventoryReport" title="foley.index.inventory.InventoryReport"><code class="xref py py-obj docutils literal notranslate"><span class="pre">InventoryReport</span></code></a>([added, kept, changed, ...])</p></td>
+<td><p>What <a class="reference internal" href="#foley.index.inventory.update_inventory" title="foley.index.inventory.update_inventory"><code class="xref py py-func docutils literal notranslate"><span class="pre">update_inventory()</span></code></a> did: counts of paths added, kept, changed, removed.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#foley.index.inventory.InventoryRow" title="foley.index.inventory.InventoryRow"><code class="xref py py-obj docutils literal notranslate"><span class="pre">InventoryRow</span></code></a>(path, size, mtime_ns[, ...])</p></td>
+<td><p>One file of the inventory: identity, header facts and embedded text.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#foley.index.inventory.JsonlStore" title="foley.index.inventory.JsonlStore"><code class="xref py py-obj docutils literal notranslate"><span class="pre">JsonlStore</span></code></a>(filepath)</p></td>
+<td><p>A <code class="docutils literal notranslate"><span class="pre">path</span> <span class="pre">-&gt;</span> <span class="pre">row</span> <span class="pre">dict</span></code> mapping kept in one JSON-lines file, written on <code class="xref py py-meth docutils literal notranslate"><span class="pre">save()</span></code>.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="rubric">Exceptions</p>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#foley.index.inventory.MissingTagReaderError" title="foley.index.inventory.MissingTagReaderError"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MissingTagReaderError</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">mutagen</span></code> is needed to read tags and is not installed.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<dl class="py data">
+<dt class="sig sig-object py" id="foley.index.inventory.AUDIO_EXTENSIONS">
+<span class="sig-prename descclassname"><span class="pre">foley.index.inventory.</span></span><span class="sig-name descname"><span class="pre">AUDIO_EXTENSIONS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">frozenset({'.aif',</span> <span class="pre">'.aifc',</span> <span class="pre">'.aiff',</span> <span class="pre">'.bwf',</span> <span class="pre">'.flac',</span> <span class="pre">'.m4a',</span> <span class="pre">'.mp3',</span> <span class="pre">'.ogg',</span> <span class="pre">'.opus',</span> <span class="pre">'.wav',</span> <span class="pre">'.wave'})</span></span><a class="headerlink" href="#foley.index.inventory.AUDIO_EXTENSIONS" title="Link to this definition">#</a></dt>
+<dd><p>Extensions listed by default (lower-case, with the dot).</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="foley.index.inventory.InventoryReport">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">foley.index.inventory.</span></span><span class="sig-name descname"><span class="pre">InventoryReport</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">added</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kept</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">changed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">removed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">unreadable</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">list()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pruned</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/foley/index/inventory.html#InventoryReport"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#foley.index.inventory.InventoryReport" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>What <a class="reference internal" href="#foley.index.inventory.update_inventory" title="foley.index.inventory.update_inventory"><code class="xref py py-func docutils literal notranslate"><span class="pre">update_inventory()</span></code></a> did: counts of paths added, kept, changed, removed.</p>
+<p><code class="docutils literal notranslate"><span class="pre">unreadable</span></code> lists the folders that could not be read (their rows were left
+alone); <code class="docutils literal notranslate"><span class="pre">pruned</span></code> is <code class="docutils literal notranslate"><span class="pre">False</span></code> when pruning was refused (see <a class="reference internal" href="#foley.index.inventory.update_inventory" title="foley.index.inventory.update_inventory"><code class="xref py py-func docutils literal notranslate"><span class="pre">update_inventory()</span></code></a>).</p>
+<dl class="field-list simple">
+</dl>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="foley.index.inventory.InventoryRow">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">foley.index.inventory.</span></span><span class="sig-name descname"><span class="pre">InventoryRow</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">size</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mtime_ns</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">partial_id</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">header</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">dict()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fields</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">dict()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cues</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">list()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tags</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">dict()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">error</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">read_with</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">dict()</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/foley/index/inventory.html#InventoryRow"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#foley.index.inventory.InventoryRow" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>One file of the inventory: identity, header facts and embedded text.</p>
+<p><code class="docutils literal notranslate"><span class="pre">key</span></code> is the resume key; <code class="docutils literal notranslate"><span class="pre">fields</span></code> are foley’s names for the descriptive text
+(<code class="docutils literal notranslate"><span class="pre">caption</span></code>, <code class="docutils literal notranslate"><span class="pre">tags</span></code>, <code class="docutils literal notranslate"><span class="pre">ucs_*</span></code>, …), ready to promote to a <code class="docutils literal notranslate"><span class="pre">SoundRecord</span></code>.</p>
+<dl class="field-list simple">
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="foley.index.inventory.InventoryRow.from_dict">
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_dict</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/foley/index/inventory.html#InventoryRow.from_dict"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#foley.index.inventory.InventoryRow.from_dict" title="Link to this definition">#</a></dt>
+<dd><p>A row from <a class="reference internal" href="#foley.index.inventory.InventoryRow.to_dict" title="foley.index.inventory.InventoryRow.to_dict"><code class="xref py py-meth docutils literal notranslate"><span class="pre">to_dict()</span></code></a>’s output (unknown keys are ignored).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="#foley.index.inventory.InventoryRow" title="foley.index.inventory.InventoryRow"><code class="xref py py-class docutils literal notranslate"><span class="pre">InventoryRow</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="foley.index.inventory.InventoryRow.key">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">key</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a></span><a class="headerlink" href="#foley.index.inventory.InventoryRow.key" title="Link to this definition">#</a></dt>
+<dd><p>a file whose <code class="docutils literal notranslate"><span class="pre">(path,</span> <span class="pre">size,</span> <span class="pre">mtime_ns)</span></code> match is unchanged.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The resume key</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="foley.index.inventory.InventoryRow.read_with">
+<span class="sig-name descname"><span class="pre">read_with</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a></span><a class="headerlink" href="#foley.index.inventory.InventoryRow.read_with" title="Link to this definition">#</a></dt>
+<dd><p>a
+rescan re-reads a row read differently from how it is asked to now.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>How the row was read (the id function’s name, whether tags were read)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="foley.index.inventory.InventoryRow.to_dict">
+<span class="sig-name descname"><span class="pre">to_dict</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/foley/index/inventory.html#InventoryRow.to_dict"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#foley.index.inventory.InventoryRow.to_dict" title="Link to this definition">#</a></dt>
+<dd><p>A JSON-ready dict (<a class="reference internal" href="#foley.index.inventory.InventoryRow.from_dict" title="foley.index.inventory.InventoryRow.from_dict"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_dict()</span></code></a> is its inverse).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="foley.index.inventory.JsonlStore">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">foley.index.inventory.</span></span><span class="sig-name descname"><span class="pre">JsonlStore</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">filepath</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/foley/index/inventory.html#JsonlStore"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#foley.index.inventory.JsonlStore" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.MutableMapping" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">MutableMapping</span></code></a></p>
+<p>A <code class="docutils literal notranslate"><span class="pre">path</span> <span class="pre">-&gt;</span> <span class="pre">row</span> <span class="pre">dict</span></code> mapping kept in one JSON-lines file, written on <a class="reference internal" href="#foley.index.inventory.JsonlStore.save" title="foley.index.inventory.JsonlStore.save"><code class="xref py py-meth docutils literal notranslate"><span class="pre">save()</span></code></a>.</p>
+<p>The smallest durable store for <a class="reference internal" href="#foley.index.inventory.update_inventory" title="foley.index.inventory.update_inventory"><code class="xref py py-func docutils literal notranslate"><span class="pre">update_inventory()</span></code></a>; use any other
+<code class="docutils literal notranslate"><span class="pre">MutableMapping</span></code> (a <code class="docutils literal notranslate"><span class="pre">dol</span></code> store over a database, say) for more.</p>
+<dl class="field-list simple">
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="foley.index.inventory.JsonlStore.save">
+<span class="sig-name descname"><span class="pre">save</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/foley/index/inventory.html#JsonlStore.save"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#foley.index.inventory.JsonlStore.save" title="Link to this definition">#</a></dt>
+<dd><p>Write every row, one JSON object per line, sorted by path.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py exception">
+<dt class="sig sig-object py" id="foley.index.inventory.MissingTagReaderError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">foley.index.inventory.</span></span><span class="sig-name descname"><span class="pre">MissingTagReaderError</span></span><a class="reference internal" href="../_modules/foley/index/inventory.html#MissingTagReaderError"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#foley.index.inventory.MissingTagReaderError" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ImportError" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">ImportError</span></code></a></p>
+<p><code class="docutils literal notranslate"><span class="pre">mutagen</span></code> is needed to read tags and is not installed.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="foley.index.inventory.PARTIAL_ID_WINDOW_BYTES">
+<span class="sig-prename descclassname"><span class="pre">foley.index.inventory.</span></span><span class="sig-name descname"><span class="pre">PARTIAL_ID_WINDOW_BYTES</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">65536</span></span><a class="headerlink" href="#foley.index.inventory.PARTIAL_ID_WINDOW_BYTES" title="Link to this definition">#</a></dt>
+<dd><p>How much of each end of a file <a class="reference internal" href="#foley.index.inventory.partial_content_id" title="foley.index.inventory.partial_content_id"><code class="xref py py-func docutils literal notranslate"><span class="pre">partial_content_id()</span></code></a> hashes.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="foley.index.inventory.RIFF_EXTENSIONS">
+<span class="sig-prename descclassname"><span class="pre">foley.index.inventory.</span></span><span class="sig-name descname"><span class="pre">RIFF_EXTENSIONS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">frozenset({'.bwf',</span> <span class="pre">'.wav',</span> <span class="pre">'.wave'})</span></span><a class="headerlink" href="#foley.index.inventory.RIFF_EXTENSIONS" title="Link to this definition">#</a></dt>
+<dd><p>Extensions whose chunks <a class="reference internal" href="foley.embedded_metadata.html#module-foley.embedded_metadata" title="foley.embedded_metadata"><code class="xref py py-mod docutils literal notranslate"><span class="pre">foley.embedded_metadata</span></code></a> walks (RIFF WAVE).</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="foley.index.inventory.TAGS_EXTRA">
+<span class="sig-prename descclassname"><span class="pre">foley.index.inventory.</span></span><span class="sig-name descname"><span class="pre">TAGS_EXTRA</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'foley[tags]'</span></span><a class="headerlink" href="#foley.index.inventory.TAGS_EXTRA" title="Link to this definition">#</a></dt>
+<dd><p>The extra that provides the tag reader, quoted when it is needed and absent.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="foley.index.inventory.TAG_NAMES">
+<span class="sig-prename descclassname"><span class="pre">foley.index.inventory.</span></span><span class="sig-name descname"><span class="pre">TAG_NAMES</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{'COMM':</span> <span class="pre">'comment',</span> <span class="pre">'TCON':</span> <span class="pre">'genre',</span> <span class="pre">'TIT2':</span> <span class="pre">'title',</span> <span class="pre">'TKEY':</span> <span class="pre">'keywords',</span> <span class="pre">'desc':</span> <span class="pre">'description',</span> <span class="pre">'©cmt':</span> <span class="pre">'comment',</span> <span class="pre">'©gen':</span> <span class="pre">'genre',</span> <span class="pre">'©nam':</span> <span class="pre">'title'}</span></span><a class="headerlink" href="#foley.index.inventory.TAG_NAMES" title="Link to this definition">#</a></dt>
+<dd><p>Tag names (ID3 frame ids, MP4 atoms, Vorbis keys) -&gt; one vocabulary, lower-case.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="foley.index.inventory.partial_content_id">
+<span class="sig-prename descclassname"><span class="pre">foley.index.inventory.</span></span><span class="sig-name descname"><span class="pre">partial_content_id</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">size</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">window</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">65536</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/foley/index/inventory.html#partial_content_id"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#foley.index.inventory.partial_content_id" title="Link to this definition">#</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">sha1</span></code> of the size and the first and last <code class="docutils literal notranslate"><span class="pre">window</span></code> bytes: a cheap pre-key.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span><span class="o">,</span><span class="w"> </span><span class="nn">os</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">fd</span><span class="p">,</span> <span class="n">name</span> <span class="o">=</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">mkstemp</span><span class="p">();</span> <span class="n">os</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">fd</span><span class="p">,</span> <span class="sa">b</span><span class="s2">"abc"</span><span class="p">);</span> <span class="n">os</span><span class="o">.</span><span class="n">close</span><span class="p">(</span><span class="n">fd</span><span class="p">)</span>
+<span class="go">3</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">partial_content_id</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span> <span class="o">==</span> <span class="n">partial_content_id</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="foley.index.inventory.read_row">
+<span class="sig-prename descclassname"><span class="pre">foley.index.inventory.</span></span><span class="sig-name descname"><span class="pre">read_row</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">root</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">id_fn</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;function</span> <span class="pre">partial_content_id&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tags</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/foley/index/inventory.html#read_row"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#foley.index.inventory.read_row" title="Link to this definition">#</a></dt>
+<dd><p>The inventory row for one file (headers only). A damaged or vanished file gives
+a row with <code class="docutils literal notranslate"><span class="pre">error=</span></code> set instead of raising.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="#foley.index.inventory.InventoryRow" title="foley.index.inventory.InventoryRow"><code class="xref py py-class docutils literal notranslate"><span class="pre">InventoryRow</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="foley.index.inventory.read_tags">
+<span class="sig-prename descclassname"><span class="pre">foley.index.inventory.</span></span><span class="sig-name descname"><span class="pre">read_tags</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/foley/index/inventory.html#read_tags"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#foley.index.inventory.read_tags" title="Link to this definition">#</a></dt>
+<dd><p>The text tags <code class="docutils literal notranslate"><span class="pre">mutagen</span></code> finds in <code class="docutils literal notranslate"><span class="pre">path</span></code> as <code class="docutils literal notranslate"><span class="pre">{name:</span> <span class="pre">[text,</span> <span class="pre">...]}</span></code> (<code class="docutils literal notranslate"><span class="pre">{}</span></code> for none).</p>
+<p>Names are one vocabulary across formats (<a class="reference internal" href="#foley.index.inventory.TAG_NAMES" title="foley.index.inventory.TAG_NAMES"><code class="xref py py-data docutils literal notranslate"><span class="pre">TAG_NAMES</span></code></a>: ID3 <code class="docutils literal notranslate"><span class="pre">TIT2</span></code> and
+MP4 <code class="docutils literal notranslate"><span class="pre">©nam</span></code> are <code class="docutils literal notranslate"><span class="pre">title</span></code>, <code class="docutils literal notranslate"><span class="pre">COMM</span></code> / <code class="docutils literal notranslate"><span class="pre">©cmt</span></code> <code class="docutils literal notranslate"><span class="pre">comment</span></code>, …; Vorbis
+comment keys are lower-cased). Pictures and other binary frames are skipped.</p>
+<p>Raises <a class="reference internal" href="#foley.index.inventory.MissingTagReaderError" title="foley.index.inventory.MissingTagReaderError"><code class="xref py py-class docutils literal notranslate"><span class="pre">MissingTagReaderError</span></code></a> (an <code class="docutils literal notranslate"><span class="pre">ImportError</span></code> naming the extra) when
+<code class="docutils literal notranslate"><span class="pre">mutagen</span></code> is not installed.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>]]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="foley.index.inventory.scan_folder">
+<span class="sig-prename descclassname"><span class="pre">foley.index.inventory.</span></span><span class="sig-name descname"><span class="pre">scan_folder</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">root</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">previous</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">id_fn</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;function</span> <span class="pre">partial_content_id&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">extensions</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">frozenset({'.aif'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">'.aifc'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">'.aiff'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">'.bwf'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">'.flac'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">'.m4a'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">'.mp3'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">'.ogg'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">'.opus'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">'.wav'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">'.wave'})</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tags</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">unreadable</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/foley/index/inventory.html#scan_folder"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#foley.index.inventory.scan_folder" title="Link to this definition">#</a></dt>
+<dd><p>Yield one <a class="reference internal" href="#foley.index.inventory.InventoryRow" title="foley.index.inventory.InventoryRow"><code class="xref py py-class docutils literal notranslate"><span class="pre">InventoryRow</span></code></a> per audio file under <code class="docutils literal notranslate"><span class="pre">root</span></code>, headers only.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>root</strong> – The folder to walk (recursively, in sorted order; hidden files and
+folders are skipped).</p></li>
+<li><p><strong>previous</strong> – Rows from an earlier scan (a mapping <code class="docutils literal notranslate"><span class="pre">path</span> <span class="pre">-&gt;</span> <span class="pre">row</span></code> or an iterable
+of rows). A file whose resume key still matches, which was read without
+error and the way it is asked to be read now (same <code class="docutils literal notranslate"><span class="pre">id_fn</span></code>, tags on or
+off), yields its previous row untouched, with no read of the file.</p></li>
+<li><p><strong>id_fn</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Callable</span></code></a>[[<a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Path</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>], <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">id_fn(path,</span> <span class="pre">size)</span> <span class="pre">-&gt;</span> <span class="pre">str</span></code> for <code class="docutils literal notranslate"><span class="pre">partial_id</span></code> (a cheap pre-key, see the
+module docs).</p></li>
+<li><p><strong>extensions</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterable" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Iterable</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>]</span>) – Extensions to list (with or without the dot, any case).</p></li>
+<li><p><strong>tags</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a>]</span>) – <code class="docutils literal notranslate"><span class="pre">None</span></code> reads <code class="docutils literal notranslate"><span class="pre">mutagen</span></code> tags when it is installed; <code class="docutils literal notranslate"><span class="pre">True</span></code> requires
+it (<a class="reference internal" href="#foley.index.inventory.MissingTagReaderError" title="foley.index.inventory.MissingTagReaderError"><code class="xref py py-class docutils literal notranslate"><span class="pre">MissingTagReaderError</span></code></a> when absent); <code class="docutils literal notranslate"><span class="pre">False</span></code> never reads tags.</p></li>
+<li><p><strong>unreadable</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>]</span>) – A list that receives the folders <code class="docutils literal notranslate"><span class="pre">os.walk</span></code> could not read, as
+paths relative to <code class="docutils literal notranslate"><span class="pre">root</span></code> (so a caller does not mistake them for deleted).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterator" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Iterator</span></code></a>[<a class="reference internal" href="#foley.index.inventory.InventoryRow" title="foley.index.inventory.InventoryRow"><code class="xref py py-class docutils literal notranslate"><span class="pre">InventoryRow</span></code></a>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="foley.index.inventory.update_inventory">
+<span class="sig-prename descclassname"><span class="pre">foley.index.inventory.</span></span><span class="sig-name descname"><span class="pre">update_inventory</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">store</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">root</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">prune</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">scan_options</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/foley/index/inventory.html#update_inventory"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#foley.index.inventory.update_inventory" title="Link to this definition">#</a></dt>
+<dd><p>Rescan <code class="docutils literal notranslate"><span class="pre">root</span></code> into <code class="docutils literal notranslate"><span class="pre">store</span></code> (<code class="docutils literal notranslate"><span class="pre">path</span> <span class="pre">-&gt;</span> <span class="pre">row</span> <span class="pre">dict</span></code>), re-reading only what changed.</p>
+<p><code class="docutils literal notranslate"><span class="pre">store</span></code> is any <code class="docutils literal notranslate"><span class="pre">MutableMapping</span></code> (a dict, a <code class="docutils literal notranslate"><span class="pre">dol</span></code> store, <a class="reference internal" href="#foley.index.inventory.JsonlStore" title="foley.index.inventory.JsonlStore"><code class="xref py py-class docutils literal notranslate"><span class="pre">JsonlStore</span></code></a>).
+Files gone from disk are removed unless <code class="docutils literal notranslate"><span class="pre">prune=False</span></code>, with two safeguards: rows
+under a folder the walk could not read are kept, and nothing is pruned when the
+scan found no file at all while the store has rows (an unmounted or emptied root
+looks like “everything was deleted”; the report says <code class="docutils literal notranslate"><span class="pre">pruned=False</span></code>).
+<code class="docutils literal notranslate"><span class="pre">scan_options</span></code> go to <a class="reference internal" href="#foley.index.inventory.scan_folder" title="foley.index.inventory.scan_folder"><code class="xref py py-func docutils literal notranslate"><span class="pre">scan_folder()</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="#foley.index.inventory.InventoryReport" title="foley.index.inventory.InventoryReport"><code class="xref py py-class docutils literal notranslate"><span class="pre">InventoryReport</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="foley.index.ingest.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">foley.index.ingest</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="foley.index.library.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">foley.index.library</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.index.inventory.AUDIO_EXTENSIONS"><code class="docutils literal notranslate"><span class="pre">AUDIO_EXTENSIONS</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.index.inventory.InventoryReport"><code class="docutils literal notranslate"><span class="pre">InventoryReport</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.index.inventory.InventoryRow"><code class="docutils literal notranslate"><span class="pre">InventoryRow</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.index.inventory.InventoryRow.from_dict"><code class="docutils literal notranslate"><span class="pre">InventoryRow.from_dict()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.index.inventory.InventoryRow.key"><code class="docutils literal notranslate"><span class="pre">InventoryRow.key</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.index.inventory.InventoryRow.read_with"><code class="docutils literal notranslate"><span class="pre">InventoryRow.read_with</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.index.inventory.InventoryRow.to_dict"><code class="docutils literal notranslate"><span class="pre">InventoryRow.to_dict()</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.index.inventory.JsonlStore"><code class="docutils literal notranslate"><span class="pre">JsonlStore</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.index.inventory.JsonlStore.save"><code class="docutils literal notranslate"><span class="pre">JsonlStore.save()</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.index.inventory.MissingTagReaderError"><code class="docutils literal notranslate"><span class="pre">MissingTagReaderError</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.index.inventory.PARTIAL_ID_WINDOW_BYTES"><code class="docutils literal notranslate"><span class="pre">PARTIAL_ID_WINDOW_BYTES</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.index.inventory.RIFF_EXTENSIONS"><code class="docutils literal notranslate"><span class="pre">RIFF_EXTENSIONS</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.index.inventory.TAGS_EXTRA"><code class="docutils literal notranslate"><span class="pre">TAGS_EXTRA</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.index.inventory.TAG_NAMES"><code class="docutils literal notranslate"><span class="pre">TAG_NAMES</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.index.inventory.partial_content_id"><code class="docutils literal notranslate"><span class="pre">partial_content_id()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.index.inventory.read_row"><code class="docutils literal notranslate"><span class="pre">read_row()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.index.inventory.read_tags"><code class="docutils literal notranslate"><span class="pre">read_tags()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.index.inventory.scan_folder"><code class="docutils literal notranslate"><span class="pre">scan_folder()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.index.inventory.update_inventory"><code class="docutils literal notranslate"><span class="pre">update_inventory()</span></code></a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  <div class="tocsection sourcelink">
+    <a href="../_sources/_autosummary/foley.index.inventory.rst.txt">
+      <i class="fa-solid fa-file-lines"></i> Show Source
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>
