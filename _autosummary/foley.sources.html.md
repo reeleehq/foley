@@ -944,6 +944,7 @@ the default `rings` — it is opt-in only.
 | [`media`](foley.sources.media.html.md#module-foley.sources.media)                         | Media inputs of generation (#74, #162, #215): what `video=` and an edit's `audio=` may be, and their identity. |
 | [`music_library`](foley.sources.music_library.html.md#module-foley.sources.music_library)         | Acquire a licensed music library, with provenance: verified files, a tracks table, attribution.                |
 | [`openverse`](foley.sources.openverse.html.md#module-foley.sources.openverse)                 | Openverse retrieve source: keyless, licence-rich audio search (`foley[openverse]`).                            |
+| [`pronunciation`](foley.sources.pronunciation.html.md#module-foley.sources.pronunciation)         | The one rule that tells a person saying a word from a sound effect (#295, #328).                               |
 | [`pull`](foley.sources.pull.html.md#module-foley.sources.pull)                           | `add_from` — the live-source pull façade (SOURCE → INDEX in one call).                                         |
 | [`pyfxr`](foley.sources.pyfxr.html.md#module-foley.sources.pyfxr)                         | pyfxr procedural source: sfxr-family category presets, free, offline and seeded (#76).                         |
 | [`registry`](foley.sources.registry.html.md#module-foley.sources.registry)                   | Live-source adapter registry: auto-discovery + lazy loading (arioso's registry, ported).                       |

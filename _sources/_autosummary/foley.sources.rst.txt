@@ -67,6 +67,7 @@ foley.sources
    media
    music_library
    openverse
+   pronunciation
    pull
    pyfxr
    registry

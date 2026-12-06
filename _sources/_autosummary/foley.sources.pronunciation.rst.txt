@@ -1,0 +1,12 @@
+foley.sources.pronunciation
+===========================
+
+.. automodule:: foley.sources.pronunciation
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      is_pronunciation
+   

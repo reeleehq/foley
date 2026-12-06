@@ -129,6 +129,7 @@
 - [foley.sources.openverse](foley.sources.openverse.html.md): Openverse retrieve source: keyless, licence-rich audio search (&#96;foley&#91;openverse&#93;&#96;).
 - [foley.sources.openverse.adapter](foley.sources.openverse.adapter.html.md): Openverse retrieve adapter: keyless audio search with ready attribution strings.
 - [foley.sources.openverse.config](foley.sources.openverse.config.html.md): &#96;SOURCE_CONFIG&#96; for the Openverse retrieve source (#79 · report 14 §3.2).
+- [foley.sources.pronunciation](foley.sources.pronunciation.html.md): The one rule that tells a person saying a word from a sound effect (#295, #328).
 - [foley.sources.pull](foley.sources.pull.html.md): &#96;add_from&#96; — the live-source pull façade (SOURCE → INDEX in one call).
 - [foley.sources.pyfxr](foley.sources.pyfxr.html.md): pyfxr procedural source: sfxr-family category presets, free, offline and seeded (#76).
 - [foley.sources.pyfxr.adapter](foley.sources.pyfxr.adapter.html.md): pyfxr procedural adapter: a category preset, seeded, rendered to audio bytes (#76).

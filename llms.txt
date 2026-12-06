@@ -131,6 +131,7 @@
 - [foley.sources.openverse](_autosummary/foley.sources.openverse.html.md): Openverse retrieve source: keyless, licence-rich audio search (&#96;foley&#91;openverse&#93;&#96;).
 - [foley.sources.openverse.adapter](_autosummary/foley.sources.openverse.adapter.html.md): Openverse retrieve adapter: keyless audio search with ready attribution strings.
 - [foley.sources.openverse.config](_autosummary/foley.sources.openverse.config.html.md): &#96;SOURCE_CONFIG&#96; for the Openverse retrieve source (#79 · report 14 §3.2).
+- [foley.sources.pronunciation](_autosummary/foley.sources.pronunciation.html.md): The one rule that tells a person saying a word from a sound effect (#295, #328).
 - [foley.sources.pull](_autosummary/foley.sources.pull.html.md): &#96;add_from&#96; — the live-source pull façade (SOURCE → INDEX in one call).
 - [foley.sources.pyfxr](_autosummary/foley.sources.pyfxr.html.md): pyfxr procedural source: sfxr-family category presets, free, offline and seeded (#76).
 - [foley.sources.pyfxr.adapter](_autosummary/foley.sources.pyfxr.adapter.html.md): pyfxr procedural adapter: a category preset, seeded, rendered to audio bytes (#76).
@@ -150,7 +151,7 @@
 - [foley.sources.wikimedia_commons.config](_autosummary/foley.sources.wikimedia_commons.config.html.md): &#96;SOURCE_CONFIG&#96; for the Wikimedia Commons retrieve source (#79 · report 14 §3.3).
 - [foley.stores](_autosummary/foley.stores.html.md): dol-backed storage for foley: content-addressed bytes + a metadata store.
 - [For AI agents](ai-agents.html.md): &#96;foley&#96; ships artifacts for coding agents alongside its code. This page lists
-- [About this build](about-this-build.html.md): This documentation was built on &#42;&#42;2026-12-06 12:46 UTC&#42;&#42; from commit &lt;a href="https://github.com/ree...
+- [About this build](about-this-build.html.md): This documentation was built on &#42;&#42;2026-12-06 12:50 UTC&#42;&#42; from commit &lt;a href="https://github.com/ree...
 
 ## Optional
 
