@@ -1,32 +1,32 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-06T22:51:21Z",
+  "built_at": "2026-12-07T06:25:40Z",
   "package": {
     "name": "foley",
-    "version": "0.0.165",
+    "version": "0.0.166",
     "display_name": "foley",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "e47e7174313e938cdcbfb34ec510e2795638c55e",
-    "short_commit": "e47e717",
+    "commit": "f96cfd166c5c3e317be30e259cd967bda5ff2907",
+    "short_commit": "f96cfd1",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/reeleehq/foley",
-    "commit_url": "https://github.com/reeleehq/foley/commit/e47e7174313e938cdcbfb34ec510e2795638c55e",
+    "commit_url": "https://github.com/reeleehq/foley/commit/f96cfd166c5c3e317be30e259cd967bda5ff2907",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "reeleehq/foley",
-    "sha": "e47e7174313e938cdcbfb34ec510e2795638c55e",
+    "sha": "f96cfd166c5c3e317be30e259cd967bda5ff2907",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "47712299714",
-    "run_url": "https://github.com/reeleehq/foley/actions/runs/47712299714",
+    "run_id": "47763250638",
+    "run_url": "https://github.com/reeleehq/foley/actions/runs/47763250638",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -60,11 +60,11 @@
   },
   "pypi": {
     "checked": true,
-    "latest": "0.0.165",
+    "latest": "0.0.166",
     "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/reeleehq/foley && cd foley\ngit checkout e47e7174313e938cdcbfb34ec510e2795638c55e\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/reeleehq/foley && cd foley\ngit checkout f96cfd166c5c3e317be30e259cd967bda5ff2907\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": true,

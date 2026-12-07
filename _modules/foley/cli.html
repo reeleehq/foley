@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=79f5c40e"></script>
+    <script src="../../_static/documentation_options.js?v=4e0d4e64"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.165" />
+  <meta name="docsearch:version" content="0.0.166" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -844,7 +844,10 @@ window.runMermaid = runMermaid;</script>
     <span class="n">store</span> <span class="o">=</span> <span class="n">JsonlStore</span><span class="p">(</span><span class="n">args</span><span class="o">.</span><span class="n">store</span><span class="p">)</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="n">report</span> <span class="o">=</span> <span class="n">update_inventory</span><span class="p">(</span>
-            <span class="n">store</span><span class="p">,</span> <span class="n">args</span><span class="o">.</span><span class="n">path</span><span class="p">,</span> <span class="n">prune</span><span class="o">=</span><span class="ow">not</span> <span class="n">args</span><span class="o">.</span><span class="n">no_prune</span><span class="p">,</span> <span class="n">tags</span><span class="o">=</span><span class="kc">False</span> <span class="k">if</span> <span class="n">args</span><span class="o">.</span><span class="n">no_tags</span> <span class="k">else</span> <span class="kc">None</span>
+            <span class="n">store</span><span class="p">,</span>
+            <span class="n">args</span><span class="o">.</span><span class="n">path</span><span class="p">,</span>
+            <span class="n">prune</span><span class="o">=</span><span class="ow">not</span> <span class="n">args</span><span class="o">.</span><span class="n">no_prune</span><span class="p">,</span>
+            <span class="n">tags</span><span class="o">=</span><span class="kc">False</span> <span class="k">if</span> <span class="n">args</span><span class="o">.</span><span class="n">no_tags</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
         <span class="p">)</span>
     <span class="k">except</span> <span class="p">(</span><span class="ne">NotADirectoryError</span><span class="p">,</span> <span class="ne">FileNotFoundError</span><span class="p">)</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
         <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"foley inventory: </span><span class="si">{</span><span class="n">exc</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">file</span><span class="o">=</span><span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="p">)</span>
@@ -1238,9 +1241,15 @@ window.runMermaid = runMermaid;</script>
         <span class="n">help</span><span class="o">=</span><span class="s2">"header-only, resumable inventory of a folder of audio files into a JSON-lines store"</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="n">p_inv</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"path"</span><span class="p">)</span>
-    <span class="n">p_inv</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--store"</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"the JSON-lines file of rows (created if absent)"</span><span class="p">)</span>
-    <span class="n">p_inv</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--no-prune"</span><span class="p">,</span> <span class="n">action</span><span class="o">=</span><span class="s2">"store_true"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"keep rows of files gone from disk"</span><span class="p">)</span>
-    <span class="n">p_inv</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--no-tags"</span><span class="p">,</span> <span class="n">action</span><span class="o">=</span><span class="s2">"store_true"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"do not read ID3/Vorbis tags"</span><span class="p">)</span>
+    <span class="n">p_inv</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
+        <span class="s2">"--store"</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"the JSON-lines file of rows (created if absent)"</span>
+    <span class="p">)</span>
+    <span class="n">p_inv</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
+        <span class="s2">"--no-prune"</span><span class="p">,</span> <span class="n">action</span><span class="o">=</span><span class="s2">"store_true"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"keep rows of files gone from disk"</span>
+    <span class="p">)</span>
+    <span class="n">p_inv</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
+        <span class="s2">"--no-tags"</span><span class="p">,</span> <span class="n">action</span><span class="o">=</span><span class="s2">"store_true"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"do not read ID3/Vorbis tags"</span>
+    <span class="p">)</span>
     <span class="n">p_inv</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
         <span class="s2">"--hash-shared"</span><span class="p">,</span>
         <span class="n">action</span><span class="o">=</span><span class="s2">"store_true"</span><span class="p">,</span>

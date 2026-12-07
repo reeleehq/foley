@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=79f5c40e"></script>
+    <script src="../_static/documentation_options.js?v=4e0d4e64"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.165" />
+  <meta name="docsearch:version" content="0.0.166" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -519,15 +519,15 @@
 <p>Inter-rater reliability — Krippendorff’s α + the judge-vs-human calibration guardrail.</p>
 <p>Whatever judges foley’s fit — humans or an LLM/audio-LM — you must **quantify agreement
 before trusting the scores** (report 08 §2.3). This module is the numbers side of that
-guardrail: one pure-numpy Krippendorff’s α (the most general reliability coefficient —
+guardrail: Krippendorff’s α, delegated to lacing (the most general reliability coefficient —
 any number of raters, ordinal/graded labels, missing-data tolerant), reused for BOTH
 human inter-rater reliability on the gold grades AND judge-vs-human calibration (the
 model judge is just one more rater row). A model judge is only promoted to unattended
 use once it reaches human-level agreement on a calibration slice.</p>
-<p>Pure numpy / stdlib, deterministic — <code class="docutils literal notranslate"><span class="pre">numpy</span></code> is imported function-locally so importing
-this module keeps <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">foley</span></code> dol-only (the same discipline as
-<a class="reference internal" href="foley.eval.retrieval.html#module-foley.eval.retrieval" title="foley.eval.retrieval"><code class="xref py py-mod docutils literal notranslate"><span class="pre">foley.eval.retrieval</span></code></a>). No <code class="docutils literal notranslate"><span class="pre">scipy</span></code>, no external reliability toolkit (a PyPI
-<code class="docutils literal notranslate"><span class="pre">krippendorff</span></code> oracle cross-check lives behind an opt-in test only).</p>
+<p>Deterministic and lazy: <code class="docutils literal notranslate"><span class="pre">lacing</span></code> is imported inside the function that needs it, so
+importing this module keeps <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">foley</span></code> light. The alpha itself is lacing’s, the one
+implementation in the fleet (lacing#115); a PyPI <code class="docutils literal notranslate"><span class="pre">krippendorff</span></code> oracle cross-check
+lives behind an opt-in test only.</p>
 <p class="rubric">Module Attributes</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
@@ -627,15 +627,20 @@ matrix (<code class="docutils literal notranslate"><span class="pre">nan</span><
 <dt class="sig sig-object py" id="foley.eval.reliability.krippendorff_alpha">
 <span class="sig-prename descclassname"><span class="pre">foley.eval.reliability.</span></span><span class="sig-name descname"><span class="pre">krippendorff_alpha</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">reliability_data</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">level</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'ordinal'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value_domain</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/foley/eval/reliability.html#krippendorff_alpha"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#foley.eval.reliability.krippendorff_alpha" title="Link to this definition">#</a></dt>
 <dd><p>Krippendorff’s α over <code class="docutils literal notranslate"><span class="pre">(raters</span> <span class="pre">×</span> <span class="pre">units)</span></code> ratings (<code class="docutils literal notranslate"><span class="pre">nan</span></code> = missing).</p>
-<p><code class="docutils literal notranslate"><span class="pre">α</span> <span class="pre">=</span> <span class="pre">1</span> <span class="pre">−</span> <span class="pre">D_o/D_e</span></code> — 1 is perfect agreement, ~0 is chance, negative is systematic
-disagreement. Ordinal is the default (foley’s 0–3 grades); missing ratings are
-tolerated (units with &lt; 2 ratings are dropped, no imputation). Pure numpy.</p>
+<p>An adapter over <code class="xref py py-func docutils literal notranslate"><span class="pre">lacing.quality.krippendorff_alpha()</span></code>, the fleet’s one
+implementation (lacing#115). <code class="docutils literal notranslate"><span class="pre">α</span> <span class="pre">=</span> <span class="pre">1</span> <span class="pre">−</span> <span class="pre">D_o/D_e</span></code> — 1 is perfect agreement, ~0 is
+chance, negative is systematic disagreement. Missing ratings are tolerated (units with
+&lt; 2 ratings are dropped, no imputation).</p>
+<p>foley’s own conventions, pinned by tests: the default level is <code class="docutils literal notranslate"><span class="pre">'ordinal'</span></code> (foley’s
+0–3 grades), and where no unit has two ratings (or the data hold fewer than two
+distinct values) the result is <code class="docutils literal notranslate"><span class="pre">1.0</span></code>, where lacing raises.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>reliability_data</strong> – A 2-D array-like <code class="docutils literal notranslate"><span class="pre">(raters</span> <span class="pre">×</span> <span class="pre">units)</span></code>; <code class="docutils literal notranslate"><span class="pre">nan</span></code> = missing.</p></li>
 <li><p><strong>level</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – <code class="docutils literal notranslate"><span class="pre">'ordinal'</span></code> (default) | <code class="docutils literal notranslate"><span class="pre">'nominal'</span></code> | <code class="docutils literal notranslate"><span class="pre">'interval'</span></code>.</p></li>
-<li><p><strong>value_domain</strong> – Optional explicit value set (for a label unobserved by some rater).</p></li>
+<li><p><strong>value_domain</strong> – Optional explicit value set. A rating outside it is refused
+(<code class="docutils literal notranslate"><span class="pre">ValueError</span></code>); a label unobserved by every rater changes nothing.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>

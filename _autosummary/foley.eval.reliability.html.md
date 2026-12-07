@@ -4,16 +4,16 @@ Inter-rater reliability — Krippendorff’s α + the judge-vs-human calibration
 
 Whatever judges foley’s fit — humans or an LLM/audio-LM — you must \*\*quantify agreement
 before trusting the scores\*\* (report 08 §2.3). This module is the numbers side of that
-guardrail: one pure-numpy Krippendorff’s α (the most general reliability coefficient —
+guardrail: Krippendorff’s α, delegated to lacing (the most general reliability coefficient —
 any number of raters, ordinal/graded labels, missing-data tolerant), reused for BOTH
 human inter-rater reliability on the gold grades AND judge-vs-human calibration (the
 model judge is just one more rater row). A model judge is only promoted to unattended
 use once it reaches human-level agreement on a calibration slice.
 
-Pure numpy / stdlib, deterministic — `numpy` is imported function-locally so importing
-this module keeps `import foley` dol-only (the same discipline as
-[`foley.eval.retrieval`](foley.eval.retrieval.html.md#module-foley.eval.retrieval)). No `scipy`, no external reliability toolkit (a PyPI
-`krippendorff` oracle cross-check lives behind an opt-in test only).
+Deterministic and lazy: `lacing` is imported inside the function that needs it, so
+importing this module keeps `import foley` light. The alpha itself is lacing’s, the one
+implementation in the fleet (lacing#115); a PyPI `krippendorff` oracle cross-check
+lives behind an opt-in test only.
 
 ### Module Attributes
 
@@ -80,14 +80,20 @@ reliable band — the model judge may then be trusted unattended on that slice.
 
 Krippendorff’s α over `(raters × units)` ratings (`nan` = missing).
 
-`α = 1 − D_o/D_e` — 1 is perfect agreement, ~0 is chance, negative is systematic
-disagreement. Ordinal is the default (foley’s 0–3 grades); missing ratings are
-tolerated (units with < 2 ratings are dropped, no imputation). Pure numpy.
+An adapter over `lacing.quality.krippendorff_alpha()`, the fleet’s one
+implementation (lacing#115). `α = 1 − D_o/D_e` — 1 is perfect agreement, ~0 is
+chance, negative is systematic disagreement. Missing ratings are tolerated (units with
+< 2 ratings are dropped, no imputation).
+
+foley’s own conventions, pinned by tests: the default level is `'ordinal'` (foley’s
+0–3 grades), and where no unit has two ratings (or the data hold fewer than two
+distinct values) the result is `1.0`, where lacing raises.
 
 * **Parameters:**
   * **reliability_data** – A 2-D array-like `(raters × units)`; `nan` = missing.
   * **level** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – `'ordinal'` (default) | `'nominal'` | `'interval'`.
-  * **value_domain** – Optional explicit value set (for a label unobserved by some rater).
+  * **value_domain** – Optional explicit value set. A rating outside it is refused
+    (`ValueError`); a label unobserved by every rater changes nothing.
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 * **Returns:**

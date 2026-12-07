@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=79f5c40e"></script>
+    <script src="../../../_static/documentation_options.js?v=4e0d4e64"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.165" />
+  <meta name="docsearch:version" content="0.0.166" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -1333,7 +1333,9 @@ window.runMermaid = runMermaid;</script>
             <span class="k">except</span> <span class="ne">OSError</span><span class="p">:</span>
                 <span class="n">stat</span> <span class="o">=</span> <span class="kc">None</span>
             <span class="k">if</span> <span class="n">stat</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">row</span><span class="o">.</span><span class="n">key</span> <span class="o">!=</span> <span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">path</span><span class="p">,</span> <span class="n">stat</span><span class="o">.</span><span class="n">st_size</span><span class="p">,</span> <span class="n">stat</span><span class="o">.</span><span class="n">st_mtime_ns</span><span class="p">):</span>
-                <span class="n">report</span><span class="o">.</span><span class="n">stale</span> <span class="o">+=</span> <span class="mi">1</span>  <span class="c1"># changed since the scan: its row, hash included, is old</span>
+                <span class="n">report</span><span class="o">.</span><span class="n">stale</span> <span class="o">+=</span> <span class="p">(</span>
+                    <span class="mi">1</span>  <span class="c1"># changed since the scan: its row, hash included, is old</span>
+                <span class="p">)</span>
                 <span class="k">continue</span>
             <span class="k">if</span> <span class="n">row</span><span class="o">.</span><span class="n">content_sha256</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
                 <span class="n">row</span><span class="o">.</span><span class="n">content_sha256</span> <span class="o">=</span> <span class="n">hash_fn</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
@@ -1344,7 +1346,9 @@ window.runMermaid = runMermaid;</script>
             <span class="n">by_sha</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">content_sha256</span><span class="p">,</span> <span class="p">[])</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">path</span><span class="p">)</span>
         <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">by_sha</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
             <span class="n">report</span><span class="o">.</span><span class="n">collisions</span> <span class="o">+=</span> <span class="mi">1</span>
-        <span class="n">report</span><span class="o">.</span><span class="n">duplicates</span> <span class="o">+=</span> <span class="p">[</span><span class="nb">sorted</span><span class="p">(</span><span class="n">paths</span><span class="p">)</span> <span class="k">for</span> <span class="n">paths</span> <span class="ow">in</span> <span class="n">by_sha</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">paths</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">]</span>
+        <span class="n">report</span><span class="o">.</span><span class="n">duplicates</span> <span class="o">+=</span> <span class="p">[</span>
+            <span class="nb">sorted</span><span class="p">(</span><span class="n">paths</span><span class="p">)</span> <span class="k">for</span> <span class="n">paths</span> <span class="ow">in</span> <span class="n">by_sha</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">paths</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span>
+        <span class="p">]</span>
     <span class="n">report</span><span class="o">.</span><span class="n">duplicates</span><span class="o">.</span><span class="n">sort</span><span class="p">()</span>
     <span class="k">return</span> <span class="n">report</span></div>
 
@@ -1409,7 +1413,9 @@ window.runMermaid = runMermaid;</script>
         <span class="k">raise</span> <span class="n">PromotionError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">row</span><span class="o">.</span><span class="n">path</span><span class="si">}</span><span class="s2">: the scan could not read it (</span><span class="si">{</span><span class="n">row</span><span class="o">.</span><span class="n">error</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
     <span class="n">root</span> <span class="o">=</span> <span class="n">as_walked</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>
     <span class="n">path</span> <span class="o">=</span> <span class="n">root</span> <span class="o">/</span> <span class="n">row</span><span class="o">.</span><span class="n">path</span>
-    <span class="n">license_</span> <span class="o">=</span> <span class="n">sidecar_license</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">root</span><span class="o">=</span><span class="n">root</span><span class="p">)</span>  <span class="c1"># SidecarError: no sidecar, no promotion</span>
+    <span class="n">license_</span> <span class="o">=</span> <span class="n">sidecar_license</span><span class="p">(</span>
+        <span class="n">path</span><span class="p">,</span> <span class="n">root</span><span class="o">=</span><span class="n">root</span>
+    <span class="p">)</span>  <span class="c1"># SidecarError: no sidecar, no promotion</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="n">stat</span> <span class="o">=</span> <span class="n">path</span><span class="o">.</span><span class="n">stat</span><span class="p">()</span>
     <span class="k">except</span> <span class="ne">OSError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>

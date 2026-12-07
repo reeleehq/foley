@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=79f5c40e"></script>
+    <script src="../../../_static/documentation_options.js?v=4e0d4e64"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.165" />
+  <meta name="docsearch:version" content="0.0.166" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -719,16 +719,16 @@ window.runMermaid = runMermaid;</script>
 
 <span class="sd">Whatever judges foley's fit — humans or an LLM/audio-LM — you must **quantify agreement</span>
 <span class="sd">before trusting the scores** (report 08 §2.3). This module is the numbers side of that</span>
-<span class="sd">guardrail: one pure-numpy Krippendorff's α (the most general reliability coefficient —</span>
+<span class="sd">guardrail: Krippendorff's α, delegated to lacing (the most general reliability coefficient —</span>
 <span class="sd">any number of raters, ordinal/graded labels, missing-data tolerant), reused for BOTH</span>
 <span class="sd">human inter-rater reliability on the gold grades AND judge-vs-human calibration (the</span>
 <span class="sd">model judge is just one more rater row). A model judge is only promoted to unattended</span>
 <span class="sd">use once it reaches human-level agreement on a calibration slice.</span>
 
-<span class="sd">Pure numpy / stdlib, deterministic — ``numpy`` is imported function-locally so importing</span>
-<span class="sd">this module keeps ``import foley`` dol-only (the same discipline as</span>
-<span class="sd">:mod:`foley.eval.retrieval`). No ``scipy``, no external reliability toolkit (a PyPI</span>
-<span class="sd">``krippendorff`` oracle cross-check lives behind an opt-in test only).</span>
+<span class="sd">Deterministic and lazy: ``lacing`` is imported inside the function that needs it, so</span>
+<span class="sd">importing this module keeps ``import foley`` light. The alpha itself is lacing's, the one</span>
+<span class="sd">implementation in the fleet (lacing#115); a PyPI ``krippendorff`` oracle cross-check</span>
+<span class="sd">lives behind an opt-in test only.</span>
 <span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
@@ -760,80 +760,6 @@ window.runMermaid = runMermaid;</script>
 
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_coincidence_matrix</span><span class="p">(</span><span class="n">reliability_data</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">value_domain</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Build the coincidence matrix ``o`` + the sorted value list (report 08 §2.3).</span>
-
-<span class="sd">    ``o[c, k]`` sums, over every unit with ≥ 2 present ratings, the count of ordered</span>
-<span class="sd">    value-pairs ``(c, k)`` from *distinct* raters, each weighted by ``1/(m_u − 1)`` so</span>
-<span class="sd">    every unit contributes equally regardless of how many raters rated it. Units with</span>
-<span class="sd">    fewer than 2 ratings are dropped (no imputation).</span>
-
-<span class="sd">    Args:</span>
-<span class="sd">        reliability_data: A 2-D array-like ``(raters × units)``; ``nan`` = missing.</span>
-<span class="sd">        value_domain: Optional explicit sorted value set (else the observed values).</span>
-
-<span class="sd">    Returns:</span>
-<span class="sd">        ``(o, values)`` — the ``V×V`` coincidence matrix and the sorted value vector.</span>
-<span class="sd">    """</span>
-    <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-
-    <span class="n">data</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">reliability_data</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">value_domain</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">values</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="o">~</span><span class="n">np</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">data</span><span class="p">)])</span>
-    <span class="k">else</span><span class="p">:</span>
-        <span class="n">values</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">value_domain</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
-    <span class="n">index</span> <span class="o">=</span> <span class="p">{</span><span class="nb">float</span><span class="p">(</span><span class="n">v</span><span class="p">):</span> <span class="n">i</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">values</span><span class="p">)}</span>
-    <span class="n">V</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
-    <span class="n">o</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">V</span><span class="p">,</span> <span class="n">V</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
-    <span class="k">for</span> <span class="n">u</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]):</span>
-        <span class="n">present</span> <span class="o">=</span> <span class="n">data</span><span class="p">[:,</span> <span class="n">u</span><span class="p">]</span>
-        <span class="n">present</span> <span class="o">=</span> <span class="n">present</span><span class="p">[</span><span class="o">~</span><span class="n">np</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">present</span><span class="p">)]</span>
-        <span class="n">m_u</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">present</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">m_u</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
-            <span class="k">continue</span>
-        <span class="n">w</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="p">(</span><span class="n">m_u</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
-        <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">present</span><span class="p">:</span>
-            <span class="n">ia</span> <span class="o">=</span> <span class="n">index</span><span class="p">[</span><span class="nb">float</span><span class="p">(</span><span class="n">a</span><span class="p">)]</span>
-            <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">present</span><span class="p">:</span>
-                <span class="n">ib</span> <span class="o">=</span> <span class="n">index</span><span class="p">[</span><span class="nb">float</span><span class="p">(</span><span class="n">b</span><span class="p">)]</span>
-                <span class="n">o</span><span class="p">[</span><span class="n">ia</span><span class="p">,</span> <span class="n">ib</span><span class="p">]</span> <span class="o">+=</span> <span class="n">w</span>
-        <span class="c1"># subtract the self-pairings (a value paired with itself, same rating): the loop</span>
-        <span class="c1"># above counted m_u ordered self-pairs per unit; only the m_u·(m_u−1) distinct-rater</span>
-        <span class="c1"># pairs are coincidences, so remove the diagonal over-count.</span>
-        <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">present</span><span class="p">:</span>
-            <span class="n">ia</span> <span class="o">=</span> <span class="n">index</span><span class="p">[</span><span class="nb">float</span><span class="p">(</span><span class="n">a</span><span class="p">)]</span>
-            <span class="n">o</span><span class="p">[</span><span class="n">ia</span><span class="p">,</span> <span class="n">ia</span><span class="p">]</span> <span class="o">-=</span> <span class="n">w</span>
-    <span class="k">return</span> <span class="n">o</span><span class="p">,</span> <span class="n">values</span>
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">_delta_squared</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">marginals</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">level</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""The difference-metric matrix ``δ²[c, k]`` for the chosen measurement level.</span>
-
-<span class="sd">    Ordinal (the default for foley's 0–3 grades) uses the cumulative-marginal form so</span>
-<span class="sd">    the distance between adjacent grades depends on how the ratings are distributed;</span>
-<span class="sd">    nominal is 0/1; interval is the squared numeric difference.</span>
-<span class="sd">    """</span>
-    <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-
-    <span class="n">vals</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
-    <span class="n">n</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">marginals</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
-    <span class="n">V</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">vals</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">level</span> <span class="o">==</span> <span class="s2">"nominal"</span><span class="p">:</span>
-        <span class="k">return</span> <span class="mf">1.0</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="n">V</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">level</span> <span class="o">==</span> <span class="s2">"interval"</span><span class="p">:</span>
-        <span class="n">diff</span> <span class="o">=</span> <span class="n">vals</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">-</span> <span class="n">vals</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="p">:]</span>
-        <span class="k">return</span> <span class="n">diff</span><span class="o">**</span><span class="mi">2</span>
-    <span class="k">if</span> <span class="n">level</span> <span class="o">!=</span> <span class="s2">"ordinal"</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"unknown level </span><span class="si">{</span><span class="n">level</span><span class="si">!r}</span><span class="s2"> (nominal|ordinal|interval)"</span><span class="p">)</span>
-    <span class="n">d</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">V</span><span class="p">,</span> <span class="n">V</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
-    <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">V</span><span class="p">):</span>
-        <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">V</span><span class="p">):</span>
-            <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span> <span class="o">=</span> <span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">k</span><span class="p">)</span> <span class="k">if</span> <span class="n">c</span> <span class="o">&lt;=</span> <span class="n">k</span> <span class="k">else</span> <span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">c</span><span class="p">)</span>
-            <span class="n">s</span> <span class="o">=</span> <span class="n">n</span><span class="p">[</span><span class="n">lo</span> <span class="p">:</span> <span class="n">hi</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">-</span> <span class="p">(</span><span class="n">n</span><span class="p">[</span><span class="n">c</span><span class="p">]</span> <span class="o">+</span> <span class="n">n</span><span class="p">[</span><span class="n">k</span><span class="p">])</span> <span class="o">/</span> <span class="mf">2.0</span>
-            <span class="n">d</span><span class="p">[</span><span class="n">c</span><span class="p">,</span> <span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="n">s</span><span class="o">**</span><span class="mi">2</span>
-    <span class="k">return</span> <span class="n">d</span>
-
-
 <div class="viewcode-block" id="krippendorff_alpha">
 <a class="viewcode-back" href="../../../_autosummary/foley.eval.reliability.html#foley.eval.krippendorff_alpha">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">krippendorff_alpha</span><span class="p">(</span>
@@ -841,31 +767,44 @@ window.runMermaid = runMermaid;</script>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Krippendorff's α over ``(raters × units)`` ratings (``nan`` = missing).</span>
 
-<span class="sd">    ``α = 1 − D_o/D_e`` — 1 is perfect agreement, ~0 is chance, negative is systematic</span>
-<span class="sd">    disagreement. Ordinal is the default (foley's 0–3 grades); missing ratings are</span>
-<span class="sd">    tolerated (units with &lt; 2 ratings are dropped, no imputation). Pure numpy.</span>
+<span class="sd">    An adapter over :func:`lacing.quality.krippendorff_alpha`, the fleet's one</span>
+<span class="sd">    implementation (lacing#115). ``α = 1 − D_o/D_e`` — 1 is perfect agreement, ~0 is</span>
+<span class="sd">    chance, negative is systematic disagreement. Missing ratings are tolerated (units with</span>
+<span class="sd">    &lt; 2 ratings are dropped, no imputation).</span>
+
+<span class="sd">    foley's own conventions, pinned by tests: the default level is ``'ordinal'`` (foley's</span>
+<span class="sd">    0–3 grades), and where no unit has two ratings (or the data hold fewer than two</span>
+<span class="sd">    distinct values) the result is ``1.0``, where lacing raises.</span>
 
 <span class="sd">    Args:</span>
 <span class="sd">        reliability_data: A 2-D array-like ``(raters × units)``; ``nan`` = missing.</span>
 <span class="sd">        level: ``'ordinal'`` (default) | ``'nominal'`` | ``'interval'``.</span>
-<span class="sd">        value_domain: Optional explicit value set (for a label unobserved by some rater).</span>
+<span class="sd">        value_domain: Optional explicit value set. A rating outside it is refused</span>
+<span class="sd">            (``ValueError``); a label unobserved by every rater changes nothing.</span>
 
 <span class="sd">    Returns:</span>
 <span class="sd">        α as a bare ``float`` (``1.0`` when there is no expected disagreement, ``D_e = 0``).</span>
 <span class="sd">    """</span>
-    <span class="n">o</span><span class="p">,</span> <span class="n">values</span> <span class="o">=</span> <span class="n">_coincidence_matrix</span><span class="p">(</span><span class="n">reliability_data</span><span class="p">,</span> <span class="n">value_domain</span><span class="o">=</span><span class="n">value_domain</span><span class="p">)</span>
-    <span class="n">n_c</span> <span class="o">=</span> <span class="n">o</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-    <span class="n">n</span> <span class="o">=</span> <span class="n">o</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
-    <span class="k">if</span> <span class="n">n</span> <span class="o">&lt;</span> <span class="mi">2</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">values</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
-        <span class="k">return</span> <span class="mf">1.0</span>
-    <span class="n">d</span> <span class="o">=</span> <span class="n">_delta_squared</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">n_c</span><span class="p">,</span> <span class="n">level</span><span class="o">=</span><span class="n">level</span><span class="p">)</span>
-    <span class="n">d_o</span> <span class="o">=</span> <span class="p">(</span><span class="n">o</span> <span class="o">*</span> <span class="n">d</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">/</span> <span class="n">n</span>
-    <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
 
-    <span class="n">d_e</span> <span class="o">=</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">outer</span><span class="p">(</span><span class="n">n_c</span><span class="p">,</span> <span class="n">n_c</span><span class="p">)</span> <span class="o">*</span> <span class="n">d</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">/</span> <span class="p">(</span><span class="n">n</span> <span class="o">*</span> <span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="mf">1.0</span><span class="p">))</span>
-    <span class="k">if</span> <span class="n">d_e</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">lacing.quality</span><span class="w"> </span><span class="kn">import</span> <span class="n">krippendorff_alpha</span> <span class="k">as</span> <span class="n">lacing_alpha</span>
+
+    <span class="n">rows</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="p">[</span><span class="kc">None</span> <span class="k">if</span> <span class="p">(</span><span class="n">v</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">math</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">v</span><span class="p">)))</span> <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">row</span><span class="p">]</span>
+        <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">reliability_data</span>
+    <span class="p">]</span>
+    <span class="k">if</span> <span class="n">value_domain</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">domain</span> <span class="o">=</span> <span class="p">{</span><span class="nb">float</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">value_domain</span><span class="p">}</span>
+        <span class="n">stray</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">({</span><span class="n">v</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">rows</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">row</span> <span class="k">if</span> <span class="n">v</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">}</span> <span class="o">-</span> <span class="n">domain</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">stray</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"ratings </span><span class="si">{</span><span class="n">stray</span><span class="p">[:</span><span class="mi">3</span><span class="p">]</span><span class="si">}</span><span class="s2"> are outside value_domain"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">level</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"nominal"</span><span class="p">,</span> <span class="s2">"ordinal"</span><span class="p">,</span> <span class="s2">"interval"</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"unknown level </span><span class="si">{</span><span class="n">level</span><span class="si">!r}</span><span class="s2"> (nominal|ordinal|interval)"</span><span class="p">)</span>
+    <span class="n">units</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">rows</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="k">if</span> <span class="n">rows</span> <span class="k">else</span> <span class="mi">0</span>
+    <span class="n">pairable</span> <span class="o">=</span> <span class="nb">any</span><span class="p">(</span><span class="nb">sum</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="n">u</span><span class="p">]</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="mi">2</span> <span class="k">for</span> <span class="n">u</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">units</span><span class="p">))</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">pairable</span><span class="p">:</span>
         <span class="k">return</span> <span class="mf">1.0</span>
-    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">d_o</span> <span class="o">/</span> <span class="n">d_e</span><span class="p">)</span></div>
+    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">lacing_alpha</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">distance</span><span class="o">=</span><span class="n">level</span><span class="p">))</span></div>
 
 
 

@@ -682,14 +682,20 @@ spread wide, so a value near 0 means “indistinguishable”, not “identical�
 
 Krippendorff’s α over `(raters × units)` ratings (`nan` = missing).
 
-`α = 1 − D_o/D_e` — 1 is perfect agreement, ~0 is chance, negative is systematic
-disagreement. Ordinal is the default (foley’s 0–3 grades); missing ratings are
-tolerated (units with < 2 ratings are dropped, no imputation). Pure numpy.
+An adapter over `lacing.quality.krippendorff_alpha()`, the fleet’s one
+implementation (lacing#115). `α = 1 − D_o/D_e` — 1 is perfect agreement, ~0 is
+chance, negative is systematic disagreement. Missing ratings are tolerated (units with
+< 2 ratings are dropped, no imputation).
+
+foley’s own conventions, pinned by tests: the default level is `'ordinal'` (foley’s
+0–3 grades), and where no unit has two ratings (or the data hold fewer than two
+distinct values) the result is `1.0`, where lacing raises.
 
 * **Parameters:**
   * **reliability_data** – A 2-D array-like `(raters × units)`; `nan` = missing.
   * **level** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – `'ordinal'` (default) | `'nominal'` | `'interval'`.
-  * **value_domain** – Optional explicit value set (for a label unobserved by some rater).
+  * **value_domain** – Optional explicit value set. A rating outside it is refused
+    (`ValueError`); a label unobserved by every rater changes nothing.
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 * **Returns:**
