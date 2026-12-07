@@ -2,16 +2,16 @@
 
 Whatever judges foley's fit — humans or an LLM/audio-LM — you must **quantify agreement
 before trusting the scores** (report 08 §2.3). This module is the numbers side of that
-guardrail: one pure-numpy Krippendorff's α (the most general reliability coefficient —
+guardrail: Krippendorff's α, delegated to lacing (the most general reliability coefficient —
 any number of raters, ordinal/graded labels, missing-data tolerant), reused for BOTH
 human inter-rater reliability on the gold grades AND judge-vs-human calibration (the
 model judge is just one more rater row). A model judge is only promoted to unattended
 use once it reaches human-level agreement on a calibration slice.
 
-Pure numpy / stdlib, deterministic — ``numpy`` is imported function-locally so importing
-this module keeps ``import foley`` dol-only (the same discipline as
-:mod:`foley.eval.retrieval`). No ``scipy``, no external reliability toolkit (a PyPI
-``krippendorff`` oracle cross-check lives behind an opt-in test only).
+Deterministic and lazy: ``lacing`` is imported inside the function that needs it, so
+importing this module keeps ``import foley`` light. The alpha itself is lacing's, the one
+implementation in the fleet (lacing#115); a PyPI ``krippendorff`` oracle cross-check
+lives behind an opt-in test only.
 """
 
 from __future__ import annotations
@@ -40,110 +40,49 @@ def reliability_band(alpha: float) -> str:
     return "revise-rubric"
 
 
-def _coincidence_matrix(reliability_data, *, value_domain=None):
-    """Build the coincidence matrix ``o`` + the sorted value list (report 08 §2.3).
-
-    ``o[c, k]`` sums, over every unit with ≥ 2 present ratings, the count of ordered
-    value-pairs ``(c, k)`` from *distinct* raters, each weighted by ``1/(m_u − 1)`` so
-    every unit contributes equally regardless of how many raters rated it. Units with
-    fewer than 2 ratings are dropped (no imputation).
-
-    Args:
-        reliability_data: A 2-D array-like ``(raters × units)``; ``nan`` = missing.
-        value_domain: Optional explicit sorted value set (else the observed values).
-
-    Returns:
-        ``(o, values)`` — the ``V×V`` coincidence matrix and the sorted value vector.
-    """
-    import numpy as np
-
-    data = np.asarray(reliability_data, dtype=float)
-    if value_domain is None:
-        values = np.unique(data[~np.isnan(data)])
-    else:
-        values = np.asarray(sorted(value_domain), dtype=float)
-    index = {float(v): i for i, v in enumerate(values)}
-    V = len(values)
-    o = np.zeros((V, V), dtype=float)
-    for u in range(data.shape[1]):
-        present = data[:, u]
-        present = present[~np.isnan(present)]
-        m_u = len(present)
-        if m_u < 2:
-            continue
-        w = 1.0 / (m_u - 1)
-        for a in present:
-            ia = index[float(a)]
-            for b in present:
-                ib = index[float(b)]
-                o[ia, ib] += w
-        # subtract the self-pairings (a value paired with itself, same rating): the loop
-        # above counted m_u ordered self-pairs per unit; only the m_u·(m_u−1) distinct-rater
-        # pairs are coincidences, so remove the diagonal over-count.
-        for a in present:
-            ia = index[float(a)]
-            o[ia, ia] -= w
-    return o, values
-
-
-def _delta_squared(values, marginals, *, level: str):
-    """The difference-metric matrix ``δ²[c, k]`` for the chosen measurement level.
-
-    Ordinal (the default for foley's 0–3 grades) uses the cumulative-marginal form so
-    the distance between adjacent grades depends on how the ratings are distributed;
-    nominal is 0/1; interval is the squared numeric difference.
-    """
-    import numpy as np
-
-    vals = np.asarray(values, dtype=float)
-    n = np.asarray(marginals, dtype=float)
-    V = len(vals)
-    if level == "nominal":
-        return 1.0 - np.eye(V)
-    if level == "interval":
-        diff = vals[:, None] - vals[None, :]
-        return diff**2
-    if level != "ordinal":
-        raise ValueError(f"unknown level {level!r} (nominal|ordinal|interval)")
-    d = np.zeros((V, V), dtype=float)
-    for c in range(V):
-        for k in range(V):
-            lo, hi = (c, k) if c <= k else (k, c)
-            s = n[lo : hi + 1].sum() - (n[c] + n[k]) / 2.0
-            d[c, k] = s**2
-    return d
-
-
 def krippendorff_alpha(
     reliability_data, *, level: str = "ordinal", value_domain=None
 ) -> float:
     """Krippendorff's α over ``(raters × units)`` ratings (``nan`` = missing).
 
-    ``α = 1 − D_o/D_e`` — 1 is perfect agreement, ~0 is chance, negative is systematic
-    disagreement. Ordinal is the default (foley's 0–3 grades); missing ratings are
-    tolerated (units with < 2 ratings are dropped, no imputation). Pure numpy.
+    An adapter over :func:`lacing.quality.krippendorff_alpha`, the fleet's one
+    implementation (lacing#115). ``α = 1 − D_o/D_e`` — 1 is perfect agreement, ~0 is
+    chance, negative is systematic disagreement. Missing ratings are tolerated (units with
+    < 2 ratings are dropped, no imputation).
+
+    foley's own conventions, pinned by tests: the default level is ``'ordinal'`` (foley's
+    0–3 grades), and where no unit has two ratings (or the data hold fewer than two
+    distinct values) the result is ``1.0``, where lacing raises.
 
     Args:
         reliability_data: A 2-D array-like ``(raters × units)``; ``nan`` = missing.
         level: ``'ordinal'`` (default) | ``'nominal'`` | ``'interval'``.
-        value_domain: Optional explicit value set (for a label unobserved by some rater).
+        value_domain: Optional explicit value set. A rating outside it is refused
+            (``ValueError``); a label unobserved by every rater changes nothing.
 
     Returns:
         α as a bare ``float`` (``1.0`` when there is no expected disagreement, ``D_e = 0``).
     """
-    o, values = _coincidence_matrix(reliability_data, value_domain=value_domain)
-    n_c = o.sum(axis=1)
-    n = o.sum()
-    if n < 2 or len(values) < 2:
-        return 1.0
-    d = _delta_squared(values, n_c, level=level)
-    d_o = (o * d).sum() / n
-    import numpy as np
+    import math
 
-    d_e = (np.outer(n_c, n_c) * d).sum() / (n * (n - 1.0))
-    if d_e == 0:
+    from lacing.quality import krippendorff_alpha as lacing_alpha
+
+    rows = [
+        [None if (v is None or math.isnan(float(v))) else float(v) for v in row]
+        for row in reliability_data
+    ]
+    if value_domain is not None:
+        domain = {float(v) for v in value_domain}
+        stray = sorted({v for row in rows for v in row if v is not None} - domain)
+        if stray:
+            raise ValueError(f"ratings {stray[:3]} are outside value_domain")
+    if level not in ("nominal", "ordinal", "interval"):
+        raise ValueError(f"unknown level {level!r} (nominal|ordinal|interval)")
+    units = len(rows[0]) if rows else 0
+    pairable = any(sum(r[u] is not None for r in rows) >= 2 for u in range(units))
+    if not pairable:
         return 1.0
-    return float(1.0 - d_o / d_e)
+    return float(lacing_alpha(rows, distance=level))
 
 
 def percent_agreement(reliability_data) -> float:

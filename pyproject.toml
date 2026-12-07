@@ -47,6 +47,7 @@ dependencies = [
     "ocracy>=0.1.23", # ocracy.kit.credentials.credential_rows (the ocracy.credentials.v1 rows); ocracy.kit: the fleet's param_map translator + key chain (stdlib-only, no deps)
     "cw>=0.1.13", # the CLI's generated verbs (#62): argparse from signatures (stdlib-only, no deps)
     "ps>=0.1.17", # ps.isolated: run a process in another env, venv lookup (stdlib-only, no deps; #294)
+    "lacing>=0.0.131", # lacing.quality.krippendorff_alpha, the one alpha (lacing#115); imported lazily by foley.eval.reliability. Brings pydantic, intervaltree, cw, dol
 ]
 
 [project.license]
