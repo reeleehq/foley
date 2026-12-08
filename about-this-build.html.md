@@ -2,7 +2,7 @@
 
 # About this build
 
-This documentation was built on **2026-12-07 06:25 UTC** from commit <a href="https://github.com/reeleehq/foley/commit/f96cfd166c5c3e317be30e259cd967bda5ff2907"><code>f96cfd1</code></a> on branch <code>main</code>, for **foley 0.0.166** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-08 14:15 UTC** from commit <a href="https://github.com/reeleehq/foley/commit/7edf58cd020b1efec756d96e31f56fa9036e1fb5"><code>7edf58c</code></a> on branch <code>main</code>, for **foley 0.0.167** (from <code>pyproject.toml</code>).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -11,7 +11,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                                                                                                                                       |
 |---------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/reeleehq/foley/commit/f96cfd166c5c3e317be30e259cd967bda5ff2907"><code>f96cfd166c5c3e317be30e259cd967bda5ff2907</code></a> |
+| Commit              | <a href="https://github.com/reeleehq/foley/commit/7edf58cd020b1efec756d96e31f56fa9036e1fb5"><code>7edf58cd020b1efec756d96e31f56fa9036e1fb5</code></a> |
 | Branch              | <code>main</code>                                                                                                                                     |
 | Tags at this commit | none                                                                                                                                                  |
 | Working tree        | clean                                                                                                                                                 |
@@ -22,9 +22,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>reeleehq/foley</code>                                                                |
-| Run          | <a href="https://github.com/reeleehq/foley/actions/runs/47763250638">47763250638</a>       |
+| Run          | <a href="https://github.com/reeleehq/foley/actions/runs/48078453020">48078453020</a>       |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>f96cfd166c5c3e317be30e259cd967bda5ff2907</code> (in the history of the built commit) |
+| Event commit | <code>7edf58cd020b1efec756d96e31f56fa9036e1fb5</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -49,13 +49,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/foley/0.0.166/">0.0.166</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/foley/0.0.167/">0.0.167</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/foley && cd foley
-git checkout f96cfd166c5c3e317be30e259cd967bda5ff2907
+git checkout 7edf58cd020b1efec756d96e31f56fa9036e1fb5
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

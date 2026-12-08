@@ -90,7 +90,8 @@ foley’s own conventions, pinned by tests: the default level is `'ordinal'` (fo
 distinct values) the result is `1.0`, where lacing raises.
 
 * **Parameters:**
-  * **reliability_data** – A 2-D array-like `(raters × units)`; `nan` = missing.
+  * **reliability_data** – A 2-D array-like `(raters × units)`; `nan`, `None` or a
+    masked cell = missing. Anything else than 2-D is a `ValueError`.
   * **level** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – `'ordinal'` (default) | `'nominal'` | `'interval'`.
   * **value_domain** – Optional explicit value set. A rating outside it is refused
     (`ValueError`); a label unobserved by every rater changes nothing.
