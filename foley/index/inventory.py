@@ -48,10 +48,12 @@ import contextlib
 import functools
 import hashlib
 import importlib.util
+import inspect
 import itertools
 import json
 import os
 import stat as _stat
+import uuid
 import weakref
 from collections.abc import Callable, Iterable, Iterator, Mapping, MutableMapping
 from dataclasses import asdict, dataclass, field, fields
@@ -272,10 +274,14 @@ def _id_fn_name(id_fn) -> str:
 
     A row read with another id function is re-read, so the name must not change
     between runs for the same function (a ``partial``'s repr carries a memory
-    address) nor be shared by two different ones (every lambda is ``<lambda>``).
-    A lambda, a local function or a callable object has no lasting name: it gets
-    one valid for this process only, so its rows are re-read on the next run
-    rather than reused with another function's ids.
+    address) nor be shared by two different ones (every lambda is ``<lambda>``,
+    two instances share a method's name). A module-level function is named by its
+    module and name (this module's own functions by their name alone, as stores
+    written before named them), a ``partial`` by its function and arguments. A
+    lambda, a local function, a bound method, a callable object, or a partial with
+    an argument that has no lasting repr gets a name valid in this process only
+    (a random run id and a per-object token, never an ``id()``, which a freed
+    object hands on), so its rows are re-read on the next run, never reused.
 
     >>> _id_fn_name(partial_content_id)
     'partial_content_id'
@@ -284,22 +290,30 @@ def _id_fn_name(id_fn) -> str:
     >>> _id_fn_name(lambda p, n: "x") == _id_fn_name(lambda p, n: "x")
     False
     """
-    if isinstance(id_fn, functools.partial):
-        args = [repr(a) for a in id_fn.args]
-        args += [f"{k}={v!r}" for k, v in sorted(id_fn.keywords.items())]
-        return f"{_id_fn_name(id_fn.func)}({', '.join(args)})"
-    name = getattr(id_fn, "__qualname__", None)
-    if name is None or "<" in name:
+
+    def ephemeral(label: str) -> str:
         try:
             token = _EPHEMERAL.setdefault(id_fn, next(_TOKENS))
         except TypeError:  # not weak-referenceable: a name no other read shares
             token = next(_TOKENS)
-        return f"{name or type(id_fn).__qualname__}#{token}"
-    return name
+        return f"{label}#{_RUN_ID}-{token}"
+
+    if isinstance(id_fn, functools.partial):
+        args = [repr(a) for a in id_fn.args]
+        args += [f"{k}={v!r}" for k, v in sorted(id_fn.keywords.items())]
+        if any(" at 0x" in a for a in args):  # an object's default repr: no lasting name
+            return ephemeral(f"{_id_fn_name(id_fn.func)}(...)")
+        return f"{_id_fn_name(id_fn.func)}({', '.join(args)})"
+    name = getattr(id_fn, "__qualname__", None)
+    if name is None or "<" in name or inspect.ismethod(id_fn):
+        return ephemeral(name or type(id_fn).__qualname__)
+    module = getattr(id_fn, "__module__", None)
+    return name if module in (None, __name__) else f"{module}.{name}"
 
 
-#: Process-local names of id functions without a lasting one (never an ``id()``,
-#: which a freed function hands on to the next).
+#: Process-local names of id functions without a lasting one: a random id for this
+#: run (a counter alone restarts at 1 in the next process) and a per-object token.
+_RUN_ID = uuid.uuid4().hex[:8]
 _EPHEMERAL: "weakref.WeakKeyDictionary" = weakref.WeakKeyDictionary()
 _TOKENS = itertools.count(1)
 
@@ -516,6 +530,8 @@ class JsonlStore(MutableMapping):
                 for line in f:
                     if line.strip():
                         row = json.loads(line)
+                        if not isinstance(row, dict) or "path" not in row:
+                            raise ValueError(f"not an inventory row: {line.strip()[:80]}")
                         self._rows[row["path"]] = row
 
     def __getitem__(self, path):

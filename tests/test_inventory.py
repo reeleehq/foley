@@ -507,3 +507,36 @@ def test_a_fifo_is_an_error_row_not_a_hang(tmp_path):
     rows = {r.path: r for r in scan_folder(tmp_path, tags=False)}
     assert rows["pipe.wav"].error == "not a regular file"
     assert rows["ok.wav"].error is None
+
+
+def test_a_lambda_store_is_reread_in_another_process(tmp_path):
+    """A counter restarts in every process: the first lambda of two runs must not share a name."""
+    import subprocess
+    import sys
+
+    (tmp_path / "lib").mkdir()
+    (tmp_path / "lib" / "a.wav").write_bytes(make_wav())
+    code = (
+        "import sys; from foley.index.inventory import JsonlStore, update_inventory\n"
+        "s = JsonlStore(sys.argv[1]); v = sys.argv[3]\n"
+        "update_inventory(s, sys.argv[2], id_fn=lambda p, n: v, tags=False); s.save()\n"
+        "print(s['a.wav']['partial_id'])"
+    )
+    store, lib = str(tmp_path / "inv.jsonl"), str(tmp_path / "lib")
+    runs = [
+        subprocess.run([sys.executable, "-c", code, store, lib, v], capture_output=True,
+                       text=True, check=True).stdout.strip()
+        for v in ("X", "Y")
+    ]  # fmt: skip
+    assert runs == ["X", "Y"]
+
+
+def test_two_instances_methods_do_not_share_a_name():
+    class C:
+        def __init__(self, k):
+            self.k = k
+
+        def f(self, p, n):
+            return str(self.k)
+
+    assert inventory._id_fn_name(C(1).f) != inventory._id_fn_name(C(2).f)

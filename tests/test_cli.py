@@ -140,3 +140,5 @@ def test_inventory_refuses_an_unwritable_or_damaged_store_before_scanning(tmp_pa
     assert "cannot read the store" in capsys.readouterr().err
     bad.write_text('{"size": 1}\n')  # a row without its path
     assert main(["inventory", str(lib), "--store", str(bad)]) == 2
+    bad.write_text("[1]\n")  # JSON, but not a row
+    assert main(["inventory", str(lib), "--store", str(bad)]) == 2

@@ -128,13 +128,13 @@ def _cmd_inventory(args) -> int:
     from .index.inventory import JsonlStore, hash_shared, update_inventory
 
     # Refuse before a long scan, not at the save after it.
-    folder = Path(args.store).resolve().parent
+    folder = Path(args.store).absolute().parent  # where save() writes its tmp file
     if not folder.is_dir() or not os.access(folder, os.W_OK):
         print(f"foley inventory: cannot write the store in {folder}", file=sys.stderr)
         return 2
     try:
         store = JsonlStore(args.store)
-    except (ValueError, KeyError, OSError) as exc:  # a damaged store (JSONDecodeError is a ValueError)
+    except (ValueError, OSError) as exc:  # a damaged store (JSONDecodeError is a ValueError)
         print(
             f"foley inventory: cannot read the store {args.store}: "
             f"{type(exc).__name__}: {exc}",
