@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../_static/documentation_options.js?v=ea75ca7d"></script>
+    <script src="../../../_static/documentation_options.js?v=026f69bf"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.167" />
+  <meta name="docsearch:version" content="0.0.168" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -762,10 +762,16 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">contextlib</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">functools</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">hashlib</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">importlib.util</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">inspect</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">itertools</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">stat</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">_stat</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">uuid</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">weakref</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Iterable</span><span class="p">,</span> <span class="n">Iterator</span><span class="p">,</span> <span class="n">Mapping</span><span class="p">,</span> <span class="n">MutableMapping</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">asdict</span><span class="p">,</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">field</span><span class="p">,</span> <span class="n">fields</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
@@ -998,11 +1004,60 @@ window.runMermaid = runMermaid;</script>
     <span class="k">return</span> <span class="nb">bool</span><span class="p">(</span><span class="n">tags</span><span class="p">)</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_id_fn_name</span><span class="p">(</span><span class="n">id_fn</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""A name for ``id_fn`` that every process gives the same function, where one exists.</span>
+
+<span class="sd">    A row read with another id function is re-read, so the name must not change</span>
+<span class="sd">    between runs for the same function (a ``partial``'s repr carries a memory</span>
+<span class="sd">    address) nor be shared by two different ones (every lambda is ``&lt;lambda&gt;``,</span>
+<span class="sd">    two instances share a method's name). A module-level function is named by its</span>
+<span class="sd">    module and name (this module's own functions by their name alone, as stores</span>
+<span class="sd">    written before named them), a ``partial`` by its function and arguments. A</span>
+<span class="sd">    lambda, a local function, a bound method, a callable object, or a partial with</span>
+<span class="sd">    an argument that has no lasting repr gets a name valid in this process only</span>
+<span class="sd">    (a random run id and a per-object token, never an ``id()``, which a freed</span>
+<span class="sd">    object hands on), so its rows are re-read on the next run, never reused.</span>
+
+<span class="sd">    &gt;&gt;&gt; _id_fn_name(partial_content_id)</span>
+<span class="sd">    'partial_content_id'</span>
+<span class="sd">    &gt;&gt;&gt; _id_fn_name(functools.partial(partial_content_id, window=4096))</span>
+<span class="sd">    'partial_content_id(window=4096)'</span>
+<span class="sd">    &gt;&gt;&gt; _id_fn_name(lambda p, n: "x") == _id_fn_name(lambda p, n: "x")</span>
+<span class="sd">    False</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">ephemeral</span><span class="p">(</span><span class="n">label</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">token</span> <span class="o">=</span> <span class="n">_EPHEMERAL</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">id_fn</span><span class="p">,</span> <span class="nb">next</span><span class="p">(</span><span class="n">_TOKENS</span><span class="p">))</span>
+        <span class="k">except</span> <span class="ne">TypeError</span><span class="p">:</span>  <span class="c1"># not weak-referenceable: a name no other read shares</span>
+            <span class="n">token</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">_TOKENS</span><span class="p">)</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s2">#</span><span class="si">{</span><span class="n">_RUN_ID</span><span class="si">}</span><span class="s2">-</span><span class="si">{</span><span class="n">token</span><span class="si">}</span><span class="s2">"</span>
+
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">id_fn</span><span class="p">,</span> <span class="n">functools</span><span class="o">.</span><span class="n">partial</span><span class="p">):</span>
+        <span class="n">args</span> <span class="o">=</span> <span class="p">[</span><span class="nb">repr</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">id_fn</span><span class="o">.</span><span class="n">args</span><span class="p">]</span>
+        <span class="n">args</span> <span class="o">+=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">=</span><span class="si">{</span><span class="n">v</span><span class="si">!r}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">id_fn</span><span class="o">.</span><span class="n">keywords</span><span class="o">.</span><span class="n">items</span><span class="p">())]</span>
+        <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="s2">" at 0x"</span> <span class="ow">in</span> <span class="n">a</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">args</span><span class="p">):</span>  <span class="c1"># an object's default repr: no lasting name</span>
+            <span class="k">return</span> <span class="n">ephemeral</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_id_fn_name</span><span class="p">(</span><span class="n">id_fn</span><span class="o">.</span><span class="n">func</span><span class="p">)</span><span class="si">}</span><span class="s2">(...)"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_id_fn_name</span><span class="p">(</span><span class="n">id_fn</span><span class="o">.</span><span class="n">func</span><span class="p">)</span><span class="si">}</span><span class="s2">(</span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">args</span><span class="p">)</span><span class="si">}</span><span class="s2">)"</span>
+    <span class="n">name</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">id_fn</span><span class="p">,</span> <span class="s2">"__qualname__"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">name</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="s2">"&lt;"</span> <span class="ow">in</span> <span class="n">name</span> <span class="ow">or</span> <span class="n">inspect</span><span class="o">.</span><span class="n">ismethod</span><span class="p">(</span><span class="n">id_fn</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">ephemeral</span><span class="p">(</span><span class="n">name</span> <span class="ow">or</span> <span class="nb">type</span><span class="p">(</span><span class="n">id_fn</span><span class="p">)</span><span class="o">.</span><span class="vm">__qualname__</span><span class="p">)</span>
+    <span class="n">module</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">id_fn</span><span class="p">,</span> <span class="s2">"__module__"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">name</span> <span class="k">if</span> <span class="n">module</span> <span class="ow">in</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="vm">__name__</span><span class="p">)</span> <span class="k">else</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">module</span><span class="si">}</span><span class="s2">.</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span>
+
+
+<span class="c1">#: Process-local names of id functions without a lasting one: a random id for this</span>
+<span class="c1">#: run (a counter alone restarts at 1 in the next process) and a per-object token.</span>
+<span class="n">_RUN_ID</span> <span class="o">=</span> <span class="n">uuid</span><span class="o">.</span><span class="n">uuid4</span><span class="p">()</span><span class="o">.</span><span class="n">hex</span><span class="p">[:</span><span class="mi">8</span><span class="p">]</span>
+<span class="n">_EPHEMERAL</span><span class="p">:</span> <span class="s2">"weakref.WeakKeyDictionary"</span> <span class="o">=</span> <span class="n">weakref</span><span class="o">.</span><span class="n">WeakKeyDictionary</span><span class="p">()</span>
+<span class="n">_TOKENS</span> <span class="o">=</span> <span class="n">itertools</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">_signature</span><span class="p">(</span><span class="n">id_fn</span><span class="p">,</span> <span class="n">tags_on</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span> <span class="n">path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""How a file is read now: the id function and, for a non-RIFF file, tags on or off."""</span>
     <span class="n">riff</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">suffix</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">in</span> <span class="n">RIFF_EXTENSIONS</span>
     <span class="k">return</span> <span class="p">{</span>
-        <span class="s2">"id_fn"</span><span class="p">:</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">id_fn</span><span class="p">,</span> <span class="s2">"__qualname__"</span><span class="p">,</span> <span class="nb">repr</span><span class="p">(</span><span class="n">id_fn</span><span class="p">)),</span>
+        <span class="s2">"id_fn"</span><span class="p">:</span> <span class="n">_id_fn_name</span><span class="p">(</span><span class="n">id_fn</span><span class="p">),</span>
         <span class="s2">"tags"</span><span class="p">:</span> <span class="kc">False</span> <span class="k">if</span> <span class="n">riff</span> <span class="k">else</span> <span class="n">tags_on</span><span class="p">,</span>
     <span class="p">}</span>
 
@@ -1025,6 +1080,8 @@ window.runMermaid = runMermaid;</script>
         <span class="n">stat</span> <span class="o">=</span> <span class="n">path</span><span class="o">.</span><span class="n">stat</span><span class="p">()</span>
     <span class="k">except</span> <span class="ne">OSError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>  <span class="c1"># a dangling symlink, a file deleted mid-scan</span>
         <span class="k">return</span> <span class="n">InventoryRow</span><span class="p">(</span><span class="n">rel</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">error</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">exc</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">exc</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">_stat</span><span class="o">.</span><span class="n">S_ISREG</span><span class="p">(</span><span class="n">stat</span><span class="o">.</span><span class="n">st_mode</span><span class="p">):</span>  <span class="c1"># a FIFO would block the open forever</span>
+        <span class="k">return</span> <span class="n">InventoryRow</span><span class="p">(</span><span class="n">rel</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">error</span><span class="o">=</span><span class="s2">"not a regular file"</span><span class="p">)</span>
     <span class="n">row</span> <span class="o">=</span> <span class="n">InventoryRow</span><span class="p">(</span>
         <span class="n">path</span><span class="o">=</span><span class="n">rel</span><span class="p">,</span>
         <span class="n">size</span><span class="o">=</span><span class="n">stat</span><span class="o">.</span><span class="n">st_size</span><span class="p">,</span>
@@ -1222,6 +1279,8 @@ window.runMermaid = runMermaid;</script>
                 <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">f</span><span class="p">:</span>
                     <span class="k">if</span> <span class="n">line</span><span class="o">.</span><span class="n">strip</span><span class="p">():</span>
                         <span class="n">row</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
+                        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">"path"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">row</span><span class="p">:</span>
+                            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"not an inventory row: </span><span class="si">{</span><span class="n">line</span><span class="o">.</span><span class="n">strip</span><span class="p">()[:</span><span class="mi">80</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
                         <span class="bp">self</span><span class="o">.</span><span class="n">_rows</span><span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="s2">"path"</span><span class="p">]]</span> <span class="o">=</span> <span class="n">row</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__getitem__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">):</span>
