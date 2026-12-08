@@ -122,9 +122,25 @@ def _cmd_ingest_library(args) -> int:
 
 
 def _cmd_inventory(args) -> int:
+    import os
+    from pathlib import Path
+
     from .index.inventory import JsonlStore, hash_shared, update_inventory
 
-    store = JsonlStore(args.store)
+    # Refuse before a long scan, not at the save after it.
+    folder = Path(args.store).absolute().parent  # where save() writes its tmp file
+    if not folder.is_dir() or not os.access(folder, os.W_OK):
+        print(f"foley inventory: cannot write the store in {folder}", file=sys.stderr)
+        return 2
+    try:
+        store = JsonlStore(args.store)
+    except (ValueError, OSError) as exc:  # a damaged store (JSONDecodeError is a ValueError)
+        print(
+            f"foley inventory: cannot read the store {args.store}: "
+            f"{type(exc).__name__}: {exc}",
+            file=sys.stderr,
+        )
+        return 2
     try:
         report = update_inventory(
             store,

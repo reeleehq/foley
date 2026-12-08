@@ -125,3 +125,20 @@ def test_inventory_verb_scans_into_a_store_and_hashes_shared_files(tmp_path, cap
     assert main(["inventory", str(lib), "--store", str(store), "--no-tags"]) == 0
     assert json.loads(capsys.readouterr().out)["inventory"]["kept"] == 2
     assert main(["inventory", str(tmp_path / "nope"), "--store", str(store)]) == 2
+
+
+def test_inventory_refuses_an_unwritable_or_damaged_store_before_scanning(tmp_path, capsys):
+    from foley.cli import main
+
+    lib = tmp_path / "lib"
+    lib.mkdir()
+    assert main(["inventory", str(lib), "--store", str(tmp_path / "nope" / "inv.jsonl")]) == 2
+    assert "cannot write the store" in capsys.readouterr().err
+    bad = tmp_path / "inv.jsonl"
+    bad.write_text("{not json\n")
+    assert main(["inventory", str(lib), "--store", str(bad)]) == 2
+    assert "cannot read the store" in capsys.readouterr().err
+    bad.write_text('{"size": 1}\n')  # a row without its path
+    assert main(["inventory", str(lib), "--store", str(bad)]) == 2
+    bad.write_text("[1]\n")  # JSON, but not a row
+    assert main(["inventory", str(lib), "--store", str(bad)]) == 2
