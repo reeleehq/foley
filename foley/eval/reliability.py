@@ -55,7 +55,8 @@ def krippendorff_alpha(
     distinct values) the result is ``1.0``, where lacing raises.
 
     Args:
-        reliability_data: A 2-D array-like ``(raters × units)``; ``nan`` = missing.
+        reliability_data: A 2-D array-like ``(raters × units)``; ``nan``, ``None`` or a
+            masked cell = missing. Anything else than 2-D is a ``ValueError``.
         level: ``'ordinal'`` (default) | ``'nominal'`` | ``'interval'``.
         value_domain: Optional explicit value set. A rating outside it is refused
             (``ValueError``); a label unobserved by every rater changes nothing.
@@ -69,7 +70,8 @@ def krippendorff_alpha(
 
     # one normalisation for every 2-D array-like (a DataFrame, a list of lists, an
     # ndarray): None becomes nan, and a ragged or 1-D input is refused here
-    data = np.asarray(reliability_data, dtype=float)
+    # (a masked cell of a masked array is missing too)
+    data = np.ma.filled(np.ma.asarray(reliability_data, dtype=float), np.nan)
     if data.size and data.ndim != 2:
         raise ValueError(
             f"reliability_data must be 2-D (raters x units), got {data.ndim}-D"
@@ -103,7 +105,8 @@ def percent_agreement(reliability_data) -> float:
     """
     import numpy as np
 
-    data = np.asarray(reliability_data, dtype=float)
+    # (a masked cell of a masked array is missing too)
+    data = np.ma.filled(np.ma.asarray(reliability_data, dtype=float), np.nan)
     agree = 0.0
     total = 0.0
     for u in range(data.shape[1]):
@@ -174,7 +177,8 @@ def alpha_result(reliability_data, *, level: str = "ordinal") -> AlphaResult:
     """
     import numpy as np
 
-    data = np.asarray(reliability_data, dtype=float)
+    # (a masked cell of a masked array is missing too)
+    data = np.ma.filled(np.ma.asarray(reliability_data, dtype=float), np.nan)
     alpha = krippendorff_alpha(data, level=level)
     n_rated = int(np.sum(np.sum(~np.isnan(data), axis=0) >= 2))
     return AlphaResult(

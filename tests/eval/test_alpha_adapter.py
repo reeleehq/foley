@@ -73,3 +73,12 @@ def test_a_ragged_or_1d_input_is_a_value_error():
         krippendorff_alpha([[1, 2], [1]])
     with pytest.raises(ValueError):
         krippendorff_alpha([1, 2, 3])
+
+
+def test_a_masked_cell_is_missing():
+    import numpy as np
+
+    from foley.eval.reliability import krippendorff_alpha
+
+    masked = np.ma.array([[1, 2, 3], [1, 2, 4]], mask=[[0, 0, 1], [0, 0, 0]])
+    assert krippendorff_alpha(masked) == krippendorff_alpha([[1, 2, None], [1, 2, 4]])
