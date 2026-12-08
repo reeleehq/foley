@@ -134,7 +134,10 @@ def _cmd_inventory(args) -> int:
         return 2
     try:
         store = JsonlStore(args.store)
-    except (ValueError, OSError) as exc:  # a damaged store (JSONDecodeError is a ValueError)
+    except (
+        ValueError,
+        OSError,
+    ) as exc:  # a damaged store (JSONDecodeError is a ValueError)
         print(
             f"foley inventory: cannot read the store {args.store}: "
             f"{type(exc).__name__}: {exc}",

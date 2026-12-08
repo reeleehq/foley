@@ -301,7 +301,9 @@ def _id_fn_name(id_fn) -> str:
     if isinstance(id_fn, functools.partial):
         args = [repr(a) for a in id_fn.args]
         args += [f"{k}={v!r}" for k, v in sorted(id_fn.keywords.items())]
-        if any(" at 0x" in a for a in args):  # an object's default repr: no lasting name
+        if any(
+            " at 0x" in a for a in args
+        ):  # an object's default repr: no lasting name
             return ephemeral(f"{_id_fn_name(id_fn.func)}(...)")
         return f"{_id_fn_name(id_fn.func)}({', '.join(args)})"
     name = getattr(id_fn, "__qualname__", None)
@@ -531,7 +533,9 @@ class JsonlStore(MutableMapping):
                     if line.strip():
                         row = json.loads(line)
                         if not isinstance(row, dict) or "path" not in row:
-                            raise ValueError(f"not an inventory row: {line.strip()[:80]}")
+                            raise ValueError(
+                                f"not an inventory row: {line.strip()[:80]}"
+                            )
                         self._rows[row["path"]] = row
 
     def __getitem__(self, path):
