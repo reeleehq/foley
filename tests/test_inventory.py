@@ -481,3 +481,29 @@ def test_promotion_refuses_an_error_row_and_a_file_changed_since_the_scan(tmp_pa
     f.write_bytes(f.read_bytes() + b"\0")
     with pytest.raises(PromotionError, match="changed since"):
         promote(row, pack)
+
+
+def test_a_partial_id_fn_resumes_and_two_lambdas_do_not_share_rows(library):
+    """The id function's name is the same in every process for a partial, and never
+    shared by two different lambdas (a stale pre-key would be reused)."""
+    import functools
+
+    pid = functools.partial(partial_content_id)
+    assert inventory._signature(pid, False, "a.wav") == inventory._signature(
+        functools.partial(partial_content_id), False, "a.wav"
+    )
+    first = {r.path: r for r in scan_folder(library, id_fn=lambda p, n: "X", tags=False)}
+    second = {
+        r.path: r
+        for r in scan_folder(library, previous=first, id_fn=lambda p, n: "Y", tags=False)
+    }
+    assert {r.partial_id for r in second.values()} == {"Y"}
+
+
+@pytest.mark.skipif(not hasattr(os, "mkfifo"), reason="no FIFOs here")
+def test_a_fifo_is_an_error_row_not_a_hang(tmp_path):
+    (tmp_path / "ok.wav").write_bytes(make_wav())
+    os.mkfifo(tmp_path / "pipe.wav")
+    rows = {r.path: r for r in scan_folder(tmp_path, tags=False)}
+    assert rows["pipe.wav"].error == "not a regular file"
+    assert rows["ok.wav"].error is None

@@ -45,10 +45,14 @@ a consumer asks for segments.
 from __future__ import annotations
 
 import contextlib
+import functools
 import hashlib
 import importlib.util
+import itertools
 import json
 import os
+import stat as _stat
+import weakref
 from collections.abc import Callable, Iterable, Iterator, Mapping, MutableMapping
 from dataclasses import asdict, dataclass, field, fields
 from pathlib import Path
@@ -263,11 +267,48 @@ def _use_tags(tags: Optional[bool]) -> bool:
     return bool(tags)
 
 
+def _id_fn_name(id_fn) -> str:
+    """A name for ``id_fn`` that every process gives the same function, where one exists.
+
+    A row read with another id function is re-read, so the name must not change
+    between runs for the same function (a ``partial``'s repr carries a memory
+    address) nor be shared by two different ones (every lambda is ``<lambda>``).
+    A lambda, a local function or a callable object has no lasting name: it gets
+    one valid for this process only, so its rows are re-read on the next run
+    rather than reused with another function's ids.
+
+    >>> _id_fn_name(partial_content_id)
+    'partial_content_id'
+    >>> _id_fn_name(functools.partial(partial_content_id, window=4096))
+    'partial_content_id(window=4096)'
+    >>> _id_fn_name(lambda p, n: "x") == _id_fn_name(lambda p, n: "x")
+    False
+    """
+    if isinstance(id_fn, functools.partial):
+        args = [repr(a) for a in id_fn.args]
+        args += [f"{k}={v!r}" for k, v in sorted(id_fn.keywords.items())]
+        return f"{_id_fn_name(id_fn.func)}({', '.join(args)})"
+    name = getattr(id_fn, "__qualname__", None)
+    if name is None or "<" in name:
+        try:
+            token = _EPHEMERAL.setdefault(id_fn, next(_TOKENS))
+        except TypeError:  # not weak-referenceable: a name no other read shares
+            token = next(_TOKENS)
+        return f"{name or type(id_fn).__qualname__}#{token}"
+    return name
+
+
+#: Process-local names of id functions without a lasting one (never an ``id()``,
+#: which a freed function hands on to the next).
+_EPHEMERAL: "weakref.WeakKeyDictionary" = weakref.WeakKeyDictionary()
+_TOKENS = itertools.count(1)
+
+
 def _signature(id_fn, tags_on: bool, path) -> dict:
     """How a file is read now: the id function and, for a non-RIFF file, tags on or off."""
     riff = Path(path).suffix.lower() in RIFF_EXTENSIONS
     return {
-        "id_fn": getattr(id_fn, "__qualname__", repr(id_fn)),
+        "id_fn": _id_fn_name(id_fn),
         "tags": False if riff else tags_on,
     }
 
@@ -288,6 +329,8 @@ def read_row(
         stat = path.stat()
     except OSError as exc:  # a dangling symlink, a file deleted mid-scan
         return InventoryRow(rel, 0, 0, error=f"{type(exc).__name__}: {exc}")
+    if not _stat.S_ISREG(stat.st_mode):  # a FIFO would block the open forever
+        return InventoryRow(rel, 0, 0, error="not a regular file")
     row = InventoryRow(
         path=rel,
         size=stat.st_size,
