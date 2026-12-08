@@ -1,4 +1,4 @@
-"""Opt-in oracle: foley's pure-numpy Krippendorff's α == the ``krippendorff`` PyPI package.
+"""Opt-in oracle: foley's Krippendorff's α (delegating to lacing) == the ``krippendorff`` PyPI package.
 
 The guarantee that lets foley hand-roll α (report 08 §2.3) without shipping the PyPI
 package into CI: the shipped implementation is proven equal to the reference here, and

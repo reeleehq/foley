@@ -63,14 +63,18 @@ def krippendorff_alpha(
     Returns:
         α as a bare ``float`` (``1.0`` when there is no expected disagreement, ``D_e = 0``).
     """
-    import math
+    import numpy as np
 
     from lacing.quality import krippendorff_alpha as lacing_alpha
 
-    rows = [
-        [None if (v is None or math.isnan(float(v))) else float(v) for v in row]
-        for row in reliability_data
-    ]
+    # one normalisation for every 2-D array-like (a DataFrame, a list of lists, an
+    # ndarray): None becomes nan, and a ragged or 1-D input is refused here
+    data = np.asarray(reliability_data, dtype=float)
+    if data.size and data.ndim != 2:
+        raise ValueError(
+            f"reliability_data must be 2-D (raters x units), got {data.ndim}-D"
+        )
+    rows = [[None if np.isnan(v) else float(v) for v in row] for row in data]
     if value_domain is not None:
         domain = {float(v) for v in value_domain}
         stray = sorted({v for row in rows for v in row if v is not None} - domain)
