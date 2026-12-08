@@ -52,3 +52,33 @@ def test_value_domain_refuses_a_rating_outside_it_and_ignores_an_unseen_label():
 def test_an_unknown_level_is_refused():
     with pytest.raises(ValueError, match="unknown level"):
         krippendorff_alpha(np.array([[1.0, 2.0], [1.0, 2.0]]), level="ratio")
+
+
+def test_a_dataframe_and_none_are_read_as_a_2d_array_like():
+    """The docstring's '2-D array-like' includes a DataFrame with named columns."""
+    pd = pytest.importorskip("pandas")
+    from foley.eval.reliability import krippendorff_alpha
+
+    rows = [[1, 2, 3, 3, 2], [1, 2, 3, 3, None]]
+    want = krippendorff_alpha([[1, 2, 3, 3, 2], [1, 2, 3, 3, float("nan")]])
+    frame = pd.DataFrame(rows, columns=list("uvwxy"))
+    assert krippendorff_alpha(frame) == want
+    assert krippendorff_alpha(rows) == want
+
+
+def test_a_ragged_or_1d_input_is_a_value_error():
+    from foley.eval.reliability import krippendorff_alpha
+
+    with pytest.raises(ValueError):
+        krippendorff_alpha([[1, 2], [1]])
+    with pytest.raises(ValueError):
+        krippendorff_alpha([1, 2, 3])
+
+
+def test_a_masked_cell_is_missing():
+    import numpy as np
+
+    from foley.eval.reliability import krippendorff_alpha
+
+    masked = np.ma.array([[1, 2, 3], [1, 2, 4]], mask=[[0, 0, 1], [0, 0, 0]])
+    assert krippendorff_alpha(masked) == krippendorff_alpha([[1, 2, None], [1, 2, 4]])
