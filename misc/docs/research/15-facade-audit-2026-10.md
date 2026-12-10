@@ -1,6 +1,6 @@
 # 15 — foley facade audit (read-only)
 
-Target: `thorwhalen/foley` at `main` 65d230e (v0.0.26). Paths below are relative to that root unless they name another repo. Open issues read: #40, #42, #43, #44, #45, #48, #49. Docs read: `misc/docs/roadmap.md`, `misc/docs/design.md`, `misc/docs/research/10-facade-architecture.md` (skimmed).
+Target: `reeleehq/foley` at `main` 65d230e (v0.0.26). Paths below are relative to that root unless they name another repo. Open issues read: #40, #42, #43, #44, #45, #48, #49. Docs read: `misc/docs/roadmap.md`, `misc/docs/design.md`, `misc/docs/research/10-facade-architecture.md` (skimmed).
 
 Bottom line: foley's **licence model is the strongest in the fleet**. It has a per-item `LicenseRecord`, a fail-closed `keep()`, `cache_bytes_ok` kept apart from `redistribute_standalone_ok` and `ai_training_ok`, and TASL credits. The **facade mechanics are weaker** than arioso/ocracy/falaw. `param_map` is declared but nothing interprets it, and `on_unsupported_param` is never read. Drops go into notes that the public `generate()` then throws away. There is no cost model at all. Offline mode is enforced only inside one MCP tool. Paid generation bytes are lost whenever ingest does not store them. The CLI and MCP surfaces are written by hand and have already drifted from the Python defaults.
 
@@ -166,7 +166,7 @@ There are also mechanical gaps. foley stores FLAC (by-value) or nothing at all (
 - **lacing** owns the open question of how a *generated-under-terms* artifact records its obligations: `Rights` with `provider="stable_audio"`, or a provenance field. Raise this on lacing rather than encoding it in foley or an. The shared record is already there, so no new type is needed.
 - Order: the foley exporter first (small, unblocks everything), then an#318 with a foley fetcher. braidio's yt-dlp ingest converging on the same fetcher seam is an#318's own scope.
 
-## Candidate issues to file on `thorwhalen/foley`
+## Candidate issues to file on `reeleehq/foley`
 
 Open issues checked for overlap: #40 golden set, #42 MCP deployment, #43 aligner alternatives, #44 C2PA signer, #45 downstream integration (braidio/nw), #48 audio-LM judge, #49 fit baseline. None covers the items below except where noted.
 

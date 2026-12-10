@@ -8,7 +8,7 @@ metadata:
 # Building a foley subtask
 
 foley is a retrieval-first SFX façade (SOURCE → INDEX → SELECT → WEAVE + cross-cutting
-layers). The whole plan is **[Epic #13](https://github.com/thorwhalen/foley/issues/13)**,
+layers). The whole plan is **[Epic #13](https://github.com/reeleehq/foley/issues/13)**,
 subtasks **#1–#12**. Read this before implementing any of them.
 
 ## First: orient (don't invent)
