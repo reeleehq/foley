@@ -152,7 +152,7 @@ Native names appear verbatim in `code`. Cards are short where report 01 already 
   - Apps must "prominently indicate that it was made using Openverse but is not endorsed or certified by Openverse".
   - Openverse "reserves the right to charge fees for commercial uses … and/or for heavy usage".
   - Openverse "does not verify its licensing status". Records must therefore be resolved at the source before `rights_verified=True`.
-- **Licence mapping trap.** `nc-sampling+` and `pdm` need explicit rows. foley's `license_id_from_cc_url` sends `nc-sampling+` to `unknown`, but only by accident: the `-sa` substring guard matches `-sampling`. The PDM → CC0 widening is already [foley#56](https://github.com/thorwhalen/foley/issues/56).
+- **Licence mapping trap.** `nc-sampling+` and `pdm` need explicit rows. foley's `license_id_from_cc_url` sends `nc-sampling+` to `unknown`, but only by accident: the `-sa` substring guard matches `-sampling`. The PDM → CC0 widening is already [foley#56](https://github.com/reeleehq/foley/issues/56).
 - **Clients** [18][19]. `openverse-api-client` (PyPI 0.0.1a3, 2024-04, LGPL-3.0, sourcehut) and `@openverse/api-client` (npm 0.0.1-a1, 2024-04, LGPL-3.0-or-later, "thoroughly typed"). Both are alphas and LGPL; plain `requests`/`fetch` against the OpenAPI schema [14] is simpler.
 
 ### 3.3 `wikimedia_commons` (search API; keyless)
@@ -327,7 +327,7 @@ Rule used: a concept gets a canonical name only if ≥ 2 providers share the con
 | concept | native names | proposed canonical (`license_id` or flag) | note |
 |---|---|---|---|
 | public-domain dedication | Freesound `"Creative Commons 0"`, Openverse `cc0`, Wikimedia `CC0`, URL `publicdomain/zero/1.0` | `CC0-1.0` | commercial, standalone and training all OK |
-| Public Domain Mark | Openverse `pdm`, URL `publicdomain/mark/1.0`, IA `licenseurl` | `PDM-1.0` (its own row, **not** CC0) | a *label*, not a waiver; foley maps it to CC0 today ([foley#56](https://github.com/thorwhalen/foley/issues/56)) |
+| Public Domain Mark | Openverse `pdm`, URL `publicdomain/mark/1.0`, IA `licenseurl` | `PDM-1.0` (its own row, **not** CC0) | a *label*, not a waiver; foley maps it to CC0 today ([foley#56](https://github.com/reeleehq/foley/issues/56)) |
 | attribution | Freesound `"Attribution"`, Openverse `by`, Wikimedia `CC BY 4.0`, Clotho `by/3.0` | `CC-BY-4.0`, `CC-BY-3.0` (keep the version) | credit as TASL (report 07 §4) |
 | non-commercial | `"Attribution NonCommercial"`, `by-nc`, `by-nc/3.0` | `CC-BY-NC-*` | blocks a commercial film |
 | share-alike | Openverse `by-sa`, Wikimedia `cc-by-sa-4.0` | `CC-BY-SA-*` (fail closed for film) | sync to picture = Adapted Material [21] |
@@ -388,12 +388,12 @@ foley currently has these sources: retrieve `freesound`; generate `elevenlabs` a
 9. **An Internet Archive adapter, opt-in.** Public-domain archival sounds (1940s radio discs, for example). Keep `rights_verified=False` until a human confirms, given D17.
 10. **A "my licensed library" local adapter: the biggest gap.** Point foley at a folder of owned packs (BOOM, PSE, Sonniss, Free To Use Sounds). Parse UCS filenames into CatID, FXName, CreatorID and SourceID. Read BWF `bext.Description` and iXML/Soundminer fields as caption and tags. Take the licence from a per-folder sidecar the user writes once (e.g. `Sonniss-GDC`, `Proprietary-BOOM`). Index for human-facing search, with the AI-training gate already in place: Ring-2 consent.
 11. **The full UCS master.** Replace the partial seed (`foley/index/taxonomy/seed.py`, of which only `DOORWood` and `WEATHRain` are confident) with the public-domain UCS 8.2.1 spreadsheet and its synonyms [61]. Then add the EnvSound-UCS mapping tables (report 11 §3.1).
-12. **UCS/BWF export.** When a sound leaves foley (for `an`'s sounds store, or an editor's library), write a UCS filename and `bext.Description`. Put iXML `USER` fields carrying licence and provenance. This is interop with Soundminer, Soundly and BaseHead, and complements [foley#66](https://github.com/thorwhalen/foley/issues/66).
+12. **UCS/BWF export.** When a sound leaves foley (for `an`'s sounds store, or an editor's library), write a UCS filename and `bext.Description`. Put iXML `USER` fields carrying licence and provenance. This is interop with Soundminer, Soundly and BaseHead, and complements [foley#66](https://github.com/reeleehq/foley/issues/66).
 13. **Subscriber adapters through vendor MCP.** Add `epidemic_sound` (API key, by reference, MP3, no cache) and, lower priority, `splice` (credits; gate download behind explicit approval because OAuth scopes don't separate search from spend). These are the realistic large, rights-cleared commercial SFX catalogues for a film. Mark the licence `subscription_bound`.
 14. **Keyless CC0 agent APIs (`sfxmint`, `lotsofsounds`).** Optional and low priority. sfxmint is AI-generated, so treat it as `is_ai_generated` with an asserted CC0. lotsofsounds re-hosts Freesound, so prefer the original Freesound record.
 15. **Vocabulary hygiene (D18).** Rename `QUERY_AFFORDANCES["text"]` → `query` (or the reverse) so the affordance key and the `param_map` key agree. Add `page`, `similar_to`, `include_explicit`, `sources` and `kind` as affordances. Keep `sort` values as {`relevance`, `newest`, `popular`, `duration`}, with `score` as a Freesound-native value only.
 16. **Licence-model additions.**
-    - `PDM-1.0` as its own row ([foley#56](https://github.com/thorwhalen/foley/issues/56)).
+    - `PDM-1.0` as its own row ([foley#56](https://github.com/reeleehq/foley/issues/56)).
     - Keep CC 3.0 versus 4.0.
     - `ai_training_scope` for Freesound's graded preferences.
     - `subscription_bound`, `content_id_safe`, `license_tier`.
@@ -405,9 +405,9 @@ foley currently has these sources: retrieve `freesound`; generate `elevenlabs` a
 
 ## REFERENCES
 
-1. [foley report 01 — SFX Source APIs & Sound Libraries (July 2026)](https://github.com/thorwhalen/foley/blob/main/misc/docs/research/01-sfx-source-apis.md)
-2. [foley report 07 — Licensing, Rights, Provenance & Attribution (July 2026)](https://github.com/thorwhalen/foley/blob/main/misc/docs/research/07-licensing-provenance.md)
-3. [foley report 11 — Bootstrap Corpora & Benchmarks (July 2026)](https://github.com/thorwhalen/foley/blob/main/misc/docs/research/11-bootstrap-corpora-benchmarks.md)
+1. [foley report 01 — SFX Source APIs & Sound Libraries (July 2026)](https://github.com/reeleehq/foley/blob/main/misc/docs/research/01-sfx-source-apis.md)
+2. [foley report 07 — Licensing, Rights, Provenance & Attribution (July 2026)](https://github.com/reeleehq/foley/blob/main/misc/docs/research/07-licensing-provenance.md)
+3. [foley report 11 — Bootstrap Corpora & Benchmarks (July 2026)](https://github.com/reeleehq/foley/blob/main/misc/docs/research/11-bootstrap-corpora-benchmarks.md)
 4. [Freesound APIv2 — Resources (search, filters, fields, gen_ai_preference, download)](https://freesound.org/docs/api/resources_apiv2.html)
 5. [Freesound APIv2 — Overview (token vs OAuth2, throttling)](https://freesound.org/docs/api/overview.html)
 6. [Freesound — API Terms of Use](https://freesound.org/help/tos_api/)

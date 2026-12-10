@@ -341,7 +341,7 @@ research docs in `misc/docs/`). Where arioso *generates music*, foley is
 
 ## Appendix — the shared context block (paste atop any prompt)
 
-> You are researching for **foley** (github.com/thorwhalen/foley), a unified Python
+> You are researching for **foley** (github.com/reeleehq/foley), a unified Python
 > façade for sourcing, indexing, searching, and generating **sound effects** to weave
 > into AI-generated narrations. It follows the author's `arioso` design: one entry
 > function, config-driven plugin adapters, a unified parameter vocabulary translated to

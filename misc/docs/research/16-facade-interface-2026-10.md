@@ -116,7 +116,7 @@ And out of the result: `candidate.raw`. A caller never has to leave foley to rea
 
 - **Audit (report 15):** #53–#66.
 - **Research delta:** #67–#71 (bugs: Freesound endpoint, Clotho licence, `gen_ai_preference`, guidance default, ElevenLabs PCM) and #72–#81 (targets and capabilities).
-- **Companions in other repos:** [thorwhalen/an#332](https://github.com/thorwhalen/an/issues/332) (honour `cacheable=False`; Stable Audio and versioned CC-NC licence rows), [thorwhalen/lacing#61](https://github.com/thorwhalen/lacing/issues/61) (how a generated artifact records its generator's terms), [thorwhalen/an#318](https://github.com/thorwhalen/an/issues/318) (sound from a URL with provenance), and [thorwhalen/ocracy#7](https://github.com/thorwhalen/ocracy/issues/7) (the facade kit that foley's translator should come from, once it exists).
+- **Companions in other repos:** [reeleehq/an#332](https://github.com/reeleehq/an/issues/332) (honour `cacheable=False`; Stable Audio and versioned CC-NC licence rows), [reeleehq/lacing#61](https://github.com/reeleehq/lacing/issues/61) (how a generated artifact records its generator's terms), [reeleehq/an#318](https://github.com/reeleehq/an/issues/318) (sound from a URL with provenance), and [thorwhalen/ocracy#7](https://github.com/thorwhalen/ocracy/issues/7) (the facade kit that foley's translator should come from, once it exists).
 
 ## 7. Open questions for the maintainer
 
