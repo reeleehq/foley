@@ -1,4 +1,4 @@
-> built 2026-12-08 14:29 UTC from 2c000d2 (main) · foley 0.0.168. Details: build_info.json
+> built 2026-12-10 18:04 UTC from c1274c0 (main) · foley 0.0.169. Details: build_info.json
 
 # index.html.md
 
@@ -46,7 +46,7 @@ foley is **zero-dep at its core** and grows by capability via optional extras �
 
 **A paid clip is repaired before it is quarantined, and never lost.** A generation Tier-0 QC would refuse for a clipped run just over the gate (a 1 s bite at 0.0125 % clipped, with the edge click and the +0.5 dBTP peak such a clip carries) gets the report’s own fixes — a 20 ms fade and a true-peak attenuation (`foley.repair`), which clear all three — is checked again and stored; the repair is on the candidate’s `notes` and in its licence’s `transformations`. Silence, NaN, a too-short clip and heavy clipping (a flat top over about a millisecond, or over 0.1 % of the clip) are still quarantined, with the reason noted. `repair=False` keeps the quarantine; a callable with `foley.repair.repair`’s signature replaces the policy (`functools.partial(foley.repair.repair, min_status=foley.QCStatus.pass_)` also declicks clips QC admits with a warning, which are otherwise stored as is). `store=False` previews a generation without indexing it: the candidate’s `audio_bytes` carries the clip, and enrichment that needs an absent extra (`foley[clap]`) is skipped with a note instead of failing after the paid call. And when a generation is refused anyway, the `GenerationError`’s `cache_key` names the paid bytes: `foley.generations.get(err.cache_key)` returns them as received, `foley.repair.repair_bytes(raw)` applies the same fixes to them, and `foley.generations.find(prompt, backend=..., duration_s=...)` lists what was kept, newest first (entries kept by earlier versions carry no timestamp and come last).
 
-`foley.check_requirements()` (and the `foley_capabilities` MCP tool) report what’s installed and what’s degraded. Full docs: **[thorwhalen.github.io/foley](https://thorwhalen.github.io/foley)**.
+`foley.check_requirements()` (and the `foley_capabilities` MCP tool) report what’s installed and what’s degraded. Full docs: **[reeleehq.github.io/foley](https://reeleehq.github.io/foley)**.
 
 ## The idea
 
@@ -12531,7 +12531,7 @@ Resample `samples` to `target_sr` (a no-op when already there).
 
 Lazy dependency: `soxr`.
 
-### foley.resolve_catid(\*, tags=(), caption=None, audioset_labels=(), filename=None, catid=None, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'would', 'without', 'if', 'to', 'been', 'this', 'why', 'in', 'where', 'on', 'what', 'also', 'being', 'me', 'all', 'just', 'could', 'by', 'your', 'how', 'did', 'every', 'i', 'the', 'with', 'those', 'does', 'there', 'his', 'them', 'from', 'were', 'other', 'at', 'had', 'her', 'us', 'these', 'should', 'more', 'he', 'will', 'its', 'and', 'nor', 'few', 'such', 'when', 'than', 'we', 'onto', 'each', 'am', 'have', 'she', 'very', 'not', 'then', 'too', 'most', 'but', 'under', 'into', 'for', 'a', 'no', 'own', 'must', 'might', 'may', 'they', 'it', 'do', 'that', 'him', 'can', 'only', 'an', 'of', 'or', 'which', 'are', 'here', 'same', 'some', 'has', 'my', 'as', 'is', 'was', 'their', 'our', 'you', 'be', 'so', 'any', 'who', 'about'}), ambiguous_words=frozenset({'hit', 'long', 'thing', 'night', 'fall', 'place', 'over', 'break', 'drop', 'quiet', 'way', 'off', 'misc', 'piece', 'hold', 'general', 'out', 'heavy', 'open', 'up', 'side', 'set', 'release', 'sound', 'shot', 'meeting', 'down', 'large', 'time', 'small', 'little', 'day', 'run', 'tone', 'light', 'arc', 'part', 'person', 'handle', 'bang', 'catch', 'work', 'blue', 'beat', 'big'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
+### foley.resolve_catid(\*, tags=(), caption=None, audioset_labels=(), filename=None, catid=None, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'same', 'for', 'is', 'few', 'who', 'do', 'just', 'her', 'a', 'each', 'may', 'about', 'these', 'are', 'have', 'with', 'has', 'or', 'had', 'can', 'every', 'into', 'how', 'would', 'there', 'it', 'he', 'will', 'from', 'your', 'they', 'onto', 'too', 'could', 'so', 'then', 'as', 'what', 'such', 'without', 'and', 'that', 'more', 'only', 'very', 'its', 'you', 'on', 'me', 'us', 'should', 'she', 'those', 'my', 'at', 'also', 'must', 'his', 'to', 'when', 'we', 'any', 'all', 'i', 'where', 'some', 'nor', 'which', 'an', 'in', 'under', 'why', 'of', 'no', 'them', 'might', 'this', 'but', 'am', 'by', 'if', 'the', 'not', 'does', 'did', 'here', 'was', 'than', 'him', 'their', 'own', 'being', 'other', 'be', 'our', 'most', 'were', 'been'}), ambiguous_words=frozenset({'big', 'shot', 'handle', 'quiet', 'set', 'person', 'break', 'hit', 'release', 'up', 'blue', 'off', 'large', 'bang', 'run', 'day', 'beat', 'light', 'arc', 'time', 'thing', 'meeting', 'general', 'hold', 'heavy', 'over', 'little', 'work', 'part', 'down', 'tone', 'long', 'night', 'misc', 'sound', 'piece', 'drop', 'catch', 'place', 'side', 'fall', 'small', 'way', 'out', 'open'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
 
 Resolve inputs to a best UCS CatID by the staged precedence.
 
@@ -14591,7 +14591,7 @@ Fuse several ranked id lists into one, by reciprocal rank.
   `[(id, fused_score), ...]` sorted by fused score descending, ties
   broken by `id` ascending (so the fusion is fully deterministic).
 
-### foley.index.resolve_catid(\*, tags=(), caption=None, audioset_labels=(), filename=None, catid=None, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'would', 'without', 'if', 'to', 'been', 'this', 'why', 'in', 'where', 'on', 'what', 'also', 'being', 'me', 'all', 'just', 'could', 'by', 'your', 'how', 'did', 'every', 'i', 'the', 'with', 'those', 'does', 'there', 'his', 'them', 'from', 'were', 'other', 'at', 'had', 'her', 'us', 'these', 'should', 'more', 'he', 'will', 'its', 'and', 'nor', 'few', 'such', 'when', 'than', 'we', 'onto', 'each', 'am', 'have', 'she', 'very', 'not', 'then', 'too', 'most', 'but', 'under', 'into', 'for', 'a', 'no', 'own', 'must', 'might', 'may', 'they', 'it', 'do', 'that', 'him', 'can', 'only', 'an', 'of', 'or', 'which', 'are', 'here', 'same', 'some', 'has', 'my', 'as', 'is', 'was', 'their', 'our', 'you', 'be', 'so', 'any', 'who', 'about'}), ambiguous_words=frozenset({'hit', 'long', 'thing', 'night', 'fall', 'place', 'over', 'break', 'drop', 'quiet', 'way', 'off', 'misc', 'piece', 'hold', 'general', 'out', 'heavy', 'open', 'up', 'side', 'set', 'release', 'sound', 'shot', 'meeting', 'down', 'large', 'time', 'small', 'little', 'day', 'run', 'tone', 'light', 'arc', 'part', 'person', 'handle', 'bang', 'catch', 'work', 'blue', 'beat', 'big'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
+### foley.index.resolve_catid(\*, tags=(), caption=None, audioset_labels=(), filename=None, catid=None, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'same', 'for', 'is', 'few', 'who', 'do', 'just', 'her', 'a', 'each', 'may', 'about', 'these', 'are', 'have', 'with', 'has', 'or', 'had', 'can', 'every', 'into', 'how', 'would', 'there', 'it', 'he', 'will', 'from', 'your', 'they', 'onto', 'too', 'could', 'so', 'then', 'as', 'what', 'such', 'without', 'and', 'that', 'more', 'only', 'very', 'its', 'you', 'on', 'me', 'us', 'should', 'she', 'those', 'my', 'at', 'also', 'must', 'his', 'to', 'when', 'we', 'any', 'all', 'i', 'where', 'some', 'nor', 'which', 'an', 'in', 'under', 'why', 'of', 'no', 'them', 'might', 'this', 'but', 'am', 'by', 'if', 'the', 'not', 'does', 'did', 'here', 'was', 'than', 'him', 'their', 'own', 'being', 'other', 'be', 'our', 'most', 'were', 'been'}), ambiguous_words=frozenset({'big', 'shot', 'handle', 'quiet', 'set', 'person', 'break', 'hit', 'release', 'up', 'blue', 'off', 'large', 'bang', 'run', 'day', 'beat', 'light', 'arc', 'time', 'thing', 'meeting', 'general', 'hold', 'heavy', 'over', 'little', 'work', 'part', 'down', 'tone', 'long', 'night', 'misc', 'sound', 'piece', 'drop', 'catch', 'place', 'side', 'fall', 'small', 'way', 'out', 'open'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
 
 Resolve inputs to a best UCS CatID by the staged precedence.
 
@@ -17107,7 +17107,7 @@ The result of resolving free tags/caption/labels to a UCS CatID.
 `subcategory` feeds `ucs_subcategory` on
 ingest, and `ucs_catid` on the query side.
 
-### *class* foley.index.taxonomy.KeywordResolver(\*, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'would', 'without', 'if', 'to', 'been', 'this', 'why', 'in', 'where', 'on', 'what', 'also', 'being', 'me', 'all', 'just', 'could', 'by', 'your', 'how', 'did', 'every', 'i', 'the', 'with', 'those', 'does', 'there', 'his', 'them', 'from', 'were', 'other', 'at', 'had', 'her', 'us', 'these', 'should', 'more', 'he', 'will', 'its', 'and', 'nor', 'few', 'such', 'when', 'than', 'we', 'onto', 'each', 'am', 'have', 'she', 'very', 'not', 'then', 'too', 'most', 'but', 'under', 'into', 'for', 'a', 'no', 'own', 'must', 'might', 'may', 'they', 'it', 'do', 'that', 'him', 'can', 'only', 'an', 'of', 'or', 'which', 'are', 'here', 'same', 'some', 'has', 'my', 'as', 'is', 'was', 'their', 'our', 'you', 'be', 'so', 'any', 'who', 'about'}), ambiguous_words=frozenset({'hit', 'long', 'thing', 'night', 'fall', 'place', 'over', 'break', 'drop', 'quiet', 'way', 'off', 'misc', 'piece', 'hold', 'general', 'out', 'heavy', 'open', 'up', 'side', 'set', 'release', 'sound', 'shot', 'meeting', 'down', 'large', 'time', 'small', 'little', 'day', 'run', 'tone', 'light', 'arc', 'part', 'person', 'handle', 'bang', 'catch', 'work', 'blue', 'beat', 'big'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
+### *class* foley.index.taxonomy.KeywordResolver(\*, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'same', 'for', 'is', 'few', 'who', 'do', 'just', 'her', 'a', 'each', 'may', 'about', 'these', 'are', 'have', 'with', 'has', 'or', 'had', 'can', 'every', 'into', 'how', 'would', 'there', 'it', 'he', 'will', 'from', 'your', 'they', 'onto', 'too', 'could', 'so', 'then', 'as', 'what', 'such', 'without', 'and', 'that', 'more', 'only', 'very', 'its', 'you', 'on', 'me', 'us', 'should', 'she', 'those', 'my', 'at', 'also', 'must', 'his', 'to', 'when', 'we', 'any', 'all', 'i', 'where', 'some', 'nor', 'which', 'an', 'in', 'under', 'why', 'of', 'no', 'them', 'might', 'this', 'but', 'am', 'by', 'if', 'the', 'not', 'does', 'did', 'here', 'was', 'than', 'him', 'their', 'own', 'being', 'other', 'be', 'our', 'most', 'were', 'been'}), ambiguous_words=frozenset({'big', 'shot', 'handle', 'quiet', 'set', 'person', 'break', 'hit', 'release', 'up', 'blue', 'off', 'large', 'bang', 'run', 'day', 'beat', 'light', 'arc', 'time', 'thing', 'meeting', 'general', 'hold', 'heavy', 'over', 'little', 'work', 'part', 'down', 'tone', 'long', 'night', 'misc', 'sound', 'piece', 'drop', 'catch', 'place', 'side', 'fall', 'small', 'way', 'out', 'open'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -17490,7 +17490,7 @@ True
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`UcsName`](_autosummary/foley.index.taxonomy.model.html.md#foley.index.taxonomy.model.UcsName)]
 
-### foley.index.taxonomy.resolve_catid(\*, tags=(), caption=None, audioset_labels=(), filename=None, catid=None, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'would', 'without', 'if', 'to', 'been', 'this', 'why', 'in', 'where', 'on', 'what', 'also', 'being', 'me', 'all', 'just', 'could', 'by', 'your', 'how', 'did', 'every', 'i', 'the', 'with', 'those', 'does', 'there', 'his', 'them', 'from', 'were', 'other', 'at', 'had', 'her', 'us', 'these', 'should', 'more', 'he', 'will', 'its', 'and', 'nor', 'few', 'such', 'when', 'than', 'we', 'onto', 'each', 'am', 'have', 'she', 'very', 'not', 'then', 'too', 'most', 'but', 'under', 'into', 'for', 'a', 'no', 'own', 'must', 'might', 'may', 'they', 'it', 'do', 'that', 'him', 'can', 'only', 'an', 'of', 'or', 'which', 'are', 'here', 'same', 'some', 'has', 'my', 'as', 'is', 'was', 'their', 'our', 'you', 'be', 'so', 'any', 'who', 'about'}), ambiguous_words=frozenset({'hit', 'long', 'thing', 'night', 'fall', 'place', 'over', 'break', 'drop', 'quiet', 'way', 'off', 'misc', 'piece', 'hold', 'general', 'out', 'heavy', 'open', 'up', 'side', 'set', 'release', 'sound', 'shot', 'meeting', 'down', 'large', 'time', 'small', 'little', 'day', 'run', 'tone', 'light', 'arc', 'part', 'person', 'handle', 'bang', 'catch', 'work', 'blue', 'beat', 'big'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
+### foley.index.taxonomy.resolve_catid(\*, tags=(), caption=None, audioset_labels=(), filename=None, catid=None, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'same', 'for', 'is', 'few', 'who', 'do', 'just', 'her', 'a', 'each', 'may', 'about', 'these', 'are', 'have', 'with', 'has', 'or', 'had', 'can', 'every', 'into', 'how', 'would', 'there', 'it', 'he', 'will', 'from', 'your', 'they', 'onto', 'too', 'could', 'so', 'then', 'as', 'what', 'such', 'without', 'and', 'that', 'more', 'only', 'very', 'its', 'you', 'on', 'me', 'us', 'should', 'she', 'those', 'my', 'at', 'also', 'must', 'his', 'to', 'when', 'we', 'any', 'all', 'i', 'where', 'some', 'nor', 'which', 'an', 'in', 'under', 'why', 'of', 'no', 'them', 'might', 'this', 'but', 'am', 'by', 'if', 'the', 'not', 'does', 'did', 'here', 'was', 'than', 'him', 'their', 'own', 'being', 'other', 'be', 'our', 'most', 'were', 'been'}), ambiguous_words=frozenset({'big', 'shot', 'handle', 'quiet', 'set', 'person', 'break', 'hit', 'release', 'up', 'blue', 'off', 'large', 'bang', 'run', 'day', 'beat', 'light', 'arc', 'time', 'thing', 'meeting', 'general', 'hold', 'heavy', 'over', 'little', 'work', 'part', 'down', 'tone', 'long', 'night', 'misc', 'sound', 'piece', 'drop', 'catch', 'place', 'side', 'fall', 'small', 'way', 'out', 'open'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
 
 Resolve inputs to a best UCS CatID by the staged precedence.
 
@@ -17766,7 +17766,7 @@ One term of a row found in the input.
 `words` are the term’s content lemmas (stop words dropped); `shared_by` is how
 many rows list the term.
 
-### *class* foley.index.taxonomy.resolver.KeywordResolver(\*, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'would', 'without', 'if', 'to', 'been', 'this', 'why', 'in', 'where', 'on', 'what', 'also', 'being', 'me', 'all', 'just', 'could', 'by', 'your', 'how', 'did', 'every', 'i', 'the', 'with', 'those', 'does', 'there', 'his', 'them', 'from', 'were', 'other', 'at', 'had', 'her', 'us', 'these', 'should', 'more', 'he', 'will', 'its', 'and', 'nor', 'few', 'such', 'when', 'than', 'we', 'onto', 'each', 'am', 'have', 'she', 'very', 'not', 'then', 'too', 'most', 'but', 'under', 'into', 'for', 'a', 'no', 'own', 'must', 'might', 'may', 'they', 'it', 'do', 'that', 'him', 'can', 'only', 'an', 'of', 'or', 'which', 'are', 'here', 'same', 'some', 'has', 'my', 'as', 'is', 'was', 'their', 'our', 'you', 'be', 'so', 'any', 'who', 'about'}), ambiguous_words=frozenset({'hit', 'long', 'thing', 'night', 'fall', 'place', 'over', 'break', 'drop', 'quiet', 'way', 'off', 'misc', 'piece', 'hold', 'general', 'out', 'heavy', 'open', 'up', 'side', 'set', 'release', 'sound', 'shot', 'meeting', 'down', 'large', 'time', 'small', 'little', 'day', 'run', 'tone', 'light', 'arc', 'part', 'person', 'handle', 'bang', 'catch', 'work', 'blue', 'beat', 'big'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
+### *class* foley.index.taxonomy.resolver.KeywordResolver(\*, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'same', 'for', 'is', 'few', 'who', 'do', 'just', 'her', 'a', 'each', 'may', 'about', 'these', 'are', 'have', 'with', 'has', 'or', 'had', 'can', 'every', 'into', 'how', 'would', 'there', 'it', 'he', 'will', 'from', 'your', 'they', 'onto', 'too', 'could', 'so', 'then', 'as', 'what', 'such', 'without', 'and', 'that', 'more', 'only', 'very', 'its', 'you', 'on', 'me', 'us', 'should', 'she', 'those', 'my', 'at', 'also', 'must', 'his', 'to', 'when', 'we', 'any', 'all', 'i', 'where', 'some', 'nor', 'which', 'an', 'in', 'under', 'why', 'of', 'no', 'them', 'might', 'this', 'but', 'am', 'by', 'if', 'the', 'not', 'does', 'did', 'here', 'was', 'than', 'him', 'their', 'own', 'being', 'other', 'be', 'our', 'most', 'were', 'been'}), ambiguous_words=frozenset({'big', 'shot', 'handle', 'quiet', 'set', 'person', 'break', 'hit', 'release', 'up', 'blue', 'off', 'large', 'bang', 'run', 'day', 'beat', 'light', 'arc', 'time', 'thing', 'meeting', 'general', 'hold', 'heavy', 'over', 'little', 'work', 'part', 'down', 'tone', 'long', 'night', 'misc', 'sound', 'piece', 'drop', 'catch', 'place', 'side', 'fall', 'small', 'way', 'out', 'open'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -17946,7 +17946,7 @@ weight: “car” (32 rows) a sixth, “doorknob” (one row) all of it.
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### foley.index.taxonomy.resolver.keyword_resolution(tags=(), caption=None, \*, table=None, policy=MatchPolicy(stop_words=frozenset({'would', 'without', 'if', 'to', 'been', 'this', 'why', 'in', 'where', 'on', 'what', 'also', 'being', 'me', 'all', 'just', 'could', 'by', 'your', 'how', 'did', 'every', 'i', 'the', 'with', 'those', 'does', 'there', 'his', 'them', 'from', 'were', 'other', 'at', 'had', 'her', 'us', 'these', 'should', 'more', 'he', 'will', 'its', 'and', 'nor', 'few', 'such', 'when', 'than', 'we', 'onto', 'each', 'am', 'have', 'she', 'very', 'not', 'then', 'too', 'most', 'but', 'under', 'into', 'for', 'a', 'no', 'own', 'must', 'might', 'may', 'they', 'it', 'do', 'that', 'him', 'can', 'only', 'an', 'of', 'or', 'which', 'are', 'here', 'same', 'some', 'has', 'my', 'as', 'is', 'was', 'their', 'our', 'you', 'be', 'so', 'any', 'who', 'about'}), ambiguous_words=frozenset({'hit', 'long', 'thing', 'night', 'fall', 'place', 'over', 'break', 'drop', 'quiet', 'way', 'off', 'misc', 'piece', 'hold', 'general', 'out', 'heavy', 'open', 'up', 'side', 'set', 'release', 'sound', 'shot', 'meeting', 'down', 'large', 'time', 'small', 'little', 'day', 'run', 'tone', 'light', 'arc', 'part', 'person', 'handle', 'bang', 'catch', 'work', 'blue', 'beat', 'big'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
+### foley.index.taxonomy.resolver.keyword_resolution(tags=(), caption=None, \*, table=None, policy=MatchPolicy(stop_words=frozenset({'same', 'for', 'is', 'few', 'who', 'do', 'just', 'her', 'a', 'each', 'may', 'about', 'these', 'are', 'have', 'with', 'has', 'or', 'had', 'can', 'every', 'into', 'how', 'would', 'there', 'it', 'he', 'will', 'from', 'your', 'they', 'onto', 'too', 'could', 'so', 'then', 'as', 'what', 'such', 'without', 'and', 'that', 'more', 'only', 'very', 'its', 'you', 'on', 'me', 'us', 'should', 'she', 'those', 'my', 'at', 'also', 'must', 'his', 'to', 'when', 'we', 'any', 'all', 'i', 'where', 'some', 'nor', 'which', 'an', 'in', 'under', 'why', 'of', 'no', 'them', 'might', 'this', 'but', 'am', 'by', 'if', 'the', 'not', 'does', 'did', 'here', 'was', 'than', 'him', 'their', 'own', 'being', 'other', 'be', 'our', 'most', 'were', 'been'}), ambiguous_words=frozenset({'big', 'shot', 'handle', 'quiet', 'set', 'person', 'break', 'hit', 'release', 'up', 'blue', 'off', 'large', 'bang', 'run', 'day', 'beat', 'light', 'arc', 'time', 'thing', 'meeting', 'general', 'hold', 'heavy', 'over', 'little', 'work', 'part', 'down', 'tone', 'long', 'night', 'misc', 'sound', 'piece', 'drop', 'catch', 'place', 'side', 'fall', 'small', 'way', 'out', 'open'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
 
 The keyword stage alone: the best row for `tags`/`caption`, banded.
 
@@ -17961,7 +17961,7 @@ The keyword stage alone: the best row for `tags`/`caption`, banded.
 * **Return type:**
   [`CatIdResolution`](_autosummary/foley.index.taxonomy.model.html.md#foley.index.taxonomy.model.CatIdResolution)
 
-### foley.index.taxonomy.resolver.resolve_catid(\*, tags=(), caption=None, audioset_labels=(), filename=None, catid=None, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'would', 'without', 'if', 'to', 'been', 'this', 'why', 'in', 'where', 'on', 'what', 'also', 'being', 'me', 'all', 'just', 'could', 'by', 'your', 'how', 'did', 'every', 'i', 'the', 'with', 'those', 'does', 'there', 'his', 'them', 'from', 'were', 'other', 'at', 'had', 'her', 'us', 'these', 'should', 'more', 'he', 'will', 'its', 'and', 'nor', 'few', 'such', 'when', 'than', 'we', 'onto', 'each', 'am', 'have', 'she', 'very', 'not', 'then', 'too', 'most', 'but', 'under', 'into', 'for', 'a', 'no', 'own', 'must', 'might', 'may', 'they', 'it', 'do', 'that', 'him', 'can', 'only', 'an', 'of', 'or', 'which', 'are', 'here', 'same', 'some', 'has', 'my', 'as', 'is', 'was', 'their', 'our', 'you', 'be', 'so', 'any', 'who', 'about'}), ambiguous_words=frozenset({'hit', 'long', 'thing', 'night', 'fall', 'place', 'over', 'break', 'drop', 'quiet', 'way', 'off', 'misc', 'piece', 'hold', 'general', 'out', 'heavy', 'open', 'up', 'side', 'set', 'release', 'sound', 'shot', 'meeting', 'down', 'large', 'time', 'small', 'little', 'day', 'run', 'tone', 'light', 'arc', 'part', 'person', 'handle', 'bang', 'catch', 'work', 'blue', 'beat', 'big'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
+### foley.index.taxonomy.resolver.resolve_catid(\*, tags=(), caption=None, audioset_labels=(), filename=None, catid=None, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'same', 'for', 'is', 'few', 'who', 'do', 'just', 'her', 'a', 'each', 'may', 'about', 'these', 'are', 'have', 'with', 'has', 'or', 'had', 'can', 'every', 'into', 'how', 'would', 'there', 'it', 'he', 'will', 'from', 'your', 'they', 'onto', 'too', 'could', 'so', 'then', 'as', 'what', 'such', 'without', 'and', 'that', 'more', 'only', 'very', 'its', 'you', 'on', 'me', 'us', 'should', 'she', 'those', 'my', 'at', 'also', 'must', 'his', 'to', 'when', 'we', 'any', 'all', 'i', 'where', 'some', 'nor', 'which', 'an', 'in', 'under', 'why', 'of', 'no', 'them', 'might', 'this', 'but', 'am', 'by', 'if', 'the', 'not', 'does', 'did', 'here', 'was', 'than', 'him', 'their', 'own', 'being', 'other', 'be', 'our', 'most', 'were', 'been'}), ambiguous_words=frozenset({'big', 'shot', 'handle', 'quiet', 'set', 'person', 'break', 'hit', 'release', 'up', 'blue', 'off', 'large', 'bang', 'run', 'day', 'beat', 'light', 'arc', 'time', 'thing', 'meeting', 'general', 'hold', 'heavy', 'over', 'little', 'work', 'part', 'down', 'tone', 'long', 'night', 'misc', 'sound', 'piece', 'drop', 'catch', 'place', 'side', 'fall', 'small', 'way', 'out', 'open'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
 
 Resolve inputs to a best UCS CatID by the staged precedence.
 
@@ -21341,7 +21341,7 @@ True if the prompt matched any trademark or recognizable-voice pattern.
 
 True if the prompt matched a branded-audio-logo entry.
 
-### foley.provenance.disclosure.TRADEMARK_REGISTRY *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[TrademarkEntry](_autosummary/foley.provenance.disclosure.html.md#foley.provenance.disclosure.TrademarkEntry), ...]* *= (TrademarkEntry(canonical='THX Deep Note', aliases=frozenset({'deep note', 'thx'})), TrademarkEntry(canonical='NBC chimes', aliases=frozenset({'nbc chime', 'nbc chimes', 'nbc three-note'})), TrademarkEntry(canonical='Netflix Ta-dum', aliases=frozenset({'netflix chime', 'netflix sound', 'ta dum', 'netflix intro', 'ta-dum', 'tudum'})), TrademarkEntry(canonical='MGM lion roar', aliases=frozenset({'mgm roar', 'metro-goldwyn-mayer lion', 'mgm lion'})), TrademarkEntry(canonical='20th Century Fox fanfare', aliases=frozenset({'20th century fox fanfare', 'century fox intro', 'fox fanfare'})), TrademarkEntry(canonical='Intel five-note bong', aliases=frozenset({'intel bong', 'intel chime', 'intel inside', 'intel jingle'})), TrademarkEntry(canonical="Homer Simpson D'oh", aliases=frozenset({'homer doh', "d'oh", 'homer simpson doh'})))*
+### foley.provenance.disclosure.TRADEMARK_REGISTRY *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[TrademarkEntry](_autosummary/foley.provenance.disclosure.html.md#foley.provenance.disclosure.TrademarkEntry), ...]* *= (TrademarkEntry(canonical='THX Deep Note', aliases=frozenset({'thx', 'deep note'})), TrademarkEntry(canonical='NBC chimes', aliases=frozenset({'nbc chimes', 'nbc three-note', 'nbc chime'})), TrademarkEntry(canonical='Netflix Ta-dum', aliases=frozenset({'netflix chime', 'ta dum', 'tudum', 'netflix intro', 'ta-dum', 'netflix sound'})), TrademarkEntry(canonical='MGM lion roar', aliases=frozenset({'mgm lion', 'mgm roar', 'metro-goldwyn-mayer lion'})), TrademarkEntry(canonical='20th Century Fox fanfare', aliases=frozenset({'century fox intro', '20th century fox fanfare', 'fox fanfare'})), TrademarkEntry(canonical='Intel five-note bong', aliases=frozenset({'intel jingle', 'intel chime', 'intel bong', 'intel inside'})), TrademarkEntry(canonical="Homer Simpson D'oh", aliases=frozenset({"d'oh", 'homer simpson doh', 'homer doh'})))*
 
 Seed registry of branded audio logos foley must not knowingly generate for
 commercial use (report 07 §7.2). Each entry maps a canonical mark to a set of
@@ -33406,16 +33406,18 @@ Non-destructively mute/unmute an item — a NEW timeline.
 
 # About this build
 
-This documentation was built on **2026-12-08 14:29 UTC** from commit <a href="https://github.com/reeleehq/foley/commit/2c000d2ab12109b1a459aaaaab693e5e65ef5668"><code>2c000d2</code></a> on branch <code>main</code>, for **foley 0.0.168** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-10 18:04 UTC** from commit <a href="https://github.com/reeleehq/foley/commit/c1274c0d7a6a9e7e33c9051cb0b320a086c0a1d5"><code>c1274c0</code></a> on branch <code>main</code>, for **foley 0.0.169** (from <code>pyproject.toml</code>).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.0.169) is behind the latest release on PyPI (0.0.170): `pip install foley` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                                                                                                                                       |
 |---------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/reeleehq/foley/commit/2c000d2ab12109b1a459aaaaab693e5e65ef5668"><code>2c000d2ab12109b1a459aaaaab693e5e65ef5668</code></a> |
+| Commit              | <a href="https://github.com/reeleehq/foley/commit/c1274c0d7a6a9e7e33c9051cb0b320a086c0a1d5"><code>c1274c0d7a6a9e7e33c9051cb0b320a086c0a1d5</code></a> |
 | Branch              | <code>main</code>                                                                                                                                     |
 | Tags at this commit | none                                                                                                                                                  |
 | Working tree        | clean                                                                                                                                                 |
@@ -33426,9 +33428,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>reeleehq/foley</code>                                                                |
-| Run          | <a href="https://github.com/reeleehq/foley/actions/runs/48081464787">48081464787</a>       |
+| Run          | <a href="https://github.com/reeleehq/foley/actions/runs/48610496278">48610496278</a>       |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>2c000d2ab12109b1a459aaaaab693e5e65ef5668</code> (in the history of the built commit) |
+| Event commit | <code>c1274c0d7a6a9e7e33c9051cb0b320a086c0a1d5</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -33453,13 +33455,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/foley/0.0.168/">0.0.168</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/foley/0.0.170/">0.0.170</a>, newer than the documented version (0.0.169).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/foley && cd foley
-git checkout 2c000d2ab12109b1a459aaaaab693e5e65ef5668
+git checkout c1274c0d7a6a9e7e33c9051cb0b320a086c0a1d5
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
@@ -33486,30 +33488,30 @@ Skills are folders holding a `SKILL.md` (the [Agent Skills](https://agentskills.
 Use when sound-designing a NARRATION with the `foley` package — choosing sound effects for narrated/voiced text and weaving them under the voice. Triggers on: “add sound effects to this narration”, “score this passage”, “sound-design this audiobook/podcast/video script”, “find a sound for this line”, “weave SFX into the voiceover”, “make a sound-design timeline”, or any task that pairs narration text (or a transcript) with choosing + placing sounds. Covers the find→plan→weave loop, the one-call `foley.score()`, the MCP tool surface, and the taste heuristics (restraint, layering, ducking, licensing).
 
 ```bash
-gh skill install thorwhalen/foley foley-sound-design --agent claude-code
+gh skill install reeleehq/foley foley-sound-design --agent claude-code
 ```
 
-Source: [`foley/data/skills/foley-sound-design`](https://github.com/thorwhalen/foley/tree/HEAD/foley/data/skills/foley-sound-design) (bundled with the pip package).
+Source: [`foley/data/skills/foley-sound-design`](https://github.com/reeleehq/foley/tree/HEAD/foley/data/skills/foley-sound-design) (bundled with the pip package).
 
 ### `foley-dev-add-source`
 
 Use when adding a new sound SOURCE to foley — either a retrieve adapter (a sound-library/API such as Freesound, BBC Sound Effects, Epidemic, Storyblocks, Pond5) or a generate adapter (a text-to-SFX model/API such as Stable Audio Open, ElevenLabs Sound Effects, AudioGen). Covers the SOURCE_CONFIG plugin pattern (mirroring arioso’s per-platform config), the SourceAdapter protocol, unified query/generation vocabulary → native-param translation, lazy optional-deps, and the mandatory per-source license policy (commercial_ok / redistribute_standalone_ok / cache_bytes_ok / ai_training_ok). Triggers on adding a source, adding an adapter, wiring a new SFX API or generator into foley.
 
 ```bash
-gh skill install thorwhalen/foley foley-dev-add-source --agent claude-code
+gh skill install reeleehq/foley foley-dev-add-source --agent claude-code
 ```
 
-Source: [`skills/foley-dev-add-source`](https://github.com/thorwhalen/foley/tree/HEAD/skills/foley-dev-add-source).
+Source: [`skills/foley-dev-add-source`](https://github.com/reeleehq/foley/tree/HEAD/skills/foley-dev-add-source).
 
 ### `foley-dev-implement`
 
 Use when implementing (or planning to implement) any foley epic subtask — building the SOURCE / INDEX / SELECT / WEAVE stages or the cross-cutting layers of the foley SFX façade. Covers the build loop, the module layout, the canonical data models (SoundRecord, LicenseRecord, Candidate, SoundDesignTimeline), the non-negotiable invariants (license SSOT + fail-closed gate, cache_bytes_ok vs redistribute_standalone_ok, the eval PR gate, AI disclosure), the façade discipline (mirror arioso/accompy), and the branch→PR git flow. Triggers on foley implementation, foley subtask, foley adapter/index/agent/weave work, foley base.py / data models.
 
 ```bash
-gh skill install thorwhalen/foley foley-dev-implement --agent claude-code
+gh skill install reeleehq/foley foley-dev-implement --agent claude-code
 ```
 
-Source: [`skills/foley-dev-implement`](https://github.com/thorwhalen/foley/tree/HEAD/skills/foley-dev-implement).
+Source: [`skills/foley-dev-implement`](https://github.com/reeleehq/foley/tree/HEAD/skills/foley-dev-implement).
 
 The bundled skills are also on disk after `pip install foley`, under the package’s `data/skills/` directory; link them into an agent without network access with `skill link-skills <that directory>`.
 
@@ -33517,16 +33519,16 @@ The bundled skills are also on disk after `pip install foley`, under the package
 
 Files agents read before working in this repository.
 
-- [`.claude/CLAUDE.md`](https://github.com/thorwhalen/foley/tree/HEAD/.claude/CLAUDE.md): read by Claude Code
+- [`.claude/CLAUDE.md`](https://github.com/reeleehq/foley/tree/HEAD/.claude/CLAUDE.md): read by Claude Code
 
 ## Machine-readable documentation
 
 This site publishes the same documentation in forms that fit an agent’s context window:
 
-- [`llms.txt`](https://thorwhalen.github.io/foley/llms.txt): an index of every page with a one-line description ([llms.txt](https://llmstxt.org) format)
-- [`foley.md`](https://thorwhalen.github.io/foley/foley.md): the whole documentation as one Markdown file
+- [`llms.txt`](https://reeleehq.github.io/foley/llms.txt): an index of every page with a one-line description ([llms.txt](https://llmstxt.org) format)
+- [`foley.md`](https://reeleehq.github.io/foley/foley.md): the whole documentation as one Markdown file
 - `<page>.html.md`: a rendered Markdown twin of every page, advertised from each page’s `<head>` with `<link rel="alternate" type="text/markdown">`
-- [`objects.inv`](https://thorwhalen.github.io/foley/objects.inv): the Sphinx inventory: a symbol-to-URL index (`sphobjinv convert plain objects.inv -`)
+- [`objects.inv`](https://reeleehq.github.io/foley/objects.inv): the Sphinx inventory: a symbol-to-URL index (`sphobjinv convert plain objects.inv -`)
 
 
 # api.html.md

@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=026f69bf"></script>
+    <script src="_static/documentation_options.js?v=a617eda6"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -57,7 +57,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.168" />
+  <meta name="docsearch:version" content="0.0.169" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -197,7 +197,7 @@
           
           
           
-          <a href="https://github.com/thorwhalen/foley" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+          <a href="https://github.com/reeleehq/foley" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
         </li>
 </ul></div>
       
@@ -298,7 +298,7 @@
           
           
           
-          <a href="https://github.com/thorwhalen/foley" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+          <a href="https://github.com/reeleehq/foley" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
         </li>
 </ul></div>
         
@@ -343,8 +343,8 @@
 <blockquote>
 <div><p><strong>Status: v1.</strong> All four stages — source, index, select, weave — plus the MCP server
 and the licensing/provenance, evaluation, and observability layers are implemented
-(Epic #13 complete). The API below is live; see the <a class="reference external" href="https://github.com/thorwhalen/foley/blob/HEAD/misc/docs/roadmap.md"><span class="xref myst">roadmap</span></a>
-for what’s next. Follow along in <a class="reference external" href="https://github.com/thorwhalen/foley/tree/HEAD/misc/docs"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">misc/docs/</span></code></span></a>.</p>
+(Epic #13 complete). The API below is live; see the <a class="reference external" href="https://github.com/reeleehq/foley/blob/HEAD/misc/docs/roadmap.md"><span class="xref myst">roadmap</span></a>
+for what’s next. Follow along in <a class="reference external" href="https://github.com/reeleehq/foley/tree/HEAD/misc/docs"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">misc/docs/</span></code></span></a>.</p>
 </div></blockquote>
 <section id="install">
 <h2>Install<a class="headerlink" href="#install" title="Link to this heading">#</a></h2>
@@ -387,7 +387,7 @@ foley<span class="w"> </span>agent-install<span class="w">                      
 <td><p>the MCP server · OpenTelemetry export</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">fit</span></code></p></td>
-<td><p>the Qwen2-Audio listen judge for Tier-2 fit eval; reference FAD and KAD run <a class="reference external" href="https://github.com/thorwhalen/foley/blob/HEAD/misc/docs/fidelity.md"><span class="xref myst">fadtk and kadtk in their own venvs</span></a></p></td>
+<td><p>the Qwen2-Audio listen judge for Tier-2 fit eval; reference FAD and KAD run <a class="reference external" href="https://github.com/reeleehq/foley/blob/HEAD/misc/docs/fidelity.md"><span class="xref myst">fadtk and kadtk in their own venvs</span></a></p></td>
 </tr>
 </tbody>
 </table>
@@ -395,7 +395,7 @@ foley<span class="w"> </span>agent-install<span class="w">                      
 <p><strong>Nothing paid runs unless you ask for it.</strong> Having <code class="docutils literal notranslate"><span class="pre">ANTHROPIC_API_KEY</span></code> set does not switch the SELECT rungs to Claude: pass <code class="docutils literal notranslate"><span class="pre">llm=&quot;anthropic&quot;</span></code> to <code class="docutils literal notranslate"><span class="pre">find()</span></code> / <code class="docutils literal notranslate"><span class="pre">score()</span></code> or set <code class="docutils literal notranslate"><span class="pre">FOLEY_LLM=anthropic</span></code> (<code class="docutils literal notranslate"><span class="pre">llm=&quot;local&quot;</span></code> uses <code class="docutils literal notranslate"><span class="pre">FOLEY_LLM_BASE_URL</span></code>). By default they run the free deterministic fakes, or your local endpoint if one is configured. <code class="docutils literal notranslate"><span class="pre">with</span> <span class="pre">foley.offline():</span></code> (or <code class="docutils literal notranslate"><span class="pre">FOLEY_OFFLINE=1</span></code>) blocks every external source and LLM call foley makes, on every surface, raising <code class="docutils literal notranslate"><span class="pre">foley.runtime.EgressBlocked</span></code> (model weights are never downloaded offline: a model not already cached raises <code class="docutils literal notranslate"><span class="pre">foley.runtime.ModelNotCached</span></code>, naming the command to fetch it while online).</p>
 <p><strong>Every paid call is priced and capped.</strong> <code class="docutils literal notranslate"><span class="pre">foley.estimate(&quot;generate&quot;,</span> <span class="pre">backend=&quot;elevenlabs&quot;,</span> <span class="pre">duration_s=3)</span></code> says what a call costs before it is made (<code class="docutils literal notranslate"><span class="pre">None</span></code> means unknown, never free). A <code class="docutils literal notranslate"><span class="pre">find</span></code> / <code class="docutils literal notranslate"><span class="pre">score</span></code> / <code class="docutils literal notranslate"><span class="pre">generate</span></code> run stops before the first paid call that would take it past its <code class="docutils literal notranslate"><span class="pre">Budget(max_usd=...)</span></code> (default $1, or $3 when you chose Claude with <code class="docutils literal notranslate"><span class="pre">llm=&quot;anthropic&quot;</span></code> / <code class="docutils literal notranslate"><span class="pre">FOLEY_LLM=anthropic</span></code>, since a default <code class="docutils literal notranslate"><span class="pre">find</span></code> with Claude is bounded at about $2.52), and a call of unknown cost needs <code class="docutils literal notranslate"><span class="pre">Budget(approve_unknown_cost=True)</span></code>. Every paid response is kept in <code class="docutils literal notranslate"><span class="pre">~/.local/share/foley/generations/</span></code> before QC, so an identical request is served from there instead of paying twice. What a backend could not honour is never silent: a parameter that changes the result (<code class="docutils literal notranslate"><span class="pre">seed</span></code> on ElevenLabs) raises, and every other drop or clamp is listed in the returned candidate’s <code class="docutils literal notranslate"><span class="pre">notes</span></code>.</p>
 <p><strong>A paid clip is repaired before it is quarantined, and never lost.</strong> A generation Tier-0 QC would refuse for a clipped run just over the gate (a 1 s bite at 0.0125 % clipped, with the edge click and the +0.5 dBTP peak such a clip carries) gets the report’s own fixes — a 20 ms fade and a true-peak attenuation (<code class="docutils literal notranslate"><span class="pre">foley.repair</span></code>), which clear all three — is checked again and stored; the repair is on the candidate’s <code class="docutils literal notranslate"><span class="pre">notes</span></code> and in its licence’s <code class="docutils literal notranslate"><span class="pre">transformations</span></code>. Silence, NaN, a too-short clip and heavy clipping (a flat top over about a millisecond, or over 0.1 % of the clip) are still quarantined, with the reason noted. <code class="docutils literal notranslate"><span class="pre">repair=False</span></code> keeps the quarantine; a callable with <code class="docutils literal notranslate"><span class="pre">foley.repair.repair</span></code>’s signature replaces the policy (<code class="docutils literal notranslate"><span class="pre">functools.partial(foley.repair.repair,</span> <span class="pre">min_status=foley.QCStatus.pass_)</span></code> also declicks clips QC admits with a warning, which are otherwise stored as is). <code class="docutils literal notranslate"><span class="pre">store=False</span></code> previews a generation without indexing it: the candidate’s <code class="docutils literal notranslate"><span class="pre">audio_bytes</span></code> carries the clip, and enrichment that needs an absent extra (<code class="docutils literal notranslate"><span class="pre">foley[clap]</span></code>) is skipped with a note instead of failing after the paid call. And when a generation is refused anyway, the <code class="docutils literal notranslate"><span class="pre">GenerationError</span></code>’s <code class="docutils literal notranslate"><span class="pre">cache_key</span></code> names the paid bytes: <code class="docutils literal notranslate"><span class="pre">foley.generations.get(err.cache_key)</span></code> returns them as received, <code class="docutils literal notranslate"><span class="pre">foley.repair.repair_bytes(raw)</span></code> applies the same fixes to them, and <code class="docutils literal notranslate"><span class="pre">foley.generations.find(prompt,</span> <span class="pre">backend=...,</span> <span class="pre">duration_s=...)</span></code> lists what was kept, newest first (entries kept by earlier versions carry no timestamp and come last).</p>
-<p><code class="docutils literal notranslate"><span class="pre">foley.check_requirements()</span></code> (and the <code class="docutils literal notranslate"><span class="pre">foley_capabilities</span></code> MCP tool) report what’s installed and what’s degraded. Full docs: <strong><a class="reference external" href="https://thorwhalen.github.io/foley">thorwhalen.github.io/foley</a></strong>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">foley.check_requirements()</span></code> (and the <code class="docutils literal notranslate"><span class="pre">foley_capabilities</span></code> MCP tool) report what’s installed and what’s degraded. Full docs: <strong><a class="reference external" href="https://reeleehq.github.io/foley">reeleehq.github.io/foley</a></strong>.</p>
 </section>
 <section id="the-idea">
 <h2>The idea<a class="headerlink" href="#the-idea" title="Link to this heading">#</a></h2>
@@ -502,7 +502,7 @@ foley<span class="w"> </span>agent-install<span class="w">                      
 </tr>
 <tr class="row-odd"><td><p><strong>Weave</strong></p></td>
 <td><p>align to the voice, duck, place, master → mastered mix + editable timeline + captions + credits</p></td>
-<td><p>word timing (WhisperX transcription with <code class="docutils literal notranslate"><span class="pre">foley[align]</span></code>, or <a class="reference external" href="https://github.com/thorwhalen/foley/blob/HEAD/misc/docs/aligners.md"><span class="xref myst">MFA / aeneas</span></a> aligning your script; otherwise evenly spaced script words; <code class="docutils literal notranslate"><span class="pre">notes</span></code> says which) · LUFS/EBU-R128</p></td>
+<td><p>word timing (WhisperX transcription with <code class="docutils literal notranslate"><span class="pre">foley[align]</span></code>, or <a class="reference external" href="https://github.com/reeleehq/foley/blob/HEAD/misc/docs/aligners.md"><span class="xref myst">MFA / aeneas</span></a> aligning your script; otherwise evenly spaced script words; <code class="docutils literal notranslate"><span class="pre">notes</span></code> says which) · LUFS/EBU-R128</p></td>
 </tr>
 </tbody>
 </table>
@@ -549,7 +549,7 @@ foley<span class="w"> </span>agent-install<span class="w">                      
 <span class="n">result</span><span class="o">.</span><span class="n">weave</span><span class="o">.</span><span class="n">credits</span>  <span class="c1"># attribution    result.timeline             # still editable</span>
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">foley.score(...)</span></code> is the stable contract <code class="docutils literal notranslate"><span class="pre">braidio</span></code>/<code class="docutils literal notranslate"><span class="pre">nw</span></code> call. The same surface is available as <strong>MCP tools</strong> (<code class="docutils literal notranslate"><span class="pre">foley_score</span></code>, <code class="docutils literal notranslate"><span class="pre">foley_guide</span></code>, <code class="docutils literal notranslate"><span class="pre">foley_search</span></code>, <code class="docutils literal notranslate"><span class="pre">foley_preview</span></code>, <code class="docutils literal notranslate"><span class="pre">foley_weave</span></code>, …) — serve them over stdio (<code class="docutils literal notranslate"><span class="pre">foley-mcp</span></code>) or authenticated HTTP (<code class="docutils literal notranslate"><span class="pre">foley-mcp</span> <span class="pre">--http</span> <span class="pre">--token</span> <span class="pre">…</span></code>) — and as <strong>CLI commands</strong> generated from the same verb table (<code class="docutils literal notranslate"><span class="pre">foley.agent.verbs.VERBS</span></code>), JSON in and out. To stand the HTTP server up for remote agents (Docker image, compose file, TLS, token rotation), see <a class="reference external" href="https://github.com/thorwhalen/foley/blob/HEAD/misc/docs/deploy-mcp-http.md"><span class="xref myst">Deploy the MCP server</span></a>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">foley.score(...)</span></code> is the stable contract <code class="docutils literal notranslate"><span class="pre">braidio</span></code>/<code class="docutils literal notranslate"><span class="pre">nw</span></code> call. The same surface is available as <strong>MCP tools</strong> (<code class="docutils literal notranslate"><span class="pre">foley_score</span></code>, <code class="docutils literal notranslate"><span class="pre">foley_guide</span></code>, <code class="docutils literal notranslate"><span class="pre">foley_search</span></code>, <code class="docutils literal notranslate"><span class="pre">foley_preview</span></code>, <code class="docutils literal notranslate"><span class="pre">foley_weave</span></code>, …) — serve them over stdio (<code class="docutils literal notranslate"><span class="pre">foley-mcp</span></code>) or authenticated HTTP (<code class="docutils literal notranslate"><span class="pre">foley-mcp</span> <span class="pre">--http</span> <span class="pre">--token</span> <span class="pre">…</span></code>) — and as <strong>CLI commands</strong> generated from the same verb table (<code class="docutils literal notranslate"><span class="pre">foley.agent.verbs.VERBS</span></code>), JSON in and out. To stand the HTTP server up for remote agents (Docker image, compose file, TLS, token rotation), see <a class="reference external" href="https://github.com/reeleehq/foley/blob/HEAD/misc/docs/deploy-mcp-http.md"><span class="xref myst">Deploy the MCP server</span></a>.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">foley</span> <span class="n">score</span> <span class="s2">"Rain on the roof, then thunder."</span> <span class="o">--</span><span class="n">territory</span> <span class="n">US</span>
 <span class="n">foley</span> <span class="n">generate</span> <span class="s2">"a glass shatters"</span> <span class="o">--</span><span class="n">no</span><span class="o">-</span><span class="n">commercial</span><span class="o">-</span><span class="n">ok</span>
 <span class="n">foley</span> <span class="n">find</span> <span class="o">--</span><span class="n">help</span>
@@ -565,14 +565,14 @@ foley<span class="w"> </span>agent-install<span class="w">                      
 <span id="design--research"></span><h2>Design &amp; research<a class="headerlink" href="#design-research" title="Link to this heading">#</a></h2>
 <p>foley’s design is grounded in five research reports (unified, cited):</p>
 <ul class="simple">
-<li><p><a class="reference external" href="https://github.com/thorwhalen/foley/blob/HEAD/misc/docs/design.md"><span class="xref myst">Design</span></a> · <a class="reference external" href="https://github.com/thorwhalen/foley/blob/HEAD/misc/docs/roadmap.md"><span class="xref myst">Roadmap</span></a></p></li>
-<li><p><a class="reference external" href="https://github.com/thorwhalen/foley/tree/HEAD/misc/docs/research"><span class="xref myst">Research reports</span></a> — sound sources, SFX generation, recognition/ tagging, embeddings/indexing, and the context-retrieval agent</p></li>
-<li><p><a class="reference external" href="https://github.com/thorwhalen/foley/blob/HEAD/misc/docs/research/deep-research-prompts.md"><span class="xref myst">Deep-research prompt library</span></a> — 12 ready-to-run prompts covering every dimension of the project</p></li>
+<li><p><a class="reference external" href="https://github.com/reeleehq/foley/blob/HEAD/misc/docs/design.md"><span class="xref myst">Design</span></a> · <a class="reference external" href="https://github.com/reeleehq/foley/blob/HEAD/misc/docs/roadmap.md"><span class="xref myst">Roadmap</span></a></p></li>
+<li><p><a class="reference external" href="https://github.com/reeleehq/foley/tree/HEAD/misc/docs/research"><span class="xref myst">Research reports</span></a> — sound sources, SFX generation, recognition/ tagging, embeddings/indexing, and the context-retrieval agent</p></li>
+<li><p><a class="reference external" href="https://github.com/reeleehq/foley/blob/HEAD/misc/docs/research/deep-research-prompts.md"><span class="xref myst">Deep-research prompt library</span></a> — 12 ready-to-run prompts covering every dimension of the project</p></li>
 </ul>
 </section>
 <section id="changelog">
 <h2>Changelog<a class="headerlink" href="#changelog" title="Link to this heading">#</a></h2>
-<p>Per-release changes are in <a class="reference external" href="https://github.com/thorwhalen/foley/blob/HEAD/CHANGELOG.md"><span class="xref myst">CHANGELOG.md</span></a>.</p>
+<p>Per-release changes are in <a class="reference external" href="https://github.com/reeleehq/foley/blob/HEAD/CHANGELOG.md"><span class="xref myst">CHANGELOG.md</span></a>.</p>
 </section>
 <section id="license">
 <h2>License<a class="headerlink" href="#license" title="Link to this heading">#</a></h2>
@@ -583,7 +583,7 @@ foley<span class="w"> </span>agent-install<span class="w">                      
 </section>
 </section>
 
-<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-08 14:29 UTC from <a href="https://github.com/reeleehq/foley/commit/2c000d2ab12109b1a459aaaaab693e5e65ef5668">2c000d2</a> (main) · foley 0.0.168 · <a href="about-this-build.html">about this build</a></p>
+<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-10 18:04 UTC from <a href="https://github.com/reeleehq/foley/commit/c1274c0d7a6a9e7e33c9051cb0b320a086c0a1d5">c1274c0</a> (main) · foley 0.0.169 · <a href="about-this-build.html">about this build</a></p>
 
                 </article>
               
