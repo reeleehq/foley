@@ -238,6 +238,10 @@ def sound_provenance(
         "retrieved_at": lic.retrieved_at,
         "license_id": lic.license_id,
         "rights_verified": lic.rights_verified,
+        # When the rights were asserted; None on a record from before foley#55,
+        # which is how `an` tells a user's assertion from the legacy default
+        # `user-owned` stamp (foley#345).
+        "verified_at": lic.verified_at,
         "flags": {
             name: getattr(lic, name) for name in LicenseFlags.__dataclass_fields__
         },

@@ -9,12 +9,47 @@ default bootstrap rings, and refused by the fail-closed ingest gate unless the
 operator passes explicit consent (``accept_ai_restricted=True``).
 
 The user points the adapter at their own downloaded Sonniss tree; foley never
-downloads or bundles it.
+downloads or bundles it. The licence is versioned by download date: assert
+``foley ingest --license Sonniss-GDC-2.0`` for a bundle downloaded on or after
+2026-08-27 (:func:`sonniss_license_id` maps a date to the id).
 """
 
 from __future__ import annotations
 
+from datetime import date
+
 from .base import UniformCorpus, register_corpus
+
+#: The Sonniss licence versions, as ``(effective date, licence id)``, oldest
+#: first: a bundle is governed by the version in force on its DOWNLOAD date
+#: (sonniss.com/gdc-bundle-license, "Which Version Applies"). Only versions
+#: someone has read are listed; add a row when a newer one is read (foley#346).
+SONNISS_GDC_VERSIONS: tuple[tuple[date, str], ...] = (
+    (date(2026, 8, 27), "Sonniss-GDC-2.0"),
+)
+
+
+def sonniss_license_id(downloaded_on: "date | str | None") -> str:
+    """The licence id for a Sonniss bundle downloaded on ``downloaded_on``.
+
+    The unversioned ``Sonniss-GDC`` when the date is unknown or older than the
+    oldest version read: nothing says which version governs it.
+
+    >>> sonniss_license_id("2026-09-01"), sonniss_license_id("2026-08-26")
+    ('Sonniss-GDC-2.0', 'Sonniss-GDC')
+    >>> sonniss_license_id(None)
+    'Sonniss-GDC'
+    """
+    if downloaded_on is None:
+        return "Sonniss-GDC"
+    day = (
+        downloaded_on
+        if isinstance(downloaded_on, date)
+        else date.fromisoformat(downloaded_on)
+    )
+    in_force = [lid for effective, lid in SONNISS_GDC_VERSIONS if effective <= day]
+    return in_force[-1] if in_force else "Sonniss-GDC"
+
 
 #: The Sonniss Ring-2 adapter (ai_training_ok=False → quarantined by default).
 SONNISS = register_corpus(

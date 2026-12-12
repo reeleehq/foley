@@ -109,6 +109,11 @@ LICENSE_FLAGS: dict[str, LicenseFlags] = {
     "CC-Sampling+-1.0": LicenseFlags(False, True, False, True, True, False, True, None),
     "RemArc": LicenseFlags(False, True, False, True, True, False, True, None),
     "Sonniss-GDC": LicenseFlags(True, True, False, True, True, False, False, None),
+    # The bundle licence is versioned and a download is governed by the version in
+    # force on its download date (sonniss.com/gdc-bundle-license, "Which Version
+    # Applies"): 2.0 took effect on 2026-08-27. The unversioned id stays for what
+    # was ingested before the date was known (foley#346); see SONNISS_GDC_VERSIONS.
+    "Sonniss-GDC-2.0": LicenseFlags(True, True, False, True, True, False, False, None),
     "Pixabay-Content": LicenseFlags(True, True, False, True, True, False, False, None),
     # ElevenLabs, by the account's plan (the same codes as `an`'s PROVIDER_TERMS). The
     # plan is never assumed: the adapter reads it from plan= / $FOLEY_ELEVENLABS_PLAN
@@ -506,6 +511,10 @@ LICENSE_META: dict[str, LicenseMeta] = {
     ),
     "Sonniss-GDC": LicenseMeta(
         "Sonniss GDC Game Audio Bundle License",
+        "https://sonniss.com/gdc-bundle-license",
+    ),
+    "Sonniss-GDC-2.0": LicenseMeta(
+        "Sonniss GDC Game Audio Bundle License 2.0",
         "https://sonniss.com/gdc-bundle-license",
     ),
     "Pixabay-Content": LicenseMeta(
