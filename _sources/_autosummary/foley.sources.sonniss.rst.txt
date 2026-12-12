@@ -8,5 +8,12 @@ foley.sources.sonniss
 
    .. autosummary::
    
+      SONNISS_GDC_VERSIONS
       SONNISS
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      sonniss_license_id
    

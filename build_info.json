@@ -1,32 +1,32 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-10T18:04:52Z",
+  "built_at": "2026-12-12T10:47:37Z",
   "package": {
     "name": "foley",
-    "version": "0.0.169",
+    "version": "0.0.170",
     "display_name": "foley",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "c1274c0d7a6a9e7e33c9051cb0b320a086c0a1d5",
-    "short_commit": "c1274c0",
+    "commit": "5491b4725bd2e7ef75810315e5a23e45789e3c7a",
+    "short_commit": "5491b47",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/reeleehq/foley",
-    "commit_url": "https://github.com/reeleehq/foley/commit/c1274c0d7a6a9e7e33c9051cb0b320a086c0a1d5",
+    "commit_url": "https://github.com/reeleehq/foley/commit/5491b4725bd2e7ef75810315e5a23e45789e3c7a",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "reeleehq/foley",
-    "sha": "c1274c0d7a6a9e7e33c9051cb0b320a086c0a1d5",
+    "sha": "5491b4725bd2e7ef75810315e5a23e45789e3c7a",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "48610496278",
-    "run_url": "https://github.com/reeleehq/foley/actions/runs/48610496278",
+    "run_id": "48964757283",
+    "run_url": "https://github.com/reeleehq/foley/actions/runs/48964757283",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -56,20 +56,18 @@
   },
   "site": {
     "modules_documented": 145,
-    "objects_documented": 2356
+    "objects_documented": 2358
   },
   "pypi": {
     "checked": true,
     "latest": "0.0.170",
-    "relation": "behind",
+    "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/reeleehq/foley && cd foley\ngit checkout c1274c0d7a6a9e7e33c9051cb0b320a086c0a1d5\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/reeleehq/foley && cd foley\ngit checkout 5491b4725bd2e7ef75810315e5a23e45789e3c7a\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
-    "aligned": false,
-    "notes": [
-      "The documented version (0.0.169) is behind the latest release on PyPI (0.0.170): `pip install foley` gives newer code than these docs describe."
-    ]
+    "aligned": true,
+    "notes": []
   }
 }

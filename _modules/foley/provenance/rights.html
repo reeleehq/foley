@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../_static/documentation_options.js?v=a617eda6"></script>
+    <script src="../../../_static/documentation_options.js?v=45338af4"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.169" />
+  <meta name="docsearch:version" content="0.0.170" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -963,6 +963,10 @@ window.runMermaid = runMermaid;</script>
         <span class="s2">"retrieved_at"</span><span class="p">:</span> <span class="n">lic</span><span class="o">.</span><span class="n">retrieved_at</span><span class="p">,</span>
         <span class="s2">"license_id"</span><span class="p">:</span> <span class="n">lic</span><span class="o">.</span><span class="n">license_id</span><span class="p">,</span>
         <span class="s2">"rights_verified"</span><span class="p">:</span> <span class="n">lic</span><span class="o">.</span><span class="n">rights_verified</span><span class="p">,</span>
+        <span class="c1"># When the rights were asserted; None on a record from before foley#55,</span>
+        <span class="c1"># which is how `an` tells a user's assertion from the legacy default</span>
+        <span class="c1"># `user-owned` stamp (foley#345).</span>
+        <span class="s2">"verified_at"</span><span class="p">:</span> <span class="n">lic</span><span class="o">.</span><span class="n">verified_at</span><span class="p">,</span>
         <span class="s2">"flags"</span><span class="p">:</span> <span class="p">{</span>
             <span class="n">name</span><span class="p">:</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">lic</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">LicenseFlags</span><span class="o">.</span><span class="n">__dataclass_fields__</span>
         <span class="p">},</span>
