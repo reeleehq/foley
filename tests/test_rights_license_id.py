@@ -132,3 +132,43 @@ def test_every_exported_code_is_from_the_chain_and_passes_the_gate(own):
         code = rights_license_id(record)
         assert code is None or code in (own, *lineage), (own, lineage, code)
         assert code_implies_at_most(code, record), (own, lineage, code)
+
+
+def test_the_export_says_whether_the_rights_were_asserted():
+    """foley#345: ``verified_at`` is what tells a user's assertion from the legacy
+    default ``user-owned`` stamp, which never recorded it."""
+    legacy = LicenseRecord(source="user", license_id="user-owned", rights_verified=True)
+    asserted = LicenseRecord(
+        source="user",
+        license_id="user-owned",
+        rights_verified=True,
+        verified_at="2026-12-12T09:00:00+00:00",
+    )
+
+    def provenance(lic):
+        return sound_provenance(
+            SoundRecord(id="x", license=lic),
+            archived_sha256="a",
+            sha256="b",
+            fmt="wav",
+            subtype="PCM_24",
+        )
+
+    assert provenance(legacy)["verified_at"] is None
+    assert provenance(asserted)["verified_at"] == "2026-12-12T09:00:00+00:00"
+
+
+def test_a_sonniss_bundle_is_licensed_by_its_download_date():
+    """foley#346: 2.0 is assertable, and the date picks it."""
+    from foley.licensing import ASSERTABLE_LICENSE_IDS
+    from foley.sources.sonniss import sonniss_license_id
+
+    assert "Sonniss-GDC-2.0" in ASSERTABLE_LICENSE_IDS
+    assert sonniss_license_id("2026-08-27") == "Sonniss-GDC-2.0"
+    assert sonniss_license_id("2026-08-26") == "Sonniss-GDC"
+    assert sonniss_license_id(None) == sonniss_license_id("") == "Sonniss-GDC"
+    assert sonniss_license_id("2026-09-01T10:00:00+00:00") == "Sonniss-GDC-2.0"
+    from foley.licensing import LICENSE_FLAGS
+    from foley.sources.sonniss import SONNISS_GDC_VERSIONS
+
+    assert all(lid in LICENSE_FLAGS for _, lid in SONNISS_GDC_VERSIONS)
