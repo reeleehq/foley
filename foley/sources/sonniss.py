@@ -11,12 +11,14 @@ operator passes explicit consent (``accept_ai_restricted=True``).
 The user points the adapter at their own downloaded Sonniss tree; foley never
 downloads or bundles it. The licence is versioned by download date: assert
 ``foley ingest --license Sonniss-GDC-2.0`` for a bundle downloaded on or after
-2026-08-27 (:func:`sonniss_license_id` maps a date to the id).
+2026-08-27 (:func:`sonniss_license_id` maps a date to the id). ``ingest`` refuses it
+without consent for AI-restricted corpora: use ``ingest-library`` with a
+``foley-license.toml`` (``license = "Sonniss-GDC-2.0"``, ``ai_training = true``).
 """
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, datetime
 
 from .base import UniformCorpus, register_corpus
 
@@ -29,7 +31,7 @@ SONNISS_GDC_VERSIONS: tuple[tuple[date, str], ...] = (
 )
 
 
-def sonniss_license_id(downloaded_on: "date | str | None") -> str:
+def sonniss_license_id(downloaded_on: "date | datetime | str | None") -> str:
     """The licence id for a Sonniss bundle downloaded on ``downloaded_on``.
 
     The unversioned ``Sonniss-GDC`` when the date is unknown or older than the
@@ -37,16 +39,14 @@ def sonniss_license_id(downloaded_on: "date | str | None") -> str:
 
     >>> sonniss_license_id("2026-09-01"), sonniss_license_id("2026-08-26")
     ('Sonniss-GDC-2.0', 'Sonniss-GDC')
-    >>> sonniss_license_id(None)
-    'Sonniss-GDC'
+    >>> sonniss_license_id(None), sonniss_license_id("2026-09-01T10:00:00")
+    ('Sonniss-GDC', 'Sonniss-GDC-2.0')
     """
-    if downloaded_on is None:
+    if isinstance(downloaded_on, str):
+        downloaded_on = downloaded_on.strip() and datetime.fromisoformat(downloaded_on)
+    if not downloaded_on:
         return "Sonniss-GDC"
-    day = (
-        downloaded_on
-        if isinstance(downloaded_on, date)
-        else date.fromisoformat(downloaded_on)
-    )
+    day = downloaded_on.date() if isinstance(downloaded_on, datetime) else downloaded_on
     in_force = [lid for effective, lid in SONNISS_GDC_VERSIONS if effective <= day]
     return in_force[-1] if in_force else "Sonniss-GDC"
 

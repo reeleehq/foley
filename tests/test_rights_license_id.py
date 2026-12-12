@@ -166,4 +166,9 @@ def test_a_sonniss_bundle_is_licensed_by_its_download_date():
     assert "Sonniss-GDC-2.0" in ASSERTABLE_LICENSE_IDS
     assert sonniss_license_id("2026-08-27") == "Sonniss-GDC-2.0"
     assert sonniss_license_id("2026-08-26") == "Sonniss-GDC"
-    assert sonniss_license_id(None) == "Sonniss-GDC"
+    assert sonniss_license_id(None) == sonniss_license_id("") == "Sonniss-GDC"
+    assert sonniss_license_id("2026-09-01T10:00:00+00:00") == "Sonniss-GDC-2.0"
+    from foley.licensing import LICENSE_FLAGS
+    from foley.sources.sonniss import SONNISS_GDC_VERSIONS
+
+    assert all(lid in LICENSE_FLAGS for _, lid in SONNISS_GDC_VERSIONS)
