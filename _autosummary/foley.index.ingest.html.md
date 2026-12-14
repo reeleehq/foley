@@ -399,7 +399,7 @@ The rights record for a local ingest: fail-closed unless rights are asserted (#5
 * **Return type:**
   [`LicenseRecord`](foley.base.html.md#foley.base.LicenseRecord)
 
-### foley.index.ingest.restamp_rights(library=None, , license='unknown', ids=None, where=None, select='legacy-user-owned', apply=False)
+### foley.index.ingest.restamp_rights(library=None, , license='unknown', ids=None, where=None, select='legacy-user-owned', from_license=None, apply=False)
 
 Re-stamp the licence of stored sounds; a dry run unless `apply=True`.
 
@@ -434,6 +434,8 @@ bounded by its parent’s licence, not its grandparent’s.
   * **where** – A predicate `LicenseRecord -> bool` choosing the records (overrides
     `select`).
   * **select** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – A [`LEGACY_SELECTORS`](#foley.index.ingest.LEGACY_SELECTORS) name (default `'legacy-user-owned'`).
+  * **from_license** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – Choose the records stored under this `license_id` (for example
+    `'Sonniss-GDC'` to move a bundle to `Sonniss-GDC-2.0`); overrides `select`.
   * **apply** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – Write the change. `False` (default) only reports what would change.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]

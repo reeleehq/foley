@@ -1363,7 +1363,7 @@ Fuse several ranked id lists into one, by reciprocal rank.
   `[(id, fused_score), ...]` sorted by fused score descending, ties
   broken by `id` ascending (so the fusion is fully deterministic).
 
-### foley.index.resolve_catid(\*, tags=(), caption=None, audioset_labels=(), filename=None, catid=None, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'do', 'then', 'might', 'or', 'could', 'must', 'how', 'him', 'an', 'any', 'us', 'just', 'no', 'as', 'are', 'why', 'on', 'this', 'would', 'my', 'his', 'other', 'it', 'a', 'has', 'who', 'all', 'there', 'your', 'in', 'where', 'not', 'may', 'those', 'if', 'that', 'should', 'am', 'does', 'by', 'and', 'they', 'at', 'you', 'such', 'onto', 'but', 'nor', 'same', 'its', 'i', 'very', 'the', 'so', 'more', 'were', 'only', 'under', 'had', 'when', 'few', 'be', 'them', 'their', 'each', 'most', 'did', 'of', 'too', 'can', 'which', 'he', 'own', 'from', 'what', 'without', 'with', 'our', 'for', 'have', 'being', 'to', 'been', 'than', 'into', 'every', 'she', 'her', 'here', 'about', 'was', 'is', 'we', 'also', 'me', 'will', 'these', 'some'}), ambiguous_words=frozenset({'tone', 'set', 'shot', 'person', 'bang', 'off', 'catch', 'long', 'time', 'sound', 'fall', 'big', 'piece', 'break', 'thing', 'out', 'side', 'open', 'misc', 'over', 'work', 'handle', 'large', 'hit', 'up', 'night', 'drop', 'small', 'part', 'hold', 'heavy', 'little', 'meeting', 'way', 'light', 'beat', 'quiet', 'general', 'down', 'release', 'blue', 'day', 'arc', 'run', 'place'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
+### foley.index.resolve_catid(\*, tags=(), caption=None, audioset_labels=(), filename=None, catid=None, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'too', 'why', 'as', 'you', 'onto', 'my', 'should', 'and', 'also', 'an', 'those', 'she', 'not', 'here', 'are', 'were', 'had', 'or', 'it', 'each', 'such', 'when', 'at', 'to', 'am', 'would', 'does', 'no', 'in', 'that', 'other', 'every', 'how', 'if', 'being', 'me', 'our', 'your', 'been', 'all', 'on', 'can', 'just', 'what', 'i', 'its', 'was', 'than', 'into', 'for', 'a', 'him', 'could', 'his', 'with', 'most', 'who', 'might', 'some', 'be', 'may', 'but', 'their', 'must', 'same', 'so', 'about', 'has', 'by', 'have', 'own', 'more', 'us', 'they', 'any', 'few', 'very', 'will', 'which', 'from', 'where', 'there', 'do', 'he', 'her', 'under', 'then', 'these', 'them', 'only', 'this', 'nor', 'did', 'the', 'we', 'is', 'without', 'of'}), ambiguous_words=frozenset({'place', 'sound', 'release', 'break', 'arc', 'little', 'open', 'up', 'set', 'side', 'heavy', 'blue', 'long', 'fall', 'handle', 'tone', 'down', 'light', 'big', 'over', 'work', 'piece', 'way', 'bang', 'shot', 'day', 'quiet', 'drop', 'part', 'off', 'misc', 'hold', 'beat', 'night', 'thing', 'hit', 'out', 'meeting', 'time', 'run', 'catch', 'small', 'general', 'person', 'large'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
 
 Resolve inputs to a best UCS CatID by the staged precedence.
 
@@ -1404,7 +1404,7 @@ The rights record for a local ingest: fail-closed unless rights are asserted (#5
 * **Return type:**
   [`LicenseRecord`](foley.base.html.md#foley.base.LicenseRecord)
 
-### foley.index.restamp_rights(library=None, , license='unknown', ids=None, where=None, select='legacy-user-owned', apply=False)
+### foley.index.restamp_rights(library=None, , license='unknown', ids=None, where=None, select='legacy-user-owned', from_license=None, apply=False)
 
 Re-stamp the licence of stored sounds; a dry run unless `apply=True`.
 
@@ -1439,6 +1439,8 @@ bounded by its parent’s licence, not its grandparent’s.
   * **where** – A predicate `LicenseRecord -> bool` choosing the records (overrides
     `select`).
   * **select** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – A `LEGACY_SELECTORS` name (default `'legacy-user-owned'`).
+  * **from_license** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – Choose the records stored under this `license_id` (for example
+    `'Sonniss-GDC'` to move a bundle to `Sonniss-GDC-2.0`); overrides `select`.
   * **apply** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – Write the change. `False` (default) only reports what would change.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]

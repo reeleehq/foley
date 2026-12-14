@@ -9,11 +9,20 @@ foley.sources.sonniss
    .. autosummary::
    
       SONNISS_GDC_VERSIONS
+      DOWNLOAD_DATE_FILE
       SONNISS
    
    .. rubric:: Functions
 
    .. autosummary::
    
+      read_download_date
+      record_download_date
       sonniss_license_id
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+   
+      SonnissCorpus
    

@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../_static/documentation_options.js?v=45338af4"></script>
+    <script src="../../../_static/documentation_options.js?v=e14b0eed"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.170" />
+  <meta name="docsearch:version" content="0.0.171" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -1776,6 +1776,7 @@ window.runMermaid = runMermaid;</script>
     <span class="n">ids</span><span class="p">:</span> <span class="s2">"Optional[list[str]]"</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">where</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
     <span class="n">select</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"legacy-user-owned"</span><span class="p">,</span>
+    <span class="n">from_license</span><span class="p">:</span> <span class="s2">"Optional[str]"</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">apply</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"list[str]"</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Re-stamp the licence of stored sounds; a dry run unless ``apply=True``.</span>
@@ -1811,6 +1812,8 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">        where: A predicate ``LicenseRecord -&gt; bool`` choosing the records (overrides</span>
 <span class="sd">            ``select``).</span>
 <span class="sd">        select: A :data:`LEGACY_SELECTORS` name (default ``'legacy-user-owned'``).</span>
+<span class="sd">        from_license: Choose the records stored under this ``license_id`` (for example</span>
+<span class="sd">            ``'Sonniss-GDC'`` to move a bundle to ``Sonniss-GDC-2.0``); overrides ``select``.</span>
 <span class="sd">        apply: Write the change. ``False`` (default) only reports what would change.</span>
 
 <span class="sd">    Returns:</span>
@@ -1823,6 +1826,8 @@ window.runMermaid = runMermaid;</script>
 
     <span class="k">if</span> <span class="n">license</span> <span class="o">!=</span> <span class="n">FROM_LICENSE_URL</span> <span class="ow">and</span> <span class="n">license</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">LICENSE_FLAGS</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"unknown license id </span><span class="si">{</span><span class="n">license</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">where</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">from_license</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">where</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">lic</span><span class="p">:</span> <span class="n">lic</span><span class="o">.</span><span class="n">license_id</span> <span class="o">==</span> <span class="n">from_license</span>  <span class="c1"># noqa: E731</span>
     <span class="k">if</span> <span class="n">where</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">if</span> <span class="n">select</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">LEGACY_SELECTORS</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"select must be one of </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">LEGACY_SELECTORS</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>

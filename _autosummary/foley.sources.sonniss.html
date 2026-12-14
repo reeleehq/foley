@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=45338af4"></script>
+    <script src="../_static/documentation_options.js?v=e14b0eed"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.170" />
+  <meta name="docsearch:version" content="0.0.171" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -536,7 +536,10 @@ without consent for AI-restricted corpora: use <code class="docutils literal not
 <tr class="row-odd"><td><p><a class="reference internal" href="#foley.sources.sonniss.SONNISS_GDC_VERSIONS" title="foley.sources.sonniss.SONNISS_GDC_VERSIONS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SONNISS_GDC_VERSIONS</span></code></a></p></td>
 <td><p>The Sonniss licence versions, as <code class="docutils literal notranslate"><span class="pre">(effective</span> <span class="pre">date,</span> <span class="pre">licence</span> <span class="pre">id)</span></code>, oldest first: a bundle is governed by the version in force on its DOWNLOAD date (sonniss.com/gdc-bundle-license, &quot;Which Version Applies&quot;).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#foley.sources.sonniss.SONNISS" title="foley.sources.sonniss.SONNISS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SONNISS</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#foley.sources.sonniss.DOWNLOAD_DATE_FILE" title="foley.sources.sonniss.DOWNLOAD_DATE_FILE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DOWNLOAD_DATE_FILE</span></code></a></p></td>
+<td><p>The file in a bundle's root that holds its download date (<code class="docutils literal notranslate"><span class="pre">YYYY-MM-DD</span></code>); foley never downloads the bundle, so the person who did says when (<a class="reference internal" href="#foley.sources.sonniss.record_download_date" title="foley.sources.sonniss.record_download_date"><code class="xref py py-func docutils literal notranslate"><span class="pre">record_download_date()</span></code></a>).</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#foley.sources.sonniss.SONNISS" title="foley.sources.sonniss.SONNISS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SONNISS</span></code></a></p></td>
 <td><p>The Sonniss Ring-2 adapter (ai_training_ok=False → quarantined by default).</p></td>
 </tr>
 </tbody>
@@ -545,15 +548,37 @@ without consent for AI-restricted corpora: use <code class="docutils literal not
 <p class="rubric">Functions</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#foley.sources.sonniss.read_download_date" title="foley.sources.sonniss.read_download_date"><code class="xref py py-obj docutils literal notranslate"><span class="pre">read_download_date</span></code></a>(root)</p></td>
+<td><p>The date recorded in the tree at <code class="docutils literal notranslate"><span class="pre">root</span></code>; <code class="docutils literal notranslate"><span class="pre">None</span></code> when absent or unreadable (the licence then stays the unversioned <code class="docutils literal notranslate"><span class="pre">Sonniss-GDC</span></code>: fail closed on the version).</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#foley.sources.sonniss.record_download_date" title="foley.sources.sonniss.record_download_date"><code class="xref py py-obj docutils literal notranslate"><span class="pre">record_download_date</span></code></a>(root[, on])</p></td>
+<td><p>Write the download date of the Sonniss tree at <code class="docutils literal notranslate"><span class="pre">root</span></code> (today when <code class="docutils literal notranslate"><span class="pre">on</span></code> is <code class="docutils literal notranslate"><span class="pre">None</span></code>), so ingest stamps the licence version in force that day (foley#346).</p></td>
+</tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#foley.sources.sonniss.sonniss_license_id" title="foley.sources.sonniss.sonniss_license_id"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sonniss_license_id</span></code></a>(downloaded_on)</p></td>
 <td><p>The licence id for a Sonniss bundle downloaded on <code class="docutils literal notranslate"><span class="pre">downloaded_on</span></code>.</p></td>
 </tr>
 </tbody>
 </table>
 </div>
+<p class="rubric">Classes</p>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#foley.sources.sonniss.SonnissCorpus" title="foley.sources.sonniss.SonnissCorpus"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SonnissCorpus</span></code></a>(name, ring, ...[, ...])</p></td>
+<td><p>The Sonniss bundle, licensed by the version in force on its recorded download date.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<dl class="py data">
+<dt class="sig sig-object py" id="foley.sources.sonniss.DOWNLOAD_DATE_FILE">
+<span class="sig-prename descclassname"><span class="pre">foley.sources.sonniss.</span></span><span class="sig-name descname"><span class="pre">DOWNLOAD_DATE_FILE</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'downloaded-on.txt'</span></span><a class="headerlink" href="#foley.sources.sonniss.DOWNLOAD_DATE_FILE" title="Link to this definition">#</a></dt>
+<dd><p>The file in a bundle’s root that holds its download date (<code class="docutils literal notranslate"><span class="pre">YYYY-MM-DD</span></code>); foley never
+downloads the bundle, so the person who did says when (<a class="reference internal" href="#foley.sources.sonniss.record_download_date" title="foley.sources.sonniss.record_download_date"><code class="xref py py-func docutils literal notranslate"><span class="pre">record_download_date()</span></code></a>).</p>
+</dd></dl>
+
 <dl class="py data">
 <dt class="sig sig-object py" id="foley.sources.sonniss.SONNISS">
-<span class="sig-prename descclassname"><span class="pre">foley.sources.sonniss.</span></span><span class="sig-name descname"><span class="pre">SONNISS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">UniformCorpus(name='sonniss',</span> <span class="pre">ring=2,</span> <span class="pre">default_license_id='Sonniss-GDC',</span> <span class="pre">source='sonniss',</span> <span class="pre">rights_verified=True,</span> <span class="pre">tag_hints_from_path=False)</span></span><a class="headerlink" href="#foley.sources.sonniss.SONNISS" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">foley.sources.sonniss.</span></span><span class="sig-name descname"><span class="pre">SONNISS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">SonnissCorpus(name='sonniss',</span> <span class="pre">ring=2,</span> <span class="pre">default_license_id='Sonniss-GDC',</span> <span class="pre">source='sonniss',</span> <span class="pre">rights_verified=True,</span> <span class="pre">tag_hints_from_path=False)</span></span><a class="headerlink" href="#foley.sources.sonniss.SONNISS" title="Link to this definition">#</a></dt>
 <dd><p>The Sonniss Ring-2 adapter (ai_training_ok=False → quarantined by default).</p>
 </dd></dl>
 
@@ -564,6 +589,69 @@ without consent for AI-restricted corpora: use <code class="docutils literal not
 first: a bundle is governed by the version in force on its DOWNLOAD date
 (sonniss.com/gdc-bundle-license, “Which Version Applies”). Only versions
 someone has read are listed; add a row when a newer one is read (foley#346).</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="foley.sources.sonniss.SonnissCorpus">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">foley.sources.sonniss.</span></span><span class="sig-name descname"><span class="pre">SonnissCorpus</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ring</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">default_license_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">source</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rights_verified</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tag_hints_from_path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/foley/sources/sonniss.html#SonnissCorpus"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#foley.sources.sonniss.SonnissCorpus" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference internal" href="foley.sources.base.html#foley.sources.base.UniformCorpus" title="foley.sources.base.UniformCorpus"><code class="xref py py-class docutils literal notranslate"><span class="pre">UniformCorpus</span></code></a></p>
+<p>The Sonniss bundle, licensed by the version in force on its recorded download date.</p>
+<dl class="field-list simple">
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="foley.sources.sonniss.SonnissCorpus.iter_clips">
+<span class="sig-name descname"><span class="pre">iter_clips</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">root</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/foley/sources/sonniss.html#SonnissCorpus.iter_clips"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#foley.sources.sonniss.SonnissCorpus.iter_clips" title="Link to this definition">#</a></dt>
+<dd><p>Yield one <code class="xref py py-class docutils literal notranslate"><span class="pre">ClipSpec</span></code> per audio file under <code class="docutils literal notranslate"><span class="pre">root</span></code>.</p>
+<p>When <code class="xref py py-attr docutils literal notranslate"><span class="pre">tag_hints_from_path</span></code> is set, the clip’s parent folder names
+(relative to <code class="docutils literal notranslate"><span class="pre">root</span></code>) are carried in <code class="docutils literal notranslate"><span class="pre">meta['tag_hints']</span></code> — corpora like
+FoleySet encode a Foley taxonomy in their directory structure.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterator" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Iterator</span></code></a>[<a class="reference internal" href="foley.sources.base.html#foley.sources.base.ClipSpec" title="foley.sources.base.ClipSpec"><code class="xref py py-class docutils literal notranslate"><span class="pre">ClipSpec</span></code></a>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="foley.sources.sonniss.SonnissCorpus.resolve_license">
+<span class="sig-name descname"><span class="pre">resolve_license</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">spec</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/foley/sources/sonniss.html#SonnissCorpus.resolve_license"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#foley.sources.sonniss.SonnissCorpus.resolve_license" title="Link to this definition">#</a></dt>
+<dd><p>Stamp the corpus’s uniform license (derived via the licensing SSOT).</p>
+<dl class="field-list simple">
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="foley.sources.sonniss.read_download_date">
+<span class="sig-prename descclassname"><span class="pre">foley.sources.sonniss.</span></span><span class="sig-name descname"><span class="pre">read_download_date</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">root</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/foley/sources/sonniss.html#read_download_date"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#foley.sources.sonniss.read_download_date" title="Link to this definition">#</a></dt>
+<dd><p>The date recorded in the tree at <code class="docutils literal notranslate"><span class="pre">root</span></code>; <code class="docutils literal notranslate"><span class="pre">None</span></code> when absent or unreadable
+(the licence then stays the unversioned <code class="docutils literal notranslate"><span class="pre">Sonniss-GDC</span></code>: fail closed on the version).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/datetime.html#datetime.date" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">date</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="foley.sources.sonniss.record_download_date">
+<span class="sig-prename descclassname"><span class="pre">foley.sources.sonniss.</span></span><span class="sig-name descname"><span class="pre">record_download_date</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">root</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">on</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/foley/sources/sonniss.html#record_download_date"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#foley.sources.sonniss.record_download_date" title="Link to this definition">#</a></dt>
+<dd><p>Write the download date of the Sonniss tree at <code class="docutils literal notranslate"><span class="pre">root</span></code> (today when <code class="docutils literal notranslate"><span class="pre">on</span></code> is
+<code class="docutils literal notranslate"><span class="pre">None</span></code>), so ingest stamps the licence version in force that day (foley#346).</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">d</span> <span class="o">=</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">mkdtemp</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">read_download_date</span><span class="p">(</span><span class="n">d</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_</span> <span class="o">=</span> <span class="n">record_download_date</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="s2">"2026-09-01"</span><span class="p">);</span> <span class="n">read_download_date</span><span class="p">(</span><span class="n">d</span><span class="p">)</span>
+<span class="go">datetime.date(2026, 9, 1)</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Path</span></code></a></span></p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py function">
@@ -634,8 +722,16 @@ oldest version read: nothing says which version governs it.</p>
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.sources.sonniss.DOWNLOAD_DATE_FILE"><code class="docutils literal notranslate"><span class="pre">DOWNLOAD_DATE_FILE</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.sources.sonniss.SONNISS"><code class="docutils literal notranslate"><span class="pre">SONNISS</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.sources.sonniss.SONNISS_GDC_VERSIONS"><code class="docutils literal notranslate"><span class="pre">SONNISS_GDC_VERSIONS</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.sources.sonniss.SonnissCorpus"><code class="docutils literal notranslate"><span class="pre">SonnissCorpus</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.sources.sonniss.SonnissCorpus.iter_clips"><code class="docutils literal notranslate"><span class="pre">SonnissCorpus.iter_clips()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.sources.sonniss.SonnissCorpus.resolve_license"><code class="docutils literal notranslate"><span class="pre">SonnissCorpus.resolve_license()</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.sources.sonniss.read_download_date"><code class="docutils literal notranslate"><span class="pre">read_download_date()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.sources.sonniss.record_download_date"><code class="docutils literal notranslate"><span class="pre">record_download_date()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.sources.sonniss.sonniss_license_id"><code class="docutils literal notranslate"><span class="pre">sonniss_license_id()</span></code></a></li>
 </ul>
   </nav></div>

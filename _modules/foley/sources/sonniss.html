@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../_static/documentation_options.js?v=45338af4"></script>
+    <script src="../../../_static/documentation_options.js?v=e14b0eed"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.170" />
+  <meta name="docsearch:version" content="0.0.171" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -735,9 +735,12 @@ window.runMermaid = runMermaid;</script>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iterator</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">date</span><span class="p">,</span> <span class="n">datetime</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">UniformCorpus</span><span class="p">,</span> <span class="n">register_corpus</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">ClipSpec</span><span class="p">,</span> <span class="n">UniformCorpus</span><span class="p">,</span> <span class="n">bulk_license</span><span class="p">,</span> <span class="n">register_corpus</span>
 
 <span class="c1">#: The Sonniss licence versions, as ``(effective date, licence id)``, oldest</span>
 <span class="c1">#: first: a bundle is governed by the version in force on its DOWNLOAD date</span>
@@ -771,9 +774,85 @@ window.runMermaid = runMermaid;</script>
 
 
 
+<span class="c1">#: The file in a bundle's root that holds its download date (``YYYY-MM-DD``); foley never</span>
+<span class="c1">#: downloads the bundle, so the person who did says when (:func:`record_download_date`).</span>
+<span class="n">DOWNLOAD_DATE_FILE</span> <span class="o">=</span> <span class="s2">"downloaded-on.txt"</span>
+
+
+<div class="viewcode-block" id="record_download_date">
+<a class="viewcode-back" href="../../../_autosummary/foley.sources.sonniss.html#foley.sources.sonniss.record_download_date">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">record_download_date</span><span class="p">(</span>
+    <span class="n">root</span><span class="p">:</span> <span class="s2">"str | Path"</span><span class="p">,</span> <span class="n">on</span><span class="p">:</span> <span class="s2">"date | datetime | str | None"</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Write the download date of the Sonniss tree at ``root`` (today when ``on`` is</span>
+<span class="sd">    ``None``), so ingest stamps the licence version in force that day (foley#346).</span>
+
+<span class="sd">    &gt;&gt;&gt; import tempfile</span>
+<span class="sd">    &gt;&gt;&gt; d = tempfile.mkdtemp()</span>
+<span class="sd">    &gt;&gt;&gt; read_download_date(d) is None</span>
+<span class="sd">    True</span>
+<span class="sd">    &gt;&gt;&gt; _ = record_download_date(d, "2026-09-01"); read_download_date(d)</span>
+<span class="sd">    datetime.date(2026, 9, 1)</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">on</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">on</span> <span class="o">=</span> <span class="n">date</span><span class="o">.</span><span class="n">today</span><span class="p">()</span>
+    <span class="n">day</span> <span class="o">=</span> <span class="n">on</span><span class="o">.</span><span class="n">date</span><span class="p">()</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">on</span><span class="p">,</span> <span class="n">datetime</span><span class="p">)</span> <span class="k">else</span> <span class="n">on</span>
+    <span class="n">day</span> <span class="o">=</span> <span class="n">date</span><span class="o">.</span><span class="n">fromisoformat</span><span class="p">(</span><span class="n">day</span><span class="p">)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">day</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="k">else</span> <span class="n">day</span>
+    <span class="n">target</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">root</span><span class="p">)</span><span class="o">.</span><span class="n">expanduser</span><span class="p">()</span> <span class="o">/</span> <span class="n">DOWNLOAD_DATE_FILE</span>
+    <span class="n">target</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">day</span><span class="o">.</span><span class="n">isoformat</span><span class="p">()</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">target</span></div>
+
+
+
+<div class="viewcode-block" id="read_download_date">
+<a class="viewcode-back" href="../../../_autosummary/foley.sources.sonniss.html#foley.sources.sonniss.read_download_date">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">read_download_date</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="s2">"str | Path"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"date | None"</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The date recorded in the tree at ``root``; ``None`` when absent or unreadable</span>
+<span class="sd">    (the licence then stays the unversioned ``Sonniss-GDC``: fail closed on the version)."""</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">text</span> <span class="o">=</span> <span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">root</span><span class="p">)</span><span class="o">.</span><span class="n">expanduser</span><span class="p">()</span> <span class="o">/</span> <span class="n">DOWNLOAD_DATE_FILE</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span>
+            <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span>
+        <span class="p">)</span>
+        <span class="k">return</span> <span class="n">date</span><span class="o">.</span><span class="n">fromisoformat</span><span class="p">(</span><span class="n">text</span><span class="o">.</span><span class="n">strip</span><span class="p">()[:</span><span class="mi">10</span><span class="p">])</span>
+    <span class="k">except</span> <span class="p">(</span><span class="ne">OSError</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">):</span>
+        <span class="k">return</span> <span class="kc">None</span></div>
+
+
+
+<div class="viewcode-block" id="SonnissCorpus">
+<a class="viewcode-back" href="../../../_autosummary/foley.sources.sonniss.html#foley.sources.sonniss.SonnissCorpus">[docs]</a>
+<span class="nd">@dataclass</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">SonnissCorpus</span><span class="p">(</span><span class="n">UniformCorpus</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The Sonniss bundle, licensed by the version in force on its recorded download date."""</span>
+
+<div class="viewcode-block" id="SonnissCorpus.iter_clips">
+<a class="viewcode-back" href="../../../_autosummary/foley.sources.sonniss.html#foley.sources.sonniss.SonnissCorpus.iter_clips">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">iter_clips</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">root</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="n">ClipSpec</span><span class="p">]:</span>
+        <span class="n">license_id</span> <span class="o">=</span> <span class="n">sonniss_license_id</span><span class="p">(</span><span class="n">read_download_date</span><span class="p">(</span><span class="n">root</span><span class="p">))</span>
+        <span class="k">for</span> <span class="n">spec</span> <span class="ow">in</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">iter_clips</span><span class="p">(</span><span class="n">root</span><span class="p">):</span>
+            <span class="k">yield</span> <span class="n">ClipSpec</span><span class="p">(</span>
+                <span class="n">path</span><span class="o">=</span><span class="n">spec</span><span class="o">.</span><span class="n">path</span><span class="p">,</span>
+                <span class="n">source_id</span><span class="o">=</span><span class="n">spec</span><span class="o">.</span><span class="n">source_id</span><span class="p">,</span>
+                <span class="n">meta</span><span class="o">=</span><span class="p">{</span><span class="o">**</span><span class="n">spec</span><span class="o">.</span><span class="n">meta</span><span class="p">,</span> <span class="s2">"license_id"</span><span class="p">:</span> <span class="n">license_id</span><span class="p">},</span>
+            <span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="SonnissCorpus.resolve_license">
+<a class="viewcode-back" href="../../../_autosummary/foley.sources.sonniss.html#foley.sources.sonniss.SonnissCorpus.resolve_license">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">resolve_license</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">spec</span><span class="p">:</span> <span class="n">ClipSpec</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">bulk_license</span><span class="p">(</span>
+            <span class="n">source</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">source</span><span class="p">,</span>
+            <span class="n">license_id</span><span class="o">=</span><span class="n">spec</span><span class="o">.</span><span class="n">meta</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"license_id"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">default_license_id</span><span class="p">),</span>
+            <span class="n">rights_verified</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">rights_verified</span><span class="p">,</span>
+            <span class="n">source_id</span><span class="o">=</span><span class="n">spec</span><span class="o">.</span><span class="n">source_id</span><span class="p">,</span>
+        <span class="p">)</span></div>
+</div>
+
+
+
 <span class="c1">#: The Sonniss Ring-2 adapter (ai_training_ok=False → quarantined by default).</span>
 <span class="n">SONNISS</span> <span class="o">=</span> <span class="n">register_corpus</span><span class="p">(</span>
-    <span class="n">UniformCorpus</span><span class="p">(</span>
+    <span class="n">SonnissCorpus</span><span class="p">(</span>
         <span class="n">name</span><span class="o">=</span><span class="s2">"sonniss"</span><span class="p">,</span>
         <span class="n">ring</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
         <span class="n">default_license_id</span><span class="o">=</span><span class="s2">"Sonniss-GDC"</span><span class="p">,</span>

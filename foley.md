@@ -1,4 +1,4 @@
-> built 2026-12-12 10:47 UTC from 5491b47 (main) · foley 0.0.170. Details: build_info.json
+> built 2026-12-14 14:00 UTC from afd6b75 (main) · foley 0.0.171. Details: build_info.json
 
 # index.html.md
 
@@ -12531,7 +12531,7 @@ Resample `samples` to `target_sr` (a no-op when already there).
 
 Lazy dependency: `soxr`.
 
-### foley.resolve_catid(\*, tags=(), caption=None, audioset_labels=(), filename=None, catid=None, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'do', 'then', 'might', 'or', 'could', 'must', 'how', 'him', 'an', 'any', 'us', 'just', 'no', 'as', 'are', 'why', 'on', 'this', 'would', 'my', 'his', 'other', 'it', 'a', 'has', 'who', 'all', 'there', 'your', 'in', 'where', 'not', 'may', 'those', 'if', 'that', 'should', 'am', 'does', 'by', 'and', 'they', 'at', 'you', 'such', 'onto', 'but', 'nor', 'same', 'its', 'i', 'very', 'the', 'so', 'more', 'were', 'only', 'under', 'had', 'when', 'few', 'be', 'them', 'their', 'each', 'most', 'did', 'of', 'too', 'can', 'which', 'he', 'own', 'from', 'what', 'without', 'with', 'our', 'for', 'have', 'being', 'to', 'been', 'than', 'into', 'every', 'she', 'her', 'here', 'about', 'was', 'is', 'we', 'also', 'me', 'will', 'these', 'some'}), ambiguous_words=frozenset({'tone', 'set', 'shot', 'person', 'bang', 'off', 'catch', 'long', 'time', 'sound', 'fall', 'big', 'piece', 'break', 'thing', 'out', 'side', 'open', 'misc', 'over', 'work', 'handle', 'large', 'hit', 'up', 'night', 'drop', 'small', 'part', 'hold', 'heavy', 'little', 'meeting', 'way', 'light', 'beat', 'quiet', 'general', 'down', 'release', 'blue', 'day', 'arc', 'run', 'place'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
+### foley.resolve_catid(\*, tags=(), caption=None, audioset_labels=(), filename=None, catid=None, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'too', 'why', 'as', 'you', 'onto', 'my', 'should', 'and', 'also', 'an', 'those', 'she', 'not', 'here', 'are', 'were', 'had', 'or', 'it', 'each', 'such', 'when', 'at', 'to', 'am', 'would', 'does', 'no', 'in', 'that', 'other', 'every', 'how', 'if', 'being', 'me', 'our', 'your', 'been', 'all', 'on', 'can', 'just', 'what', 'i', 'its', 'was', 'than', 'into', 'for', 'a', 'him', 'could', 'his', 'with', 'most', 'who', 'might', 'some', 'be', 'may', 'but', 'their', 'must', 'same', 'so', 'about', 'has', 'by', 'have', 'own', 'more', 'us', 'they', 'any', 'few', 'very', 'will', 'which', 'from', 'where', 'there', 'do', 'he', 'her', 'under', 'then', 'these', 'them', 'only', 'this', 'nor', 'did', 'the', 'we', 'is', 'without', 'of'}), ambiguous_words=frozenset({'place', 'sound', 'release', 'break', 'arc', 'little', 'open', 'up', 'set', 'side', 'heavy', 'blue', 'long', 'fall', 'handle', 'tone', 'down', 'light', 'big', 'over', 'work', 'piece', 'way', 'bang', 'shot', 'day', 'quiet', 'drop', 'part', 'off', 'misc', 'hold', 'beat', 'night', 'thing', 'hit', 'out', 'meeting', 'time', 'run', 'catch', 'small', 'general', 'person', 'large'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
 
 Resolve inputs to a best UCS CatID by the staged precedence.
 
@@ -12568,7 +12568,7 @@ Resolve a master spec (profile name, explicit profile, or `None`) to a `MasterPr
 * **Raises:**
   [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – If `master` is an unknown profile name.
 
-### foley.restamp_rights(library=None, , license='unknown', ids=None, where=None, select='legacy-user-owned', apply=False)
+### foley.restamp_rights(library=None, , license='unknown', ids=None, where=None, select='legacy-user-owned', from_license=None, apply=False)
 
 Re-stamp the licence of stored sounds; a dry run unless `apply=True`.
 
@@ -12603,6 +12603,8 @@ bounded by its parent’s licence, not its grandparent’s.
   * **where** – A predicate `LicenseRecord -> bool` choosing the records (overrides
     `select`).
   * **select** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – A `LEGACY_SELECTORS` name (default `'legacy-user-owned'`).
+  * **from_license** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – Choose the records stored under this `license_id` (for example
+    `'Sonniss-GDC'` to move a bundle to `Sonniss-GDC-2.0`); overrides `select`.
   * **apply** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – Write the change. `False` (default) only reports what would change.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
@@ -14591,7 +14593,7 @@ Fuse several ranked id lists into one, by reciprocal rank.
   `[(id, fused_score), ...]` sorted by fused score descending, ties
   broken by `id` ascending (so the fusion is fully deterministic).
 
-### foley.index.resolve_catid(\*, tags=(), caption=None, audioset_labels=(), filename=None, catid=None, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'do', 'then', 'might', 'or', 'could', 'must', 'how', 'him', 'an', 'any', 'us', 'just', 'no', 'as', 'are', 'why', 'on', 'this', 'would', 'my', 'his', 'other', 'it', 'a', 'has', 'who', 'all', 'there', 'your', 'in', 'where', 'not', 'may', 'those', 'if', 'that', 'should', 'am', 'does', 'by', 'and', 'they', 'at', 'you', 'such', 'onto', 'but', 'nor', 'same', 'its', 'i', 'very', 'the', 'so', 'more', 'were', 'only', 'under', 'had', 'when', 'few', 'be', 'them', 'their', 'each', 'most', 'did', 'of', 'too', 'can', 'which', 'he', 'own', 'from', 'what', 'without', 'with', 'our', 'for', 'have', 'being', 'to', 'been', 'than', 'into', 'every', 'she', 'her', 'here', 'about', 'was', 'is', 'we', 'also', 'me', 'will', 'these', 'some'}), ambiguous_words=frozenset({'tone', 'set', 'shot', 'person', 'bang', 'off', 'catch', 'long', 'time', 'sound', 'fall', 'big', 'piece', 'break', 'thing', 'out', 'side', 'open', 'misc', 'over', 'work', 'handle', 'large', 'hit', 'up', 'night', 'drop', 'small', 'part', 'hold', 'heavy', 'little', 'meeting', 'way', 'light', 'beat', 'quiet', 'general', 'down', 'release', 'blue', 'day', 'arc', 'run', 'place'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
+### foley.index.resolve_catid(\*, tags=(), caption=None, audioset_labels=(), filename=None, catid=None, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'too', 'why', 'as', 'you', 'onto', 'my', 'should', 'and', 'also', 'an', 'those', 'she', 'not', 'here', 'are', 'were', 'had', 'or', 'it', 'each', 'such', 'when', 'at', 'to', 'am', 'would', 'does', 'no', 'in', 'that', 'other', 'every', 'how', 'if', 'being', 'me', 'our', 'your', 'been', 'all', 'on', 'can', 'just', 'what', 'i', 'its', 'was', 'than', 'into', 'for', 'a', 'him', 'could', 'his', 'with', 'most', 'who', 'might', 'some', 'be', 'may', 'but', 'their', 'must', 'same', 'so', 'about', 'has', 'by', 'have', 'own', 'more', 'us', 'they', 'any', 'few', 'very', 'will', 'which', 'from', 'where', 'there', 'do', 'he', 'her', 'under', 'then', 'these', 'them', 'only', 'this', 'nor', 'did', 'the', 'we', 'is', 'without', 'of'}), ambiguous_words=frozenset({'place', 'sound', 'release', 'break', 'arc', 'little', 'open', 'up', 'set', 'side', 'heavy', 'blue', 'long', 'fall', 'handle', 'tone', 'down', 'light', 'big', 'over', 'work', 'piece', 'way', 'bang', 'shot', 'day', 'quiet', 'drop', 'part', 'off', 'misc', 'hold', 'beat', 'night', 'thing', 'hit', 'out', 'meeting', 'time', 'run', 'catch', 'small', 'general', 'person', 'large'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
 
 Resolve inputs to a best UCS CatID by the staged precedence.
 
@@ -14632,7 +14634,7 @@ The rights record for a local ingest: fail-closed unless rights are asserted (#5
 * **Return type:**
   [`LicenseRecord`](_autosummary/foley.base.html.md#foley.base.LicenseRecord)
 
-### foley.index.restamp_rights(library=None, , license='unknown', ids=None, where=None, select='legacy-user-owned', apply=False)
+### foley.index.restamp_rights(library=None, , license='unknown', ids=None, where=None, select='legacy-user-owned', from_license=None, apply=False)
 
 Re-stamp the licence of stored sounds; a dry run unless `apply=True`.
 
@@ -14667,6 +14669,8 @@ bounded by its parent’s licence, not its grandparent’s.
   * **where** – A predicate `LicenseRecord -> bool` choosing the records (overrides
     `select`).
   * **select** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – A `LEGACY_SELECTORS` name (default `'legacy-user-owned'`).
+  * **from_license** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – Choose the records stored under this `license_id` (for example
+    `'Sonniss-GDC'` to move a bundle to `Sonniss-GDC-2.0`); overrides `select`.
   * **apply** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – Write the change. `False` (default) only reports what would change.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
@@ -15478,7 +15482,7 @@ The rights record for a local ingest: fail-closed unless rights are asserted (#5
 * **Return type:**
   [`LicenseRecord`](_autosummary/foley.base.html.md#foley.base.LicenseRecord)
 
-### foley.index.ingest.restamp_rights(library=None, , license='unknown', ids=None, where=None, select='legacy-user-owned', apply=False)
+### foley.index.ingest.restamp_rights(library=None, , license='unknown', ids=None, where=None, select='legacy-user-owned', from_license=None, apply=False)
 
 Re-stamp the licence of stored sounds; a dry run unless `apply=True`.
 
@@ -15513,6 +15517,8 @@ bounded by its parent’s licence, not its grandparent’s.
   * **where** – A predicate `LicenseRecord -> bool` choosing the records (overrides
     `select`).
   * **select** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – A [`LEGACY_SELECTORS`](_autosummary/foley.index.ingest.html.md#foley.index.ingest.LEGACY_SELECTORS) name (default `'legacy-user-owned'`).
+  * **from_license** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – Choose the records stored under this `license_id` (for example
+    `'Sonniss-GDC'` to move a bundle to `Sonniss-GDC-2.0`); overrides `select`.
   * **apply** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – Write the change. `False` (default) only reports what would change.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
@@ -17107,7 +17113,7 @@ The result of resolving free tags/caption/labels to a UCS CatID.
 `subcategory` feeds `ucs_subcategory` on
 ingest, and `ucs_catid` on the query side.
 
-### *class* foley.index.taxonomy.KeywordResolver(\*, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'do', 'then', 'might', 'or', 'could', 'must', 'how', 'him', 'an', 'any', 'us', 'just', 'no', 'as', 'are', 'why', 'on', 'this', 'would', 'my', 'his', 'other', 'it', 'a', 'has', 'who', 'all', 'there', 'your', 'in', 'where', 'not', 'may', 'those', 'if', 'that', 'should', 'am', 'does', 'by', 'and', 'they', 'at', 'you', 'such', 'onto', 'but', 'nor', 'same', 'its', 'i', 'very', 'the', 'so', 'more', 'were', 'only', 'under', 'had', 'when', 'few', 'be', 'them', 'their', 'each', 'most', 'did', 'of', 'too', 'can', 'which', 'he', 'own', 'from', 'what', 'without', 'with', 'our', 'for', 'have', 'being', 'to', 'been', 'than', 'into', 'every', 'she', 'her', 'here', 'about', 'was', 'is', 'we', 'also', 'me', 'will', 'these', 'some'}), ambiguous_words=frozenset({'tone', 'set', 'shot', 'person', 'bang', 'off', 'catch', 'long', 'time', 'sound', 'fall', 'big', 'piece', 'break', 'thing', 'out', 'side', 'open', 'misc', 'over', 'work', 'handle', 'large', 'hit', 'up', 'night', 'drop', 'small', 'part', 'hold', 'heavy', 'little', 'meeting', 'way', 'light', 'beat', 'quiet', 'general', 'down', 'release', 'blue', 'day', 'arc', 'run', 'place'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
+### *class* foley.index.taxonomy.KeywordResolver(\*, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'too', 'why', 'as', 'you', 'onto', 'my', 'should', 'and', 'also', 'an', 'those', 'she', 'not', 'here', 'are', 'were', 'had', 'or', 'it', 'each', 'such', 'when', 'at', 'to', 'am', 'would', 'does', 'no', 'in', 'that', 'other', 'every', 'how', 'if', 'being', 'me', 'our', 'your', 'been', 'all', 'on', 'can', 'just', 'what', 'i', 'its', 'was', 'than', 'into', 'for', 'a', 'him', 'could', 'his', 'with', 'most', 'who', 'might', 'some', 'be', 'may', 'but', 'their', 'must', 'same', 'so', 'about', 'has', 'by', 'have', 'own', 'more', 'us', 'they', 'any', 'few', 'very', 'will', 'which', 'from', 'where', 'there', 'do', 'he', 'her', 'under', 'then', 'these', 'them', 'only', 'this', 'nor', 'did', 'the', 'we', 'is', 'without', 'of'}), ambiguous_words=frozenset({'place', 'sound', 'release', 'break', 'arc', 'little', 'open', 'up', 'set', 'side', 'heavy', 'blue', 'long', 'fall', 'handle', 'tone', 'down', 'light', 'big', 'over', 'work', 'piece', 'way', 'bang', 'shot', 'day', 'quiet', 'drop', 'part', 'off', 'misc', 'hold', 'beat', 'night', 'thing', 'hit', 'out', 'meeting', 'time', 'run', 'catch', 'small', 'general', 'person', 'large'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -17490,7 +17496,7 @@ True
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`UcsName`](_autosummary/foley.index.taxonomy.model.html.md#foley.index.taxonomy.model.UcsName)]
 
-### foley.index.taxonomy.resolve_catid(\*, tags=(), caption=None, audioset_labels=(), filename=None, catid=None, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'do', 'then', 'might', 'or', 'could', 'must', 'how', 'him', 'an', 'any', 'us', 'just', 'no', 'as', 'are', 'why', 'on', 'this', 'would', 'my', 'his', 'other', 'it', 'a', 'has', 'who', 'all', 'there', 'your', 'in', 'where', 'not', 'may', 'those', 'if', 'that', 'should', 'am', 'does', 'by', 'and', 'they', 'at', 'you', 'such', 'onto', 'but', 'nor', 'same', 'its', 'i', 'very', 'the', 'so', 'more', 'were', 'only', 'under', 'had', 'when', 'few', 'be', 'them', 'their', 'each', 'most', 'did', 'of', 'too', 'can', 'which', 'he', 'own', 'from', 'what', 'without', 'with', 'our', 'for', 'have', 'being', 'to', 'been', 'than', 'into', 'every', 'she', 'her', 'here', 'about', 'was', 'is', 'we', 'also', 'me', 'will', 'these', 'some'}), ambiguous_words=frozenset({'tone', 'set', 'shot', 'person', 'bang', 'off', 'catch', 'long', 'time', 'sound', 'fall', 'big', 'piece', 'break', 'thing', 'out', 'side', 'open', 'misc', 'over', 'work', 'handle', 'large', 'hit', 'up', 'night', 'drop', 'small', 'part', 'hold', 'heavy', 'little', 'meeting', 'way', 'light', 'beat', 'quiet', 'general', 'down', 'release', 'blue', 'day', 'arc', 'run', 'place'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
+### foley.index.taxonomy.resolve_catid(\*, tags=(), caption=None, audioset_labels=(), filename=None, catid=None, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'too', 'why', 'as', 'you', 'onto', 'my', 'should', 'and', 'also', 'an', 'those', 'she', 'not', 'here', 'are', 'were', 'had', 'or', 'it', 'each', 'such', 'when', 'at', 'to', 'am', 'would', 'does', 'no', 'in', 'that', 'other', 'every', 'how', 'if', 'being', 'me', 'our', 'your', 'been', 'all', 'on', 'can', 'just', 'what', 'i', 'its', 'was', 'than', 'into', 'for', 'a', 'him', 'could', 'his', 'with', 'most', 'who', 'might', 'some', 'be', 'may', 'but', 'their', 'must', 'same', 'so', 'about', 'has', 'by', 'have', 'own', 'more', 'us', 'they', 'any', 'few', 'very', 'will', 'which', 'from', 'where', 'there', 'do', 'he', 'her', 'under', 'then', 'these', 'them', 'only', 'this', 'nor', 'did', 'the', 'we', 'is', 'without', 'of'}), ambiguous_words=frozenset({'place', 'sound', 'release', 'break', 'arc', 'little', 'open', 'up', 'set', 'side', 'heavy', 'blue', 'long', 'fall', 'handle', 'tone', 'down', 'light', 'big', 'over', 'work', 'piece', 'way', 'bang', 'shot', 'day', 'quiet', 'drop', 'part', 'off', 'misc', 'hold', 'beat', 'night', 'thing', 'hit', 'out', 'meeting', 'time', 'run', 'catch', 'small', 'general', 'person', 'large'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
 
 Resolve inputs to a best UCS CatID by the staged precedence.
 
@@ -17766,7 +17772,7 @@ One term of a row found in the input.
 `words` are the term’s content lemmas (stop words dropped); `shared_by` is how
 many rows list the term.
 
-### *class* foley.index.taxonomy.resolver.KeywordResolver(\*, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'do', 'then', 'might', 'or', 'could', 'must', 'how', 'him', 'an', 'any', 'us', 'just', 'no', 'as', 'are', 'why', 'on', 'this', 'would', 'my', 'his', 'other', 'it', 'a', 'has', 'who', 'all', 'there', 'your', 'in', 'where', 'not', 'may', 'those', 'if', 'that', 'should', 'am', 'does', 'by', 'and', 'they', 'at', 'you', 'such', 'onto', 'but', 'nor', 'same', 'its', 'i', 'very', 'the', 'so', 'more', 'were', 'only', 'under', 'had', 'when', 'few', 'be', 'them', 'their', 'each', 'most', 'did', 'of', 'too', 'can', 'which', 'he', 'own', 'from', 'what', 'without', 'with', 'our', 'for', 'have', 'being', 'to', 'been', 'than', 'into', 'every', 'she', 'her', 'here', 'about', 'was', 'is', 'we', 'also', 'me', 'will', 'these', 'some'}), ambiguous_words=frozenset({'tone', 'set', 'shot', 'person', 'bang', 'off', 'catch', 'long', 'time', 'sound', 'fall', 'big', 'piece', 'break', 'thing', 'out', 'side', 'open', 'misc', 'over', 'work', 'handle', 'large', 'hit', 'up', 'night', 'drop', 'small', 'part', 'hold', 'heavy', 'little', 'meeting', 'way', 'light', 'beat', 'quiet', 'general', 'down', 'release', 'blue', 'day', 'arc', 'run', 'place'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
+### *class* foley.index.taxonomy.resolver.KeywordResolver(\*, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'too', 'why', 'as', 'you', 'onto', 'my', 'should', 'and', 'also', 'an', 'those', 'she', 'not', 'here', 'are', 'were', 'had', 'or', 'it', 'each', 'such', 'when', 'at', 'to', 'am', 'would', 'does', 'no', 'in', 'that', 'other', 'every', 'how', 'if', 'being', 'me', 'our', 'your', 'been', 'all', 'on', 'can', 'just', 'what', 'i', 'its', 'was', 'than', 'into', 'for', 'a', 'him', 'could', 'his', 'with', 'most', 'who', 'might', 'some', 'be', 'may', 'but', 'their', 'must', 'same', 'so', 'about', 'has', 'by', 'have', 'own', 'more', 'us', 'they', 'any', 'few', 'very', 'will', 'which', 'from', 'where', 'there', 'do', 'he', 'her', 'under', 'then', 'these', 'them', 'only', 'this', 'nor', 'did', 'the', 'we', 'is', 'without', 'of'}), ambiguous_words=frozenset({'place', 'sound', 'release', 'break', 'arc', 'little', 'open', 'up', 'set', 'side', 'heavy', 'blue', 'long', 'fall', 'handle', 'tone', 'down', 'light', 'big', 'over', 'work', 'piece', 'way', 'bang', 'shot', 'day', 'quiet', 'drop', 'part', 'off', 'misc', 'hold', 'beat', 'night', 'thing', 'hit', 'out', 'meeting', 'time', 'run', 'catch', 'small', 'general', 'person', 'large'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -17946,7 +17952,7 @@ weight: “car” (32 rows) a sixth, “doorknob” (one row) all of it.
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### foley.index.taxonomy.resolver.keyword_resolution(tags=(), caption=None, \*, table=None, policy=MatchPolicy(stop_words=frozenset({'do', 'then', 'might', 'or', 'could', 'must', 'how', 'him', 'an', 'any', 'us', 'just', 'no', 'as', 'are', 'why', 'on', 'this', 'would', 'my', 'his', 'other', 'it', 'a', 'has', 'who', 'all', 'there', 'your', 'in', 'where', 'not', 'may', 'those', 'if', 'that', 'should', 'am', 'does', 'by', 'and', 'they', 'at', 'you', 'such', 'onto', 'but', 'nor', 'same', 'its', 'i', 'very', 'the', 'so', 'more', 'were', 'only', 'under', 'had', 'when', 'few', 'be', 'them', 'their', 'each', 'most', 'did', 'of', 'too', 'can', 'which', 'he', 'own', 'from', 'what', 'without', 'with', 'our', 'for', 'have', 'being', 'to', 'been', 'than', 'into', 'every', 'she', 'her', 'here', 'about', 'was', 'is', 'we', 'also', 'me', 'will', 'these', 'some'}), ambiguous_words=frozenset({'tone', 'set', 'shot', 'person', 'bang', 'off', 'catch', 'long', 'time', 'sound', 'fall', 'big', 'piece', 'break', 'thing', 'out', 'side', 'open', 'misc', 'over', 'work', 'handle', 'large', 'hit', 'up', 'night', 'drop', 'small', 'part', 'hold', 'heavy', 'little', 'meeting', 'way', 'light', 'beat', 'quiet', 'general', 'down', 'release', 'blue', 'day', 'arc', 'run', 'place'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
+### foley.index.taxonomy.resolver.keyword_resolution(tags=(), caption=None, \*, table=None, policy=MatchPolicy(stop_words=frozenset({'too', 'why', 'as', 'you', 'onto', 'my', 'should', 'and', 'also', 'an', 'those', 'she', 'not', 'here', 'are', 'were', 'had', 'or', 'it', 'each', 'such', 'when', 'at', 'to', 'am', 'would', 'does', 'no', 'in', 'that', 'other', 'every', 'how', 'if', 'being', 'me', 'our', 'your', 'been', 'all', 'on', 'can', 'just', 'what', 'i', 'its', 'was', 'than', 'into', 'for', 'a', 'him', 'could', 'his', 'with', 'most', 'who', 'might', 'some', 'be', 'may', 'but', 'their', 'must', 'same', 'so', 'about', 'has', 'by', 'have', 'own', 'more', 'us', 'they', 'any', 'few', 'very', 'will', 'which', 'from', 'where', 'there', 'do', 'he', 'her', 'under', 'then', 'these', 'them', 'only', 'this', 'nor', 'did', 'the', 'we', 'is', 'without', 'of'}), ambiguous_words=frozenset({'place', 'sound', 'release', 'break', 'arc', 'little', 'open', 'up', 'set', 'side', 'heavy', 'blue', 'long', 'fall', 'handle', 'tone', 'down', 'light', 'big', 'over', 'work', 'piece', 'way', 'bang', 'shot', 'day', 'quiet', 'drop', 'part', 'off', 'misc', 'hold', 'beat', 'night', 'thing', 'hit', 'out', 'meeting', 'time', 'run', 'catch', 'small', 'general', 'person', 'large'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
 
 The keyword stage alone: the best row for `tags`/`caption`, banded.
 
@@ -17961,7 +17967,7 @@ The keyword stage alone: the best row for `tags`/`caption`, banded.
 * **Return type:**
   [`CatIdResolution`](_autosummary/foley.index.taxonomy.model.html.md#foley.index.taxonomy.model.CatIdResolution)
 
-### foley.index.taxonomy.resolver.resolve_catid(\*, tags=(), caption=None, audioset_labels=(), filename=None, catid=None, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'do', 'then', 'might', 'or', 'could', 'must', 'how', 'him', 'an', 'any', 'us', 'just', 'no', 'as', 'are', 'why', 'on', 'this', 'would', 'my', 'his', 'other', 'it', 'a', 'has', 'who', 'all', 'there', 'your', 'in', 'where', 'not', 'may', 'those', 'if', 'that', 'should', 'am', 'does', 'by', 'and', 'they', 'at', 'you', 'such', 'onto', 'but', 'nor', 'same', 'its', 'i', 'very', 'the', 'so', 'more', 'were', 'only', 'under', 'had', 'when', 'few', 'be', 'them', 'their', 'each', 'most', 'did', 'of', 'too', 'can', 'which', 'he', 'own', 'from', 'what', 'without', 'with', 'our', 'for', 'have', 'being', 'to', 'been', 'than', 'into', 'every', 'she', 'her', 'here', 'about', 'was', 'is', 'we', 'also', 'me', 'will', 'these', 'some'}), ambiguous_words=frozenset({'tone', 'set', 'shot', 'person', 'bang', 'off', 'catch', 'long', 'time', 'sound', 'fall', 'big', 'piece', 'break', 'thing', 'out', 'side', 'open', 'misc', 'over', 'work', 'handle', 'large', 'hit', 'up', 'night', 'drop', 'small', 'part', 'hold', 'heavy', 'little', 'meeting', 'way', 'light', 'beat', 'quiet', 'general', 'down', 'release', 'blue', 'day', 'arc', 'run', 'place'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
+### foley.index.taxonomy.resolver.resolve_catid(\*, tags=(), caption=None, audioset_labels=(), filename=None, catid=None, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'too', 'why', 'as', 'you', 'onto', 'my', 'should', 'and', 'also', 'an', 'those', 'she', 'not', 'here', 'are', 'were', 'had', 'or', 'it', 'each', 'such', 'when', 'at', 'to', 'am', 'would', 'does', 'no', 'in', 'that', 'other', 'every', 'how', 'if', 'being', 'me', 'our', 'your', 'been', 'all', 'on', 'can', 'just', 'what', 'i', 'its', 'was', 'than', 'into', 'for', 'a', 'him', 'could', 'his', 'with', 'most', 'who', 'might', 'some', 'be', 'may', 'but', 'their', 'must', 'same', 'so', 'about', 'has', 'by', 'have', 'own', 'more', 'us', 'they', 'any', 'few', 'very', 'will', 'which', 'from', 'where', 'there', 'do', 'he', 'her', 'under', 'then', 'these', 'them', 'only', 'this', 'nor', 'did', 'the', 'we', 'is', 'without', 'of'}), ambiguous_words=frozenset({'place', 'sound', 'release', 'break', 'arc', 'little', 'open', 'up', 'set', 'side', 'heavy', 'blue', 'long', 'fall', 'handle', 'tone', 'down', 'light', 'big', 'over', 'work', 'piece', 'way', 'bang', 'shot', 'day', 'quiet', 'drop', 'part', 'off', 'misc', 'hold', 'beat', 'night', 'thing', 'hit', 'out', 'meeting', 'time', 'run', 'catch', 'small', 'general', 'person', 'large'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
 
 Resolve inputs to a best UCS CatID by the staged precedence.
 
@@ -21341,7 +21347,7 @@ True if the prompt matched any trademark or recognizable-voice pattern.
 
 True if the prompt matched a branded-audio-logo entry.
 
-### foley.provenance.disclosure.TRADEMARK_REGISTRY *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[TrademarkEntry](_autosummary/foley.provenance.disclosure.html.md#foley.provenance.disclosure.TrademarkEntry), ...]* *= (TrademarkEntry(canonical='THX Deep Note', aliases=frozenset({'deep note', 'thx'})), TrademarkEntry(canonical='NBC chimes', aliases=frozenset({'nbc three-note', 'nbc chime', 'nbc chimes'})), TrademarkEntry(canonical='Netflix Ta-dum', aliases=frozenset({'netflix intro', 'tudum', 'ta dum', 'ta-dum', 'netflix sound', 'netflix chime'})), TrademarkEntry(canonical='MGM lion roar', aliases=frozenset({'mgm roar', 'metro-goldwyn-mayer lion', 'mgm lion'})), TrademarkEntry(canonical='20th Century Fox fanfare', aliases=frozenset({'fox fanfare', '20th century fox fanfare', 'century fox intro'})), TrademarkEntry(canonical='Intel five-note bong', aliases=frozenset({'intel jingle', 'intel bong', 'intel chime', 'intel inside'})), TrademarkEntry(canonical="Homer Simpson D'oh", aliases=frozenset({"d'oh", 'homer doh', 'homer simpson doh'})))*
+### foley.provenance.disclosure.TRADEMARK_REGISTRY *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[TrademarkEntry](_autosummary/foley.provenance.disclosure.html.md#foley.provenance.disclosure.TrademarkEntry), ...]* *= (TrademarkEntry(canonical='THX Deep Note', aliases=frozenset({'deep note', 'thx'})), TrademarkEntry(canonical='NBC chimes', aliases=frozenset({'nbc chime', 'nbc chimes', 'nbc three-note'})), TrademarkEntry(canonical='Netflix Ta-dum', aliases=frozenset({'netflix chime', 'ta-dum', 'ta dum', 'netflix sound', 'tudum', 'netflix intro'})), TrademarkEntry(canonical='MGM lion roar', aliases=frozenset({'metro-goldwyn-mayer lion', 'mgm lion', 'mgm roar'})), TrademarkEntry(canonical='20th Century Fox fanfare', aliases=frozenset({'century fox intro', 'fox fanfare', '20th century fox fanfare'})), TrademarkEntry(canonical='Intel five-note bong', aliases=frozenset({'intel inside', 'intel chime', 'intel jingle', 'intel bong'})), TrademarkEntry(canonical="Homer Simpson D'oh", aliases=frozenset({'homer doh', 'homer simpson doh', "d'oh"})))*
 
 Seed registry of branded audio logos foley must not knowingly generate for
 commercial use (report 07 §7.2). Each entry maps a canonical mark to a set of
@@ -23243,7 +23249,7 @@ so the derived permission flags stay single-sourced.
 | [`SearchArgumentError`](_autosummary/foley.sources.base.html.md#foley.sources.base.SearchArgumentError)                             | A search argument the source refuses before any call: the caller's error.            |
 | [`UndemuxedAnswer`](_autosummary/foley.sources.base.html.md#foley.sources.base.UndemuxedAnswer)(message, \*[, clip, cache_key]) | A paid answer that came as a video whose audio track could not be taken out (#176).  |
 
-### foley.sources.base.CORPUS_REGISTRY *: [dict](https://docs.python.org/3/builtins/stdtypes.html#dict)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [CorpusAdapter](_autosummary/foley.sources.base.html.md#foley.sources.base.CorpusAdapter)]* *= {'bbc_remarc': UniformCorpus(name='bbc_remarc', ring=2, default_license_id='RemArc', source='bbc_remarc', rights_verified=True, tag_hints_from_path=False), 'clotho': ClothoEvalCorpus(name='clotho', ring=0, default_license_id='CC-BY-4.0', source='clotho', rights_verified=True, tag_hints_from_path=False, include_captions=False), 'foleyset': UniformCorpus(name='foleyset', ring=0, default_license_id='CC-BY-4.0', source='foleyset', rights_verified=True, tag_hints_from_path=True), 'fsd50k': <foley.sources.fsd50k.Fsd50kCorpus object>, 'sonniss': UniformCorpus(name='sonniss', ring=2, default_license_id='Sonniss-GDC', source='sonniss', rights_verified=True, tag_hints_from_path=False)}*
+### foley.sources.base.CORPUS_REGISTRY *: [dict](https://docs.python.org/3/builtins/stdtypes.html#dict)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [CorpusAdapter](_autosummary/foley.sources.base.html.md#foley.sources.base.CorpusAdapter)]* *= {'bbc_remarc': UniformCorpus(name='bbc_remarc', ring=2, default_license_id='RemArc', source='bbc_remarc', rights_verified=True, tag_hints_from_path=False), 'clotho': ClothoEvalCorpus(name='clotho', ring=0, default_license_id='CC-BY-4.0', source='clotho', rights_verified=True, tag_hints_from_path=False, include_captions=False), 'foleyset': UniformCorpus(name='foleyset', ring=0, default_license_id='CC-BY-4.0', source='foleyset', rights_verified=True, tag_hints_from_path=True), 'fsd50k': <foley.sources.fsd50k.Fsd50kCorpus object>, 'sonniss': SonnissCorpus(name='sonniss', ring=2, default_license_id='Sonniss-GDC', source='sonniss', rights_verified=True, tag_hints_from_path=False)}*
 
 Registry of concrete bulk-corpus adapters, keyed by `adapter.name`.
 
@@ -29709,16 +29715,29 @@ without consent for AI-restricted corpora: use `ingest-library` with a
 
 ### Module Attributes
 
-| [`SONNISS_GDC_VERSIONS`](_autosummary/foley.sources.sonniss.html.md#foley.sources.sonniss.SONNISS_GDC_VERSIONS)   | The Sonniss licence versions, as `(effective date, licence id)`, oldest first: a bundle is governed by the version in force on its DOWNLOAD date (sonniss.com/gdc-bundle-license, "Which Version Applies").   |
-|-------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| [`SONNISS`](_autosummary/foley.sources.sonniss.html.md#foley.sources.sonniss.SONNISS)                | The Sonniss Ring-2 adapter (ai_training_ok=False → quarantined by default).                                                                                                                                   |
+| [`SONNISS_GDC_VERSIONS`](_autosummary/foley.sources.sonniss.html.md#foley.sources.sonniss.SONNISS_GDC_VERSIONS)   | The Sonniss licence versions, as `(effective date, licence id)`, oldest first: a bundle is governed by the version in force on its DOWNLOAD date (sonniss.com/gdc-bundle-license, "Which Version Applies").           |
+|-------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`DOWNLOAD_DATE_FILE`](_autosummary/foley.sources.sonniss.html.md#foley.sources.sonniss.DOWNLOAD_DATE_FILE)     | The file in a bundle's root that holds its download date (`YYYY-MM-DD`); foley never downloads the bundle, so the person who did says when ([`record_download_date()`](_autosummary/foley.sources.sonniss.html.md#foley.sources.sonniss.record_download_date)). |
+| [`SONNISS`](_autosummary/foley.sources.sonniss.html.md#foley.sources.sonniss.SONNISS)                | The Sonniss Ring-2 adapter (ai_training_ok=False → quarantined by default).                                                                                                                                           |
 
 ### Functions
 
-| [`sonniss_license_id`](_autosummary/foley.sources.sonniss.html.md#foley.sources.sonniss.sonniss_license_id)(downloaded_on)   | The licence id for a Sonniss bundle downloaded on `downloaded_on`.   |
-|--------------------------------------------------------------------------------------|----------------------------------------------------------------------|
+| [`read_download_date`](_autosummary/foley.sources.sonniss.html.md#foley.sources.sonniss.read_download_date)(root)          | The date recorded in the tree at `root`; `None` when absent or unreadable (the licence then stays the unversioned `Sonniss-GDC`: fail closed on the version).   |
+|------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`record_download_date`](_autosummary/foley.sources.sonniss.html.md#foley.sources.sonniss.record_download_date)(root[, on])  | Write the download date of the Sonniss tree at `root` (today when `on` is `None`), so ingest stamps the licence version in force that day (foley#346).          |
+| [`sonniss_license_id`](_autosummary/foley.sources.sonniss.html.md#foley.sources.sonniss.sonniss_license_id)(downloaded_on) | The licence id for a Sonniss bundle downloaded on `downloaded_on`.                                                                                              |
 
-### foley.sources.sonniss.SONNISS *= UniformCorpus(name='sonniss', ring=2, default_license_id='Sonniss-GDC', source='sonniss', rights_verified=True, tag_hints_from_path=False)*
+### Classes
+
+| [`SonnissCorpus`](_autosummary/foley.sources.sonniss.html.md#foley.sources.sonniss.SonnissCorpus)(name, ring, ...[, ...])   | The Sonniss bundle, licensed by the version in force on its recorded download date.   |
+|------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------|
+
+### foley.sources.sonniss.DOWNLOAD_DATE_FILE *= 'downloaded-on.txt'*
+
+The file in a bundle’s root that holds its download date (`YYYY-MM-DD`); foley never
+downloads the bundle, so the person who did says when ([`record_download_date()`](_autosummary/foley.sources.sonniss.html.md#foley.sources.sonniss.record_download_date)).
+
+### foley.sources.sonniss.SONNISS *= SonnissCorpus(name='sonniss', ring=2, default_license_id='Sonniss-GDC', source='sonniss', rights_verified=True, tag_hints_from_path=False)*
 
 The Sonniss Ring-2 adapter (ai_training_ok=False → quarantined by default).
 
@@ -29728,6 +29747,52 @@ The Sonniss licence versions, as `(effective date, licence id)`, oldest
 first: a bundle is governed by the version in force on its DOWNLOAD date
 (sonniss.com/gdc-bundle-license, “Which Version Applies”). Only versions
 someone has read are listed; add a row when a newer one is read (foley#346).
+
+### *class* foley.sources.sonniss.SonnissCorpus(name, ring, default_license_id, source, rights_verified=True, tag_hints_from_path=False)
+
+Bases: [`UniformCorpus`](_autosummary/foley.sources.base.html.md#foley.sources.base.UniformCorpus)
+
+The Sonniss bundle, licensed by the version in force on its recorded download date.
+
+#### iter_clips(root)
+
+Yield one `ClipSpec` per audio file under `root`.
+
+When `tag_hints_from_path` is set, the clip’s parent folder names
+(relative to `root`) are carried in `meta['tag_hints']` — corpora like
+FoleySet encode a Foley taxonomy in their directory structure.
+
+* **Return type:**
+  [`Iterator`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterator)[[`ClipSpec`](_autosummary/foley.sources.base.html.md#foley.sources.base.ClipSpec)]
+
+#### resolve_license(spec)
+
+Stamp the corpus’s uniform license (derived via the licensing SSOT).
+
+### foley.sources.sonniss.read_download_date(root)
+
+The date recorded in the tree at `root`; `None` when absent or unreadable
+(the licence then stays the unversioned `Sonniss-GDC`: fail closed on the version).
+
+* **Return type:**
+  [`date`](https://docs.python.org/3/library/datetime.html#datetime.date) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
+
+### foley.sources.sonniss.record_download_date(root, on=None)
+
+Write the download date of the Sonniss tree at `root` (today when `on` is
+`None`), so ingest stamps the licence version in force that day (foley#346).
+
+```pycon
+>>> import tempfile
+>>> d = tempfile.mkdtemp()
+>>> read_download_date(d) is None
+True
+>>> _ = record_download_date(d, "2026-09-01"); read_download_date(d)
+datetime.date(2026, 9, 1)
+```
+
+* **Return type:**
+  [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
 
 ### foley.sources.sonniss.sonniss_license_id(downloaded_on)
 
@@ -33440,7 +33505,7 @@ Non-destructively mute/unmute an item — a NEW timeline.
 
 # About this build
 
-This documentation was built on **2026-12-12 10:47 UTC** from commit <a href="https://github.com/reeleehq/foley/commit/5491b4725bd2e7ef75810315e5a23e45789e3c7a"><code>5491b47</code></a> on branch <code>main</code>, for **foley 0.0.170** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-14 14:00 UTC** from commit <a href="https://github.com/reeleehq/foley/commit/afd6b75286c42c3c554aabe8c5aead525c4c7519"><code>afd6b75</code></a> on branch <code>main</code>, for **foley 0.0.171** (from <code>pyproject.toml</code>).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -33449,7 +33514,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                                                                                                                                       |
 |---------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/reeleehq/foley/commit/5491b4725bd2e7ef75810315e5a23e45789e3c7a"><code>5491b4725bd2e7ef75810315e5a23e45789e3c7a</code></a> |
+| Commit              | <a href="https://github.com/reeleehq/foley/commit/afd6b75286c42c3c554aabe8c5aead525c4c7519"><code>afd6b75286c42c3c554aabe8c5aead525c4c7519</code></a> |
 | Branch              | <code>main</code>                                                                                                                                     |
 | Tags at this commit | none                                                                                                                                                  |
 | Working tree        | clean                                                                                                                                                 |
@@ -33460,9 +33525,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>reeleehq/foley</code>                                                                |
-| Run          | <a href="https://github.com/reeleehq/foley/actions/runs/48964757283">48964757283</a>       |
+| Run          | <a href="https://github.com/reeleehq/foley/actions/runs/49302955246">49302955246</a>       |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>5491b4725bd2e7ef75810315e5a23e45789e3c7a</code> (in the history of the built commit) |
+| Event commit | <code>afd6b75286c42c3c554aabe8c5aead525c4c7519</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -33487,13 +33552,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/foley/0.0.170/">0.0.170</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/foley/0.0.171/">0.0.171</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/foley && cd foley
-git checkout 5491b4725bd2e7ef75810315e5a23e45789e3c7a
+git checkout afd6b75286c42c3c554aabe8c5aead525c4c7519
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
