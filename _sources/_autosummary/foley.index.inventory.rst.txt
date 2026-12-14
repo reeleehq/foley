@@ -14,6 +14,7 @@ foley.index.inventory
       CONTENT_HASH_CHUNK_BYTES
       TAGS_EXTRA
       TAG_NAMES
+      DEFAULT_CHECKPOINT_SECONDS
       PROMOTED_ID_PREFIX
    
    .. rubric:: Functions
@@ -43,6 +44,7 @@ foley.index.inventory
 
    .. autosummary::
    
+      InventoryRootError
       MissingTagReaderError
       PromotionError
    

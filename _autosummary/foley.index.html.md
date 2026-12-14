@@ -17,11 +17,11 @@ only the stdlib; install the capability you use via the matching extra
 
 | [`full_content_hash`](#foley.index.full_content_hash)(path, \*[, chunk_bytes])         | `sha256` of the whole file, read `chunk_bytes` at a time.                                                                           |
 |-----------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------|
-| [`hash_shared`](#foley.index.hash_shared)(store, root, \*[, hash_fn])            | Hash in full the files of `store` that share a `partial_id`, and keep the hash in their rows (`content_sha256`).                    |
+| [`hash_shared`](#foley.index.hash_shared)(store, root, \*[, hash_fn, ...])       | Hash in full the files of `store` that share a `partial_id`, and keep the hash in their rows (`content_sha256`).                    |
 | [`partial_content_id`](#foley.index.partial_content_id)(path, size, \*[, window])       | `sha1` of the size and the first and last `window` bytes: a cheap pre-key.                                                          |
 | [`promote`](#foley.index.promote)(row, root, \*[, hash_fn])                  | The [`PromotedRecord`](#foley.index.PromotedRecord) for one inventory `row` (a row, or its dict), under `root`.     |
 | [`scan_folder`](#foley.index.scan_folder)(root, \*[, previous, id_fn, ...])      | Yield one [`InventoryRow`](#foley.index.InventoryRow) per audio file under `root`, headers only.                  |
-| [`update_inventory`](#foley.index.update_inventory)(store, root, \*[, prune])         | Rescan `root` into `store` (`path -> row dict`), re-reading only what changed.                                                      |
+| [`update_inventory`](#foley.index.update_inventory)(store, root, \*[, prune, ...])    | Rescan `root` into `store` (`path -> row dict`), re-reading only what changed.                                                      |
 | [`default_embedder`](#foley.index.default_embedder)()                                 | Return a process-wide default [`ClapEmbedder`](#foley.index.ClapEmbedder) (loaded once, reused).                  |
 | [`default_tagger`](#foley.index.default_tagger)()                                   | The default supervised tagger (PANNs CNN14; `foley[tag]`).                                                                          |
 | [`default_zeroshot_tagger`](#foley.index.default_zeroshot_tagger)([embedder])                | The default zero-shot tagger (CLAP vs UCS subcategories; `foley[clap]`).                                                            |
@@ -488,11 +488,23 @@ Bases: [`MutableMapping`](https://docs.python.org/3/library/collections.abc.html
 A `path -> row dict` mapping kept in one JSON-lines file, written on [`save()`](#foley.index.JsonlStore.save).
 
 The smallest durable store for [`update_inventory()`](#foley.index.update_inventory); use any other
-`MutableMapping` (a `dol` store over a database, say) for more.
+`MutableMapping` (a `dol` store over a database, say) for more. It records the
+`root` it was built from (a first line `{"_inventory": {"root": ...}}`, which an
+older reader would refuse as a row), and refuses a row whose `path` is not a string.
+[`save()`](#foley.index.JsonlStore.save) is atomic and durable: a uniquely named temporary file in the same
+folder, flushed and `fsync`-ed, then renamed over the store.
+
+#### HEADER_KEY *= '_inventory'*
+
+The key of the header line that holds the store’s own facts.
+
+#### inventory_root *: [Optional](https://docs.python.org/3/library/typing.html#typing.Optional)[[str](https://docs.python.org/3/builtins/stdtypes.html#str)]* *= None*
+
+The folder the rows were scanned from (set by the first [`update_inventory()`](#foley.index.update_inventory)).
 
 #### save()
 
-Write every row, one JSON object per line, sorted by path.
+Write the header and every row, one JSON object per line, sorted by path.
 
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
@@ -1097,7 +1109,7 @@ RRF-fuse a vector ranker’s hits with a keyword ranker’s hits.
 
   FusedHit\`s, each carrying its raw component scores.
 
-### foley.index.hash_shared(store, root, \*, hash_fn=<function full_content_hash>)
+### foley.index.hash_shared(store, root, \*, hash_fn=<function full_content_hash>, checkpoint_seconds=30.0)
 
 Hash in full the files of `store` that share a `partial_id`, and keep the hash
 in their rows (`content_sha256`). Run only when asked: it reads whole files.
@@ -1331,7 +1343,8 @@ and `uri` is the file’s path; nothing is decoded.
 
 * **Raises:**
   * [**SidecarError**](#foley.index.SidecarError) – No valid sidecar covers the file.
-  * [**PromotionError**](#foley.index.PromotionError) – The row had an error, or the file changed since it was scanned.
+  * [**PromotionError**](#foley.index.PromotionError) – The row had an error, the file changed since it was scanned, or it
+        is (or sits behind) a link to a file outside `root`.
 * **Return type:**
   [`PromotedRecord`](foley.index.inventory.html.md#foley.index.inventory.PromotedRecord)
 
@@ -1363,7 +1376,7 @@ Fuse several ranked id lists into one, by reciprocal rank.
   `[(id, fused_score), ...]` sorted by fused score descending, ties
   broken by `id` ascending (so the fusion is fully deterministic).
 
-### foley.index.resolve_catid(\*, tags=(), caption=None, audioset_labels=(), filename=None, catid=None, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'too', 'why', 'as', 'you', 'onto', 'my', 'should', 'and', 'also', 'an', 'those', 'she', 'not', 'here', 'are', 'were', 'had', 'or', 'it', 'each', 'such', 'when', 'at', 'to', 'am', 'would', 'does', 'no', 'in', 'that', 'other', 'every', 'how', 'if', 'being', 'me', 'our', 'your', 'been', 'all', 'on', 'can', 'just', 'what', 'i', 'its', 'was', 'than', 'into', 'for', 'a', 'him', 'could', 'his', 'with', 'most', 'who', 'might', 'some', 'be', 'may', 'but', 'their', 'must', 'same', 'so', 'about', 'has', 'by', 'have', 'own', 'more', 'us', 'they', 'any', 'few', 'very', 'will', 'which', 'from', 'where', 'there', 'do', 'he', 'her', 'under', 'then', 'these', 'them', 'only', 'this', 'nor', 'did', 'the', 'we', 'is', 'without', 'of'}), ambiguous_words=frozenset({'place', 'sound', 'release', 'break', 'arc', 'little', 'open', 'up', 'set', 'side', 'heavy', 'blue', 'long', 'fall', 'handle', 'tone', 'down', 'light', 'big', 'over', 'work', 'piece', 'way', 'bang', 'shot', 'day', 'quiet', 'drop', 'part', 'off', 'misc', 'hold', 'beat', 'night', 'thing', 'hit', 'out', 'meeting', 'time', 'run', 'catch', 'small', 'general', 'person', 'large'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
+### foley.index.resolve_catid(\*, tags=(), caption=None, audioset_labels=(), filename=None, catid=None, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'our', 'also', 'that', 'some', 'he', 'here', 'his', 'not', 'the', 'it', 'but', 'be', 'they', 'us', 'me', 'no', 'any', 'an', 'too', 'which', 'can', 'my', 'by', 'then', 'am', 'when', 'most', 'might', 'those', 'its', 'been', 'have', 'of', 'what', 'very', 'had', 'them', 'every', 'she', 'will', 'were', 'about', 'being', 'just', 'how', 'are', 'only', 'who', 'a', 'why', 'their', 'i', 'under', 'should', 'these', 'would', 'into', 'as', 'you', 'your', 'in', 'her', 'must', 'few', 'than', 'at', 'this', 'there', 'where', 'same', 'more', 'all', 'other', 'onto', 'has', 'may', 'and', 'so', 'with', 'if', 'each', 'could', 'do', 'for', 'him', 'such', 'nor', 'did', 'was', 'we', 'own', 'without', 'or', 'is', 'on', 'to', 'from', 'does'}), ambiguous_words=frozenset({'place', 'run', 'down', 'meeting', 'tone', 'handle', 'sound', 'blue', 'piece', 'drop', 'person', 'fall', 'side', 'hold', 'shot', 'general', 'open', 'light', 'way', 'small', 'out', 'release', 'little', 'heavy', 'over', 'day', 'bang', 'quiet', 'work', 'catch', 'hit', 'big', 'beat', 'arc', 'time', 'part', 'large', 'break', 'misc', 'thing', 'night', 'off', 'long', 'set', 'up'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
 
 Resolve inputs to a best UCS CatID by the staged precedence.
 
@@ -1502,16 +1515,20 @@ pip install\`\`ed. This probes both.
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### foley.index.update_inventory(store, root, , prune=True, \*\*scan_options)
+### foley.index.update_inventory(store, root, , prune=True, checkpoint_seconds=30.0, rebase_root=False, \*\*scan_options)
 
 Rescan `root` into `store` (`path -> row dict`), re-reading only what changed.
 
 `store` is any `MutableMapping` (a dict, a `dol` store, [`JsonlStore`](#foley.index.JsonlStore)).
 Files gone from disk are removed unless `prune=False`, with two safeguards: rows
-under a folder the walk could not read are kept, and nothing is pruned when the
-scan found no file at all while the store has rows (an unmounted or emptied root
-looks like “everything was deleted”; the report says `pruned=False`).
-`scan_options` go to [`scan_folder()`](#foley.index.scan_folder).
+under a folder the walk could not read are kept, and nothing is pruned when the scan
+found no file at all while the store has rows (an unmounted or emptied root looks
+like “everything was deleted”; the report says `pruned=False`). A store that
+records its root ([`JsonlStore`](#foley.index.JsonlStore)) refuses another folder with
+`InventoryRootError`, before reading or writing anything; `rebase_root=True`
+adopts the new folder (the library moved). A store with a `save` method is saved at
+most every `checkpoint_seconds` (`None`: never here), so an interrupted scan keeps
+its progress. `scan_options` go to [`scan_folder()`](#foley.index.scan_folder).
 
 * **Return type:**
   [`InventoryReport`](foley.index.inventory.html.md#foley.index.inventory.InventoryReport)

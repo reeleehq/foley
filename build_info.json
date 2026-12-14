@@ -1,32 +1,32 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-14T14:00:59Z",
+  "built_at": "2026-12-14T15:43:42Z",
   "package": {
     "name": "foley",
-    "version": "0.0.171",
+    "version": "0.0.172",
     "display_name": "foley",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "afd6b75286c42c3c554aabe8c5aead525c4c7519",
-    "short_commit": "afd6b75",
+    "commit": "a69b95e902bb0fdf6b8bc00a5f5250f68a749647",
+    "short_commit": "a69b95e",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/reeleehq/foley",
-    "commit_url": "https://github.com/reeleehq/foley/commit/afd6b75286c42c3c554aabe8c5aead525c4c7519",
+    "commit_url": "https://github.com/reeleehq/foley/commit/a69b95e902bb0fdf6b8bc00a5f5250f68a749647",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "reeleehq/foley",
-    "sha": "afd6b75286c42c3c554aabe8c5aead525c4c7519",
+    "sha": "a69b95e902bb0fdf6b8bc00a5f5250f68a749647",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "49302955246",
-    "run_url": "https://github.com/reeleehq/foley/actions/runs/49302955246",
+    "run_id": "49324738010",
+    "run_url": "https://github.com/reeleehq/foley/actions/runs/49324738010",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -56,15 +56,15 @@
   },
   "site": {
     "modules_documented": 145,
-    "objects_documented": 2364
+    "objects_documented": 2370
   },
   "pypi": {
     "checked": true,
-    "latest": "0.0.171",
+    "latest": "0.0.172",
     "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/reeleehq/foley && cd foley\ngit checkout afd6b75286c42c3c554aabe8c5aead525c4c7519\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/reeleehq/foley && cd foley\ngit checkout a69b95e902bb0fdf6b8bc00a5f5250f68a749647\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": true,

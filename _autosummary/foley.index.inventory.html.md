@@ -47,26 +47,27 @@ a consumer asks for segments.
 
 ### Module Attributes
 
-| [`AUDIO_EXTENSIONS`](#foley.index.inventory.AUDIO_EXTENSIONS)         | Extensions listed by default (lower-case, with the dot).                                                                                                                                              |
-|---------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| [`RIFF_EXTENSIONS`](#foley.index.inventory.RIFF_EXTENSIONS)          | Extensions whose chunks [`foley.embedded_metadata`](foley.embedded_metadata.html.md#module-foley.embedded_metadata) walks (RIFF WAVE).                                                    |
-| [`PARTIAL_ID_WINDOW_BYTES`](#foley.index.inventory.PARTIAL_ID_WINDOW_BYTES)  | How much of each end of a file [`partial_content_id()`](#foley.index.inventory.partial_content_id) hashes.                                                                                          |
-| [`CONTENT_HASH_CHUNK_BYTES`](#foley.index.inventory.CONTENT_HASH_CHUNK_BYTES) | How many bytes [`full_content_hash()`](#foley.index.inventory.full_content_hash) reads at a time (a library file may be gigabytes).                                                                |
-| [`TAGS_EXTRA`](#foley.index.inventory.TAGS_EXTRA)               | The extra that provides the tag reader, quoted when it is needed and absent.                                                                                                                          |
-| [`TAG_NAMES`](#foley.index.inventory.TAG_NAMES)                | Tag names (ID3 frame ids, MP4 atoms, Vorbis keys) -> one vocabulary, lower-case.                                                                                                                      |
-| [`PROMOTED_ID_PREFIX`](#foley.index.inventory.PROMOTED_ID_PREFIX)       | its id is the `sha256` of the file's bytes, which is not the PCM hash [`foley.index.ingest.content_id()`](foley.index.ingest.html.md#foley.index.ingest.content_id) mints on ingest. |
+| [`AUDIO_EXTENSIONS`](#foley.index.inventory.AUDIO_EXTENSIONS)           | Extensions listed by default (lower-case, with the dot).                                                                                                                                                   |
+|-----------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`RIFF_EXTENSIONS`](#foley.index.inventory.RIFF_EXTENSIONS)            | Extensions whose chunks [`foley.embedded_metadata`](foley.embedded_metadata.html.md#module-foley.embedded_metadata) walks (RIFF WAVE).                                                         |
+| [`PARTIAL_ID_WINDOW_BYTES`](#foley.index.inventory.PARTIAL_ID_WINDOW_BYTES)    | How much of each end of a file [`partial_content_id()`](#foley.index.inventory.partial_content_id) hashes.                                                                                               |
+| [`CONTENT_HASH_CHUNK_BYTES`](#foley.index.inventory.CONTENT_HASH_CHUNK_BYTES)   | How many bytes [`full_content_hash()`](#foley.index.inventory.full_content_hash) reads at a time (a library file may be gigabytes).                                                                     |
+| [`TAGS_EXTRA`](#foley.index.inventory.TAGS_EXTRA)                 | The extra that provides the tag reader, quoted when it is needed and absent.                                                                                                                               |
+| [`TAG_NAMES`](#foley.index.inventory.TAG_NAMES)                  | Tag names (ID3 frame ids, MP4 atoms, Vorbis keys) -> one vocabulary, lower-case.                                                                                                                           |
+| [`DEFAULT_CHECKPOINT_SECONDS`](#foley.index.inventory.DEFAULT_CHECKPOINT_SECONDS) | Seconds between two saves of a store that can [`save()`](#foley.index.inventory.JsonlStore.save) during a scan (time, not rows: a save rewrites the whole store, so a row count grows quadratically). |
+| [`PROMOTED_ID_PREFIX`](#foley.index.inventory.PROMOTED_ID_PREFIX)         | its id is the `sha256` of the file's bytes, which is not the PCM hash [`foley.index.ingest.content_id()`](foley.index.ingest.html.md#foley.index.ingest.content_id) mints on ingest.      |
 
 ### Functions
 
-| [`full_content_hash`](#foley.index.inventory.full_content_hash)(path, \*[, chunk_bytes])    | `sha256` of the whole file, read `chunk_bytes` at a time.                                                                       |
-|------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------|
-| [`hash_shared`](#foley.index.inventory.hash_shared)(store, root, \*[, hash_fn])       | Hash in full the files of `store` that share a `partial_id`, and keep the hash in their rows (`content_sha256`).                |
-| [`partial_content_id`](#foley.index.inventory.partial_content_id)(path, size, \*[, window])  | `sha1` of the size and the first and last `window` bytes: a cheap pre-key.                                                      |
-| [`promote`](#foley.index.inventory.promote)(row, root, \*[, hash_fn])             | The [`PromotedRecord`](#foley.index.inventory.PromotedRecord) for one inventory `row` (a row, or its dict), under `root`. |
-| [`read_row`](#foley.index.inventory.read_row)(path, \*, root[, id_fn, tags])       | The inventory row for one file (headers only).                                                                                  |
-| [`read_tags`](#foley.index.inventory.read_tags)(path)                               | The text tags `mutagen` finds in `path` as `{name: [text, ...]}` (`{}` for none).                                               |
-| [`scan_folder`](#foley.index.inventory.scan_folder)(root, \*[, previous, id_fn, ...]) | Yield one [`InventoryRow`](#foley.index.inventory.InventoryRow) per audio file under `root`, headers only.              |
-| [`update_inventory`](#foley.index.inventory.update_inventory)(store, root, \*[, prune])    | Rescan `root` into `store` (`path -> row dict`), re-reading only what changed.                                                  |
+| [`full_content_hash`](#foley.index.inventory.full_content_hash)(path, \*[, chunk_bytes])      | `sha256` of the whole file, read `chunk_bytes` at a time.                                                                       |
+|--------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------|
+| [`hash_shared`](#foley.index.inventory.hash_shared)(store, root, \*[, hash_fn, ...])    | Hash in full the files of `store` that share a `partial_id`, and keep the hash in their rows (`content_sha256`).                |
+| [`partial_content_id`](#foley.index.inventory.partial_content_id)(path, size, \*[, window])    | `sha1` of the size and the first and last `window` bytes: a cheap pre-key.                                                      |
+| [`promote`](#foley.index.inventory.promote)(row, root, \*[, hash_fn])               | The [`PromotedRecord`](#foley.index.inventory.PromotedRecord) for one inventory `row` (a row, or its dict), under `root`. |
+| [`read_row`](#foley.index.inventory.read_row)(path, \*, root[, id_fn, tags])         | The inventory row for one file (headers only).                                                                                  |
+| [`read_tags`](#foley.index.inventory.read_tags)(path)                                 | The text tags `mutagen` finds in `path` as `{name: [text, ...]}` (`{}` for none).                                               |
+| [`scan_folder`](#foley.index.inventory.scan_folder)(root, \*[, previous, id_fn, ...])   | Yield one [`InventoryRow`](#foley.index.inventory.InventoryRow) per audio file under `root`, headers only.              |
+| [`update_inventory`](#foley.index.inventory.update_inventory)(store, root, \*[, prune, ...]) | Rescan `root` into `store` (`path -> row dict`), re-reading only what changed.                                                  |
 
 ### Classes
 
@@ -79,9 +80,10 @@ a consumer asks for segments.
 
 ### Exceptions
 
-| [`MissingTagReaderError`](#foley.index.inventory.MissingTagReaderError)   | `mutagen` is needed to read tags and is not installed.                              |
-|--------------------------------------------------------------------------|-------------------------------------------------------------------------------------|
-| [`PromotionError`](#foley.index.inventory.PromotionError)          | A row cannot be promoted now (it had an error, or its file changed since the scan). |
+| [`InventoryRootError`](#foley.index.inventory.InventoryRootError)    | The store was built from another folder than the one being scanned (a wrong path, or a library that moved: `rebase_root=True` adopts the new one).   |
+|------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`MissingTagReaderError`](#foley.index.inventory.MissingTagReaderError) | `mutagen` is needed to read tags and is not installed.                                                                                               |
+| [`PromotionError`](#foley.index.inventory.PromotionError)        | A row cannot be promoted now (it had an error, or its file changed since the scan).                                                                  |
 
 ### foley.index.inventory.AUDIO_EXTENSIONS *= frozenset({'.aif', '.aifc', '.aiff', '.bwf', '.flac', '.m4a', '.mp3', '.ogg', '.opus', '.wav', '.wave'})*
 
@@ -90,6 +92,11 @@ Extensions listed by default (lower-case, with the dot).
 ### foley.index.inventory.CONTENT_HASH_CHUNK_BYTES *= 1048576*
 
 How many bytes [`full_content_hash()`](#foley.index.inventory.full_content_hash) reads at a time (a library file may be gigabytes).
+
+### foley.index.inventory.DEFAULT_CHECKPOINT_SECONDS *= 30.0*
+
+Seconds between two saves of a store that can [`save()`](#foley.index.inventory.JsonlStore.save) during a scan
+(time, not rows: a save rewrites the whole store, so a row count grows quadratically).
 
 ### *class* foley.index.inventory.HashReport(groups=0, hashed=0, cached=0, stale=0, collisions=0, duplicates=list())
 
@@ -111,6 +118,13 @@ What [`update_inventory()`](#foley.index.inventory.update_inventory) did: counts
 
 `unreadable` lists the folders that could not be read (their rows were left
 alone); `pruned` is `False` when pruning was refused (see [`update_inventory()`](#foley.index.inventory.update_inventory)).
+
+### *exception* foley.index.inventory.InventoryRootError
+
+Bases: [`ValueError`](https://docs.python.org/3/builtins/exceptions.html#ValueError)
+
+The store was built from another folder than the one being scanned (a wrong path,
+or a library that moved: `rebase_root=True` adopts the new one).
 
 ### *class* foley.index.inventory.InventoryRow(path, size, mtime_ns, partial_id='', header=dict(), fields=dict(), cues=list(), tags=dict(), error=None, content_sha256=None, read_with=dict())
 
@@ -166,11 +180,23 @@ Bases: [`MutableMapping`](https://docs.python.org/3/library/collections.abc.html
 A `path -> row dict` mapping kept in one JSON-lines file, written on [`save()`](#foley.index.inventory.JsonlStore.save).
 
 The smallest durable store for [`update_inventory()`](#foley.index.inventory.update_inventory); use any other
-`MutableMapping` (a `dol` store over a database, say) for more.
+`MutableMapping` (a `dol` store over a database, say) for more. It records the
+`root` it was built from (a first line `{"_inventory": {"root": ...}}`, which an
+older reader would refuse as a row), and refuses a row whose `path` is not a string.
+[`save()`](#foley.index.inventory.JsonlStore.save) is atomic and durable: a uniquely named temporary file in the same
+folder, flushed and `fsync`-ed, then renamed over the store.
+
+#### HEADER_KEY *= '_inventory'*
+
+The key of the header line that holds the store’s own facts.
+
+#### inventory_root *: [Optional](https://docs.python.org/3/library/typing.html#typing.Optional)[[str](https://docs.python.org/3/builtins/stdtypes.html#str)]* *= None*
+
+The folder the rows were scanned from (set by the first [`update_inventory()`](#foley.index.inventory.update_inventory)).
 
 #### save()
 
-Write every row, one JSON object per line, sorted by path.
+Write the header and every row, one JSON object per line, sorted by path.
 
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
@@ -234,7 +260,7 @@ Tag names (ID3 frame ids, MP4 atoms, Vorbis keys) -> one vocabulary, lower-case.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### foley.index.inventory.hash_shared(store, root, \*, hash_fn=<function full_content_hash>)
+### foley.index.inventory.hash_shared(store, root, \*, hash_fn=<function full_content_hash>, checkpoint_seconds=30.0)
 
 Hash in full the files of `store` that share a `partial_id`, and keep the hash
 in their rows (`content_sha256`). Run only when asked: it reads whole files.
@@ -282,7 +308,8 @@ and `uri` is the file’s path; nothing is decoded.
 
 * **Raises:**
   * [**SidecarError**](foley.index.html.md#foley.index.SidecarError) – No valid sidecar covers the file.
-  * [**PromotionError**](#foley.index.inventory.PromotionError) – The row had an error, or the file changed since it was scanned.
+  * [**PromotionError**](#foley.index.inventory.PromotionError) – The row had an error, the file changed since it was scanned, or it
+        is (or sits behind) a link to a file outside `root`.
 * **Return type:**
   [`PromotedRecord`](#foley.index.inventory.PromotedRecord)
 
@@ -329,16 +356,20 @@ Yield one [`InventoryRow`](#foley.index.inventory.InventoryRow) per audio file u
 * **Return type:**
   [`Iterator`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterator)[[`InventoryRow`](#foley.index.inventory.InventoryRow)]
 
-### foley.index.inventory.update_inventory(store, root, , prune=True, \*\*scan_options)
+### foley.index.inventory.update_inventory(store, root, , prune=True, checkpoint_seconds=30.0, rebase_root=False, \*\*scan_options)
 
 Rescan `root` into `store` (`path -> row dict`), re-reading only what changed.
 
 `store` is any `MutableMapping` (a dict, a `dol` store, [`JsonlStore`](#foley.index.inventory.JsonlStore)).
 Files gone from disk are removed unless `prune=False`, with two safeguards: rows
-under a folder the walk could not read are kept, and nothing is pruned when the
-scan found no file at all while the store has rows (an unmounted or emptied root
-looks like “everything was deleted”; the report says `pruned=False`).
-`scan_options` go to [`scan_folder()`](#foley.index.inventory.scan_folder).
+under a folder the walk could not read are kept, and nothing is pruned when the scan
+found no file at all while the store has rows (an unmounted or emptied root looks
+like “everything was deleted”; the report says `pruned=False`). A store that
+records its root ([`JsonlStore`](#foley.index.inventory.JsonlStore)) refuses another folder with
+[`InventoryRootError`](#foley.index.inventory.InventoryRootError), before reading or writing anything; `rebase_root=True`
+adopts the new folder (the library moved). A store with a `save` method is saved at
+most every `checkpoint_seconds` (`None`: never here), so an interrupted scan keeps
+its progress. `scan_options` go to [`scan_folder()`](#foley.index.inventory.scan_folder).
 
 * **Return type:**
   [`InventoryReport`](#foley.index.inventory.InventoryReport)

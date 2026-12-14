@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../_static/documentation_options.js?v=e14b0eed"></script>
+    <script src="../../../_static/documentation_options.js?v=d6b38487"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.171" />
+  <meta name="docsearch:version" content="0.0.172" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -770,6 +770,8 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">stat</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">_stat</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">uuid</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">weakref</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Iterable</span><span class="p">,</span> <span class="n">Iterator</span><span class="p">,</span> <span class="n">Mapping</span><span class="p">,</span> <span class="n">MutableMapping</span>
@@ -1011,7 +1013,8 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    between runs for the same function (a ``partial``'s repr carries a memory</span>
 <span class="sd">    address) nor be shared by two different ones (every lambda is ``&lt;lambda&gt;``,</span>
 <span class="sd">    two instances share a method's name). A module-level function is named by its</span>
-<span class="sd">    module and name (this module's own functions by their name alone, as stores</span>
+<span class="sd">    module and name (a function defined in ``__main__``, a script or ``python -c``,</span>
+<span class="sd">    has no lasting name and counts as a local one; this module's own functions by their name alone, as stores</span>
 <span class="sd">    written before named them), a ``partial`` by its function and arguments. A</span>
 <span class="sd">    lambda, a local function, a bound method, a callable object, or a partial with</span>
 <span class="sd">    an argument that has no lasting repr gets a name valid in this process only</span>
@@ -1045,6 +1048,10 @@ window.runMermaid = runMermaid;</script>
     <span class="k">if</span> <span class="n">name</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="s2">"&lt;"</span> <span class="ow">in</span> <span class="n">name</span> <span class="ow">or</span> <span class="n">inspect</span><span class="o">.</span><span class="n">ismethod</span><span class="p">(</span><span class="n">id_fn</span><span class="p">):</span>
         <span class="k">return</span> <span class="n">ephemeral</span><span class="p">(</span><span class="n">name</span> <span class="ow">or</span> <span class="nb">type</span><span class="p">(</span><span class="n">id_fn</span><span class="p">)</span><span class="o">.</span><span class="vm">__qualname__</span><span class="p">)</span>
     <span class="n">module</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">id_fn</span><span class="p">,</span> <span class="s2">"__module__"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="k">if</span> <span class="p">(</span>
+        <span class="n">module</span> <span class="o">==</span> <span class="s2">"__main__"</span>
+    <span class="p">):</span>  <span class="c1"># two scripts' ``f`` are two functions: read again each run</span>
+        <span class="k">return</span> <span class="n">ephemeral</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">name</span> <span class="k">if</span> <span class="n">module</span> <span class="ow">in</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="vm">__name__</span><span class="p">)</span> <span class="k">else</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">module</span><span class="si">}</span><span class="s2">.</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span>
 
 
@@ -1199,6 +1206,14 @@ window.runMermaid = runMermaid;</script>
 
 
 
+<div class="viewcode-block" id="InventoryRootError">
+<a class="viewcode-back" href="../../../_autosummary/foley.index.inventory.html#foley.index.InventoryRootError">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">InventoryRootError</span><span class="p">(</span><span class="ne">ValueError</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The store was built from another folder than the one being scanned (a wrong path,</span>
+<span class="sd">    or a library that moved: ``rebase_root=True`` adopts the new one)."""</span></div>
+
+
+
 <div class="viewcode-block" id="InventoryReport">
 <a class="viewcode-back" href="../../../_autosummary/foley.index.inventory.html#foley.index.InventoryReport">[docs]</a>
 <span class="nd">@dataclass</span>
@@ -1223,23 +1238,74 @@ window.runMermaid = runMermaid;</script>
     <span class="k">return</span> <span class="nb">any</span><span class="p">(</span><span class="n">f</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"."</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span> <span class="ow">or</span> <span class="n">path</span> <span class="o">==</span> <span class="n">f</span> <span class="ow">or</span> <span class="n">path</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="n">f</span> <span class="o">+</span> <span class="s2">"/"</span><span class="p">)</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">folders</span><span class="p">)</span>
 
 
+<span class="c1">#: Seconds between two saves of a store that can :meth:`~JsonlStore.save` during a scan</span>
+<span class="c1">#: (time, not rows: a save rewrites the whole store, so a row count grows quadratically).</span>
+<span class="n">DEFAULT_CHECKPOINT_SECONDS</span> <span class="o">=</span> <span class="mf">30.0</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">_Checkpoint</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Saves a store at most every ``seconds`` while rows are written (``None``: never)."""</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">store</span><span class="p">,</span> <span class="n">seconds</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">save</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">store</span><span class="p">,</span> <span class="s2">"save"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="k">if</span> <span class="n">seconds</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">seconds</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">last</span> <span class="o">=</span> <span class="n">seconds</span><span class="p">,</span> <span class="n">time</span><span class="o">.</span><span class="n">monotonic</span><span class="p">()</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">tick</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="nb">callable</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">save</span><span class="p">)</span> <span class="ow">and</span> <span class="n">time</span><span class="o">.</span><span class="n">monotonic</span><span class="p">()</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">last</span> <span class="o">&gt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">seconds</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">save</span><span class="p">()</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">last</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">monotonic</span><span class="p">()</span>
+
+
 <div class="viewcode-block" id="update_inventory">
 <a class="viewcode-back" href="../../../_autosummary/foley.index.inventory.html#foley.index.update_inventory">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">update_inventory</span><span class="p">(</span>
-    <span class="n">store</span><span class="p">:</span> <span class="n">MutableMapping</span><span class="p">,</span> <span class="n">root</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">prune</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="o">**</span><span class="n">scan_options</span>
+    <span class="n">store</span><span class="p">:</span> <span class="n">MutableMapping</span><span class="p">,</span>
+    <span class="n">root</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">prune</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="n">checkpoint_seconds</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">DEFAULT_CHECKPOINT_SECONDS</span><span class="p">,</span>
+    <span class="n">rebase_root</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="o">**</span><span class="n">scan_options</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">InventoryReport</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Rescan ``root`` into ``store`` (``path -&gt; row dict``), re-reading only what changed.</span>
 
 <span class="sd">    ``store`` is any ``MutableMapping`` (a dict, a ``dol`` store, :class:`JsonlStore`).</span>
 <span class="sd">    Files gone from disk are removed unless ``prune=False``, with two safeguards: rows</span>
-<span class="sd">    under a folder the walk could not read are kept, and nothing is pruned when the</span>
-<span class="sd">    scan found no file at all while the store has rows (an unmounted or emptied root</span>
-<span class="sd">    looks like "everything was deleted"; the report says ``pruned=False``).</span>
-<span class="sd">    ``scan_options`` go to :func:`scan_folder`.</span>
+<span class="sd">    under a folder the walk could not read are kept, and nothing is pruned when the scan</span>
+<span class="sd">    found no file at all while the store has rows (an unmounted or emptied root looks</span>
+<span class="sd">    like "everything was deleted"; the report says ``pruned=False``). A store that</span>
+<span class="sd">    records its root (:class:`JsonlStore`) refuses another folder with</span>
+<span class="sd">    :class:`InventoryRootError`, before reading or writing anything; ``rebase_root=True``</span>
+<span class="sd">    adopts the new folder (the library moved). A store with a ``save`` method is saved at</span>
+<span class="sd">    most every ``checkpoint_seconds`` (``None``: never here), so an interrupted scan keeps</span>
+<span class="sd">    its progress. ``scan_options`` go to :func:`scan_folder`.</span>
 <span class="sd">    """</span>
     <span class="n">report</span> <span class="o">=</span> <span class="n">InventoryReport</span><span class="p">()</span>
     <span class="n">seen</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
     <span class="n">previous</span> <span class="o">=</span> <span class="p">{</span><span class="n">path</span><span class="p">:</span> <span class="n">store</span><span class="p">[</span><span class="n">path</span><span class="p">]</span> <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="n">store</span><span class="p">}</span>
+    <span class="n">root</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">root</span><span class="o">.</span><span class="n">is_dir</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">NotADirectoryError</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>
+    <span class="n">here</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">realpath</span><span class="p">(</span><span class="n">as_walked</span><span class="p">(</span><span class="n">root</span><span class="p">))</span>
+    <span class="n">keeps_root</span> <span class="o">=</span> <span class="nb">hasattr</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">store</span><span class="p">),</span> <span class="s2">"inventory_root"</span><span class="p">)</span>  <span class="c1"># records its root</span>
+    <span class="n">recorded</span> <span class="o">=</span> <span class="n">store</span><span class="o">.</span><span class="n">inventory_root</span> <span class="k">if</span> <span class="n">keeps_root</span> <span class="k">else</span> <span class="kc">None</span>
+    <span class="k">if</span> <span class="n">keeps_root</span> <span class="ow">and</span> <span class="n">recorded</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">previous</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">rebase_root</span><span class="p">:</span>
+        <span class="c1"># a store saved before roots were recorded is this folder's only if some of its</span>
+        <span class="c1"># rows are under it</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">any</span><span class="p">((</span><span class="n">root</span> <span class="o">/</span> <span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">exists</span><span class="p">()</span> <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="n">previous</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="n">InventoryRootError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"the store holds rows but records no root, and none of them is under "</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">here</span><span class="si">}</span><span class="s2">: nothing was read or written (rebase_root=True to adopt it)"</span>
+            <span class="p">)</span>
+    <span class="k">if</span> <span class="n">recorded</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">recorded</span> <span class="o">!=</span> <span class="n">here</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">rebase_root</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">InventoryRootError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"the store was built from </span><span class="si">{</span><span class="n">recorded</span><span class="si">}</span><span class="s2">, not </span><span class="si">{</span><span class="n">here</span><span class="si">}</span><span class="s2">: nothing was read or "</span>
+            <span class="s2">"written (rebase_root=True if the library moved)"</span>
+        <span class="p">)</span>
+    <span class="k">if</span> <span class="n">keeps_root</span><span class="p">:</span>
+        <span class="c1"># before the first row, so an interrupted scan keeps its guard</span>
+        <span class="n">store</span><span class="o">.</span><span class="n">inventory_root</span> <span class="o">=</span> <span class="n">here</span>
+    <span class="n">checkpoint</span> <span class="o">=</span> <span class="n">_Checkpoint</span><span class="p">(</span><span class="n">store</span><span class="p">,</span> <span class="n">checkpoint_seconds</span><span class="p">)</span>
     <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">scan_folder</span><span class="p">(</span>
         <span class="n">root</span><span class="p">,</span> <span class="n">previous</span><span class="o">=</span><span class="n">previous</span><span class="p">,</span> <span class="n">unreadable</span><span class="o">=</span><span class="n">report</span><span class="o">.</span><span class="n">unreadable</span><span class="p">,</span> <span class="o">**</span><span class="n">scan_options</span>
     <span class="p">):</span>
@@ -1252,6 +1318,7 @@ window.runMermaid = runMermaid;</script>
         <span class="k">else</span><span class="p">:</span>
             <span class="n">report</span><span class="o">.</span><span class="n">changed</span> <span class="o">+=</span> <span class="mi">1</span>
         <span class="n">store</span><span class="p">[</span><span class="n">row</span><span class="o">.</span><span class="n">path</span><span class="p">]</span> <span class="o">=</span> <span class="n">row</span><span class="o">.</span><span class="n">to_dict</span><span class="p">()</span>
+        <span class="n">checkpoint</span><span class="o">.</span><span class="n">tick</span><span class="p">()</span>
     <span class="k">if</span> <span class="n">prune</span><span class="p">:</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">seen</span> <span class="ow">and</span> <span class="n">previous</span><span class="p">:</span>
             <span class="n">report</span><span class="o">.</span><span class="n">pruned</span> <span class="o">=</span> <span class="kc">False</span>
@@ -1270,8 +1337,17 @@ window.runMermaid = runMermaid;</script>
 <span class="w">    </span><span class="sd">"""A ``path -&gt; row dict`` mapping kept in one JSON-lines file, written on :meth:`save`.</span>
 
 <span class="sd">    The smallest durable store for :func:`update_inventory`; use any other</span>
-<span class="sd">    ``MutableMapping`` (a ``dol`` store over a database, say) for more.</span>
+<span class="sd">    ``MutableMapping`` (a ``dol`` store over a database, say) for more. It records the</span>
+<span class="sd">    ``root`` it was built from (a first line ``{"_inventory": {"root": ...}}``, which an</span>
+<span class="sd">    older reader would refuse as a row), and refuses a row whose ``path`` is not a string.</span>
+<span class="sd">    :meth:`save` is atomic and durable: a uniquely named temporary file in the same</span>
+<span class="sd">    folder, flushed and ``fsync``-ed, then renamed over the store.</span>
 <span class="sd">    """</span>
+
+    <span class="c1">#: The key of the header line that holds the store's own facts.</span>
+    <span class="n">HEADER_KEY</span> <span class="o">=</span> <span class="s2">"_inventory"</span>
+    <span class="c1">#: The folder the rows were scanned from (set by the first :func:`update_inventory`).</span>
+    <span class="n">inventory_root</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">filepath</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">filepath</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">filepath</span><span class="p">)</span>
@@ -1279,18 +1355,36 @@ window.runMermaid = runMermaid;</script>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">filepath</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
             <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">filepath</span><span class="o">.</span><span class="n">open</span><span class="p">()</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
                 <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">f</span><span class="p">:</span>
-                    <span class="k">if</span> <span class="n">line</span><span class="o">.</span><span class="n">strip</span><span class="p">():</span>
-                        <span class="n">row</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
-                        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">"path"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">row</span><span class="p">:</span>
-                            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                                <span class="sa">f</span><span class="s2">"not an inventory row: </span><span class="si">{</span><span class="n">line</span><span class="o">.</span><span class="n">strip</span><span class="p">()[:</span><span class="mi">80</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span>
-                            <span class="p">)</span>
-                        <span class="bp">self</span><span class="o">.</span><span class="n">_rows</span><span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="s2">"path"</span><span class="p">]]</span> <span class="o">=</span> <span class="n">row</span>
+                    <span class="k">if</span> <span class="ow">not</span> <span class="n">line</span><span class="o">.</span><span class="n">strip</span><span class="p">():</span>
+                        <span class="k">continue</span>
+                    <span class="n">row</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
+                    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">HEADER_KEY</span> <span class="ow">in</span> <span class="n">row</span><span class="p">:</span>
+                        <span class="bp">self</span><span class="o">.</span><span class="n">inventory_root</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_root_of</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">HEADER_KEY</span><span class="p">])</span>
+                        <span class="k">continue</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">_check</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="n">line</span><span class="o">.</span><span class="n">strip</span><span class="p">()[:</span><span class="mi">80</span><span class="p">])</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">_rows</span><span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="s2">"path"</span><span class="p">]]</span> <span class="o">=</span> <span class="n">row</span>
+
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_root_of</span><span class="p">(</span><span class="n">header</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+        <span class="n">root</span> <span class="o">=</span> <span class="n">header</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"root"</span><span class="p">)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">header</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="k">else</span> <span class="kc">None</span>
+        <span class="k">if</span> <span class="n">root</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"not an inventory header: </span><span class="si">{</span><span class="n">header</span><span class="si">!r}</span><span class="s2">"</span><span class="p">[:</span><span class="mi">80</span><span class="p">])</span>
+        <span class="k">return</span> <span class="n">root</span>
+
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_check</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="n">shown</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="p">(</span>
+            <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span>
+            <span class="ow">or</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"path"</span><span class="p">),</span> <span class="nb">str</span><span class="p">)</span>
+            <span class="ow">or</span> <span class="ow">not</span> <span class="n">row</span><span class="p">[</span><span class="s2">"path"</span><span class="p">]</span>
+        <span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"not an inventory row: </span><span class="si">{</span><span class="n">shown</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__getitem__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">):</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_rows</span><span class="p">[</span><span class="n">path</span><span class="p">]</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__setitem__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="n">row</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_check</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="nb">repr</span><span class="p">(</span><span class="n">row</span><span class="p">)[:</span><span class="mi">80</span><span class="p">])</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_rows</span><span class="p">[</span><span class="n">path</span><span class="p">]</span> <span class="o">=</span> <span class="n">row</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__delitem__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
@@ -1305,12 +1399,31 @@ window.runMermaid = runMermaid;</script>
 <div class="viewcode-block" id="JsonlStore.save">
 <a class="viewcode-back" href="../../../_autosummary/foley.index.inventory.html#foley.index.JsonlStore.save">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">save</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Write every row, one JSON object per line, sorted by path."""</span>
-        <span class="n">tmp</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">filepath</span><span class="o">.</span><span class="n">with_suffix</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">filepath</span><span class="o">.</span><span class="n">suffix</span> <span class="o">+</span> <span class="s2">".tmp"</span><span class="p">)</span>
-        <span class="k">with</span> <span class="n">tmp</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-            <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_rows</span><span class="p">):</span>
-                <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_rows</span><span class="p">[</span><span class="n">path</span><span class="p">],</span> <span class="n">sort_keys</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
-        <span class="n">tmp</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">filepath</span><span class="p">)</span></div>
+<span class="w">        </span><span class="sd">"""Write the header and every row, one JSON object per line, sorted by path."""</span>
+        <span class="n">fd</span><span class="p">,</span> <span class="n">name</span> <span class="o">=</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">mkstemp</span><span class="p">(</span>
+            <span class="nb">dir</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">filepath</span><span class="o">.</span><span class="n">parent</span><span class="p">,</span> <span class="n">prefix</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">filepath</span><span class="o">.</span><span class="n">name</span> <span class="o">+</span> <span class="s2">"."</span><span class="p">,</span> <span class="n">suffix</span><span class="o">=</span><span class="s2">".tmp"</span>
+        <span class="p">)</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">with</span> <span class="n">os</span><span class="o">.</span><span class="n">fdopen</span><span class="p">(</span><span class="n">fd</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+                <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">inventory_root</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                    <span class="n">header</span> <span class="o">=</span> <span class="p">{</span><span class="bp">self</span><span class="o">.</span><span class="n">HEADER_KEY</span><span class="p">:</span> <span class="p">{</span><span class="s2">"root"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">inventory_root</span><span class="p">}}</span>
+                    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">header</span><span class="p">,</span> <span class="n">sort_keys</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+                <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_rows</span><span class="p">):</span>
+                    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_rows</span><span class="p">[</span><span class="n">path</span><span class="p">],</span> <span class="n">sort_keys</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+                <span class="n">f</span><span class="o">.</span><span class="n">flush</span><span class="p">()</span>
+                <span class="n">os</span><span class="o">.</span><span class="n">fsync</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">fileno</span><span class="p">())</span>
+            <span class="k">try</span><span class="p">:</span>  <span class="c1"># mkstemp makes 0600: keep the store's own mode, else the umask's</span>
+                <span class="n">mode</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">filepath</span><span class="o">.</span><span class="n">stat</span><span class="p">()</span><span class="o">.</span><span class="n">st_mode</span> <span class="o">&amp;</span> <span class="mo">0o777</span>
+            <span class="k">except</span> <span class="ne">OSError</span><span class="p">:</span>
+                <span class="n">umask</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">umask</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+                <span class="n">os</span><span class="o">.</span><span class="n">umask</span><span class="p">(</span><span class="n">umask</span><span class="p">)</span>
+                <span class="n">mode</span> <span class="o">=</span> <span class="mo">0o666</span> <span class="o">&amp;</span> <span class="o">~</span><span class="n">umask</span>
+            <span class="n">os</span><span class="o">.</span><span class="n">chmod</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">mode</span><span class="p">)</span>
+            <span class="n">os</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">filepath</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">BaseException</span><span class="p">:</span>
+            <span class="k">with</span> <span class="n">contextlib</span><span class="o">.</span><span class="n">suppress</span><span class="p">(</span><span class="ne">OSError</span><span class="p">):</span>
+                <span class="n">os</span><span class="o">.</span><span class="n">unlink</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+            <span class="k">raise</span></div>
 </div>
 
 
@@ -1361,6 +1474,14 @@ window.runMermaid = runMermaid;</script>
 
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_require_same_root</span><span class="p">(</span><span class="n">store</span><span class="p">,</span> <span class="n">root</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">recorded</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">store</span><span class="p">,</span> <span class="s2">"inventory_root"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">recorded</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">recorded</span> <span class="o">!=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">realpath</span><span class="p">(</span><span class="n">root</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="n">InventoryRootError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"the store was built from </span><span class="si">{</span><span class="n">recorded</span><span class="si">}</span><span class="s2">, not </span><span class="si">{</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">realpath</span><span class="p">(</span><span class="n">root</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+        <span class="p">)</span>
+
+
 <div class="viewcode-block" id="hash_shared">
 <a class="viewcode-back" href="../../../_autosummary/foley.index.inventory.html#foley.index.hash_shared">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">hash_shared</span><span class="p">(</span>
@@ -1368,6 +1489,7 @@ window.runMermaid = runMermaid;</script>
     <span class="n">root</span><span class="p">,</span>
     <span class="o">*</span><span class="p">,</span>
     <span class="n">hash_fn</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Path</span><span class="p">],</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">full_content_hash</span><span class="p">,</span>
+    <span class="n">checkpoint_seconds</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">DEFAULT_CHECKPOINT_SECONDS</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">HashReport</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Hash in full the files of ``store`` that share a ``partial_id``, and keep the hash</span>
 <span class="sd">    in their rows (``content_sha256``). Run only when asked: it reads whole files.</span>
@@ -1378,12 +1500,14 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    the scan, are skipped (``stale``).</span>
 <span class="sd">    """</span>
     <span class="n">root</span> <span class="o">=</span> <span class="n">as_walked</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>
+    <span class="n">_require_same_root</span><span class="p">(</span><span class="n">store</span><span class="p">,</span> <span class="n">root</span><span class="p">)</span>
     <span class="n">rows</span> <span class="o">=</span> <span class="p">{</span><span class="n">path</span><span class="p">:</span> <span class="n">_row_of</span><span class="p">(</span><span class="n">store</span><span class="p">[</span><span class="n">path</span><span class="p">])</span> <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="n">store</span><span class="p">}</span>
     <span class="n">groups</span><span class="p">:</span> <span class="s2">"dict[str, list[InventoryRow]]"</span> <span class="o">=</span> <span class="p">{}</span>
     <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">rows</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
         <span class="k">if</span> <span class="n">row</span><span class="o">.</span><span class="n">partial_id</span> <span class="ow">and</span> <span class="n">row</span><span class="o">.</span><span class="n">error</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">groups</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">partial_id</span><span class="p">,</span> <span class="p">[])</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">row</span><span class="p">)</span>
     <span class="n">report</span> <span class="o">=</span> <span class="n">HashReport</span><span class="p">()</span>
+    <span class="n">checkpoint</span> <span class="o">=</span> <span class="n">_Checkpoint</span><span class="p">(</span><span class="n">store</span><span class="p">,</span> <span class="n">checkpoint_seconds</span><span class="p">)</span>
     <span class="k">for</span> <span class="n">members</span> <span class="ow">in</span> <span class="n">groups</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
         <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">members</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
             <span class="k">continue</span>
@@ -1404,6 +1528,7 @@ window.runMermaid = runMermaid;</script>
                 <span class="n">row</span><span class="o">.</span><span class="n">content_sha256</span> <span class="o">=</span> <span class="n">hash_fn</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
                 <span class="n">store</span><span class="p">[</span><span class="n">row</span><span class="o">.</span><span class="n">path</span><span class="p">]</span> <span class="o">=</span> <span class="n">row</span><span class="o">.</span><span class="n">to_dict</span><span class="p">()</span>
                 <span class="n">report</span><span class="o">.</span><span class="n">hashed</span> <span class="o">+=</span> <span class="mi">1</span>
+                <span class="n">checkpoint</span><span class="o">.</span><span class="n">tick</span><span class="p">()</span>  <span class="c1"># hours of hashing</span>
             <span class="k">else</span><span class="p">:</span>
                 <span class="n">report</span><span class="o">.</span><span class="n">cached</span> <span class="o">+=</span> <span class="mi">1</span>
             <span class="n">by_sha</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">content_sha256</span><span class="p">,</span> <span class="p">[])</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">path</span><span class="p">)</span>
@@ -1469,13 +1594,19 @@ window.runMermaid = runMermaid;</script>
 
 <span class="sd">    Raises:</span>
 <span class="sd">        SidecarError: No valid sidecar covers the file.</span>
-<span class="sd">        PromotionError: The row had an error, or the file changed since it was scanned.</span>
+<span class="sd">        PromotionError: The row had an error, the file changed since it was scanned, or it</span>
+<span class="sd">            is (or sits behind) a link to a file outside ``root``.</span>
 <span class="sd">    """</span>
     <span class="n">row</span> <span class="o">=</span> <span class="n">_row_of</span><span class="p">(</span><span class="n">row</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">row</span><span class="o">.</span><span class="n">error</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">raise</span> <span class="n">PromotionError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">row</span><span class="o">.</span><span class="n">path</span><span class="si">}</span><span class="s2">: the scan could not read it (</span><span class="si">{</span><span class="n">row</span><span class="o">.</span><span class="n">error</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
     <span class="n">root</span> <span class="o">=</span> <span class="n">as_walked</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>
     <span class="n">path</span> <span class="o">=</span> <span class="n">root</span> <span class="o">/</span> <span class="n">row</span><span class="o">.</span><span class="n">path</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">Path</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">realpath</span><span class="p">(</span><span class="n">path</span><span class="p">))</span><span class="o">.</span><span class="n">is_relative_to</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">realpath</span><span class="p">(</span><span class="n">root</span><span class="p">)):</span>
+        <span class="k">raise</span> <span class="n">PromotionError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">row</span><span class="o">.</span><span class="n">path</span><span class="si">}</span><span class="s2">: a link to a file outside </span><span class="si">{</span><span class="n">root</span><span class="si">}</span><span class="s2">; its licence is not the "</span>
+            <span class="s2">"folder's"</span>
+        <span class="p">)</span>
     <span class="n">license_</span> <span class="o">=</span> <span class="n">sidecar_license</span><span class="p">(</span>
         <span class="n">path</span><span class="p">,</span> <span class="n">root</span><span class="o">=</span><span class="n">root</span>
     <span class="p">)</span>  <span class="c1"># SidecarError: no sidecar, no promotion</span>

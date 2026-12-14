@@ -1,4 +1,4 @@
-> built 2026-12-14 14:00 UTC from afd6b75 (main) · foley 0.0.171. Details: build_info.json
+> built 2026-12-14 15:43 UTC from a69b95e (main) · foley 0.0.172. Details: build_info.json
 
 # index.html.md
 
@@ -12531,7 +12531,7 @@ Resample `samples` to `target_sr` (a no-op when already there).
 
 Lazy dependency: `soxr`.
 
-### foley.resolve_catid(\*, tags=(), caption=None, audioset_labels=(), filename=None, catid=None, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'too', 'why', 'as', 'you', 'onto', 'my', 'should', 'and', 'also', 'an', 'those', 'she', 'not', 'here', 'are', 'were', 'had', 'or', 'it', 'each', 'such', 'when', 'at', 'to', 'am', 'would', 'does', 'no', 'in', 'that', 'other', 'every', 'how', 'if', 'being', 'me', 'our', 'your', 'been', 'all', 'on', 'can', 'just', 'what', 'i', 'its', 'was', 'than', 'into', 'for', 'a', 'him', 'could', 'his', 'with', 'most', 'who', 'might', 'some', 'be', 'may', 'but', 'their', 'must', 'same', 'so', 'about', 'has', 'by', 'have', 'own', 'more', 'us', 'they', 'any', 'few', 'very', 'will', 'which', 'from', 'where', 'there', 'do', 'he', 'her', 'under', 'then', 'these', 'them', 'only', 'this', 'nor', 'did', 'the', 'we', 'is', 'without', 'of'}), ambiguous_words=frozenset({'place', 'sound', 'release', 'break', 'arc', 'little', 'open', 'up', 'set', 'side', 'heavy', 'blue', 'long', 'fall', 'handle', 'tone', 'down', 'light', 'big', 'over', 'work', 'piece', 'way', 'bang', 'shot', 'day', 'quiet', 'drop', 'part', 'off', 'misc', 'hold', 'beat', 'night', 'thing', 'hit', 'out', 'meeting', 'time', 'run', 'catch', 'small', 'general', 'person', 'large'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
+### foley.resolve_catid(\*, tags=(), caption=None, audioset_labels=(), filename=None, catid=None, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'our', 'also', 'that', 'some', 'he', 'here', 'his', 'not', 'the', 'it', 'but', 'be', 'they', 'us', 'me', 'no', 'any', 'an', 'too', 'which', 'can', 'my', 'by', 'then', 'am', 'when', 'most', 'might', 'those', 'its', 'been', 'have', 'of', 'what', 'very', 'had', 'them', 'every', 'she', 'will', 'were', 'about', 'being', 'just', 'how', 'are', 'only', 'who', 'a', 'why', 'their', 'i', 'under', 'should', 'these', 'would', 'into', 'as', 'you', 'your', 'in', 'her', 'must', 'few', 'than', 'at', 'this', 'there', 'where', 'same', 'more', 'all', 'other', 'onto', 'has', 'may', 'and', 'so', 'with', 'if', 'each', 'could', 'do', 'for', 'him', 'such', 'nor', 'did', 'was', 'we', 'own', 'without', 'or', 'is', 'on', 'to', 'from', 'does'}), ambiguous_words=frozenset({'place', 'run', 'down', 'meeting', 'tone', 'handle', 'sound', 'blue', 'piece', 'drop', 'person', 'fall', 'side', 'hold', 'shot', 'general', 'open', 'light', 'way', 'small', 'out', 'release', 'little', 'heavy', 'over', 'day', 'bang', 'quiet', 'work', 'catch', 'hit', 'big', 'beat', 'arc', 'time', 'part', 'large', 'break', 'misc', 'thing', 'night', 'off', 'long', 'set', 'up'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
 
 Resolve inputs to a best UCS CatID by the staged precedence.
 
@@ -13247,11 +13247,11 @@ only the stdlib; install the capability you use via the matching extra
 
 | [`full_content_hash`](_autosummary/foley.index.html.md#foley.index.full_content_hash)(path, \*[, chunk_bytes])         | `sha256` of the whole file, read `chunk_bytes` at a time.                                                                           |
 |-----------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------|
-| [`hash_shared`](_autosummary/foley.index.html.md#foley.index.hash_shared)(store, root, \*[, hash_fn])            | Hash in full the files of `store` that share a `partial_id`, and keep the hash in their rows (`content_sha256`).                    |
+| [`hash_shared`](_autosummary/foley.index.html.md#foley.index.hash_shared)(store, root, \*[, hash_fn, ...])       | Hash in full the files of `store` that share a `partial_id`, and keep the hash in their rows (`content_sha256`).                    |
 | [`partial_content_id`](_autosummary/foley.index.html.md#foley.index.partial_content_id)(path, size, \*[, window])       | `sha1` of the size and the first and last `window` bytes: a cheap pre-key.                                                          |
 | [`promote`](_autosummary/foley.index.html.md#foley.index.promote)(row, root, \*[, hash_fn])                  | The [`PromotedRecord`](_autosummary/foley.index.html.md#foley.index.PromotedRecord) for one inventory `row` (a row, or its dict), under `root`.     |
 | [`scan_folder`](_autosummary/foley.index.html.md#foley.index.scan_folder)(root, \*[, previous, id_fn, ...])      | Yield one [`InventoryRow`](_autosummary/foley.index.html.md#foley.index.InventoryRow) per audio file under `root`, headers only.                  |
-| [`update_inventory`](_autosummary/foley.index.html.md#foley.index.update_inventory)(store, root, \*[, prune])         | Rescan `root` into `store` (`path -> row dict`), re-reading only what changed.                                                      |
+| [`update_inventory`](_autosummary/foley.index.html.md#foley.index.update_inventory)(store, root, \*[, prune, ...])    | Rescan `root` into `store` (`path -> row dict`), re-reading only what changed.                                                      |
 | [`default_embedder`](_autosummary/foley.index.html.md#foley.index.default_embedder)()                                 | Return a process-wide default [`ClapEmbedder`](_autosummary/foley.index.html.md#foley.index.ClapEmbedder) (loaded once, reused).                  |
 | [`default_tagger`](_autosummary/foley.index.html.md#foley.index.default_tagger)()                                   | The default supervised tagger (PANNs CNN14; `foley[tag]`).                                                                          |
 | [`default_zeroshot_tagger`](_autosummary/foley.index.html.md#foley.index.default_zeroshot_tagger)([embedder])                | The default zero-shot tagger (CLAP vs UCS subcategories; `foley[clap]`).                                                            |
@@ -13718,11 +13718,23 @@ Bases: [`MutableMapping`](https://docs.python.org/3/library/collections.abc.html
 A `path -> row dict` mapping kept in one JSON-lines file, written on [`save()`](_autosummary/foley.index.html.md#foley.index.JsonlStore.save).
 
 The smallest durable store for [`update_inventory()`](_autosummary/foley.index.html.md#foley.index.update_inventory); use any other
-`MutableMapping` (a `dol` store over a database, say) for more.
+`MutableMapping` (a `dol` store over a database, say) for more. It records the
+`root` it was built from (a first line `{"_inventory": {"root": ...}}`, which an
+older reader would refuse as a row), and refuses a row whose `path` is not a string.
+[`save()`](_autosummary/foley.index.html.md#foley.index.JsonlStore.save) is atomic and durable: a uniquely named temporary file in the same
+folder, flushed and `fsync`-ed, then renamed over the store.
+
+#### HEADER_KEY *= '_inventory'*
+
+The key of the header line that holds the store’s own facts.
+
+#### inventory_root *: [Optional](https://docs.python.org/3/library/typing.html#typing.Optional)[[str](https://docs.python.org/3/builtins/stdtypes.html#str)]* *= None*
+
+The folder the rows were scanned from (set by the first [`update_inventory()`](_autosummary/foley.index.html.md#foley.index.update_inventory)).
 
 #### save()
 
-Write every row, one JSON object per line, sorted by path.
+Write the header and every row, one JSON object per line, sorted by path.
 
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
@@ -14327,7 +14339,7 @@ RRF-fuse a vector ranker’s hits with a keyword ranker’s hits.
 
   FusedHit\`s, each carrying its raw component scores.
 
-### foley.index.hash_shared(store, root, \*, hash_fn=<function full_content_hash>)
+### foley.index.hash_shared(store, root, \*, hash_fn=<function full_content_hash>, checkpoint_seconds=30.0)
 
 Hash in full the files of `store` that share a `partial_id`, and keep the hash
 in their rows (`content_sha256`). Run only when asked: it reads whole files.
@@ -14561,7 +14573,8 @@ and `uri` is the file’s path; nothing is decoded.
 
 * **Raises:**
   * [**SidecarError**](_autosummary/foley.index.html.md#foley.index.SidecarError) – No valid sidecar covers the file.
-  * [**PromotionError**](_autosummary/foley.index.html.md#foley.index.PromotionError) – The row had an error, or the file changed since it was scanned.
+  * [**PromotionError**](_autosummary/foley.index.html.md#foley.index.PromotionError) – The row had an error, the file changed since it was scanned, or it
+        is (or sits behind) a link to a file outside `root`.
 * **Return type:**
   [`PromotedRecord`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.PromotedRecord)
 
@@ -14593,7 +14606,7 @@ Fuse several ranked id lists into one, by reciprocal rank.
   `[(id, fused_score), ...]` sorted by fused score descending, ties
   broken by `id` ascending (so the fusion is fully deterministic).
 
-### foley.index.resolve_catid(\*, tags=(), caption=None, audioset_labels=(), filename=None, catid=None, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'too', 'why', 'as', 'you', 'onto', 'my', 'should', 'and', 'also', 'an', 'those', 'she', 'not', 'here', 'are', 'were', 'had', 'or', 'it', 'each', 'such', 'when', 'at', 'to', 'am', 'would', 'does', 'no', 'in', 'that', 'other', 'every', 'how', 'if', 'being', 'me', 'our', 'your', 'been', 'all', 'on', 'can', 'just', 'what', 'i', 'its', 'was', 'than', 'into', 'for', 'a', 'him', 'could', 'his', 'with', 'most', 'who', 'might', 'some', 'be', 'may', 'but', 'their', 'must', 'same', 'so', 'about', 'has', 'by', 'have', 'own', 'more', 'us', 'they', 'any', 'few', 'very', 'will', 'which', 'from', 'where', 'there', 'do', 'he', 'her', 'under', 'then', 'these', 'them', 'only', 'this', 'nor', 'did', 'the', 'we', 'is', 'without', 'of'}), ambiguous_words=frozenset({'place', 'sound', 'release', 'break', 'arc', 'little', 'open', 'up', 'set', 'side', 'heavy', 'blue', 'long', 'fall', 'handle', 'tone', 'down', 'light', 'big', 'over', 'work', 'piece', 'way', 'bang', 'shot', 'day', 'quiet', 'drop', 'part', 'off', 'misc', 'hold', 'beat', 'night', 'thing', 'hit', 'out', 'meeting', 'time', 'run', 'catch', 'small', 'general', 'person', 'large'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
+### foley.index.resolve_catid(\*, tags=(), caption=None, audioset_labels=(), filename=None, catid=None, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'our', 'also', 'that', 'some', 'he', 'here', 'his', 'not', 'the', 'it', 'but', 'be', 'they', 'us', 'me', 'no', 'any', 'an', 'too', 'which', 'can', 'my', 'by', 'then', 'am', 'when', 'most', 'might', 'those', 'its', 'been', 'have', 'of', 'what', 'very', 'had', 'them', 'every', 'she', 'will', 'were', 'about', 'being', 'just', 'how', 'are', 'only', 'who', 'a', 'why', 'their', 'i', 'under', 'should', 'these', 'would', 'into', 'as', 'you', 'your', 'in', 'her', 'must', 'few', 'than', 'at', 'this', 'there', 'where', 'same', 'more', 'all', 'other', 'onto', 'has', 'may', 'and', 'so', 'with', 'if', 'each', 'could', 'do', 'for', 'him', 'such', 'nor', 'did', 'was', 'we', 'own', 'without', 'or', 'is', 'on', 'to', 'from', 'does'}), ambiguous_words=frozenset({'place', 'run', 'down', 'meeting', 'tone', 'handle', 'sound', 'blue', 'piece', 'drop', 'person', 'fall', 'side', 'hold', 'shot', 'general', 'open', 'light', 'way', 'small', 'out', 'release', 'little', 'heavy', 'over', 'day', 'bang', 'quiet', 'work', 'catch', 'hit', 'big', 'beat', 'arc', 'time', 'part', 'large', 'break', 'misc', 'thing', 'night', 'off', 'long', 'set', 'up'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
 
 Resolve inputs to a best UCS CatID by the staged precedence.
 
@@ -14732,16 +14745,20 @@ pip install\`\`ed. This probes both.
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### foley.index.update_inventory(store, root, , prune=True, \*\*scan_options)
+### foley.index.update_inventory(store, root, , prune=True, checkpoint_seconds=30.0, rebase_root=False, \*\*scan_options)
 
 Rescan `root` into `store` (`path -> row dict`), re-reading only what changed.
 
 `store` is any `MutableMapping` (a dict, a `dol` store, [`JsonlStore`](_autosummary/foley.index.html.md#foley.index.JsonlStore)).
 Files gone from disk are removed unless `prune=False`, with two safeguards: rows
-under a folder the walk could not read are kept, and nothing is pruned when the
-scan found no file at all while the store has rows (an unmounted or emptied root
-looks like “everything was deleted”; the report says `pruned=False`).
-`scan_options` go to [`scan_folder()`](_autosummary/foley.index.html.md#foley.index.scan_folder).
+under a folder the walk could not read are kept, and nothing is pruned when the scan
+found no file at all while the store has rows (an unmounted or emptied root looks
+like “everything was deleted”; the report says `pruned=False`). A store that
+records its root ([`JsonlStore`](_autosummary/foley.index.html.md#foley.index.JsonlStore)) refuses another folder with
+`InventoryRootError`, before reading or writing anything; `rebase_root=True`
+adopts the new folder (the library moved). A store with a `save` method is saved at
+most every `checkpoint_seconds` (`None`: never here), so an interrupted scan keeps
+its progress. `scan_options` go to [`scan_folder()`](_autosummary/foley.index.html.md#foley.index.scan_folder).
 
 * **Return type:**
   [`InventoryReport`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.InventoryReport)
@@ -15579,26 +15596,27 @@ a consumer asks for segments.
 
 ### Module Attributes
 
-| [`AUDIO_EXTENSIONS`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.AUDIO_EXTENSIONS)         | Extensions listed by default (lower-case, with the dot).                                                                                                                                              |
-|---------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| [`RIFF_EXTENSIONS`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.RIFF_EXTENSIONS)          | Extensions whose chunks [`foley.embedded_metadata`](_autosummary/foley.embedded_metadata.html.md#module-foley.embedded_metadata) walks (RIFF WAVE).                                                    |
-| [`PARTIAL_ID_WINDOW_BYTES`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.PARTIAL_ID_WINDOW_BYTES)  | How much of each end of a file [`partial_content_id()`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.partial_content_id) hashes.                                                                                          |
-| [`CONTENT_HASH_CHUNK_BYTES`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.CONTENT_HASH_CHUNK_BYTES) | How many bytes [`full_content_hash()`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.full_content_hash) reads at a time (a library file may be gigabytes).                                                                |
-| [`TAGS_EXTRA`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.TAGS_EXTRA)               | The extra that provides the tag reader, quoted when it is needed and absent.                                                                                                                          |
-| [`TAG_NAMES`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.TAG_NAMES)                | Tag names (ID3 frame ids, MP4 atoms, Vorbis keys) -> one vocabulary, lower-case.                                                                                                                      |
-| [`PROMOTED_ID_PREFIX`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.PROMOTED_ID_PREFIX)       | its id is the `sha256` of the file's bytes, which is not the PCM hash [`foley.index.ingest.content_id()`](_autosummary/foley.index.ingest.html.md#foley.index.ingest.content_id) mints on ingest. |
+| [`AUDIO_EXTENSIONS`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.AUDIO_EXTENSIONS)           | Extensions listed by default (lower-case, with the dot).                                                                                                                                                   |
+|-----------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`RIFF_EXTENSIONS`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.RIFF_EXTENSIONS)            | Extensions whose chunks [`foley.embedded_metadata`](_autosummary/foley.embedded_metadata.html.md#module-foley.embedded_metadata) walks (RIFF WAVE).                                                         |
+| [`PARTIAL_ID_WINDOW_BYTES`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.PARTIAL_ID_WINDOW_BYTES)    | How much of each end of a file [`partial_content_id()`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.partial_content_id) hashes.                                                                                               |
+| [`CONTENT_HASH_CHUNK_BYTES`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.CONTENT_HASH_CHUNK_BYTES)   | How many bytes [`full_content_hash()`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.full_content_hash) reads at a time (a library file may be gigabytes).                                                                     |
+| [`TAGS_EXTRA`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.TAGS_EXTRA)                 | The extra that provides the tag reader, quoted when it is needed and absent.                                                                                                                               |
+| [`TAG_NAMES`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.TAG_NAMES)                  | Tag names (ID3 frame ids, MP4 atoms, Vorbis keys) -> one vocabulary, lower-case.                                                                                                                           |
+| [`DEFAULT_CHECKPOINT_SECONDS`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.DEFAULT_CHECKPOINT_SECONDS) | Seconds between two saves of a store that can [`save()`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.JsonlStore.save) during a scan (time, not rows: a save rewrites the whole store, so a row count grows quadratically). |
+| [`PROMOTED_ID_PREFIX`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.PROMOTED_ID_PREFIX)         | its id is the `sha256` of the file's bytes, which is not the PCM hash [`foley.index.ingest.content_id()`](_autosummary/foley.index.ingest.html.md#foley.index.ingest.content_id) mints on ingest.      |
 
 ### Functions
 
-| [`full_content_hash`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.full_content_hash)(path, \*[, chunk_bytes])    | `sha256` of the whole file, read `chunk_bytes` at a time.                                                                       |
-|------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------|
-| [`hash_shared`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.hash_shared)(store, root, \*[, hash_fn])       | Hash in full the files of `store` that share a `partial_id`, and keep the hash in their rows (`content_sha256`).                |
-| [`partial_content_id`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.partial_content_id)(path, size, \*[, window])  | `sha1` of the size and the first and last `window` bytes: a cheap pre-key.                                                      |
-| [`promote`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.promote)(row, root, \*[, hash_fn])             | The [`PromotedRecord`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.PromotedRecord) for one inventory `row` (a row, or its dict), under `root`. |
-| [`read_row`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.read_row)(path, \*, root[, id_fn, tags])       | The inventory row for one file (headers only).                                                                                  |
-| [`read_tags`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.read_tags)(path)                               | The text tags `mutagen` finds in `path` as `{name: [text, ...]}` (`{}` for none).                                               |
-| [`scan_folder`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.scan_folder)(root, \*[, previous, id_fn, ...]) | Yield one [`InventoryRow`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.InventoryRow) per audio file under `root`, headers only.              |
-| [`update_inventory`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.update_inventory)(store, root, \*[, prune])    | Rescan `root` into `store` (`path -> row dict`), re-reading only what changed.                                                  |
+| [`full_content_hash`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.full_content_hash)(path, \*[, chunk_bytes])      | `sha256` of the whole file, read `chunk_bytes` at a time.                                                                       |
+|--------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------|
+| [`hash_shared`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.hash_shared)(store, root, \*[, hash_fn, ...])    | Hash in full the files of `store` that share a `partial_id`, and keep the hash in their rows (`content_sha256`).                |
+| [`partial_content_id`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.partial_content_id)(path, size, \*[, window])    | `sha1` of the size and the first and last `window` bytes: a cheap pre-key.                                                      |
+| [`promote`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.promote)(row, root, \*[, hash_fn])               | The [`PromotedRecord`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.PromotedRecord) for one inventory `row` (a row, or its dict), under `root`. |
+| [`read_row`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.read_row)(path, \*, root[, id_fn, tags])         | The inventory row for one file (headers only).                                                                                  |
+| [`read_tags`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.read_tags)(path)                                 | The text tags `mutagen` finds in `path` as `{name: [text, ...]}` (`{}` for none).                                               |
+| [`scan_folder`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.scan_folder)(root, \*[, previous, id_fn, ...])   | Yield one [`InventoryRow`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.InventoryRow) per audio file under `root`, headers only.              |
+| [`update_inventory`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.update_inventory)(store, root, \*[, prune, ...]) | Rescan `root` into `store` (`path -> row dict`), re-reading only what changed.                                                  |
 
 ### Classes
 
@@ -15611,9 +15629,10 @@ a consumer asks for segments.
 
 ### Exceptions
 
-| [`MissingTagReaderError`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.MissingTagReaderError)   | `mutagen` is needed to read tags and is not installed.                              |
-|--------------------------------------------------------------------------|-------------------------------------------------------------------------------------|
-| [`PromotionError`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.PromotionError)          | A row cannot be promoted now (it had an error, or its file changed since the scan). |
+| [`InventoryRootError`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.InventoryRootError)    | The store was built from another folder than the one being scanned (a wrong path, or a library that moved: `rebase_root=True` adopts the new one).   |
+|------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`MissingTagReaderError`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.MissingTagReaderError) | `mutagen` is needed to read tags and is not installed.                                                                                               |
+| [`PromotionError`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.PromotionError)        | A row cannot be promoted now (it had an error, or its file changed since the scan).                                                                  |
 
 ### foley.index.inventory.AUDIO_EXTENSIONS *= frozenset({'.aif', '.aifc', '.aiff', '.bwf', '.flac', '.m4a', '.mp3', '.ogg', '.opus', '.wav', '.wave'})*
 
@@ -15622,6 +15641,11 @@ Extensions listed by default (lower-case, with the dot).
 ### foley.index.inventory.CONTENT_HASH_CHUNK_BYTES *= 1048576*
 
 How many bytes [`full_content_hash()`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.full_content_hash) reads at a time (a library file may be gigabytes).
+
+### foley.index.inventory.DEFAULT_CHECKPOINT_SECONDS *= 30.0*
+
+Seconds between two saves of a store that can [`save()`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.JsonlStore.save) during a scan
+(time, not rows: a save rewrites the whole store, so a row count grows quadratically).
 
 ### *class* foley.index.inventory.HashReport(groups=0, hashed=0, cached=0, stale=0, collisions=0, duplicates=list())
 
@@ -15643,6 +15667,13 @@ What [`update_inventory()`](_autosummary/foley.index.inventory.html.md#foley.ind
 
 `unreadable` lists the folders that could not be read (their rows were left
 alone); `pruned` is `False` when pruning was refused (see [`update_inventory()`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.update_inventory)).
+
+### *exception* foley.index.inventory.InventoryRootError
+
+Bases: [`ValueError`](https://docs.python.org/3/builtins/exceptions.html#ValueError)
+
+The store was built from another folder than the one being scanned (a wrong path,
+or a library that moved: `rebase_root=True` adopts the new one).
 
 ### *class* foley.index.inventory.InventoryRow(path, size, mtime_ns, partial_id='', header=dict(), fields=dict(), cues=list(), tags=dict(), error=None, content_sha256=None, read_with=dict())
 
@@ -15698,11 +15729,23 @@ Bases: [`MutableMapping`](https://docs.python.org/3/library/collections.abc.html
 A `path -> row dict` mapping kept in one JSON-lines file, written on [`save()`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.JsonlStore.save).
 
 The smallest durable store for [`update_inventory()`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.update_inventory); use any other
-`MutableMapping` (a `dol` store over a database, say) for more.
+`MutableMapping` (a `dol` store over a database, say) for more. It records the
+`root` it was built from (a first line `{"_inventory": {"root": ...}}`, which an
+older reader would refuse as a row), and refuses a row whose `path` is not a string.
+[`save()`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.JsonlStore.save) is atomic and durable: a uniquely named temporary file in the same
+folder, flushed and `fsync`-ed, then renamed over the store.
+
+#### HEADER_KEY *= '_inventory'*
+
+The key of the header line that holds the store’s own facts.
+
+#### inventory_root *: [Optional](https://docs.python.org/3/library/typing.html#typing.Optional)[[str](https://docs.python.org/3/builtins/stdtypes.html#str)]* *= None*
+
+The folder the rows were scanned from (set by the first [`update_inventory()`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.update_inventory)).
 
 #### save()
 
-Write every row, one JSON object per line, sorted by path.
+Write the header and every row, one JSON object per line, sorted by path.
 
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
@@ -15766,7 +15809,7 @@ Tag names (ID3 frame ids, MP4 atoms, Vorbis keys) -> one vocabulary, lower-case.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### foley.index.inventory.hash_shared(store, root, \*, hash_fn=<function full_content_hash>)
+### foley.index.inventory.hash_shared(store, root, \*, hash_fn=<function full_content_hash>, checkpoint_seconds=30.0)
 
 Hash in full the files of `store` that share a `partial_id`, and keep the hash
 in their rows (`content_sha256`). Run only when asked: it reads whole files.
@@ -15814,7 +15857,8 @@ and `uri` is the file’s path; nothing is decoded.
 
 * **Raises:**
   * [**SidecarError**](_autosummary/foley.index.html.md#foley.index.SidecarError) – No valid sidecar covers the file.
-  * [**PromotionError**](_autosummary/foley.index.inventory.html.md#foley.index.inventory.PromotionError) – The row had an error, or the file changed since it was scanned.
+  * [**PromotionError**](_autosummary/foley.index.inventory.html.md#foley.index.inventory.PromotionError) – The row had an error, the file changed since it was scanned, or it
+        is (or sits behind) a link to a file outside `root`.
 * **Return type:**
   [`PromotedRecord`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.PromotedRecord)
 
@@ -15861,16 +15905,20 @@ Yield one [`InventoryRow`](_autosummary/foley.index.inventory.html.md#foley.inde
 * **Return type:**
   [`Iterator`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterator)[[`InventoryRow`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.InventoryRow)]
 
-### foley.index.inventory.update_inventory(store, root, , prune=True, \*\*scan_options)
+### foley.index.inventory.update_inventory(store, root, , prune=True, checkpoint_seconds=30.0, rebase_root=False, \*\*scan_options)
 
 Rescan `root` into `store` (`path -> row dict`), re-reading only what changed.
 
 `store` is any `MutableMapping` (a dict, a `dol` store, [`JsonlStore`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.JsonlStore)).
 Files gone from disk are removed unless `prune=False`, with two safeguards: rows
-under a folder the walk could not read are kept, and nothing is pruned when the
-scan found no file at all while the store has rows (an unmounted or emptied root
-looks like “everything was deleted”; the report says `pruned=False`).
-`scan_options` go to [`scan_folder()`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.scan_folder).
+under a folder the walk could not read are kept, and nothing is pruned when the scan
+found no file at all while the store has rows (an unmounted or emptied root looks
+like “everything was deleted”; the report says `pruned=False`). A store that
+records its root ([`JsonlStore`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.JsonlStore)) refuses another folder with
+[`InventoryRootError`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.InventoryRootError), before reading or writing anything; `rebase_root=True`
+adopts the new folder (the library moved). A store with a `save` method is saved at
+most every `checkpoint_seconds` (`None`: never here), so an interrupted scan keeps
+its progress. `scan_options` go to [`scan_folder()`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.scan_folder).
 
 * **Return type:**
   [`InventoryReport`](_autosummary/foley.index.inventory.html.md#foley.index.inventory.InventoryReport)
@@ -17113,7 +17161,7 @@ The result of resolving free tags/caption/labels to a UCS CatID.
 `subcategory` feeds `ucs_subcategory` on
 ingest, and `ucs_catid` on the query side.
 
-### *class* foley.index.taxonomy.KeywordResolver(\*, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'too', 'why', 'as', 'you', 'onto', 'my', 'should', 'and', 'also', 'an', 'those', 'she', 'not', 'here', 'are', 'were', 'had', 'or', 'it', 'each', 'such', 'when', 'at', 'to', 'am', 'would', 'does', 'no', 'in', 'that', 'other', 'every', 'how', 'if', 'being', 'me', 'our', 'your', 'been', 'all', 'on', 'can', 'just', 'what', 'i', 'its', 'was', 'than', 'into', 'for', 'a', 'him', 'could', 'his', 'with', 'most', 'who', 'might', 'some', 'be', 'may', 'but', 'their', 'must', 'same', 'so', 'about', 'has', 'by', 'have', 'own', 'more', 'us', 'they', 'any', 'few', 'very', 'will', 'which', 'from', 'where', 'there', 'do', 'he', 'her', 'under', 'then', 'these', 'them', 'only', 'this', 'nor', 'did', 'the', 'we', 'is', 'without', 'of'}), ambiguous_words=frozenset({'place', 'sound', 'release', 'break', 'arc', 'little', 'open', 'up', 'set', 'side', 'heavy', 'blue', 'long', 'fall', 'handle', 'tone', 'down', 'light', 'big', 'over', 'work', 'piece', 'way', 'bang', 'shot', 'day', 'quiet', 'drop', 'part', 'off', 'misc', 'hold', 'beat', 'night', 'thing', 'hit', 'out', 'meeting', 'time', 'run', 'catch', 'small', 'general', 'person', 'large'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
+### *class* foley.index.taxonomy.KeywordResolver(\*, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'our', 'also', 'that', 'some', 'he', 'here', 'his', 'not', 'the', 'it', 'but', 'be', 'they', 'us', 'me', 'no', 'any', 'an', 'too', 'which', 'can', 'my', 'by', 'then', 'am', 'when', 'most', 'might', 'those', 'its', 'been', 'have', 'of', 'what', 'very', 'had', 'them', 'every', 'she', 'will', 'were', 'about', 'being', 'just', 'how', 'are', 'only', 'who', 'a', 'why', 'their', 'i', 'under', 'should', 'these', 'would', 'into', 'as', 'you', 'your', 'in', 'her', 'must', 'few', 'than', 'at', 'this', 'there', 'where', 'same', 'more', 'all', 'other', 'onto', 'has', 'may', 'and', 'so', 'with', 'if', 'each', 'could', 'do', 'for', 'him', 'such', 'nor', 'did', 'was', 'we', 'own', 'without', 'or', 'is', 'on', 'to', 'from', 'does'}), ambiguous_words=frozenset({'place', 'run', 'down', 'meeting', 'tone', 'handle', 'sound', 'blue', 'piece', 'drop', 'person', 'fall', 'side', 'hold', 'shot', 'general', 'open', 'light', 'way', 'small', 'out', 'release', 'little', 'heavy', 'over', 'day', 'bang', 'quiet', 'work', 'catch', 'hit', 'big', 'beat', 'arc', 'time', 'part', 'large', 'break', 'misc', 'thing', 'night', 'off', 'long', 'set', 'up'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -17496,7 +17544,7 @@ True
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`UcsName`](_autosummary/foley.index.taxonomy.model.html.md#foley.index.taxonomy.model.UcsName)]
 
-### foley.index.taxonomy.resolve_catid(\*, tags=(), caption=None, audioset_labels=(), filename=None, catid=None, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'too', 'why', 'as', 'you', 'onto', 'my', 'should', 'and', 'also', 'an', 'those', 'she', 'not', 'here', 'are', 'were', 'had', 'or', 'it', 'each', 'such', 'when', 'at', 'to', 'am', 'would', 'does', 'no', 'in', 'that', 'other', 'every', 'how', 'if', 'being', 'me', 'our', 'your', 'been', 'all', 'on', 'can', 'just', 'what', 'i', 'its', 'was', 'than', 'into', 'for', 'a', 'him', 'could', 'his', 'with', 'most', 'who', 'might', 'some', 'be', 'may', 'but', 'their', 'must', 'same', 'so', 'about', 'has', 'by', 'have', 'own', 'more', 'us', 'they', 'any', 'few', 'very', 'will', 'which', 'from', 'where', 'there', 'do', 'he', 'her', 'under', 'then', 'these', 'them', 'only', 'this', 'nor', 'did', 'the', 'we', 'is', 'without', 'of'}), ambiguous_words=frozenset({'place', 'sound', 'release', 'break', 'arc', 'little', 'open', 'up', 'set', 'side', 'heavy', 'blue', 'long', 'fall', 'handle', 'tone', 'down', 'light', 'big', 'over', 'work', 'piece', 'way', 'bang', 'shot', 'day', 'quiet', 'drop', 'part', 'off', 'misc', 'hold', 'beat', 'night', 'thing', 'hit', 'out', 'meeting', 'time', 'run', 'catch', 'small', 'general', 'person', 'large'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
+### foley.index.taxonomy.resolve_catid(\*, tags=(), caption=None, audioset_labels=(), filename=None, catid=None, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'our', 'also', 'that', 'some', 'he', 'here', 'his', 'not', 'the', 'it', 'but', 'be', 'they', 'us', 'me', 'no', 'any', 'an', 'too', 'which', 'can', 'my', 'by', 'then', 'am', 'when', 'most', 'might', 'those', 'its', 'been', 'have', 'of', 'what', 'very', 'had', 'them', 'every', 'she', 'will', 'were', 'about', 'being', 'just', 'how', 'are', 'only', 'who', 'a', 'why', 'their', 'i', 'under', 'should', 'these', 'would', 'into', 'as', 'you', 'your', 'in', 'her', 'must', 'few', 'than', 'at', 'this', 'there', 'where', 'same', 'more', 'all', 'other', 'onto', 'has', 'may', 'and', 'so', 'with', 'if', 'each', 'could', 'do', 'for', 'him', 'such', 'nor', 'did', 'was', 'we', 'own', 'without', 'or', 'is', 'on', 'to', 'from', 'does'}), ambiguous_words=frozenset({'place', 'run', 'down', 'meeting', 'tone', 'handle', 'sound', 'blue', 'piece', 'drop', 'person', 'fall', 'side', 'hold', 'shot', 'general', 'open', 'light', 'way', 'small', 'out', 'release', 'little', 'heavy', 'over', 'day', 'bang', 'quiet', 'work', 'catch', 'hit', 'big', 'beat', 'arc', 'time', 'part', 'large', 'break', 'misc', 'thing', 'night', 'off', 'long', 'set', 'up'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
 
 Resolve inputs to a best UCS CatID by the staged precedence.
 
@@ -17772,7 +17820,7 @@ One term of a row found in the input.
 `words` are the term’s content lemmas (stop words dropped); `shared_by` is how
 many rows list the term.
 
-### *class* foley.index.taxonomy.resolver.KeywordResolver(\*, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'too', 'why', 'as', 'you', 'onto', 'my', 'should', 'and', 'also', 'an', 'those', 'she', 'not', 'here', 'are', 'were', 'had', 'or', 'it', 'each', 'such', 'when', 'at', 'to', 'am', 'would', 'does', 'no', 'in', 'that', 'other', 'every', 'how', 'if', 'being', 'me', 'our', 'your', 'been', 'all', 'on', 'can', 'just', 'what', 'i', 'its', 'was', 'than', 'into', 'for', 'a', 'him', 'could', 'his', 'with', 'most', 'who', 'might', 'some', 'be', 'may', 'but', 'their', 'must', 'same', 'so', 'about', 'has', 'by', 'have', 'own', 'more', 'us', 'they', 'any', 'few', 'very', 'will', 'which', 'from', 'where', 'there', 'do', 'he', 'her', 'under', 'then', 'these', 'them', 'only', 'this', 'nor', 'did', 'the', 'we', 'is', 'without', 'of'}), ambiguous_words=frozenset({'place', 'sound', 'release', 'break', 'arc', 'little', 'open', 'up', 'set', 'side', 'heavy', 'blue', 'long', 'fall', 'handle', 'tone', 'down', 'light', 'big', 'over', 'work', 'piece', 'way', 'bang', 'shot', 'day', 'quiet', 'drop', 'part', 'off', 'misc', 'hold', 'beat', 'night', 'thing', 'hit', 'out', 'meeting', 'time', 'run', 'catch', 'small', 'general', 'person', 'large'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
+### *class* foley.index.taxonomy.resolver.KeywordResolver(\*, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'our', 'also', 'that', 'some', 'he', 'here', 'his', 'not', 'the', 'it', 'but', 'be', 'they', 'us', 'me', 'no', 'any', 'an', 'too', 'which', 'can', 'my', 'by', 'then', 'am', 'when', 'most', 'might', 'those', 'its', 'been', 'have', 'of', 'what', 'very', 'had', 'them', 'every', 'she', 'will', 'were', 'about', 'being', 'just', 'how', 'are', 'only', 'who', 'a', 'why', 'their', 'i', 'under', 'should', 'these', 'would', 'into', 'as', 'you', 'your', 'in', 'her', 'must', 'few', 'than', 'at', 'this', 'there', 'where', 'same', 'more', 'all', 'other', 'onto', 'has', 'may', 'and', 'so', 'with', 'if', 'each', 'could', 'do', 'for', 'him', 'such', 'nor', 'did', 'was', 'we', 'own', 'without', 'or', 'is', 'on', 'to', 'from', 'does'}), ambiguous_words=frozenset({'place', 'run', 'down', 'meeting', 'tone', 'handle', 'sound', 'blue', 'piece', 'drop', 'person', 'fall', 'side', 'hold', 'shot', 'general', 'open', 'light', 'way', 'small', 'out', 'release', 'little', 'heavy', 'over', 'day', 'bang', 'quiet', 'work', 'catch', 'hit', 'big', 'beat', 'arc', 'time', 'part', 'large', 'break', 'misc', 'thing', 'night', 'off', 'long', 'set', 'up'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -17952,7 +18000,7 @@ weight: “car” (32 rows) a sixth, “doorknob” (one row) all of it.
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### foley.index.taxonomy.resolver.keyword_resolution(tags=(), caption=None, \*, table=None, policy=MatchPolicy(stop_words=frozenset({'too', 'why', 'as', 'you', 'onto', 'my', 'should', 'and', 'also', 'an', 'those', 'she', 'not', 'here', 'are', 'were', 'had', 'or', 'it', 'each', 'such', 'when', 'at', 'to', 'am', 'would', 'does', 'no', 'in', 'that', 'other', 'every', 'how', 'if', 'being', 'me', 'our', 'your', 'been', 'all', 'on', 'can', 'just', 'what', 'i', 'its', 'was', 'than', 'into', 'for', 'a', 'him', 'could', 'his', 'with', 'most', 'who', 'might', 'some', 'be', 'may', 'but', 'their', 'must', 'same', 'so', 'about', 'has', 'by', 'have', 'own', 'more', 'us', 'they', 'any', 'few', 'very', 'will', 'which', 'from', 'where', 'there', 'do', 'he', 'her', 'under', 'then', 'these', 'them', 'only', 'this', 'nor', 'did', 'the', 'we', 'is', 'without', 'of'}), ambiguous_words=frozenset({'place', 'sound', 'release', 'break', 'arc', 'little', 'open', 'up', 'set', 'side', 'heavy', 'blue', 'long', 'fall', 'handle', 'tone', 'down', 'light', 'big', 'over', 'work', 'piece', 'way', 'bang', 'shot', 'day', 'quiet', 'drop', 'part', 'off', 'misc', 'hold', 'beat', 'night', 'thing', 'hit', 'out', 'meeting', 'time', 'run', 'catch', 'small', 'general', 'person', 'large'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
+### foley.index.taxonomy.resolver.keyword_resolution(tags=(), caption=None, \*, table=None, policy=MatchPolicy(stop_words=frozenset({'our', 'also', 'that', 'some', 'he', 'here', 'his', 'not', 'the', 'it', 'but', 'be', 'they', 'us', 'me', 'no', 'any', 'an', 'too', 'which', 'can', 'my', 'by', 'then', 'am', 'when', 'most', 'might', 'those', 'its', 'been', 'have', 'of', 'what', 'very', 'had', 'them', 'every', 'she', 'will', 'were', 'about', 'being', 'just', 'how', 'are', 'only', 'who', 'a', 'why', 'their', 'i', 'under', 'should', 'these', 'would', 'into', 'as', 'you', 'your', 'in', 'her', 'must', 'few', 'than', 'at', 'this', 'there', 'where', 'same', 'more', 'all', 'other', 'onto', 'has', 'may', 'and', 'so', 'with', 'if', 'each', 'could', 'do', 'for', 'him', 'such', 'nor', 'did', 'was', 'we', 'own', 'without', 'or', 'is', 'on', 'to', 'from', 'does'}), ambiguous_words=frozenset({'place', 'run', 'down', 'meeting', 'tone', 'handle', 'sound', 'blue', 'piece', 'drop', 'person', 'fall', 'side', 'hold', 'shot', 'general', 'open', 'light', 'way', 'small', 'out', 'release', 'little', 'heavy', 'over', 'day', 'bang', 'quiet', 'work', 'catch', 'hit', 'big', 'beat', 'arc', 'time', 'part', 'large', 'break', 'misc', 'thing', 'night', 'off', 'long', 'set', 'up'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
 
 The keyword stage alone: the best row for `tags`/`caption`, banded.
 
@@ -17967,7 +18015,7 @@ The keyword stage alone: the best row for `tags`/`caption`, banded.
 * **Return type:**
   [`CatIdResolution`](_autosummary/foley.index.taxonomy.model.html.md#foley.index.taxonomy.model.CatIdResolution)
 
-### foley.index.taxonomy.resolver.resolve_catid(\*, tags=(), caption=None, audioset_labels=(), filename=None, catid=None, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'too', 'why', 'as', 'you', 'onto', 'my', 'should', 'and', 'also', 'an', 'those', 'she', 'not', 'here', 'are', 'were', 'had', 'or', 'it', 'each', 'such', 'when', 'at', 'to', 'am', 'would', 'does', 'no', 'in', 'that', 'other', 'every', 'how', 'if', 'being', 'me', 'our', 'your', 'been', 'all', 'on', 'can', 'just', 'what', 'i', 'its', 'was', 'than', 'into', 'for', 'a', 'him', 'could', 'his', 'with', 'most', 'who', 'might', 'some', 'be', 'may', 'but', 'their', 'must', 'same', 'so', 'about', 'has', 'by', 'have', 'own', 'more', 'us', 'they', 'any', 'few', 'very', 'will', 'which', 'from', 'where', 'there', 'do', 'he', 'her', 'under', 'then', 'these', 'them', 'only', 'this', 'nor', 'did', 'the', 'we', 'is', 'without', 'of'}), ambiguous_words=frozenset({'place', 'sound', 'release', 'break', 'arc', 'little', 'open', 'up', 'set', 'side', 'heavy', 'blue', 'long', 'fall', 'handle', 'tone', 'down', 'light', 'big', 'over', 'work', 'piece', 'way', 'bang', 'shot', 'day', 'quiet', 'drop', 'part', 'off', 'misc', 'hold', 'beat', 'night', 'thing', 'hit', 'out', 'meeting', 'time', 'run', 'catch', 'small', 'general', 'person', 'large'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
+### foley.index.taxonomy.resolver.resolve_catid(\*, tags=(), caption=None, audioset_labels=(), filename=None, catid=None, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'our', 'also', 'that', 'some', 'he', 'here', 'his', 'not', 'the', 'it', 'but', 'be', 'they', 'us', 'me', 'no', 'any', 'an', 'too', 'which', 'can', 'my', 'by', 'then', 'am', 'when', 'most', 'might', 'those', 'its', 'been', 'have', 'of', 'what', 'very', 'had', 'them', 'every', 'she', 'will', 'were', 'about', 'being', 'just', 'how', 'are', 'only', 'who', 'a', 'why', 'their', 'i', 'under', 'should', 'these', 'would', 'into', 'as', 'you', 'your', 'in', 'her', 'must', 'few', 'than', 'at', 'this', 'there', 'where', 'same', 'more', 'all', 'other', 'onto', 'has', 'may', 'and', 'so', 'with', 'if', 'each', 'could', 'do', 'for', 'him', 'such', 'nor', 'did', 'was', 'we', 'own', 'without', 'or', 'is', 'on', 'to', 'from', 'does'}), ambiguous_words=frozenset({'place', 'run', 'down', 'meeting', 'tone', 'handle', 'sound', 'blue', 'piece', 'drop', 'person', 'fall', 'side', 'hold', 'shot', 'general', 'open', 'light', 'way', 'small', 'out', 'release', 'little', 'heavy', 'over', 'day', 'bang', 'quiet', 'work', 'catch', 'hit', 'big', 'beat', 'arc', 'time', 'part', 'large', 'break', 'misc', 'thing', 'night', 'off', 'long', 'set', 'up'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
 
 Resolve inputs to a best UCS CatID by the staged precedence.
 
@@ -21347,7 +21395,7 @@ True if the prompt matched any trademark or recognizable-voice pattern.
 
 True if the prompt matched a branded-audio-logo entry.
 
-### foley.provenance.disclosure.TRADEMARK_REGISTRY *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[TrademarkEntry](_autosummary/foley.provenance.disclosure.html.md#foley.provenance.disclosure.TrademarkEntry), ...]* *= (TrademarkEntry(canonical='THX Deep Note', aliases=frozenset({'deep note', 'thx'})), TrademarkEntry(canonical='NBC chimes', aliases=frozenset({'nbc chime', 'nbc chimes', 'nbc three-note'})), TrademarkEntry(canonical='Netflix Ta-dum', aliases=frozenset({'netflix chime', 'ta-dum', 'ta dum', 'netflix sound', 'tudum', 'netflix intro'})), TrademarkEntry(canonical='MGM lion roar', aliases=frozenset({'metro-goldwyn-mayer lion', 'mgm lion', 'mgm roar'})), TrademarkEntry(canonical='20th Century Fox fanfare', aliases=frozenset({'century fox intro', 'fox fanfare', '20th century fox fanfare'})), TrademarkEntry(canonical='Intel five-note bong', aliases=frozenset({'intel inside', 'intel chime', 'intel jingle', 'intel bong'})), TrademarkEntry(canonical="Homer Simpson D'oh", aliases=frozenset({'homer doh', 'homer simpson doh', "d'oh"})))*
+### foley.provenance.disclosure.TRADEMARK_REGISTRY *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[TrademarkEntry](_autosummary/foley.provenance.disclosure.html.md#foley.provenance.disclosure.TrademarkEntry), ...]* *= (TrademarkEntry(canonical='THX Deep Note', aliases=frozenset({'deep note', 'thx'})), TrademarkEntry(canonical='NBC chimes', aliases=frozenset({'nbc three-note', 'nbc chimes', 'nbc chime'})), TrademarkEntry(canonical='Netflix Ta-dum', aliases=frozenset({'ta dum', 'netflix sound', 'tudum', 'ta-dum', 'netflix intro', 'netflix chime'})), TrademarkEntry(canonical='MGM lion roar', aliases=frozenset({'mgm roar', 'mgm lion', 'metro-goldwyn-mayer lion'})), TrademarkEntry(canonical='20th Century Fox fanfare', aliases=frozenset({'20th century fox fanfare', 'fox fanfare', 'century fox intro'})), TrademarkEntry(canonical='Intel five-note bong', aliases=frozenset({'intel inside', 'intel jingle', 'intel chime', 'intel bong'})), TrademarkEntry(canonical="Homer Simpson D'oh", aliases=frozenset({"d'oh", 'homer doh', 'homer simpson doh'})))*
 
 Seed registry of branded audio logos foley must not knowingly generate for
 commercial use (report 07 §7.2). Each entry maps a canonical mark to a set of
@@ -33505,7 +33553,7 @@ Non-destructively mute/unmute an item — a NEW timeline.
 
 # About this build
 
-This documentation was built on **2026-12-14 14:00 UTC** from commit <a href="https://github.com/reeleehq/foley/commit/afd6b75286c42c3c554aabe8c5aead525c4c7519"><code>afd6b75</code></a> on branch <code>main</code>, for **foley 0.0.171** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-14 15:43 UTC** from commit <a href="https://github.com/reeleehq/foley/commit/a69b95e902bb0fdf6b8bc00a5f5250f68a749647"><code>a69b95e</code></a> on branch <code>main</code>, for **foley 0.0.172** (from <code>pyproject.toml</code>).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -33514,7 +33562,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                                                                                                                                       |
 |---------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/reeleehq/foley/commit/afd6b75286c42c3c554aabe8c5aead525c4c7519"><code>afd6b75286c42c3c554aabe8c5aead525c4c7519</code></a> |
+| Commit              | <a href="https://github.com/reeleehq/foley/commit/a69b95e902bb0fdf6b8bc00a5f5250f68a749647"><code>a69b95e902bb0fdf6b8bc00a5f5250f68a749647</code></a> |
 | Branch              | <code>main</code>                                                                                                                                     |
 | Tags at this commit | none                                                                                                                                                  |
 | Working tree        | clean                                                                                                                                                 |
@@ -33525,9 +33573,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>reeleehq/foley</code>                                                                |
-| Run          | <a href="https://github.com/reeleehq/foley/actions/runs/49302955246">49302955246</a>       |
+| Run          | <a href="https://github.com/reeleehq/foley/actions/runs/49324738010">49324738010</a>       |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>afd6b75286c42c3c554aabe8c5aead525c4c7519</code> (in the history of the built commit) |
+| Event commit | <code>a69b95e902bb0fdf6b8bc00a5f5250f68a749647</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -33552,13 +33600,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/foley/0.0.171/">0.0.171</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/foley/0.0.172/">0.0.172</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/foley && cd foley
-git checkout afd6b75286c42c3c554aabe8c5aead525c4c7519
+git checkout a69b95e902bb0fdf6b8bc00a5f5250f68a749647
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
