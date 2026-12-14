@@ -559,7 +559,7 @@ def test_a_scan_saves_progress_as_it_goes(library, tmp_path):
     assert [p.name for p in tmp_path.iterdir() if p.suffix == ".tmp"] == []
 
 
-def test_the_store_records_its_root_and_a_wrong_folder_prunes_nothing(library, tmp_path):
+def test_the_store_records_its_root_and_refuses_another_folder(library, tmp_path):
     store = JsonlStore(tmp_path / "inv.jsonl")
     update_inventory(store, library, tags=False)
     store.save()
@@ -567,11 +567,27 @@ def test_the_store_records_its_root_and_a_wrong_folder_prunes_nothing(library, t
     assert store.root == os.path.realpath(library)
     other = tmp_path / "other"
     other.mkdir()
-    (other / "one.wav").write_bytes(make_wav(b""))
-    rep = update_inventory(store, other, tags=False)
-    assert (rep.pruned, rep.removed, rep.other_root) == (False, 0, store.root)
-    assert len(store) == 5  # the four rows and the new one, none wiped
-    assert update_inventory(store, library, tags=False).pruned  # the right root prunes as before
+    (other / "a.wav").write_bytes(make_wav(b""))
+    before = dict(store)
+    with pytest.raises(inventory.InventoryRootError):
+        update_inventory(store, other, tags=False)
+    assert dict(store) == before  # nothing read into it, nothing pruned
+    assert update_inventory(store, library, tags=False).pruned  # the right root as before
+
+
+def test_the_root_is_recorded_before_the_first_row_so_an_interrupted_scan_keeps_it(tmp_path):
+    folder = tmp_path / "lib"
+    folder.mkdir()
+    (folder / "a.wav").write_bytes(make_wav(b""))
+    store = JsonlStore(tmp_path / "inv.jsonl")
+
+    def boom(*a, **k):
+        raise KeyboardInterrupt
+
+    store.save = boom  # the first checkpoint interrupts the scan
+    with pytest.raises(KeyboardInterrupt):
+        update_inventory(store, folder, tags=False, checkpoint_seconds=0)
+    assert store.root == os.path.realpath(folder)
 
 
 def test_a_store_row_without_a_string_path_is_refused(tmp_path):
@@ -615,12 +631,13 @@ def test_a_moved_library_is_adopted_on_request_and_a_symlinked_root_is_the_same(
     update_inventory(store, library, tags=False)
     alias = tmp_path / "alias"
     alias.symlink_to(library)
-    assert update_inventory(store, alias, tags=False).other_root is None  # the same folder
+    update_inventory(store, alias, tags=False)  # the same folder: no refusal
     moved = tmp_path / "moved"
     library.rename(moved)
-    assert update_inventory(store, moved, tags=False).other_root is not None
+    with pytest.raises(inventory.InventoryRootError):
+        update_inventory(store, moved, tags=False)
     rep = update_inventory(store, moved, tags=False, rebase_root=True)
-    assert rep.other_root is None and store.root == os.path.realpath(moved)
+    assert rep.pruned and store.root == os.path.realpath(moved)
 
 
 def test_save_keeps_the_stores_file_mode(tmp_path):
@@ -630,3 +647,19 @@ def test_save_keeps_the_stores_file_mode(tmp_path):
     path.chmod(0o640)
     store.save()
     assert path.stat().st_mode & 0o777 == 0o640
+
+
+def test_cli_refuses_another_folder_and_rebases_on_request(tmp_path, capsys):
+    from foley.cli import main
+
+    one, two = tmp_path / "one", tmp_path / "two"
+    for d in (one, two):
+        d.mkdir()
+        (d / "a.wav").write_bytes(make_wav(b""))
+    store = str(tmp_path / "inv.jsonl")
+    assert main(["inventory", str(one), "--store", store, "--no-tags"]) == 0
+    assert main(["inventory", str(two), "--store", store, "--no-tags"]) == 2
+    assert "built from" in capsys.readouterr().err
+    assert main(["inventory", str(two), "--store", store, "--no-tags", "--rebase-root"]) == 0
+    assert main(["inventory", str(tmp_path / "typo"), "--store", store, "--no-tags"]) == 2
+    assert JsonlStore(store).root == os.path.realpath(two)

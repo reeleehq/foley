@@ -313,7 +313,9 @@ def _id_fn_name(id_fn) -> str:
     if name is None or "<" in name or inspect.ismethod(id_fn):
         return ephemeral(name or type(id_fn).__qualname__)
     module = getattr(id_fn, "__module__", None)
-    if module == "__main__":  # two scripts' ``f`` are two functions: read again each run
+    if (
+        module == "__main__"
+    ):  # two scripts' ``f`` are two functions: read again each run
         return ephemeral(name)
     return name if module in (None, __name__) else f"{module}.{name}"
 
@@ -463,6 +465,11 @@ def scan_folder(
             yield read_row(path, root=root, id_fn=id_fn, tags=tags)
 
 
+class InventoryRootError(ValueError):
+    """The store was built from another folder than the one being scanned (a wrong path,
+    or a library that moved: ``rebase_root=True`` adopts the new one)."""
+
+
 @dataclass
 class InventoryReport:
     """What :func:`update_inventory` did: counts of paths added, kept, changed, removed.
@@ -477,9 +484,6 @@ class InventoryReport:
     removed: int = 0
     unreadable: list = field(default_factory=list)
     pruned: bool = True
-    #: The root the store was built from, when it is not the one scanned now (pruning is
-    #: refused then: the rows belong to another folder).
-    other_root: Optional[str] = None
 
 
 def _under(path: str, folders: Iterable[str]) -> bool:
@@ -517,24 +521,34 @@ def update_inventory(
     """Rescan ``root`` into ``store`` (``path -> row dict``), re-reading only what changed.
 
     ``store`` is any ``MutableMapping`` (a dict, a ``dol`` store, :class:`JsonlStore`).
-    Files gone from disk are removed unless ``prune=False``, with three safeguards: rows
-    under a folder the walk could not read are kept; nothing is pruned when the scan
+    Files gone from disk are removed unless ``prune=False``, with two safeguards: rows
+    under a folder the walk could not read are kept, and nothing is pruned when the scan
     found no file at all while the store has rows (an unmounted or emptied root looks
-    like "everything was deleted"); and nothing is pruned when the store records another
-    root than this one (a store pointed at the wrong folder). The report says
-    ``pruned=False`` (and ``other_root``) in the last two cases. A store with a ``save``
-    method (:class:`JsonlStore`) is saved at most every ``checkpoint_seconds`` (``None``:
-    never here), so an interrupted scan keeps its progress. ``rebase_root=True`` adopts
-    ``root`` as the store's root (the library was moved) instead of refusing to prune. ``scan_options`` go
-    to :func:`scan_folder`.
+    like "everything was deleted"; the report says ``pruned=False``). A store that
+    records its root (:class:`JsonlStore`) refuses another folder with
+    :class:`InventoryRootError`, before reading or writing anything; ``rebase_root=True``
+    adopts the new folder (the library moved). A store with a ``save`` method is saved at
+    most every ``checkpoint_seconds`` (``None``: never here), so an interrupted scan keeps
+    its progress. ``scan_options`` go to :func:`scan_folder`.
     """
     report = InventoryReport()
     seen = set()
     previous = {path: store[path] for path in store}
-    here = str(Path(os.path.realpath(as_walked(root))))
-    recorded = getattr(store, "root", None)
+    root = Path(root)
+    if not root.is_dir():
+        raise NotADirectoryError(root)
+    here = os.path.realpath(as_walked(root))
+    keeps_root = hasattr(type(store), "root")  # a store that records its root
+    recorded = store.root if keeps_root else None
     if recorded is not None and recorded != here and not rebase_root:
-        report.other_root = recorded
+        raise InventoryRootError(
+            f"the store was built from {recorded}, not {here}: nothing was read or "
+            "written (rebase_root=True if the library moved)"
+        )
+    if keeps_root:
+        store.root = (
+            here  # before the first row, so an interrupted scan keeps its guard
+        )
     checkpoint = _Checkpoint(store, checkpoint_seconds)
     for row in scan_folder(
         root, previous=previous, unreadable=report.unreadable, **scan_options
@@ -549,10 +563,8 @@ def update_inventory(
             report.changed += 1
         store[row.path] = row.to_dict()
         checkpoint.tick()
-    if (recorded is None or rebase_root) and hasattr(type(store), "root"):
-        store.root = here  # only a scan that ran (a typo'd folder raised before this)
     if prune:
-        if (not seen and previous) or report.other_root is not None:
+        if not seen and previous:
             report.pruned = False
         else:
             for path in set(previous) - seen:

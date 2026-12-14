@@ -125,7 +125,12 @@ def _cmd_inventory(args) -> int:
     import os
     from pathlib import Path
 
-    from .index.inventory import JsonlStore, hash_shared, update_inventory
+    from .index.inventory import (
+        InventoryRootError,
+        JsonlStore,
+        hash_shared,
+        update_inventory,
+    )
 
     # Refuse before a long scan, not at the save after it.
     folder = Path(args.store).absolute().parent  # where save() writes its tmp file
@@ -153,16 +158,9 @@ def _cmd_inventory(args) -> int:
                 tags=False if args.no_tags else None,
                 rebase_root=args.rebase_root,
             )
-        except (NotADirectoryError, FileNotFoundError) as exc:
+        except (NotADirectoryError, FileNotFoundError, InventoryRootError) as exc:
             print(f"foley inventory: {exc}", file=sys.stderr)
-            return 2  # nothing was scanned: the store is left as it was
-        if report.other_root is not None:
-            print(
-                f"foley inventory: the store was built from {report.other_root}, "
-                "not this folder, so nothing was pruned (pass --rebase-root if the "
-                "library moved)",
-                file=sys.stderr,
-            )
+            return 2  # refused before any row was read: the store is left as it was
         out = {"inventory": asdict(report)}
         if args.hash_shared:
             out["hash"] = asdict(hash_shared(store, args.path))
