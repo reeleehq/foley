@@ -166,6 +166,9 @@ def _repair_stored(library, sound_id: str, lic, spec, res: IngestResult) -> None
     rec = library.meta.get(sound_id) if hasattr(library.meta, "get") else None
     if rec is None:
         return
+    stored_id = rec.license.license_id or ""
+    if stored_id.startswith(lic.license_id + "-"):
+        return  # a version of this licence (Sonniss-GDC-2.0): the unversioned id is no news
     # the corpus is the authority (widen=True); the stored lineage (edits) is kept
     new, change = restamped_license(rec.license, lic)
     changes = [change] if change else []

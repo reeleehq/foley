@@ -530,3 +530,22 @@ def test_mcp_find_and_score_pass_the_territory(fake_embedder, monkeypatch):
     (row,) = mcp.foley_find(DEMO, territory="Mars")  # a JSON row, never a raise
     assert row["status"] == "invalid" and "ISO 3166-1" in row["error"]
     assert mcp.foley_score(DEMO, territory="Mars")["status"] == "invalid"
+
+
+def test_restamp_selects_by_stored_licence_id(library):
+    def add(sid, license_id):
+        lic = foley.licensing.apply_license_flags(
+            LicenseRecord(source="sonniss", license_id=license_id, rights_verified=True)
+        )
+        library.add(
+            SoundRecord(id=sid, license=lic, caption=sid, uri="x"),
+            vector=np.ones(library.embedder.dim, dtype=np.float32),
+        )
+
+    add("s1", "Sonniss-GDC")
+    add("s2", "CC0-1.0")
+    assert foley.restamp_rights(library, license="Sonniss-GDC-2.0", from_license="Sonniss-GDC") == ["s1"]
+    assert library.meta["s1"].license.license_id == "Sonniss-GDC"  # a dry run
+    foley.restamp_rights(library, license="Sonniss-GDC-2.0", from_license="Sonniss-GDC", apply=True)
+    assert library.meta["s1"].license.license_id == "Sonniss-GDC-2.0"
+    assert library.meta["s2"].license.license_id == "CC0-1.0"
