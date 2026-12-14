@@ -640,6 +640,7 @@ def test_a_moved_library_is_adopted_on_request_and_a_symlinked_root_is_the_same(
     assert rep.pruned and store.inventory_root == os.path.realpath(moved)
 
 
+@pytest.mark.skipif(os.name == "nt", reason="Windows has no POSIX permission bits")
 def test_save_keeps_the_stores_file_mode(tmp_path):
     path = tmp_path / "inv.jsonl"
     store = JsonlStore(path)
