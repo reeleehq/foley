@@ -354,3 +354,23 @@ def test_provider_params_need_a_declared_policy():
     with pytest.raises(ValueError, match="no provider_params policy"):
         check_provider_params({"x": 1}, policy=None)
     assert check_provider_params({"x": 1}, policy={}) == {"x": 1}
+
+
+def test_sonniss_stamps_the_licence_version_of_the_recorded_download_date(tmp_path):
+    from foley.sources.sonniss import (
+        DOWNLOAD_DATE_FILE,
+        read_download_date,
+        record_download_date,
+    )
+
+    (tmp_path / "a.wav").write_bytes(b"RIFF")
+    ids = lambda: {SONNISS.resolve_license(s).license_id for s in SONNISS.iter_clips(str(tmp_path))}
+    assert ids() == {"Sonniss-GDC"}  # no date recorded: the unversioned id
+    record_download_date(tmp_path, "2026-09-01")
+    assert read_download_date(tmp_path).isoformat() == "2026-09-01" and ids() == {"Sonniss-GDC-2.0"}
+    record_download_date(tmp_path, "2026-08-26")
+    assert ids() == {"Sonniss-GDC"}  # downloaded before 2.0 took effect
+    (tmp_path / DOWNLOAD_DATE_FILE).write_text("garbage")
+    assert read_download_date(tmp_path) is None and ids() == {"Sonniss-GDC"}
+    lic = SONNISS.resolve_license(ClipSpec(path="x.wav", source_id="x", meta={"license_id": "Sonniss-GDC-2.0"}))
+    assert lic.license_id == "Sonniss-GDC-2.0" and lic.ai_training_ok is False

@@ -221,3 +221,19 @@ def test_demo_is_deterministic_and_idempotent(library):
     assert second["ingested"]["skipped"] == 6
     assert first["top_hit"] == second["top_hit"]
     assert "glass" in (first["caption"] or "").lower()
+
+
+def test_bootstrap_repair_keeps_a_stored_licence_version(library, tmp_path):
+    from foley.sources.sonniss import record_download_date
+
+    root = tmp_path / "sonniss"
+    root.mkdir()
+    _write_wav(root / "s.wav", freq=440)
+    record_download_date(root, "2026-09-01")
+    kw = dict(corpora=["sonniss"], roots={"sonniss": str(root)}, library=library, accept_ai_restricted=True)
+    [stored] = bootstrap(**kw)["sonniss"].ingested
+    assert stored.record.license.license_id == "Sonniss-GDC-2.0"
+    (root / "downloaded-on.txt").unlink()  # a re-run that no longer knows the date
+    rerun = bootstrap(**kw)["sonniss"]
+    assert [r.status for r in rerun.results] == ["skipped_dup"]
+    assert library.meta[stored.id].license.license_id == "Sonniss-GDC-2.0"

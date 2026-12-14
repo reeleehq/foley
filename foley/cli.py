@@ -176,6 +176,7 @@ def _cmd_restamp(args) -> int:
         license=args.license,
         ids=args.ids or None,
         select=args.select,
+        from_license=args.from_license,
         apply=args.apply,
     )
     verb = "re-stamped" if args.apply else "would re-stamp (dry run; pass --apply)"
@@ -572,6 +573,12 @@ def build_parser() -> argparse.ArgumentParser:
         default="legacy-user-owned",
         choices=["legacy-user-owned", "legacy-elevenlabs", "has-license-url"],
         help="which stored sounds to re-stamp (default: legacy-user-owned)",
+    )
+    p_rs.add_argument(
+        "--from-license",
+        metavar="LICENSE_ID",
+        help="re-stamp the sounds stored under this licence id (overrides --select), "
+        "e.g. Sonniss-GDC with --license Sonniss-GDC-2.0",
     )
     p_rs.add_argument("--ids", nargs="*", help="re-stamp exactly these sound ids")
     p_rs.add_argument("--apply", action="store_true", help="write (default: dry run)")

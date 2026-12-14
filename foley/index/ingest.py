@@ -1006,6 +1006,7 @@ def restamp_rights(
     ids: "Optional[list[str]]" = None,
     where=None,
     select: str = "legacy-user-owned",
+    from_license: "Optional[str]" = None,
     apply: bool = False,
 ) -> "list[str]":
     """Re-stamp the licence of stored sounds; a dry run unless ``apply=True``.
@@ -1041,6 +1042,8 @@ def restamp_rights(
         where: A predicate ``LicenseRecord -> bool`` choosing the records (overrides
             ``select``).
         select: A :data:`LEGACY_SELECTORS` name (default ``'legacy-user-owned'``).
+        from_license: Choose the records stored under this ``license_id`` (for example
+            ``'Sonniss-GDC'`` to move a bundle to ``Sonniss-GDC-2.0``); overrides ``select``.
         apply: Write the change. ``False`` (default) only reports what would change.
 
     Returns:
@@ -1053,6 +1056,8 @@ def restamp_rights(
 
     if license != FROM_LICENSE_URL and license not in LICENSE_FLAGS:
         raise ValueError(f"unknown license id {license!r}")
+    if where is None and from_license is not None:
+        where = lambda lic: lic.license_id == from_license  # noqa: E731
     if where is None:
         if select not in LEGACY_SELECTORS:
             raise ValueError(f"select must be one of {sorted(LEGACY_SELECTORS)}")
