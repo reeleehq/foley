@@ -538,17 +538,24 @@ def update_inventory(
     if not root.is_dir():
         raise NotADirectoryError(root)
     here = os.path.realpath(as_walked(root))
-    keeps_root = hasattr(type(store), "root")  # a store that records its root
-    recorded = store.root if keeps_root else None
+    keeps_root = hasattr(type(store), "inventory_root")  # records its root
+    recorded = store.inventory_root if keeps_root else None
+    if keeps_root and recorded is None and previous and not rebase_root:
+        # a store saved before roots were recorded is this folder's only if some of its
+        # rows are under it
+        if not any((root / path).exists() for path in previous):
+            raise InventoryRootError(
+                f"the store holds rows but records no root, and none of them is under "
+                f"{here}: nothing was read or written (rebase_root=True to adopt it)"
+            )
     if recorded is not None and recorded != here and not rebase_root:
         raise InventoryRootError(
             f"the store was built from {recorded}, not {here}: nothing was read or "
             "written (rebase_root=True if the library moved)"
         )
     if keeps_root:
-        store.root = (
-            here  # before the first row, so an interrupted scan keeps its guard
-        )
+        # before the first row, so an interrupted scan keeps its guard
+        store.inventory_root = here
     checkpoint = _Checkpoint(store, checkpoint_seconds)
     for row in scan_folder(
         root, previous=previous, unreadable=report.unreadable, **scan_options
@@ -588,7 +595,7 @@ class JsonlStore(MutableMapping):
     #: The key of the header line that holds the store's own facts.
     HEADER_KEY = "_inventory"
     #: The folder the rows were scanned from (set by the first :func:`update_inventory`).
-    root: Optional[str] = None
+    inventory_root: Optional[str] = None
 
     def __init__(self, filepath) -> None:
         self.filepath = Path(filepath)
@@ -600,10 +607,17 @@ class JsonlStore(MutableMapping):
                         continue
                     row = json.loads(line)
                     if isinstance(row, dict) and self.HEADER_KEY in row:
-                        self.root = (row[self.HEADER_KEY] or {}).get("root")
+                        self.inventory_root = self._root_of(row[self.HEADER_KEY])
                         continue
                     self._check(row, line.strip()[:80])
                     self._rows[row["path"]] = row
+
+    @staticmethod
+    def _root_of(header) -> Optional[str]:
+        root = header.get("root") if isinstance(header, dict) else None
+        if root is not None and not isinstance(root, str):
+            raise ValueError(f"not an inventory header: {header!r}"[:80])
+        return root
 
     @staticmethod
     def _check(row, shown) -> None:
@@ -637,8 +651,8 @@ class JsonlStore(MutableMapping):
         )
         try:
             with os.fdopen(fd, "w") as f:
-                if self.root is not None:
-                    header = {self.HEADER_KEY: {"root": self.root}}
+                if self.inventory_root is not None:
+                    header = {self.HEADER_KEY: {"root": self.inventory_root}}
                     f.write(json.dumps(header, sort_keys=True) + "\n")
                 for path in sorted(self._rows):
                     f.write(json.dumps(self._rows[path], sort_keys=True) + "\n")
@@ -698,6 +712,14 @@ class HashReport:
     duplicates: list = field(default_factory=list)
 
 
+def _require_same_root(store, root) -> None:
+    recorded = getattr(store, "inventory_root", None)
+    if recorded is not None and recorded != os.path.realpath(root):
+        raise InventoryRootError(
+            f"the store was built from {recorded}, not {os.path.realpath(root)}"
+        )
+
+
 def hash_shared(
     store: MutableMapping,
     root,
@@ -714,6 +736,7 @@ def hash_shared(
     the scan, are skipped (``stale``).
     """
     root = as_walked(root)
+    _require_same_root(store, root)
     rows = {path: _row_of(store[path]) for path in store}
     groups: "dict[str, list[InventoryRow]]" = {}
     for row in rows.values():

@@ -564,7 +564,7 @@ def test_the_store_records_its_root_and_refuses_another_folder(library, tmp_path
     update_inventory(store, library, tags=False)
     store.save()
     store = JsonlStore(tmp_path / "inv.jsonl")
-    assert store.root == os.path.realpath(library)
+    assert store.inventory_root == os.path.realpath(library)
     other = tmp_path / "other"
     other.mkdir()
     (other / "a.wav").write_bytes(make_wav(b""))
@@ -587,7 +587,7 @@ def test_the_root_is_recorded_before_the_first_row_so_an_interrupted_scan_keeps_
     store.save = boom  # the first checkpoint interrupts the scan
     with pytest.raises(KeyboardInterrupt):
         update_inventory(store, folder, tags=False, checkpoint_seconds=0)
-    assert store.root == os.path.realpath(folder)
+    assert store.inventory_root == os.path.realpath(folder)
 
 
 def test_a_store_row_without_a_string_path_is_refused(tmp_path):
@@ -620,7 +620,7 @@ def test_a_refused_scan_leaves_the_store_without_a_root(tmp_path):
     store = JsonlStore(tmp_path / "inv.jsonl")
     with pytest.raises(NotADirectoryError):
         update_inventory(store, tmp_path / "typo", tags=False)
-    assert store.root is None
+    assert store.inventory_root is None
 
 
 def test_a_moved_library_is_adopted_on_request_and_a_symlinked_root_is_the_same(tmp_path):
@@ -637,7 +637,7 @@ def test_a_moved_library_is_adopted_on_request_and_a_symlinked_root_is_the_same(
     with pytest.raises(inventory.InventoryRootError):
         update_inventory(store, moved, tags=False)
     rep = update_inventory(store, moved, tags=False, rebase_root=True)
-    assert rep.pruned and store.root == os.path.realpath(moved)
+    assert rep.pruned and store.inventory_root == os.path.realpath(moved)
 
 
 def test_save_keeps_the_stores_file_mode(tmp_path):
@@ -662,4 +662,32 @@ def test_cli_refuses_another_folder_and_rebases_on_request(tmp_path, capsys):
     assert "built from" in capsys.readouterr().err
     assert main(["inventory", str(two), "--store", store, "--no-tags", "--rebase-root"]) == 0
     assert main(["inventory", str(tmp_path / "typo"), "--store", store, "--no-tags"]) == 2
-    assert JsonlStore(store).root == os.path.realpath(two)
+    assert JsonlStore(store).inventory_root == os.path.realpath(two)
+
+
+def test_a_store_saved_before_roots_were_recorded_is_adopted_only_by_its_own_folder(library, tmp_path):
+    path = tmp_path / "old.jsonl"
+    store = JsonlStore(path)
+    update_inventory(store, library, tags=False)
+    store.inventory_root = None  # as saved before roots existed
+    store.save()
+    other = tmp_path / "other"
+    other.mkdir()
+    (other / "z.wav").write_bytes(make_wav(b""))
+    with pytest.raises(inventory.InventoryRootError):
+        update_inventory(JsonlStore(path), other, tags=False)
+    legacy = JsonlStore(path)
+    update_inventory(legacy, library, tags=False)  # its own folder: adopted
+    assert legacy.inventory_root == os.path.realpath(library)
+
+
+def test_hash_shared_refuses_another_folder_and_a_bad_header_is_a_value_error(library, tmp_path):
+    store = JsonlStore(tmp_path / "inv.jsonl")
+    update_inventory(store, library, tags=False)
+    other = tmp_path / "other"
+    other.mkdir()
+    with pytest.raises(inventory.InventoryRootError):
+        inventory.hash_shared(store, other)
+    (tmp_path / "bad.jsonl").write_text('{"_inventory": {"root": 3}}\n')
+    with pytest.raises(ValueError):
+        JsonlStore(tmp_path / "bad.jsonl")

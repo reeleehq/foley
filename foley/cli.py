@@ -165,7 +165,10 @@ def _cmd_inventory(args) -> int:
         if args.hash_shared:
             out["hash"] = asdict(hash_shared(store, args.path))
     except BaseException:
-        store.save()  # an interrupted scan or hash pass keeps what it has done
+        try:
+            store.save()  # an interrupted scan or hash pass keeps what it has done
+        except OSError:
+            pass  # the original error is the one to show
         raise
     store.save()
     print(json.dumps(out, indent=2))
