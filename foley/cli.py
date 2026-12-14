@@ -145,19 +145,21 @@ def _cmd_inventory(args) -> int:
         )
         return 2
     try:
-        report = update_inventory(
-            store,
-            args.path,
-            prune=not args.no_prune,
-            tags=False if args.no_tags else None,
-        )
-    except (NotADirectoryError, FileNotFoundError) as exc:
-        print(f"foley inventory: {exc}", file=sys.stderr)
-        return 2
-    out = {"inventory": asdict(report)}
-    if args.hash_shared:
-        out["hash"] = asdict(hash_shared(store, args.path))
-    store.save()
+        try:
+            report = update_inventory(
+                store,
+                args.path,
+                prune=not args.no_prune,
+                tags=False if args.no_tags else None,
+            )
+        except (NotADirectoryError, FileNotFoundError) as exc:
+            print(f"foley inventory: {exc}", file=sys.stderr)
+            return 2
+        out = {"inventory": asdict(report)}
+        if args.hash_shared:
+            out["hash"] = asdict(hash_shared(store, args.path))
+    finally:
+        store.save()  # an interrupted scan or hash pass keeps what it has done
     print(json.dumps(out, indent=2))
     return 0
 
