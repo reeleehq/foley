@@ -125,7 +125,12 @@ def _cmd_inventory(args) -> int:
     import os
     from pathlib import Path
 
-    from .index.inventory import JsonlStore, hash_shared, update_inventory
+    from .index.inventory import (
+        InventoryRootError,
+        JsonlStore,
+        hash_shared,
+        update_inventory,
+    )
 
     # Refuse before a long scan, not at the save after it.
     folder = Path(args.store).absolute().parent  # where save() writes its tmp file
@@ -145,18 +150,26 @@ def _cmd_inventory(args) -> int:
         )
         return 2
     try:
-        report = update_inventory(
-            store,
-            args.path,
-            prune=not args.no_prune,
-            tags=False if args.no_tags else None,
-        )
-    except (NotADirectoryError, FileNotFoundError) as exc:
-        print(f"foley inventory: {exc}", file=sys.stderr)
-        return 2
-    out = {"inventory": asdict(report)}
-    if args.hash_shared:
-        out["hash"] = asdict(hash_shared(store, args.path))
+        try:
+            report = update_inventory(
+                store,
+                args.path,
+                prune=not args.no_prune,
+                tags=False if args.no_tags else None,
+                rebase_root=args.rebase_root,
+            )
+        except (NotADirectoryError, FileNotFoundError, InventoryRootError) as exc:
+            print(f"foley inventory: {exc}", file=sys.stderr)
+            return 2  # refused before any row was read: the store is left as it was
+        out = {"inventory": asdict(report)}
+        if args.hash_shared:
+            out["hash"] = asdict(hash_shared(store, args.path))
+    except BaseException:
+        try:
+            store.save()  # an interrupted scan or hash pass keeps what it has done
+        except OSError:
+            pass  # the original error is the one to show
+        raise
     store.save()
     print(json.dumps(out, indent=2))
     return 0
@@ -544,6 +557,11 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_inv.add_argument(
         "--no-prune", action="store_true", help="keep rows of files gone from disk"
+    )
+    p_inv.add_argument(
+        "--rebase-root",
+        action="store_true",
+        help="adopt this folder as the store's root (the library moved)",
     )
     p_inv.add_argument(
         "--no-tags", action="store_true", help="do not read ID3/Vorbis tags"

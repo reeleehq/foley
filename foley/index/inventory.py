@@ -53,6 +53,8 @@ import itertools
 import json
 import os
 import stat as _stat
+import tempfile
+import time
 import uuid
 import weakref
 from collections.abc import Callable, Iterable, Iterator, Mapping, MutableMapping
@@ -276,7 +278,8 @@ def _id_fn_name(id_fn) -> str:
     between runs for the same function (a ``partial``'s repr carries a memory
     address) nor be shared by two different ones (every lambda is ``<lambda>``,
     two instances share a method's name). A module-level function is named by its
-    module and name (this module's own functions by their name alone, as stores
+    module and name (a function defined in ``__main__``, a script or ``python -c``,
+    has no lasting name and counts as a local one; this module's own functions by their name alone, as stores
     written before named them), a ``partial`` by its function and arguments. A
     lambda, a local function, a bound method, a callable object, or a partial with
     an argument that has no lasting repr gets a name valid in this process only
@@ -310,6 +313,10 @@ def _id_fn_name(id_fn) -> str:
     if name is None or "<" in name or inspect.ismethod(id_fn):
         return ephemeral(name or type(id_fn).__qualname__)
     module = getattr(id_fn, "__module__", None)
+    if (
+        module == "__main__"
+    ):  # two scripts' ``f`` are two functions: read again each run
+        return ephemeral(name)
     return name if module in (None, __name__) else f"{module}.{name}"
 
 
@@ -458,6 +465,11 @@ def scan_folder(
             yield read_row(path, root=root, id_fn=id_fn, tags=tags)
 
 
+class InventoryRootError(ValueError):
+    """The store was built from another folder than the one being scanned (a wrong path,
+    or a library that moved: ``rebase_root=True`` adopts the new one)."""
+
+
 @dataclass
 class InventoryReport:
     """What :func:`update_inventory` did: counts of paths added, kept, changed, removed.
@@ -479,21 +491,72 @@ def _under(path: str, folders: Iterable[str]) -> bool:
     return any(f in (".", "") or path == f or path.startswith(f + "/") for f in folders)
 
 
+#: Seconds between two saves of a store that can :meth:`~JsonlStore.save` during a scan
+#: (time, not rows: a save rewrites the whole store, so a row count grows quadratically).
+DEFAULT_CHECKPOINT_SECONDS = 30.0
+
+
+class _Checkpoint:
+    """Saves a store at most every ``seconds`` while rows are written (``None``: never)."""
+
+    def __init__(self, store, seconds: Optional[float]) -> None:
+        self.save = getattr(store, "save", None) if seconds is not None else None
+        self.seconds, self.last = seconds, time.monotonic()
+
+    def tick(self) -> None:
+        if callable(self.save) and time.monotonic() - self.last >= self.seconds:
+            self.save()
+            self.last = time.monotonic()
+
+
 def update_inventory(
-    store: MutableMapping, root, *, prune: bool = True, **scan_options
+    store: MutableMapping,
+    root,
+    *,
+    prune: bool = True,
+    checkpoint_seconds: Optional[float] = DEFAULT_CHECKPOINT_SECONDS,
+    rebase_root: bool = False,
+    **scan_options,
 ) -> InventoryReport:
     """Rescan ``root`` into ``store`` (``path -> row dict``), re-reading only what changed.
 
     ``store`` is any ``MutableMapping`` (a dict, a ``dol`` store, :class:`JsonlStore`).
     Files gone from disk are removed unless ``prune=False``, with two safeguards: rows
-    under a folder the walk could not read are kept, and nothing is pruned when the
-    scan found no file at all while the store has rows (an unmounted or emptied root
-    looks like "everything was deleted"; the report says ``pruned=False``).
-    ``scan_options`` go to :func:`scan_folder`.
+    under a folder the walk could not read are kept, and nothing is pruned when the scan
+    found no file at all while the store has rows (an unmounted or emptied root looks
+    like "everything was deleted"; the report says ``pruned=False``). A store that
+    records its root (:class:`JsonlStore`) refuses another folder with
+    :class:`InventoryRootError`, before reading or writing anything; ``rebase_root=True``
+    adopts the new folder (the library moved). A store with a ``save`` method is saved at
+    most every ``checkpoint_seconds`` (``None``: never here), so an interrupted scan keeps
+    its progress. ``scan_options`` go to :func:`scan_folder`.
     """
     report = InventoryReport()
     seen = set()
     previous = {path: store[path] for path in store}
+    root = Path(root)
+    if not root.is_dir():
+        raise NotADirectoryError(root)
+    here = os.path.realpath(as_walked(root))
+    keeps_root = hasattr(type(store), "inventory_root")  # records its root
+    recorded = store.inventory_root if keeps_root else None
+    if keeps_root and recorded is None and previous and not rebase_root:
+        # a store saved before roots were recorded is this folder's only if some of its
+        # rows are under it
+        if not any((root / path).exists() for path in previous):
+            raise InventoryRootError(
+                f"the store holds rows but records no root, and none of them is under "
+                f"{here}: nothing was read or written (rebase_root=True to adopt it)"
+            )
+    if recorded is not None and recorded != here and not rebase_root:
+        raise InventoryRootError(
+            f"the store was built from {recorded}, not {here}: nothing was read or "
+            "written (rebase_root=True if the library moved)"
+        )
+    if keeps_root:
+        # before the first row, so an interrupted scan keeps its guard
+        store.inventory_root = here
+    checkpoint = _Checkpoint(store, checkpoint_seconds)
     for row in scan_folder(
         root, previous=previous, unreadable=report.unreadable, **scan_options
     ):
@@ -506,6 +569,7 @@ def update_inventory(
         else:
             report.changed += 1
         store[row.path] = row.to_dict()
+        checkpoint.tick()
     if prune:
         if not seen and previous:
             report.pruned = False
@@ -521,8 +585,17 @@ class JsonlStore(MutableMapping):
     """A ``path -> row dict`` mapping kept in one JSON-lines file, written on :meth:`save`.
 
     The smallest durable store for :func:`update_inventory`; use any other
-    ``MutableMapping`` (a ``dol`` store over a database, say) for more.
+    ``MutableMapping`` (a ``dol`` store over a database, say) for more. It records the
+    ``root`` it was built from (a first line ``{"_inventory": {"root": ...}}``, which an
+    older reader would refuse as a row), and refuses a row whose ``path`` is not a string.
+    :meth:`save` is atomic and durable: a uniquely named temporary file in the same
+    folder, flushed and ``fsync``-ed, then renamed over the store.
     """
+
+    #: The key of the header line that holds the store's own facts.
+    HEADER_KEY = "_inventory"
+    #: The folder the rows were scanned from (set by the first :func:`update_inventory`).
+    inventory_root: Optional[str] = None
 
     def __init__(self, filepath) -> None:
         self.filepath = Path(filepath)
@@ -530,18 +603,36 @@ class JsonlStore(MutableMapping):
         if self.filepath.exists():
             with self.filepath.open() as f:
                 for line in f:
-                    if line.strip():
-                        row = json.loads(line)
-                        if not isinstance(row, dict) or "path" not in row:
-                            raise ValueError(
-                                f"not an inventory row: {line.strip()[:80]}"
-                            )
-                        self._rows[row["path"]] = row
+                    if not line.strip():
+                        continue
+                    row = json.loads(line)
+                    if isinstance(row, dict) and self.HEADER_KEY in row:
+                        self.inventory_root = self._root_of(row[self.HEADER_KEY])
+                        continue
+                    self._check(row, line.strip()[:80])
+                    self._rows[row["path"]] = row
+
+    @staticmethod
+    def _root_of(header) -> Optional[str]:
+        root = header.get("root") if isinstance(header, dict) else None
+        if root is not None and not isinstance(root, str):
+            raise ValueError(f"not an inventory header: {header!r}"[:80])
+        return root
+
+    @staticmethod
+    def _check(row, shown) -> None:
+        if (
+            not isinstance(row, dict)
+            or not isinstance(row.get("path"), str)
+            or not row["path"]
+        ):
+            raise ValueError(f"not an inventory row: {shown}")
 
     def __getitem__(self, path):
         return self._rows[path]
 
     def __setitem__(self, path, row) -> None:
+        self._check(row, repr(row)[:80])
         self._rows[path] = row
 
     def __delitem__(self, path) -> None:
@@ -554,12 +645,31 @@ class JsonlStore(MutableMapping):
         return len(self._rows)
 
     def save(self) -> None:
-        """Write every row, one JSON object per line, sorted by path."""
-        tmp = self.filepath.with_suffix(self.filepath.suffix + ".tmp")
-        with tmp.open("w") as f:
-            for path in sorted(self._rows):
-                f.write(json.dumps(self._rows[path], sort_keys=True) + "\n")
-        tmp.replace(self.filepath)
+        """Write the header and every row, one JSON object per line, sorted by path."""
+        fd, name = tempfile.mkstemp(
+            dir=self.filepath.parent, prefix=self.filepath.name + ".", suffix=".tmp"
+        )
+        try:
+            with os.fdopen(fd, "w") as f:
+                if self.inventory_root is not None:
+                    header = {self.HEADER_KEY: {"root": self.inventory_root}}
+                    f.write(json.dumps(header, sort_keys=True) + "\n")
+                for path in sorted(self._rows):
+                    f.write(json.dumps(self._rows[path], sort_keys=True) + "\n")
+                f.flush()
+                os.fsync(f.fileno())
+            try:  # mkstemp makes 0600: keep the store's own mode, else the umask's
+                mode = self.filepath.stat().st_mode & 0o777
+            except OSError:
+                umask = os.umask(0)
+                os.umask(umask)
+                mode = 0o666 & ~umask
+            os.chmod(name, mode)
+            os.replace(name, self.filepath)
+        except BaseException:
+            with contextlib.suppress(OSError):
+                os.unlink(name)
+            raise
 
 
 # --------------------------------------------------------------------------------------
@@ -602,11 +712,20 @@ class HashReport:
     duplicates: list = field(default_factory=list)
 
 
+def _require_same_root(store, root) -> None:
+    recorded = getattr(store, "inventory_root", None)
+    if recorded is not None and recorded != os.path.realpath(root):
+        raise InventoryRootError(
+            f"the store was built from {recorded}, not {os.path.realpath(root)}"
+        )
+
+
 def hash_shared(
     store: MutableMapping,
     root,
     *,
     hash_fn: Callable[[Path], str] = full_content_hash,
+    checkpoint_seconds: Optional[float] = DEFAULT_CHECKPOINT_SECONDS,
 ) -> HashReport:
     """Hash in full the files of ``store`` that share a ``partial_id``, and keep the hash
     in their rows (``content_sha256``). Run only when asked: it reads whole files.
@@ -617,12 +736,14 @@ def hash_shared(
     the scan, are skipped (``stale``).
     """
     root = as_walked(root)
+    _require_same_root(store, root)
     rows = {path: _row_of(store[path]) for path in store}
     groups: "dict[str, list[InventoryRow]]" = {}
     for row in rows.values():
         if row.partial_id and row.error is None:
             groups.setdefault(row.partial_id, []).append(row)
     report = HashReport()
+    checkpoint = _Checkpoint(store, checkpoint_seconds)
     for members in groups.values():
         if len(members) < 2:
             continue
@@ -643,6 +764,7 @@ def hash_shared(
                 row.content_sha256 = hash_fn(path)
                 store[row.path] = row.to_dict()
                 report.hashed += 1
+                checkpoint.tick()  # hours of hashing
             else:
                 report.cached += 1
             by_sha.setdefault(row.content_sha256, []).append(row.path)
@@ -699,13 +821,19 @@ def promote(
 
     Raises:
         SidecarError: No valid sidecar covers the file.
-        PromotionError: The row had an error, or the file changed since it was scanned.
+        PromotionError: The row had an error, the file changed since it was scanned, or it
+            is (or sits behind) a link to a file outside ``root``.
     """
     row = _row_of(row)
     if row.error is not None:
         raise PromotionError(f"{row.path}: the scan could not read it ({row.error})")
     root = as_walked(root)
     path = root / row.path
+    if not Path(os.path.realpath(path)).is_relative_to(os.path.realpath(root)):
+        raise PromotionError(
+            f"{row.path}: a link to a file outside {root}; its licence is not the "
+            "folder's"
+        )
     license_ = sidecar_license(
         path, root=root
     )  # SidecarError: no sidecar, no promotion

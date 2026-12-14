@@ -540,3 +540,155 @@ def test_two_instances_methods_do_not_share_a_name():
             return str(self.k)
 
     assert inventory._id_fn_name(C(1).f) != inventory._id_fn_name(C(2).f)
+
+
+# ── foley#343: progress, root, links, __main__ functions, bad rows ─────────────
+
+
+def test_a_scan_saves_progress_as_it_goes(library, tmp_path):
+    saves = []
+    store = JsonlStore(tmp_path / "inv.jsonl")
+    real = store.save
+    store.save = lambda: (saves.append(len(store)), real())[1]
+    update_inventory(store, library, tags=False, checkpoint_seconds=0)
+    assert saves == [1, 2, 3, 4]  # a save as each row is written (a zero wait)
+    saves.clear()
+    update_inventory(store, library, tags=False, checkpoint_seconds=None)
+    assert saves == []
+    assert len(JsonlStore(tmp_path / "inv.jsonl")) == 4
+    assert [p.name for p in tmp_path.iterdir() if p.suffix == ".tmp"] == []
+
+
+def test_the_store_records_its_root_and_refuses_another_folder(library, tmp_path):
+    store = JsonlStore(tmp_path / "inv.jsonl")
+    update_inventory(store, library, tags=False)
+    store.save()
+    store = JsonlStore(tmp_path / "inv.jsonl")
+    assert store.inventory_root == os.path.realpath(library)
+    other = tmp_path / "other"
+    other.mkdir()
+    (other / "a.wav").write_bytes(make_wav(b""))
+    before = dict(store)
+    with pytest.raises(inventory.InventoryRootError):
+        update_inventory(store, other, tags=False)
+    assert dict(store) == before  # nothing read into it, nothing pruned
+    assert update_inventory(store, library, tags=False).pruned  # the right root as before
+
+
+def test_the_root_is_recorded_before_the_first_row_so_an_interrupted_scan_keeps_it(tmp_path):
+    folder = tmp_path / "lib"
+    folder.mkdir()
+    (folder / "a.wav").write_bytes(make_wav(b""))
+    store = JsonlStore(tmp_path / "inv.jsonl")
+
+    def boom(*a, **k):
+        raise KeyboardInterrupt
+
+    store.save = boom  # the first checkpoint interrupts the scan
+    with pytest.raises(KeyboardInterrupt):
+        update_inventory(store, folder, tags=False, checkpoint_seconds=0)
+    assert store.inventory_root == os.path.realpath(folder)
+
+
+def test_a_store_row_without_a_string_path_is_refused(tmp_path):
+    store = JsonlStore(tmp_path / "inv.jsonl")
+    with pytest.raises(ValueError, match="not an inventory row"):
+        store["x"] = {"path": 3}
+    (tmp_path / "bad.jsonl").write_text('{"path": 3}\n')
+    with pytest.raises(ValueError, match="not an inventory row"):
+        JsonlStore(tmp_path / "bad.jsonl")
+
+
+def test_a_main_function_has_no_lasting_name():
+    ns = {"__name__": "__main__"}
+    exec("def f(p, n):\n    return 'x'", ns)
+    assert inventory._id_fn_name(ns["f"]).startswith("f#")
+
+
+def test_promote_refuses_a_link_to_a_file_outside_the_root(tmp_path):
+    pack = _pack(tmp_path)
+    outside = tmp_path / "outside.wav"
+    outside.write_bytes(make_wav(_info(ICMT="elsewhere"), _cues([])))
+    (pack / "linked.wav").symlink_to(outside)
+    rows = {r.path: r for r in scan_folder(pack, tags=False)}
+    with pytest.raises(inventory.PromotionError, match="outside"):
+        inventory.promote(rows["linked.wav"], pack)
+    assert inventory.promote(rows["door.wav"], pack).id.startswith("file-")
+
+
+def test_a_refused_scan_leaves_the_store_without_a_root(tmp_path):
+    store = JsonlStore(tmp_path / "inv.jsonl")
+    with pytest.raises(NotADirectoryError):
+        update_inventory(store, tmp_path / "typo", tags=False)
+    assert store.inventory_root is None
+
+
+def test_a_moved_library_is_adopted_on_request_and_a_symlinked_root_is_the_same(tmp_path):
+    library = tmp_path / "lib"
+    library.mkdir()
+    (library / "a.wav").write_bytes(make_wav(b""))
+    store = JsonlStore(tmp_path / "inv.jsonl")
+    update_inventory(store, library, tags=False)
+    alias = tmp_path / "alias"
+    alias.symlink_to(library)
+    update_inventory(store, alias, tags=False)  # the same folder: no refusal
+    moved = tmp_path / "moved"
+    library.rename(moved)
+    with pytest.raises(inventory.InventoryRootError):
+        update_inventory(store, moved, tags=False)
+    rep = update_inventory(store, moved, tags=False, rebase_root=True)
+    assert rep.pruned and store.inventory_root == os.path.realpath(moved)
+
+
+@pytest.mark.skipif(os.name == "nt", reason="Windows has no POSIX permission bits")
+def test_save_keeps_the_stores_file_mode(tmp_path):
+    path = tmp_path / "inv.jsonl"
+    store = JsonlStore(path)
+    store.save()
+    path.chmod(0o640)
+    store.save()
+    assert path.stat().st_mode & 0o777 == 0o640
+
+
+def test_cli_refuses_another_folder_and_rebases_on_request(tmp_path, capsys):
+    from foley.cli import main
+
+    one, two = tmp_path / "one", tmp_path / "two"
+    for d in (one, two):
+        d.mkdir()
+        (d / "a.wav").write_bytes(make_wav(b""))
+    store = str(tmp_path / "inv.jsonl")
+    assert main(["inventory", str(one), "--store", store, "--no-tags"]) == 0
+    assert main(["inventory", str(two), "--store", store, "--no-tags"]) == 2
+    assert "built from" in capsys.readouterr().err
+    assert main(["inventory", str(two), "--store", store, "--no-tags", "--rebase-root"]) == 0
+    assert main(["inventory", str(tmp_path / "typo"), "--store", store, "--no-tags"]) == 2
+    assert JsonlStore(store).inventory_root == os.path.realpath(two)
+
+
+def test_a_store_saved_before_roots_were_recorded_is_adopted_only_by_its_own_folder(library, tmp_path):
+    path = tmp_path / "old.jsonl"
+    store = JsonlStore(path)
+    update_inventory(store, library, tags=False)
+    store.inventory_root = None  # as saved before roots existed
+    store.save()
+    other = tmp_path / "other"
+    other.mkdir()
+    (other / "z.wav").write_bytes(make_wav(b""))
+    with pytest.raises(inventory.InventoryRootError):
+        update_inventory(JsonlStore(path), other, tags=False)
+    legacy = JsonlStore(path)
+    update_inventory(legacy, library, tags=False)  # its own folder: adopted
+    assert legacy.inventory_root == os.path.realpath(library)
+
+
+def test_hash_shared_refuses_another_folder_and_a_bad_header_is_a_value_error(library, tmp_path):
+    store = JsonlStore(tmp_path / "inv.jsonl")
+    update_inventory(store, library, tags=False)
+    other = tmp_path / "other"
+    other.mkdir()
+    with pytest.raises(inventory.InventoryRootError):
+        inventory.hash_shared(store, other)
+    (tmp_path / "bad.jsonl").write_text('{"_inventory": {"root": 3}}\n')
+    with pytest.raises(ValueError):
+        JsonlStore(tmp_path / "bad.jsonl")
