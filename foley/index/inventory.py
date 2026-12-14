@@ -54,6 +54,7 @@ import json
 import os
 import stat as _stat
 import tempfile
+import time
 import uuid
 import weakref
 from collections.abc import Callable, Iterable, Iterator, Mapping, MutableMapping
@@ -486,15 +487,22 @@ def _under(path: str, folders: Iterable[str]) -> bool:
     return any(f in (".", "") or path == f or path.startswith(f + "/") for f in folders)
 
 
-#: Rows written between two saves of a store that can :meth:`~JsonlStore.save`.
-DEFAULT_CHECKPOINT_EVERY = 1000
+#: Seconds between two saves of a store that can :meth:`~JsonlStore.save` during a scan
+#: (time, not rows: a save rewrites the whole store, so a row count grows quadratically).
+DEFAULT_CHECKPOINT_SECONDS = 30.0
 
 
-def _checkpoint(store, writes: int, every: Optional[int]) -> None:
-    """Save ``store`` after every ``every`` writes, so a crash keeps the scan so far."""
-    save = getattr(store, "save", None)
-    if every and callable(save) and writes % every == 0:
-        save()
+class _Checkpoint:
+    """Saves a store at most every ``seconds`` while rows are written (``None``: never)."""
+
+    def __init__(self, store, seconds: Optional[float]) -> None:
+        self.save = getattr(store, "save", None) if seconds is not None else None
+        self.seconds, self.last = seconds, time.monotonic()
+
+    def tick(self) -> None:
+        if callable(self.save) and time.monotonic() - self.last >= self.seconds:
+            self.save()
+            self.last = time.monotonic()
 
 
 def update_inventory(
@@ -502,7 +510,8 @@ def update_inventory(
     root,
     *,
     prune: bool = True,
-    checkpoint_every: Optional[int] = DEFAULT_CHECKPOINT_EVERY,
+    checkpoint_seconds: Optional[float] = DEFAULT_CHECKPOINT_SECONDS,
+    rebase_root: bool = False,
     **scan_options,
 ) -> InventoryReport:
     """Rescan ``root`` into ``store`` (``path -> row dict``), re-reading only what changed.
@@ -514,20 +523,19 @@ def update_inventory(
     like "everything was deleted"); and nothing is pruned when the store records another
     root than this one (a store pointed at the wrong folder). The report says
     ``pruned=False`` (and ``other_root``) in the last two cases. A store with a ``save``
-    method (:class:`JsonlStore`) is saved every ``checkpoint_every`` rows written (``None``
-    or ``0``: never here), so an interrupted scan keeps its progress. ``scan_options`` go
+    method (:class:`JsonlStore`) is saved at most every ``checkpoint_seconds`` (``None``:
+    never here), so an interrupted scan keeps its progress. ``rebase_root=True`` adopts
+    ``root`` as the store's root (the library was moved) instead of refusing to prune. ``scan_options`` go
     to :func:`scan_folder`.
     """
     report = InventoryReport()
     seen = set()
     previous = {path: store[path] for path in store}
-    here = str(as_walked(root))
+    here = str(Path(os.path.realpath(as_walked(root))))
     recorded = getattr(store, "root", None)
-    if recorded is not None and recorded != here:
+    if recorded is not None and recorded != here and not rebase_root:
         report.other_root = recorded
-    elif recorded is None and hasattr(type(store), "root"):
-        store.root = here
-    writes = 0
+    checkpoint = _Checkpoint(store, checkpoint_seconds)
     for row in scan_folder(
         root, previous=previous, unreadable=report.unreadable, **scan_options
     ):
@@ -540,8 +548,9 @@ def update_inventory(
         else:
             report.changed += 1
         store[row.path] = row.to_dict()
-        writes += 1
-        _checkpoint(store, writes, checkpoint_every)
+        checkpoint.tick()
+    if (recorded is None or rebase_root) and hasattr(type(store), "root"):
+        store.root = here  # only a scan that ran (a typo'd folder raised before this)
     if prune:
         if (not seen and previous) or report.other_root is not None:
             report.pruned = False
@@ -623,6 +632,13 @@ class JsonlStore(MutableMapping):
                     f.write(json.dumps(self._rows[path], sort_keys=True) + "\n")
                 f.flush()
                 os.fsync(f.fileno())
+            try:  # mkstemp makes 0600: keep the store's own mode, else the umask's
+                mode = self.filepath.stat().st_mode & 0o777
+            except OSError:
+                umask = os.umask(0)
+                os.umask(umask)
+                mode = 0o666 & ~umask
+            os.chmod(name, mode)
             os.replace(name, self.filepath)
         except BaseException:
             with contextlib.suppress(OSError):
@@ -675,7 +691,7 @@ def hash_shared(
     root,
     *,
     hash_fn: Callable[[Path], str] = full_content_hash,
-    checkpoint_every: Optional[int] = DEFAULT_CHECKPOINT_EVERY,
+    checkpoint_seconds: Optional[float] = DEFAULT_CHECKPOINT_SECONDS,
 ) -> HashReport:
     """Hash in full the files of ``store`` that share a ``partial_id``, and keep the hash
     in their rows (``content_sha256``). Run only when asked: it reads whole files.
@@ -692,6 +708,7 @@ def hash_shared(
         if row.partial_id and row.error is None:
             groups.setdefault(row.partial_id, []).append(row)
     report = HashReport()
+    checkpoint = _Checkpoint(store, checkpoint_seconds)
     for members in groups.values():
         if len(members) < 2:
             continue
@@ -712,7 +729,7 @@ def hash_shared(
                 row.content_sha256 = hash_fn(path)
                 store[row.path] = row.to_dict()
                 report.hashed += 1
-                _checkpoint(store, report.hashed, checkpoint_every)  # hours of hashing
+                checkpoint.tick()  # hours of hashing
             else:
                 report.cached += 1
             by_sha.setdefault(row.content_sha256, []).append(row.path)

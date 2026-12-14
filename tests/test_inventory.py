@@ -550,8 +550,11 @@ def test_a_scan_saves_progress_as_it_goes(library, tmp_path):
     store = JsonlStore(tmp_path / "inv.jsonl")
     real = store.save
     store.save = lambda: (saves.append(len(store)), real())[1]
-    update_inventory(store, library, tags=False, checkpoint_every=2)
-    assert saves == [2, 4]  # four files, a save every two rows
+    update_inventory(store, library, tags=False, checkpoint_seconds=0)
+    assert saves == [1, 2, 3, 4]  # a save as each row is written (a zero wait)
+    saves.clear()
+    update_inventory(store, library, tags=False, checkpoint_seconds=None)
+    assert saves == []
     assert len(JsonlStore(tmp_path / "inv.jsonl")) == 4
     assert [p.name for p in tmp_path.iterdir() if p.suffix == ".tmp"] == []
 
@@ -561,7 +564,7 @@ def test_the_store_records_its_root_and_a_wrong_folder_prunes_nothing(library, t
     update_inventory(store, library, tags=False)
     store.save()
     store = JsonlStore(tmp_path / "inv.jsonl")
-    assert store.root == str(inventory.as_walked(library))
+    assert store.root == os.path.realpath(library)
     other = tmp_path / "other"
     other.mkdir()
     (other / "one.wav").write_bytes(make_wav(b""))
@@ -595,3 +598,35 @@ def test_promote_refuses_a_link_to_a_file_outside_the_root(tmp_path):
     with pytest.raises(inventory.PromotionError, match="outside"):
         inventory.promote(rows["linked.wav"], pack)
     assert inventory.promote(rows["door.wav"], pack).id.startswith("file-")
+
+
+def test_a_refused_scan_leaves_the_store_without_a_root(tmp_path):
+    store = JsonlStore(tmp_path / "inv.jsonl")
+    with pytest.raises(NotADirectoryError):
+        update_inventory(store, tmp_path / "typo", tags=False)
+    assert store.root is None
+
+
+def test_a_moved_library_is_adopted_on_request_and_a_symlinked_root_is_the_same(tmp_path):
+    library = tmp_path / "lib"
+    library.mkdir()
+    (library / "a.wav").write_bytes(make_wav(b""))
+    store = JsonlStore(tmp_path / "inv.jsonl")
+    update_inventory(store, library, tags=False)
+    alias = tmp_path / "alias"
+    alias.symlink_to(library)
+    assert update_inventory(store, alias, tags=False).other_root is None  # the same folder
+    moved = tmp_path / "moved"
+    library.rename(moved)
+    assert update_inventory(store, moved, tags=False).other_root is not None
+    rep = update_inventory(store, moved, tags=False, rebase_root=True)
+    assert rep.other_root is None and store.root == os.path.realpath(moved)
+
+
+def test_save_keeps_the_stores_file_mode(tmp_path):
+    path = tmp_path / "inv.jsonl"
+    store = JsonlStore(path)
+    store.save()
+    path.chmod(0o640)
+    store.save()
+    assert path.stat().st_mode & 0o777 == 0o640

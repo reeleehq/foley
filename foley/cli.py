@@ -151,15 +151,25 @@ def _cmd_inventory(args) -> int:
                 args.path,
                 prune=not args.no_prune,
                 tags=False if args.no_tags else None,
+                rebase_root=args.rebase_root,
             )
         except (NotADirectoryError, FileNotFoundError) as exc:
             print(f"foley inventory: {exc}", file=sys.stderr)
-            return 2
+            return 2  # nothing was scanned: the store is left as it was
+        if report.other_root is not None:
+            print(
+                f"foley inventory: the store was built from {report.other_root}, "
+                "not this folder, so nothing was pruned (pass --rebase-root if the "
+                "library moved)",
+                file=sys.stderr,
+            )
         out = {"inventory": asdict(report)}
         if args.hash_shared:
             out["hash"] = asdict(hash_shared(store, args.path))
-    finally:
+    except BaseException:
         store.save()  # an interrupted scan or hash pass keeps what it has done
+        raise
+    store.save()
     print(json.dumps(out, indent=2))
     return 0
 
@@ -545,6 +555,11 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_inv.add_argument(
         "--no-prune", action="store_true", help="keep rows of files gone from disk"
+    )
+    p_inv.add_argument(
+        "--rebase-root",
+        action="store_true",
+        help="adopt this folder as the store's root (the library moved)",
     )
     p_inv.add_argument(
         "--no-tags", action="store_true", help="do not read ID3/Vorbis tags"
