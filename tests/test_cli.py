@@ -121,7 +121,7 @@ def test_inventory_verb_scans_into_a_store_and_hashes_shared_files(tmp_path, cap
     assert main(["inventory", str(lib), "--store", str(store), "--no-tags", "--hash-shared"]) == 0
     out = json.loads(capsys.readouterr().out)
     assert out["inventory"]["added"] == 2 and out["hash"]["duplicates"] == [["a.wav", "b.wav"]]
-    assert len(store.read_text().splitlines()) == 2
+    assert len(store.read_text().splitlines()) == 3  # the root header and two rows
     assert main(["inventory", str(lib), "--store", str(store), "--no-tags"]) == 0
     assert json.loads(capsys.readouterr().out)["inventory"]["kept"] == 2
     assert main(["inventory", str(tmp_path / "nope"), "--store", str(store)]) == 2

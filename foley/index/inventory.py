@@ -566,10 +566,11 @@ class JsonlStore(MutableMapping):
 
     #: The key of the header line that holds the store's own facts.
     HEADER_KEY = "_inventory"
+    #: The folder the rows were scanned from (set by the first :func:`update_inventory`).
+    root: Optional[str] = None
 
     def __init__(self, filepath) -> None:
         self.filepath = Path(filepath)
-        self.root: Optional[str] = None
         self._rows: dict = {}
         if self.filepath.exists():
             with self.filepath.open() as f:

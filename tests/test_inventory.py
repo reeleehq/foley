@@ -540,3 +540,58 @@ def test_two_instances_methods_do_not_share_a_name():
             return str(self.k)
 
     assert inventory._id_fn_name(C(1).f) != inventory._id_fn_name(C(2).f)
+
+
+# ── foley#343: progress, root, links, __main__ functions, bad rows ─────────────
+
+
+def test_a_scan_saves_progress_as_it_goes(library, tmp_path):
+    saves = []
+    store = JsonlStore(tmp_path / "inv.jsonl")
+    real = store.save
+    store.save = lambda: (saves.append(len(store)), real())[1]
+    update_inventory(store, library, tags=False, checkpoint_every=2)
+    assert saves == [2, 4]  # four files, a save every two rows
+    assert len(JsonlStore(tmp_path / "inv.jsonl")) == 4
+    assert [p.name for p in tmp_path.iterdir() if p.suffix == ".tmp"] == []
+
+
+def test_the_store_records_its_root_and_a_wrong_folder_prunes_nothing(library, tmp_path):
+    store = JsonlStore(tmp_path / "inv.jsonl")
+    update_inventory(store, library, tags=False)
+    store.save()
+    store = JsonlStore(tmp_path / "inv.jsonl")
+    assert store.root == str(inventory.as_walked(library))
+    other = tmp_path / "other"
+    other.mkdir()
+    (other / "one.wav").write_bytes(make_wav(b""))
+    rep = update_inventory(store, other, tags=False)
+    assert (rep.pruned, rep.removed, rep.other_root) == (False, 0, store.root)
+    assert len(store) == 5  # the four rows and the new one, none wiped
+    assert update_inventory(store, library, tags=False).pruned  # the right root prunes as before
+
+
+def test_a_store_row_without_a_string_path_is_refused(tmp_path):
+    store = JsonlStore(tmp_path / "inv.jsonl")
+    with pytest.raises(ValueError, match="not an inventory row"):
+        store["x"] = {"path": 3}
+    (tmp_path / "bad.jsonl").write_text('{"path": 3}\n')
+    with pytest.raises(ValueError, match="not an inventory row"):
+        JsonlStore(tmp_path / "bad.jsonl")
+
+
+def test_a_main_function_has_no_lasting_name():
+    ns = {"__name__": "__main__"}
+    exec("def f(p, n):\n    return 'x'", ns)
+    assert inventory._id_fn_name(ns["f"]).startswith("f#")
+
+
+def test_promote_refuses_a_link_to_a_file_outside_the_root(tmp_path):
+    pack = _pack(tmp_path)
+    outside = tmp_path / "outside.wav"
+    outside.write_bytes(make_wav(_info(ICMT="elsewhere"), _cues([])))
+    (pack / "linked.wav").symlink_to(outside)
+    rows = {r.path: r for r in scan_folder(pack, tags=False)}
+    with pytest.raises(inventory.PromotionError, match="outside"):
+        inventory.promote(rows["linked.wav"], pack)
+    assert inventory.promote(rows["door.wav"], pack).id.startswith("file-")
