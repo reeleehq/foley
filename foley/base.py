@@ -959,6 +959,9 @@ class Candidate(SerializableMixin):
     rerank_score: Optional[float] = None
     verdict: Optional[Verdict] = None
     license_ok: Optional[bool] = None  # result of keep()
+    # does a search hit sound like its query (foley.query_match): 'match' | 'weak' |
+    # 'unchecked'; None when nothing asked (a hit from SoundLibrary.search directly)
+    query_match: Optional[str] = None
     preview_uri: Optional[str] = None
     # honesty about the call that produced it (#53, #57): every dropped / clamped /
     # substituted parameter, and the estimated vs actual cost (None = unknown)

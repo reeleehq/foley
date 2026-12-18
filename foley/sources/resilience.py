@@ -15,6 +15,10 @@ predictably instead of hammering the API or crashing a run:
 * **circuit-break** — after N consecutive failures the breaker opens and fast-fails
   with :class:`SourceUnavailable` for a cool-down window (no thundering herd).
 
+A source that signals overload in the body of a 200 answer (not in its status) raises
+:class:`SourceBusy` from its adapter: a retryable :class:`SourceUnavailable`, so the
+caller reports a failed search rather than an empty one.
+
 :func:`per_host` gives each host its own wrapped transport (its own pace and breaker),
 for a caller that fetches from several websites through one transport (a music
 library and its Wayback mirror); :func:`pace_per_host` is that pace alone, for a
@@ -42,6 +46,22 @@ SECONDS_PER_DAY: float = 86_400.0
 
 class SourceUnavailable(RuntimeError):
     """Raised when a source's circuit breaker is open or its retries are exhausted."""
+
+
+class SourceBusy(SourceUnavailable):
+    """The source answered, often with HTTP 200, but said it is too busy to serve the request.
+
+    Retryable: the same request may succeed later. Raised by an adapter that reads the
+    busy signal from the response body (Wikimedia Commons' ``cirrussearch-too-busy-error``),
+    which the status-based retries of :func:`resilient` cannot see, so a busy answer is
+    never read as zero results. ``code`` is the source's own error code.
+    """
+
+    retryable = True
+
+    def __init__(self, message: str, *, code: Optional[str] = None):
+        super().__init__(message)
+        self.code = code
 
 
 class RetryAfterTooLong(SourceUnavailable):

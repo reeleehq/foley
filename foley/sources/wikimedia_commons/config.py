@@ -54,6 +54,9 @@ SOURCE_CONFIG = {
         "search_suffix": " filetype:audio",
         # Wikimedia asks for a descriptive agent with a way to reach the operator.
         "user_agent": "foley/1 (https://github.com/reeleehq/foley; sound-effects retrieval)",
+        # Error codes in a 200 answer's body meaning "try again later": a busy search
+        # cluster, or the servers' replication lag over the request's limit.
+        "busy_error_codes": ["cirrussearch-too-busy-error", "maxlag"],
     },
     "output": {"default_format": "ogg", "returns": "bytes", "storage": "by_value"},
     "license": {

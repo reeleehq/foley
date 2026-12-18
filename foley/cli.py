@@ -352,8 +352,12 @@ def _cmd_search(args) -> int:
     hits = search(args.query, k=args.k, commercial_ok=not args.include_noncommercial)
     for hit in hits:
         rec = hit.sound
+        mark = {"weak": "  (weak match)", "unchecked": "  (match unchecked)"}.get(
+            hit.query_match, ""
+        )
         print(
-            f"{rec.id[:12]}  {rec.caption or '(no caption)'}  [{rec.license.license_id}]"
+            f"{rec.id[:12]}  {rec.caption or '(no caption)'}  "
+            f"[{rec.license.license_id}]{mark}"
         )
     if not hits:
         print("(no hits)")
