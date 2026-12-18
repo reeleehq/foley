@@ -14,7 +14,9 @@ the same call (the generator form). Each file's licence is read from ``extmetada
 
 The bytes come from ``upload.wikimedia.org`` with the same descriptive ``User-Agent``;
 a 429 is waited out by the resilient transport the registry wraps around ``http``
-(see ``retry`` in the config). HTTP is injected.
+(see ``retry`` in the config). A busy answer in the body of a 200
+(``cirrussearch-too-busy-error``) raises the retryable
+:class:`~foley.sources.resilience.SourceBusy`, never zero results. HTTP is injected.
 """
 
 from __future__ import annotations
@@ -34,6 +36,7 @@ from ..base import (
     provider_params_policy,
 )
 from ..http import Transport, requests_transport
+from ..resilience import SourceBusy
 from ..pronunciation import is_pronunciation
 from .config import SOURCE_CONFIG
 
@@ -46,6 +49,24 @@ def _clear_label(short: str) -> bool:
     """Whether a licence label alone (no URL) names its licence: CC0, public domain, or a versioned CC."""
     low = short.strip().lower()
     return low in ("cc0", "public domain") or bool(_VERSIONED.search(low))
+
+
+def _raise_on_api_error(data: dict, *, busy_codes) -> None:
+    """Raise when a 200 answer's body is a MediaWiki error rather than results.
+
+    The Action API reports errors in the body (``{"error": {"code", "info"}}``) with
+    status 200, so the transport's status-based retries never see them, and an adapter
+    that only reads ``query.pages`` would take a busy search cluster for zero results.
+    """
+    error = data.get("error") if isinstance(data, dict) else None
+    if not error:
+        return
+    code = str(error.get("code", "") or "")
+    info = str(error.get("info", "") or "")
+    message = f"Wikimedia Commons API error {code or '(no code)'}: {info}".strip()
+    if any(busy in code or busy in info for busy in busy_codes):
+        raise SourceBusy(f"{message} (busy: retry later)", code=code or None)
+    raise RuntimeError(message)
 
 
 def _meta(info: dict, key: str) -> str:
@@ -83,15 +104,23 @@ class WikimediaCommonsAdapter:
 
         It bypasses the licence filter and the per-item licence check that
         :meth:`search` applies: the caller owns licence gating for what comes back.
+
+        Raises:
+            SourceBusy: The API answered (HTTP 200) with a busy error in its body
+                (``cirrussearch-too-busy-error``, ``maxlag``): retryable, and never
+                read as zero results.
+            RuntimeError: Any other API error in the body.
         """
         api = self.config["api"]
-        return get_json(
+        data = get_json(
             self._http,
             api["base_url"],
             params={"action": "query", "format": "json", **params},
             headers=self._headers(),
             what="Wikimedia Commons",
         )
+        _raise_on_api_error(data, busy_codes=api.get("busy_error_codes", ()))
+        return data
 
     # -- SourceAdapter surface ----------------------------------------------
 

@@ -153,6 +153,13 @@ def generation_mode(affordances: Mapping) -> str:
     )
 
 
+def _today():
+    """Today's date: the clock :func:`edit_backends` judges deprecation by (a test seam)."""
+    import datetime
+
+    return datetime.date.today()
+
+
 def edit_backends(op: str, *, today=None) -> "tuple[str, ...]":
     """The registered edit sources that do ``op``, in registration order (their configs'
     ``modes`` and ``edit_op``: data, so a new edit source is found by itself), less
@@ -176,7 +183,7 @@ def edit_backends(op: str, *, today=None) -> "tuple[str, ...]":
 
     if op not in EDIT_OPS:
         raise ValueError(f"unknown edit op {op!r}; expected one of {sorted(EDIT_OPS)}")
-    today = today or datetime.date.today()
+    today = today or _today()
 
     def live(config: dict) -> bool:
         after = config.get("deprecated_after")

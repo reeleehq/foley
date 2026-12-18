@@ -138,6 +138,7 @@ from .qc import (
     run_qc,
     true_peak_dbtp,
 )
+from .query_match import TAU_CLAP, flag_weak_matches
 from .stores import (
     DEFAULT_AUDIO_DIR,
     DEFAULT_GENERATIONS_DIR,
@@ -391,6 +392,8 @@ __all__ = [
     "SoundLibrary",
     "default_library",
     "search",
+    "TAU_CLAP",
+    "flag_weak_matches",
     "estimate",
     "similar",
     "Embedder",
@@ -639,6 +642,7 @@ def search(
     rerank: bool = False,
     intended_use: Optional[IntendedUse] = None,
     library=None,
+    tau_clap: float = TAU_CLAP,
 ):
     """Hybrid (CLAP vector ⊕ BM25) search of the default library.
 
@@ -654,6 +658,14 @@ def search(
     defaults to the one rights intent every verb shares
     (:data:`foley.licensing.DEFAULT_INTENDED_USE`: commercial), so only commercially
     usable, verified sounds come back; pass ``commercial_ok=False`` to include the rest.
+
+    **Weak matches are marked, never hidden** (:func:`foley.query_match.flag_weak_matches`).
+    The library returns its ``k`` nearest sounds however far they are, and a local
+    library may hold only a handful. Each hit whose CLAP similarity is under
+    ``tau_clap`` (default :data:`TAU_CLAP`) gets ``query_match='weak'`` and a ``weak
+    match`` note; when none clears it, a ``UserWarning`` starting ``No hit matches``
+    names the next rungs (``foley.add_from(...)``, then ``foley.generate(...)``). A
+    library whose embedder cannot compare text with audio marks hits ``'unchecked'``.
     """
     lib = library if library is not None else default_library()
     kw = dict(
@@ -666,16 +678,17 @@ def search(
     )
     if intended_use is not None:
         use = _rights_intent(intended_use, commercial_ok)
-        return _gated(
+        hits = _gated(
             lib.search(query, commercial_ok=use.commercial or None, **kw), use
         )
+        return flag_weak_matches(hits, query, library=lib, tau_clap=tau_clap)
     from .licensing import intended_use_for
 
     commercial = intended_use_for(commercial_ok=commercial_ok).commercial
     hits = lib.search(query, commercial_ok=commercial or None, **kw)
     if commercial and not hits:
         _warn_if_hidden(lib.search(query, commercial_ok=None, **kw))
-    return hits
+    return flag_weak_matches(hits, query, library=lib, tau_clap=tau_clap)
 
 
 def similar(

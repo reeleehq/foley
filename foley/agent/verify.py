@@ -23,6 +23,7 @@ import re
 from typing import Optional
 
 from ..base import Candidate, SoundEvent, Verdict, VerifyLevel
+from ..query_match import TAU_CLAP
 from .llm import RUNG_MAX_TOKENS
 from ._genai import DEFAULT_AGENT_MODEL, record_genai
 from .protocols import Judge
@@ -45,7 +46,7 @@ class ClapJudge:
         candidate: Candidate,
         *,
         level: VerifyLevel = VerifyLevel.clap,
-        tau_clap: float = 0.35,
+        tau_clap: float = TAU_CLAP,
     ) -> Verdict:
         """Return the ``clap``-rung :class:`Verdict` for ``candidate``."""
         score = candidate.clap_score if candidate.clap_score is not None else 0.0
@@ -436,7 +437,7 @@ def verify_match(
     *,
     level: "str | VerifyLevel" = VerifyLevel.clap,
     judge: "Optional[Judge]" = None,
-    tau_clap: float = 0.35,
+    tau_clap: float = TAU_CLAP,
     _span=None,
 ) -> Verdict:
     """Verify ``candidate`` against ``event`` up to rung ``level`` (AND-confirming ladder).

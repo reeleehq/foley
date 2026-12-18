@@ -5,7 +5,9 @@ description: >-
   narrated/voiced text and weaving them under the voice. Triggers on: "add sound effects to this
   narration", "score this passage", "sound-design this audiobook/podcast/video script", "find a
   sound for this line", "weave SFX into the voiceover", "make a sound-design timeline", or any
-  task that pairs narration text (or a transcript) with choosing + placing sounds. Covers the
+  task that pairs narration text (or a transcript) with choosing + placing sounds; also one
+  sound effect for a video edit ("a whoosh over this cut", "a tape rewind over the photos", a
+  riser, an impact, a record scratch: see "One sound for an edit"). Covers the
   find→plan→weave loop, the one-call `foley.score()`, the MCP tool surface, and the taste
   heuristics (restraint, layering, ducking, licensing).
 ---
@@ -61,6 +63,27 @@ weaves into a mastered mix. This is the stable contract downstream packages (`br
 **MCP is JSON-in / JSON-out**: tools take/return only JSON (ids, scores, license summaries,
 timeline dicts, store keys) — audio is referenced by a byte-store key, never inlined. Call
 `foley_guide` first if unsure.
+
+## One sound for an edit
+
+A single effect for a video edit (a whoosh over a transition, a tape rewind or fast-forward over a run of photos, a riser, an impact, a record scratch) is not a narration to score: walk the ladder below in order, one rung at a time, and stop at the first clip that fits by ear. Never synthesise the effect from the song or from noise.
+
+1. **`foley.search(query)`** looks in the local library only, which may hold a handful of sounds, and always returns its nearest ones. A hit marked `weak match` (`hit.query_match == "weak"`, a note saying so) and a `UserWarning` starting `No hit matches` mean go to the next rung, NOT that the fleet has no such sound. `unchecked` means CLAP could not score it: listen before trusting it.
+2. **`foley.add_from(source, query=...)`** pulls licence-checked sounds from an online source into the library: `"freesound"` (needs `$FREESOUND_API_KEY`), or the keyless `"openverse"` and `"wikimedia_commons"`. Read the report (`report.ingested`, and `report.exception` when the source failed or was busy: a failed search is not an empty one), then search again.
+3. **`foley.generate(prompt, duration_s=...)`** when nothing online fits. Out of the box it uses the free local backend; the paid ones run only with `$FOLEY_GENERATE_PAID=1` (see the next section). Check `sound.qc['prompt_match']` as below.
+
+```python
+import foley
+
+hits = foley.search("cassette tape fast-forward, short whirring squeal", k=5)
+if not any(h.query_match == "match" for h in hits):
+    report = foley.add_from("wikimedia_commons", query="tape fast forward", limit=20)
+    hits = foley.search("cassette tape fast-forward, short whirring squeal", k=5)
+if not any(h.query_match == "match" for h in hits):
+    hits = [foley.generate("cassette tape fast-forwarding, high whirring squeal, close-up", duration_s=1.5)]
+```
+
+The threshold is `foley.TAU_CLAP` (0.35, the same gate the agent's `clap` rung uses); pass `tau_clap=` to `foley.search` to move it. Marks are information, not a filter: no hit is dropped or reordered.
 
 ## Generating a sound from a text description
 

@@ -36,6 +36,7 @@ from ..obs.recorder import run as _obs_run
 from ..obs.run_artifact import Step
 from .decompose import decompose_context, _default_decomposer
 from ..licensing import intended_use_for
+from ..query_match import TAU_CLAP
 from .policy import Budget, DecideAction, decide, gate_candidates
 from .refine import refine_query, _default_refiner
 from .verify import _default_judge, verify_match
@@ -311,7 +312,7 @@ def find(
     stream: bool = False,
     k: int = 10,
     tau_retrieve: float = 0.5,
-    tau_clap: float = 0.35,
+    tau_clap: float = TAU_CLAP,
     max_refine_loops: int = 1,
     budget: "Optional[Budget]" = None,
     library=None,

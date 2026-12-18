@@ -193,6 +193,8 @@ def _candidate_row(c) -> dict:
             "rerank": c.rerank_score,
         },
         "verdict": verdict,
+        # 'weak' = probably not the sound asked for (foley.query_match); never hidden
+        "query_match": getattr(c, "query_match", None),
         "license": _license_summary(s.license),
         "license_ok": c.license_ok,
         "preview_uri": c.preview_uri,

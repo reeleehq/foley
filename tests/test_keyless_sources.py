@@ -184,6 +184,49 @@ def test_commons_get_refuses_a_share_alike_file():
         ad.get("3")
 
 
+#: What Commons answers, with HTTP 200, when its search cluster is overloaded.
+COMMONS_BUSY = {
+    "error": {
+        "code": "cirrussearch-too-busy-error",
+        "info": "Search is currently too busy. Please try again later.",
+    },
+    "servedby": "mw-api-ext",
+}
+
+
+def test_commons_busy_answer_raises_a_retryable_error_not_zero_results():
+    from foley.sources.resilience import SourceBusy, SourceUnavailable
+
+    ad = WikimediaCommonsAdapter(http=Fake(("api.php", Resp(COMMONS_BUSY))))
+    with pytest.raises(SourceBusy, match="too busy") as info:
+        ad.search("tape rewind")
+    err = info.value
+    assert isinstance(err, SourceUnavailable) and err.retryable
+    assert err.code == "cirrussearch-too-busy-error"
+
+
+def test_commons_other_api_error_raises_rather_than_returning_nothing():
+    from foley.sources.resilience import SourceBusy
+
+    body = {"error": {"code": "badvalue", "info": "Unrecognized value."}}
+    ad = WikimediaCommonsAdapter(http=Fake(("api.php", Resp(body))))
+    with pytest.raises(RuntimeError, match="badvalue") as info:
+        ad.search("tape rewind")
+    assert not isinstance(info.value, SourceBusy)
+
+
+def test_add_from_commons_reports_a_busy_search_as_an_error():
+    from foley import add_from
+    from foley.sources.resilience import SourceBusy
+
+    ad = WikimediaCommonsAdapter(http=Fake(("api.php", Resp(COMMONS_BUSY))))
+    report = add_from(
+        "wikimedia_commons", query="tape rewind", adapter=ad, library=object()
+    )
+    assert isinstance(report.exception, SourceBusy)
+    assert [r.status for r in report.results] == ["error"]
+
+
 # ---------------------------------------------------------------------------
 # Openverse
 # ---------------------------------------------------------------------------
