@@ -371,7 +371,22 @@ def test_an_unknown_sound_is_a_key_error(library):
         foley.edit("nope", "extend", "x", library=library, extend_after_s=1.0)
 
 
-def test_every_op_table_row_has_a_shipped_backend():
+@pytest.fixture
+def mirelo_live(monkeypatch):
+    """Judge deprecation on the last day the Mirelo edit endpoints are offered.
+
+    They retire after 2026-12-15 (``deprecated_after``), when no default, suggestion or
+    estimate offers them (``test_a_retired_backend_is_offered_no_more``); the fallback
+    machinery these tests pin is the same for the next fallback, so they run on that date.
+    """
+    import datetime
+    import sys
+
+    generate = sys.modules["foley.sources.generate"]  # the module, not the function
+    monkeypatch.setattr(generate, "_today", lambda: datetime.date(2026, 12, 15))
+
+
+def test_every_op_table_row_has_a_shipped_backend(mirelo_live):
     # the recommended backend first, then its fallbacks (#215)
     assert {op: edit_backends(op) for op in EDIT_OPS} == {
         op: (name, *MIRELO.get(op, ())) for op, (name, _) in OPS.items()
@@ -1298,7 +1313,9 @@ def test_mirelo_edit_estimates_follow_the_clip_or_bound_it(library):
                extend_after_s=2.0) == pytest.approx(0.60)
 
 
-def test_the_recommended_backend_stays_the_default_with_or_without_a_key(monkeypatch):
+def test_the_recommended_backend_stays_the_default_with_or_without_a_key(
+    monkeypatch, mirelo_live
+):
     from foley.sources.edit import edit_backend
     from foley.sources.generate import default_edit_backend
 
@@ -1312,7 +1329,9 @@ def test_the_recommended_backend_stays_the_default_with_or_without_a_key(monkeyp
         edit_backend("extend", "fal_mirelo_inpaint")
 
 
-def test_a_refused_edit_backend_names_the_mirelo_fallback_when_it_fits(library):
+def test_a_refused_edit_backend_names_the_mirelo_fallback_when_it_fits(
+    library, mirelo_live
+):
     from foley.base import IntendedUse
     from foley.sources.edit import EditCall, edit_use_refusal
 
@@ -1359,7 +1378,9 @@ def test_a_source_that_forbids_ai_training_is_not_sent_to_mirelo(library):
     assert len(sa3_runner.calls) == 1
 
 
-def test_the_fallback_suggestion_skips_a_backend_that_could_not_take_the_source(library):
+def test_the_fallback_suggestion_skips_a_backend_that_could_not_take_the_source(
+    library, mirelo_live
+):
     from foley.base import IntendedUse
     from foley.sources.edit import EditCall, edit_use_refusal
 
