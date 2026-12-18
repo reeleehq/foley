@@ -4,6 +4,10 @@ All notable changes to this project are documented in this file.
 
 The format is inspired by [Keep a Changelog](https://keepachangelog.com/); each section corresponds to a git version tag (which is also the release published to PyPI). Entries are commit subjects and PR titles, verbatim.
 
+## [0.0.174] - 2026-12-18
+
+- Mark weak search matches; Commons busy error; skill: one sound for an edit ([#352](https://github.com/reeleehq/foley/pull/352))
+
 ## [0.0.173] - 2026-12-14
 
 - inventory: checkpoints, recorded root, link refusal ([#343](https://github.com/reeleehq/foley/issues/343)) ([#350](https://github.com/reeleehq/foley/pull/350))

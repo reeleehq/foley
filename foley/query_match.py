@@ -91,7 +91,9 @@ def flag_weak_matches(
     scores = _scores(hits, query, library=library, embedder=emb)
     for c, score in zip(hits, scores):
         if score is None:
-            _mark(c, UNCHECKED, "query match: unchecked (no CLAP vector for this sound)")
+            _mark(
+                c, UNCHECKED, "query match: unchecked (no CLAP vector for this sound)"
+            )
         elif score >= tau_clap:
             _mark(c, MATCH, None)
         else:

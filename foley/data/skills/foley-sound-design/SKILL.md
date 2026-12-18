@@ -80,7 +80,12 @@ if not any(h.query_match == "match" for h in hits):
     report = foley.add_from("wikimedia_commons", query="tape fast forward", limit=20)
     hits = foley.search("cassette tape fast-forward, short whirring squeal", k=5)
 if not any(h.query_match == "match" for h in hits):
-    hits = [foley.generate("cassette tape fast-forwarding, high whirring squeal, close-up", duration_s=1.5)]
+    hits = [
+        foley.generate(
+            "cassette tape fast-forwarding, high whirring squeal, close-up",
+            duration_s=1.5,
+        )
+    ]
 ```
 
 The threshold is `foley.TAU_CLAP` (0.35, the same gate the agent's `clap` rung uses); pass `tau_clap=` to `foley.search` to move it. Marks are information, not a filter: no hit is dropped or reordered.
