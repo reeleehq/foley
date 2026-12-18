@@ -83,7 +83,7 @@ overrides it.
 
 The innermost [`Budget`](foley.agent.policy.html.md#foley.agent.policy.Budget) of the current run, or `None`.
 
-### foley.cost.authorize(estimate_usd, , what)
+### foley.cost.authorize(estimate_usd, `*`, what)
 
 Admit a paid call: every budget in force must afford it, and each reserves it.
 
@@ -107,7 +107,7 @@ Record `usd` against every budget in force (a no-op outside any run).
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### foley.cost.check(estimate_usd, , what)
+### foley.cost.check(estimate_usd, `*`, what)
 
 Raise unless every budget in force can afford `estimate_usd` (reserves nothing).
 
@@ -133,7 +133,7 @@ free default never resolves to a paid one); see [`DEFAULT_MAX_USD_BY_LLM`](#fole
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### foley.cost.estimate_call(config, , samples=1, \*\*affordances)
+### foley.cost.estimate_call(config, `*`, samples=1, \*\*affordances)
 
 The USD cost of one call to the source `config` declares, or `None` if unknown.
 

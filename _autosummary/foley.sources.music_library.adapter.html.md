@@ -95,7 +95,7 @@ The library this source serves (looked up on each call).
 * **Raises:**
   [**SourceConfigurationError**](foley.sources.base.html.md#foley.sources.base.SourceConfigurationError) – If it is not registered, or is paid.
 
-#### search(query, , license=None, k=50, provider_params=None, \*\*\_affordances)
+#### search(query, `*`, license=None, k=50, provider_params=None, \*\*\_affordances)
 
 The titles `query` names, as candidates (at most `k`; nothing fetched).
 

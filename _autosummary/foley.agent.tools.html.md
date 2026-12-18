@@ -28,7 +28,7 @@ generation-error hierarchy are imported lazily inside the functions that call th
 | [`plan`](#foley.agent.tools.plan)(candidates, \*[, transcript, ...])             | Fold verified candidates into the SPARSE `SoundDesignTimeline` (the SELECT→WEAVE bridge).                                 |
 | [`search_sounds`](#foley.agent.tools.search_sounds)(queries, \*[, k, library, filters])   | Hybrid search for one query, or a multi-query RRF-merge (the SELECT retrieval tool).                                      |
 
-### foley.agent.tools.estimate_find_usd(, max_events=6, backend='auto', llm=None, k=10, verify='listen', max_refine_loops=1, max_generations=1, injected=None, context_chars=0)
+### foley.agent.tools.estimate_find_usd(`*`, max_events=6, backend='auto', llm=None, k=10, verify='listen', max_refine_loops=1, max_generations=1, injected=None, context_chars=0)
 
 An upper bound on what one [`find()`](#foley.agent.tools.find) run can spend, or `None` if unknown.
 
@@ -41,7 +41,7 @@ meter (their real calls are still checked one by one).
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]
 
-### foley.agent.tools.find(context, , max_events=6, seconds=None, intended_use=None, backend='auto', verify='listen', stream=False, k=10, tau_retrieve=0.5, tau_clap=0.35, max_refine_loops=1, budget=None, library=None, decomposer=None, judge=None, refiner=None, llm=None, layers=None)
+### foley.agent.tools.find(context, `*`, max_events=6, seconds=None, intended_use=None, backend='auto', verify='listen', stream=False, k=10, tau_retrieve=0.5, tau_clap=0.35, max_refine_loops=1, budget=None, library=None, decomposer=None, judge=None, refiner=None, llm=None, layers=None)
 
 The headline: a narrative context → verified, license-clean sound candidates.
 
@@ -92,7 +92,7 @@ deterministic defaults; every model / threshold / seam is an optional keyword.
   `list[Candidate]` (`stream=False`) or an `Iterator[Candidate]`
   (`stream=True`) — one verified, license-clean candidate per resolved event.
 
-### foley.agent.tools.find_upper_bound(context, , max_events=6, backend='auto', llm=None, k=10, verify='listen', max_refine_loops=1, budget=None, decomposer=None, refiner=None, judge=None)
+### foley.agent.tools.find_upper_bound(context, `*`, max_events=6, backend='auto', llm=None, k=10, verify='listen', max_refine_loops=1, budget=None, decomposer=None, refiner=None, judge=None)
 
 What `find(context, ...)` with these arguments can spend at most, or `None`.
 
@@ -104,7 +104,7 @@ a caller (`score`, deciding what a segment can afford) asks the same question.
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]
 
-### foley.agent.tools.generate_sound(query, , backend='auto', library=None, intended_use=None)
+### foley.agent.tools.generate_sound(query, `*`, backend='auto', library=None, intended_use=None)
 
 Generate a clip for `query` (the fallback tool) — a thin wrapper over `foley.generate`.
 
@@ -116,7 +116,7 @@ hierarchy on refusal / no-result (caught fail-closed by `_generate_and_reverify(
 * **Return type:**
   [`Candidate`](foley.base.html.md#foley.base.Candidate)
 
-### foley.agent.tools.place_in_timeline(clip, , onset=None, gain=0.0, layer=Layer.sfx_fg, loop=False)
+### foley.agent.tools.place_in_timeline(clip, `*`, onset=None, gain=0.0, layer=Layer.sfx_fg, loop=False)
 
 Emit the SPARSE per-item plan subset (`clip_ref·onset·gain·layer·loop`) — no more.
 
@@ -126,7 +126,7 @@ alignment / mastering are WEAVE’s (#8) job, not SELECT’s.
 * **Return type:**
   [`TimelineItem`](foley.base.html.md#foley.base.TimelineItem)
 
-### foley.agent.tools.plan(candidates, , transcript=None, intended_use=None, library=None)
+### foley.agent.tools.plan(candidates, `*`, transcript=None, intended_use=None, library=None)
 
 Fold verified candidates into the SPARSE `SoundDesignTimeline` (the SELECT→WEAVE bridge).
 
@@ -154,7 +154,7 @@ release gates by default.
 * **Return type:**
   [`SoundDesignTimeline`](foley.base.html.md#foley.base.SoundDesignTimeline)
 
-### foley.agent.tools.search_sounds(queries, , k=10, library=None, filters=None)
+### foley.agent.tools.search_sounds(queries, `*`, k=10, library=None, filters=None)
 
 Hybrid search for one query, or a multi-query RRF-merge (the SELECT retrieval tool).
 

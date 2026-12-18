@@ -245,7 +245,7 @@ The extra that provides the tag reader, quoted when it is needed and absent.
 
 Tag names (ID3 frame ids, MP4 atoms, Vorbis keys) -> one vocabulary, lower-case.
 
-### foley.index.inventory.full_content_hash(path, , chunk_bytes=1048576)
+### foley.index.inventory.full_content_hash(path, `*`, chunk_bytes=1048576)
 
 `sha256` of the whole file, read `chunk_bytes` at a time.
 
@@ -273,7 +273,7 @@ the scan, are skipped (`stale`).
 * **Return type:**
   [`HashReport`](#foley.index.inventory.HashReport)
 
-### foley.index.inventory.partial_content_id(path, size, , window=65536)
+### foley.index.inventory.partial_content_id(path, size, `*`, window=65536)
 
 `sha1` of the size and the first and last `window` bytes: a cheap pre-key.
 
@@ -356,7 +356,7 @@ Yield one [`InventoryRow`](#foley.index.inventory.InventoryRow) per audio file u
 * **Return type:**
   [`Iterator`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterator)[[`InventoryRow`](#foley.index.inventory.InventoryRow)]
 
-### foley.index.inventory.update_inventory(store, root, , prune=True, checkpoint_seconds=30.0, rebase_root=False, \*\*scan_options)
+### foley.index.inventory.update_inventory(store, root, `*`, prune=True, checkpoint_seconds=30.0, rebase_root=False, \*\*scan_options)
 
 Rescan `root` into `store` (`path -> row dict`), re-reading only what changed.
 

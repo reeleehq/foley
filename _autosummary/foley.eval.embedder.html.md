@@ -30,7 +30,7 @@ gate never calls it — vectors are injected via
 
 Default embedding width (matches the test `FakeEmbedder` for parity).
 
-### *class* foley.eval.embedder.HashingBowEmbedder(, dim=64)
+### *class* foley.eval.embedder.HashingBowEmbedder(`*`, dim=64)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 

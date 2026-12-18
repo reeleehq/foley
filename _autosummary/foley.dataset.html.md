@@ -118,7 +118,7 @@ False
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### foley.dataset.synthesize(spec, out_dir, , generate_fn=None, workers=1, generate_kwargs=None)
+### foley.dataset.synthesize(spec, out_dir, `*`, generate_fn=None, workers=1, generate_kwargs=None)
 
 Write the dataset `spec` describes into `out_dir`; return a [`DatasetReport`](#foley.dataset.DatasetReport).
 

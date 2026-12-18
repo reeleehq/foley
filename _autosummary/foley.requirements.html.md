@@ -30,7 +30,7 @@ Assemble the full requirement set: system binaries + API keys + importable extra
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Requirement`](foley.weave.requirements.html.md#foley.weave.requirements.Requirement)]
 
-### foley.requirements.capability_report(, runtime=None)
+### foley.requirements.capability_report(`*`, runtime=None)
 
 A JSON-safe capability + posture snapshot for the CLI, docs, and the MCP tool.
 
@@ -48,7 +48,7 @@ lists `degraded_tools` — capabilities whose requirement is unmet.
   (see [`foley.agent.llm.resolve_llm()`](foley.agent.llm.html.md#foley.agent.llm.resolve_llm)), or the reason it cannot resolve.
   `backends` is [`foley.ledger()`](foley.html.md#foley.ledger) (per-source capabilities + planned targets).
 
-### foley.requirements.check_requirements(, names=None, verbose=False)
+### foley.requirements.check_requirements(`*`, names=None, verbose=False)
 
 Report which optional foley capabilities are available (`{name: is_available}`).
 
@@ -102,7 +102,7 @@ test can spend money by accident.
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis)]
 
-### foley.requirements.verify_and_setup(, names=None)
+### foley.requirements.verify_and_setup(`*`, names=None)
 
 Return a per-requirement status + guidance report (never runs an installer).
 

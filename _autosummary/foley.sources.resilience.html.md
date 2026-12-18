@@ -17,6 +17,10 @@ predictably instead of hammering the API or crashing a run:
 * **circuit-break** — after N consecutive failures the breaker opens and fast-fails
   with [`SourceUnavailable`](#foley.sources.resilience.SourceUnavailable) for a cool-down window (no thundering herd).
 
+A source that signals overload in the body of a 200 answer (not in its status) raises
+[`SourceBusy`](#foley.sources.resilience.SourceBusy) from its adapter: a retryable [`SourceUnavailable`](#foley.sources.resilience.SourceUnavailable), so the
+caller reports a failed search rather than an empty one.
+
 [`per_host()`](#foley.sources.resilience.per_host) gives each host its own wrapped transport (its own pace and breaker),
 for a caller that fetches from several websites through one transport (a music
 library and its Wayback mirror); [`pace_per_host()`](#foley.sources.resilience.pace_per_host) is that pace alone, for a
@@ -50,6 +54,7 @@ with a fake clock and a no-op sleep — no real network, no real waiting. Stdlib
 
 | [`RetryAfterTooLong`](#foley.sources.resilience.RetryAfterTooLong)(message, \*, retry_after_s, ...)   | A `Retry-After` asked for longer than the policy waits, and the policy gives up rather than wait its cap ([`RetryPolicy.give_up_over_max_delay`](#foley.sources.resilience.RetryPolicy.give_up_over_max_delay)).   |
 |-------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`SourceBusy`](#foley.sources.resilience.SourceBusy)(message, \*[, code])                      | The source answered, often with HTTP 200, but said it is too busy to serve the request.                                                                                                           |
 | [`SourceUnavailable`](#foley.sources.resilience.SourceUnavailable)                                    | Raised when a source's circuit breaker is open or its retries are exhausted.                                                                                                                      |
 
 ### *class* foley.sources.resilience.BreakerPolicy(fail_threshold=5, reset_timeout_s=30.0)
@@ -58,7 +63,7 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 Circuit-breaker thresholds.
 
-### *exception* foley.sources.resilience.RetryAfterTooLong(message, , retry_after_s, max_delay_s)
+### *exception* foley.sources.resilience.RetryAfterTooLong(message, `*`, retry_after_s, max_delay_s)
 
 Bases: [`SourceUnavailable`](#foley.sources.resilience.SourceUnavailable)
 
@@ -85,13 +90,24 @@ a `Retry-After` above `max_delay_s` raises
 
 Seconds in a rolling rate-limit day (the `per_day` window length).
 
+### *exception* foley.sources.resilience.SourceBusy(message, `*`, code=None)
+
+Bases: [`SourceUnavailable`](#foley.sources.resilience.SourceUnavailable)
+
+The source answered, often with HTTP 200, but said it is too busy to serve the request.
+
+Retryable: the same request may succeed later. Raised by an adapter that reads the
+busy signal from the response body (Wikimedia Commons’ `cirrussearch-too-busy-error`),
+which the status-based retries of [`resilient()`](#foley.sources.resilience.resilient) cannot see, so a busy answer is
+never read as zero results. `code` is the source’s own error code.
+
 ### *exception* foley.sources.resilience.SourceUnavailable
 
 Bases: [`RuntimeError`](https://docs.python.org/3/builtins/exceptions.html#RuntimeError)
 
 Raised when a source’s circuit breaker is open or its retries are exhausted.
 
-### foley.sources.resilience.make_resilient_transport_from_config(config, , base=None, \*\*inject)
+### foley.sources.resilience.make_resilient_transport_from_config(config, `*`, base=None, \*\*inject)
 
 Build a resilient transport from a source `config` (its `rate` drives the throttle).
 
@@ -172,7 +188,7 @@ Wrap a [`Transport`](foley.sources.http.html.md#foley.sources.http.Transport) wi
   [`SourceUnavailable`](#foley.sources.resilience.SourceUnavailable) when the breaker is open or retries are exhausted
   ([`RetryAfterTooLong`](#foley.sources.resilience.RetryAfterTooLong) when the policy gives up on a long wait).
 
-### foley.sources.resilience.retry_after_seconds(raw, , now=None)
+### foley.sources.resilience.retry_after_seconds(raw, `*`, now=None)
 
 The seconds a `Retry-After` value asks to wait, or `None` when it is unusable.
 

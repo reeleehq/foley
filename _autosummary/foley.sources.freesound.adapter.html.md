@@ -45,7 +45,7 @@ Ingestion (decode / QC / embed / tag / store) is NOT reimplemented here — the
 
 Registry convention (arioso): the loader imports `adapter.Adapter`.
 
-### *class* foley.sources.freesound.adapter.FreesoundAdapter(config=None, , api_key=None, http=None)
+### *class* foley.sources.freesound.adapter.FreesoundAdapter(config=None, `*`, api_key=None, http=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -62,7 +62,7 @@ Live Freesound APIv2 retrieve adapter (a [`SourceAdapter`](foley.sources.base.ht
 
 The Freesound token (constructor, else a bound key, else `$FREESOUND_API_KEY`).
 
-#### download(source_id, , preview_url=None)
+#### download(source_id, `*`, preview_url=None)
 
 Return a sound’s transient preview bytes (token-tier; never cached).
 
@@ -101,7 +101,7 @@ It bypasses the licence filter and the per-item licence re-check that
 * **Raises:**
   [**RuntimeError**](https://docs.python.org/3/builtins/exceptions.html#RuntimeError) – On a non-200 response (with Freesound’s `detail`).
 
-#### search(query, , license='cc0', k=15, duration_range=None, sort=None, page=1, kind='sfx', similar_to=None, ucs_category=None, provider_params=None, \*\*kw)
+#### search(query, `*`, license='cc0', k=15, duration_range=None, sort=None, page=1, kind='sfx', similar_to=None, ucs_category=None, provider_params=None, \*\*kw)
 
 Search Freesound for `query`; return license-clean candidates.
 

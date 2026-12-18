@@ -84,7 +84,7 @@ Cheap (no program runs), so a caller can fail before anything is paid for.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-#### run_driver(spec, , out, cwd, what, python=None)
+#### run_driver(spec, `*`, out, cwd, what, python=None)
 
 Run [`DRIVER`](#foley.eval.external_toolkit.DRIVER) on `spec` (plus `toolkit` and `out`); return its JSON.
 
@@ -148,7 +148,7 @@ A channel-first `(2, N)` array would otherwise be read as two-sample clips.
 * **Return type:**
   `ndarray`
 
-### foley.eval.external_toolkit.clip_verdict(audio_bytes, , scorer, scored)
+### foley.eval.external_toolkit.clip_verdict(audio_bytes, `*`, scorer, scored)
 
 Score one clip with `scorer` (`(wavs, *, sr) -> [score]`) and turn its one score
 into a verdict with `scored(score, scorer)`; never raises.
@@ -160,7 +160,7 @@ gives `{"status": "unchecked", "reason": ...}` ([`publishable_reason()`](#foley.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### foley.eval.external_toolkit.publishable_reason(exc, , prefixes=(), max_chars=200)
+### foley.eval.external_toolkit.publishable_reason(exc, `*`, prefixes=(), max_chars=200)
 
 `exc` as a short, publishable reason: its type, first and last line, no absolute path.
 
@@ -173,7 +173,7 @@ its venv, replaced whole first).
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### foley.eval.external_toolkit.write_set(wavs, sr, folder, , prefix, check=None)
+### foley.eval.external_toolkit.write_set(wavs, sr, folder, `*`, prefix, check=None)
 
 Write each waveform in `wavs` as a mono 16-bit WAV in `folder`; return the count.
 

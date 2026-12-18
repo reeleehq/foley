@@ -38,7 +38,7 @@ fadtk embedding models by fadtk’s name → (loader class in `fadtk.model_loade
 its constructor args). Extend with `FadtkFidelity(models={...})`. The default,
 `encodec-emb`, downloads the smallest weights (EnCodec 24 kHz, about 90 MB).
 
-### *class* foley.eval.fadtk.FadtkFidelity(, model=None, models=None, workers=1, \*\*kwargs)
+### *class* foley.eval.fadtk.FadtkFidelity(`*`, model=None, models=None, workers=1, \*\*kwargs)
 
 Bases: [`ExternalFidelity`](foley.eval.external_fidelity.html.md#foley.eval.external_fidelity.ExternalFidelity)
 

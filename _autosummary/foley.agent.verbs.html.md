@@ -106,7 +106,7 @@ Remove a previously-picked sound from the session.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### foley.agent.verbs.foley_edit(sound_id, op, prompt='', , backend=None, commercial_ok=True, session='default', territory=None, strength=None, inpaint_start_s=None, inpaint_end_s=None, extend_before_s=None, extend_after_s=None)
+### foley.agent.verbs.foley_edit(sound_id, op, prompt='', `*`, backend=None, commercial_ok=True, session='default', territory=None, strength=None, inpaint_start_s=None, inpaint_end_s=None, extend_before_s=None, extend_after_s=None)
 
 Edit a library sound into a new one (paid): audio-to-audio, inpaint or extend.
 

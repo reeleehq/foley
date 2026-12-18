@@ -33,7 +33,7 @@ in-memory, LanceDB, or sqlite backends, or between local and cloud storage.
 | [`SoundLibrary`](#foley.index.library.SoundLibrary)(\*[, sounds, meta, vindex, ...])   | A searchable, license-aware library of sounds (the foley INDEX façade).   |
 |--------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------|
 
-### *class* foley.index.library.SoundLibrary(, sounds=None, meta=None, vindex=None, kindex=None, embedder=None, data_dir=None, candidate_k=50, rrf_k=60)
+### *class* foley.index.library.SoundLibrary(`*`, sounds=None, meta=None, vindex=None, kindex=None, embedder=None, data_dir=None, candidate_k=50, rrf_k=60)
 
 Bases: [`Mapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping)
 
@@ -43,7 +43,7 @@ Read it as a `Mapping` of `SoundRecord`s; search it with
 :meth:`search` (text) / [`search_clip()`](#foley.index.library.SoundLibrary.search_clip) (a reference clip) / [`similar()`](#foley.index.library.SoundLibrary.similar)
 (audio<->audio by id); browse it with [`filter()`](#foley.index.library.SoundLibrary.filter); grow it with [`add()`](#foley.index.library.SoundLibrary.add).
 
-#### add(record, , data=None, vector=None)
+#### add(record, `*`, data=None, vector=None)
 
 Store a sound and index it (the ingest write path).
 
@@ -73,7 +73,7 @@ producing backend-dependent search results).
   [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – If neither `data` nor `vector` is provided (no way to
       obtain an embedding).
 
-#### array(sound_id, , sr=None, mono=True)
+#### array(sound_id, `*`, sr=None, mono=True)
 
 Decode a sound to a working array (`float32`).
 
@@ -129,7 +129,7 @@ The keyword index.
 
 The metadata store (`id -> SoundRecord`).
 
-#### search(query, , k=10, filters=None, commercial_ok=None, ucs_category=None, min_snr=None, duration_range=None, rerank=False)
+#### search(query, `*`, k=10, filters=None, commercial_ok=None, ucs_category=None, min_snr=None, duration_range=None, rerank=False)
 
 Hybrid (CLAP vector ⊕ BM25) search for a text query.
 
@@ -155,7 +155,7 @@ Hybrid (CLAP vector ⊕ BM25) search for a text query.
 
   ~foley.base.Candidate\`s, best first.
 
-#### search_clip(clip, , sr=None, k=10)
+#### search_clip(clip, `*`, sr=None, k=10)
 
 Search by a reference audio clip (audio<->audio via CLAP).
 
@@ -175,7 +175,7 @@ Search by a reference audio clip (audio<->audio via CLAP).
 
   ~foley.base.Candidate\`s, most-similar first.
 
-#### similar(sound_id, , k=10)
+#### similar(sound_id, `*`, k=10)
 
 Return the `k` sounds most similar to `sound_id` (audio<->audio).
 

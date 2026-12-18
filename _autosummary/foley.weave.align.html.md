@@ -55,14 +55,14 @@ per whitespace token, spread uniformly across the clip’s duration (or at
 [`WORDS_PER_SECOND`](#foley.weave.align.WORDS_PER_SECOND) when the audio is empty). No transcript → an empty
 `word_timeline` (the render then falls back to absolute anchors).
 
-#### word_timeline(audio, sample_rate, , transcript=None, language='en')
+#### word_timeline(audio, sample_rate, `*`, transcript=None, language='en')
 
 Return an evenly-spaced word timeline for `transcript` over `audio`’s duration.
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
 
-### *class* foley.weave.align.SegmentedAligner(starts, segments, , base=None)
+### *class* foley.weave.align.SegmentedAligner(starts, segments, `*`, base=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -97,7 +97,7 @@ The per-slice aligner (the injected one, else the zero-config default).
 
 The base aligner’s name, so weave’s alignment notes describe the real timings.
 
-#### spans(duration, , sample_rate)
+#### spans(duration, `*`, sample_rate)
 
 Each segment’s `(start, end)` in audio of `duration` seconds (`ValueError`
 if a segment with words starts at or past the end, or spans no sample).
@@ -112,7 +112,7 @@ if a segment with words starts at or past the end, or spans no sample).
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]]
 
-#### word_timeline(audio, sample_rate, , transcript=None, language=None)
+#### word_timeline(audio, sample_rate, `*`, transcript=None, language=None)
 
 Align each segment on its own slice of `audio`; timings in whole-file seconds.
 
@@ -129,7 +129,7 @@ Fallback speaking cadence used only when the clip’s duration is unknown
 (empty audio); otherwise [`FakeAligner`](#foley.weave.align.FakeAligner) spreads words across the real
 audio duration so its timings are audio-length-aware.
 
-### *class* foley.weave.align.WhisperXAligner(, model_size='small', device='cpu', batch_size=16)
+### *class* foley.weave.align.WhisperXAligner(`*`, model_size='small', device='cpu', batch_size=16)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -145,7 +145,7 @@ so aligning many clips, or a [`SegmentedAligner`](#foley.weave.align.SegmentedAl
   * **device** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – `'cpu'` or `'cuda'`.
   * **batch_size** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – Transcription batch size.
 
-#### word_timeline(audio, sample_rate, , transcript=None, language='en')
+#### word_timeline(audio, sample_rate, `*`, transcript=None, language='en')
 
 Force-align `audio` to its transcript, returning word-level timestamps.
 

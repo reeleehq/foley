@@ -38,7 +38,7 @@ one shared RRF, so ranking is identical across backends.
 | [`MemoryIndex`](#foley.index.indexes.MemoryIndex)(\*[, dim])                   | In-memory vector + keyword index (numpy cosine + compact BM25).              |
 | [`SqliteVecIndex`](#foley.index.indexes.SqliteVecIndex)(\*, path, dim)            | Single-file index: sqlite-vec `vec0` KNN + stdlib FTS5 keyword search.       |
 
-### *class* foley.index.indexes.LanceIndex(, uri, dim, table_name='sounds')
+### *class* foley.index.indexes.LanceIndex(`*`, uri, dim, table_name='sounds')
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -59,7 +59,7 @@ matching `upsert()` stages a text-only row that stays unflushed (never
 keyword-searchable). For a keyword-only library with no embeddings, use
 [`MemoryIndex`](#foley.index.indexes.MemoryIndex) or [`SqliteVecIndex`](#foley.index.indexes.SqliteVecIndex) (independent vector/text tables).
 
-#### bm25(query, k, , where=None)
+#### bm25(query, k, `*`, where=None)
 
 Native full-text (BM25) search; returns `[(id, score), ...]`.
 
@@ -91,7 +91,7 @@ Stage the searchable text for `id` (flushed on the next read/commit).
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-#### knn(vector, k, , where=None)
+#### knn(vector, k, `*`, where=None)
 
 Exact cosine KNN; returns `[(id, cosine_similarity), ...]`.
 
@@ -109,7 +109,7 @@ Stage the vector for `id` (flushed on the next read/commit).
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### *class* foley.index.indexes.MemoryIndex(, dim=None)
+### *class* foley.index.indexes.MemoryIndex(`*`, dim=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -121,7 +121,7 @@ so the full hybrid + façade path is testable and usable with only `numpy`
 ephemeral libraries. The vector and text stores are independent dicts, so
 [`upsert()`](#foley.index.indexes.MemoryIndex.upsert) and [`index()`](#foley.index.indexes.MemoryIndex.index) never contend.
 
-#### bm25(query, k, , where=None)
+#### bm25(query, k, `*`, where=None)
 
 Return the top-`k` BM25 matches for `query` (best first).
 
@@ -152,7 +152,7 @@ Insert or replace the searchable text (and light metadata) for `id`.
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-#### knn(vector, k, , where=None)
+#### knn(vector, k, `*`, where=None)
 
 Return the `k` cosine-nearest ids to `vector` (most-similar first).
 
@@ -166,7 +166,7 @@ Insert or replace the vector (and light metadata) for `id`.
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### *class* foley.index.indexes.SqliteVecIndex(, path, dim)
+### *class* foley.index.indexes.SqliteVecIndex(`*`, path, dim)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -178,7 +178,7 @@ whose `sqlite3` permits loadable extensions\*\* — probe with
 [`sqlite_vec_loadable()`](#foley.index.indexes.sqlite_vec_loadable) before constructing; the constructor raises a
 clear error otherwise.
 
-#### bm25(query, k, , where=None)
+#### bm25(query, k, `*`, where=None)
 
 FTS5 BM25 search; returns `[(id, score), ...]` best-first.
 
@@ -216,7 +216,7 @@ Insert or replace the searchable text for `id` in the FTS5 table.
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-#### knn(vector, k, , where=None)
+#### knn(vector, k, `*`, where=None)
 
 KNN over `vec0` (cosine); returns `[(id, cosine_similarity), ...]`.
 
@@ -245,7 +245,7 @@ a shared synonym by it (`foley.index.taxonomy.resolver.idf_share`).
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### foley.index.indexes.default_index(, data_dir, dim)
+### foley.index.indexes.default_index(`*`, data_dir, dim)
 
 Build the best available persistent index for a library.
 

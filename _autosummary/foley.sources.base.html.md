@@ -355,7 +355,7 @@ Not transient, so it is never recorded as one failed hit among many: the generat
 and pull façades let it propagate, and its message names what to set (the env var
 and, for a key, its sign-up URL) (#64).
 
-### *exception* foley.sources.base.UndemuxedAnswer(message, , clip=None, cache_key=None)
+### *exception* foley.sources.base.UndemuxedAnswer(message, `*`, clip=None, cache_key=None)
 
 Bases: [`RuntimeError`](https://docs.python.org/3/builtins/exceptions.html#RuntimeError)
 
@@ -406,7 +406,7 @@ Stamp the corpus’s uniform license (derived via the licensing SSOT).
 * **Return type:**
   [`LicenseRecord`](foley.base.html.md#foley.base.LicenseRecord)
 
-### foley.sources.base.api_license(, source, license_id, rights_verified, overrides=None, source_id=None, source_url=None, license_url=None, creator_name=None, attribution_text=None, terms=None)
+### foley.sources.base.api_license(`*`, source, license_id, rights_verified, overrides=None, source_id=None, source_url=None, license_url=None, creator_name=None, attribution_text=None, terms=None)
 
 Build an API-acquisition [`LicenseRecord`](foley.base.html.md#foley.base.LicenseRecord), flags derived.
 
@@ -451,7 +451,7 @@ unknown, and the caller must not fall back to the operator’s.
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
 
-### foley.sources.base.bulk_license(, source, license_id, rights_verified, source_id=None, source_url=None, license_url=None, creator_name=None, attribution_text=None)
+### foley.sources.base.bulk_license(`*`, source, license_id, rights_verified, source_id=None, source_url=None, license_url=None, creator_name=None, attribution_text=None)
 
 Build a bulk-acquisition [`LicenseRecord`](foley.base.html.md#foley.base.LicenseRecord), flags derived.
 
@@ -510,7 +510,7 @@ than coerced: `True` would silently mean the maximum.
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### foley.sources.base.check_provider_params(provider_params=None, , policy=None)
+### foley.sources.base.check_provider_params(provider_params=None, `*`, policy=None)
 
 `provider_params` as a plain dict, checked against a source’s `policy` (#61).
 
@@ -553,7 +553,7 @@ Registered adapters whose ring is in `rings` (sorted by name).
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`CorpusAdapter`](#foley.sources.base.CorpusAdapter)]
 
-### foley.sources.base.derived_seed(seed, index, , limit=2147483648)
+### foley.sources.base.derived_seed(seed, index, `*`, limit=2147483648)
 
 The seed of variation `index` of a request seeded with `seed` (#161).
 
@@ -588,7 +588,7 @@ True
 * **Return type:**
   [`int`](https://docs.python.org/3/builtins/functions.html#int)
 
-### foley.sources.base.generated_license(, source, license_id, generator_model, generation_prompt, rights_verified=True, generator_version=None, generation_seed=None, generation_params=None, generation_prompt_used=None, disclosure_recommended=True, watermark=None, c2pa_manifest_ref=None, overrides=None, source_id=None, source_url=None, license_url=None, creator_name=None, attribution_text=None, ai_generated=True, terms=None)
+### foley.sources.base.generated_license(`*`, source, license_id, generator_model, generation_prompt, rights_verified=True, generator_version=None, generation_seed=None, generation_params=None, generation_prompt_used=None, disclosure_recommended=True, watermark=None, c2pa_manifest_ref=None, overrides=None, source_id=None, source_url=None, license_url=None, creator_name=None, attribution_text=None, ai_generated=True, terms=None)
 
 Build a generated [`LicenseRecord`](foley.base.html.md#foley.base.LicenseRecord), flags derived + provenance stamped.
 
@@ -664,7 +664,7 @@ Build a clip’s rights record from [`per_clip_license_meta()`](#foley.sources.b
 * **Return type:**
   [`LicenseRecord`](foley.base.html.md#foley.base.LicenseRecord)
 
-### foley.sources.base.merge_provider_params(native, provider_params=None, , policy=None)
+### foley.sources.base.merge_provider_params(native, provider_params=None, `*`, policy=None)
 
 `native` with the caller’s vendor-native `provider_params` merged on top (#61).
 
@@ -750,7 +750,7 @@ so (#70).
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]
 
-### foley.sources.base.pad_to_qc_minimum(samples, sample_rate, , notes)
+### foley.sources.base.pad_to_qc_minimum(samples, sample_rate, `*`, notes)
 
 `(samples, padded_to_s)`: a clip shorter than Tier-0 QC admits, padded with
 trailing silence to that minimum (noted), else unchanged with `None`.
@@ -762,7 +762,7 @@ array, time-first (mono, or `(frames, channels)`).
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`object`](https://docs.python.org/3/builtins/functions.html#object), [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]]
 
-### foley.sources.base.per_clip_license_meta(license_url, , creator_name=None, source_url=None)
+### foley.sources.base.per_clip_license_meta(license_url, `*`, creator_name=None, source_url=None)
 
 The `ClipSpec.meta` rights fields for a clip that carries its own CC licence.
 
@@ -800,7 +800,7 @@ Register `adapter` in [`CORPUS_REGISTRY`](#foley.sources.base.CORPUS_REGISTRY) (
 * **Return type:**
   [`CorpusAdapter`](#foley.sources.base.CorpusAdapter)
 
-### foley.sources.base.require_count(name, value, , minimum)
+### foley.sources.base.require_count(name, value, `*`, minimum)
 
 `value` as an `int`, or `ValueError` unless it is an integer >= `minimum`.
 
@@ -871,7 +871,7 @@ Return the ring of the registered corpus `name` (raises `KeyError`).
 * **Return type:**
   [`int`](https://docs.python.org/3/builtins/functions.html#int)
 
-### foley.sources.base.select_corpora(, rings=(0, 1), corpora=None)
+### foley.sources.base.select_corpora(`*`, rings=(0, 1), corpora=None)
 
 Resolve the adapters a bootstrap run should touch.
 

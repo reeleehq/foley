@@ -192,7 +192,7 @@ Plain, JSON-safe dict.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### foley.eval.taste.count_sentences(text, , abbreviations=('mr', 'mrs', 'ms', 'dr', 'prof', 'st', 'sr', 'jr', 'vs', 'mt', 'lt', 'col', 'gen', 'capt', 'sgt', 'rev', 'fr', 'approx'))
+### foley.eval.taste.count_sentences(text, `*`, abbreviations=('mr', 'mrs', 'ms', 'dr', 'prof', 'st', 'sr', 'jr', 'vs', 'mt', 'lt', 'col', 'gen', 'capt', 'sgt', 'rev', 'fr', 'approx'))
 
 Sentences in `text`: terminators (`.!?`, closing quotes allowed) plus an open tail.
 
@@ -226,14 +226,14 @@ A relative `audio` path resolves against the JSON file’s folder.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Passage`](#foley.eval.taste.Passage)]
 
-### foley.eval.taste.loudness_row(weave, , tolerance_lu=1.0)
+### foley.eval.taste.loudness_row(weave, `*`, tolerance_lu=1.0)
 
 The woven mix’s integrated LUFS (re-measured) vs its master target; `None` unwoven.
 
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
 
-### foley.eval.taste.measure_passage(passage, result, , library, intended_use, thresholds=TasteThresholds(sounds_per_sentence=(0.1, 1.0), licence_clean_target=1.0, placement_tolerance_s=0.25, loudness_tolerance_lu=1.0))
+### foley.eval.taste.measure_passage(passage, result, `*`, library, intended_use, thresholds=TasteThresholds(sounds_per_sentence=(0.1, 1.0), licence_clean_target=1.0, placement_tolerance_s=0.25, loudness_tolerance_lu=1.0))
 
 Measure one designer result for `passage` (reads only `.timeline` and `.weave`).
 
@@ -247,7 +247,7 @@ Sentences in a passage: counted per segment, each non-empty segment at least one
 * **Return type:**
   [`int`](https://docs.python.org/3/builtins/functions.html#int)
 
-### foley.eval.taste.placement_rows(timeline, , tolerance_s=0.25)
+### foley.eval.taste.placement_rows(timeline, `*`, tolerance_s=0.25)
 
 One row per enabled item of a *hydrated* timeline: expected vs actual onset.
 
@@ -259,14 +259,14 @@ on a word. See [`PLACEMENT_CAVEAT`](#foley.eval.taste.PLACEMENT_CAVEAT) for what
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
 
-### foley.eval.taste.restraint(n_sounds, n_sentences, , band=(0.1, 1.0))
+### foley.eval.taste.restraint(n_sounds, n_sentences, `*`, band=(0.1, 1.0))
 
 Sounds per sentence and whether it stays under `band`’s ceiling (one passage).
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### foley.eval.taste.run_taste_eval(passages=None, , designer=None, library=None, intended_use=None, thresholds=TasteThresholds(sounds_per_sentence=(0.1, 1.0), licence_clean_target=1.0, placement_tolerance_s=0.25, loudness_tolerance_lu=1.0))
+### foley.eval.taste.run_taste_eval(passages=None, `*`, designer=None, library=None, intended_use=None, thresholds=TasteThresholds(sounds_per_sentence=(0.1, 1.0), licence_clean_target=1.0, placement_tolerance_s=0.25, loudness_tolerance_lu=1.0))
 
 Run `designer` over `passages` and report restraint / licence / placement / loudness.
 
@@ -288,7 +288,7 @@ front (`ValueError` naming every bad passage), and a metric bug raises.
 * **Returns:**
   A [`TasteReport`](#foley.eval.taste.TasteReport) (`to_dict()` for JSON, `to_markdown()` for people).
 
-### foley.eval.taste.score_designer(, library=None, intended_use=None, llm='fake', generate=False, aligner=None, \*\*score_kwargs)
+### foley.eval.taste.score_designer(`*`, library=None, intended_use=None, llm='fake', generate=False, aligner=None, \*\*score_kwargs)
 
 A designer that is `foley.score` on a passage’s segments (and audio, when it has some).
 

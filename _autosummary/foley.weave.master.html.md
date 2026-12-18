@@ -67,7 +67,7 @@ spreads over the limiter’s window nor lets the overs around it through.
 * **Return type:**
   `ndarray`
 
-### foley.weave.master.master(mix, sample_rate, profile, , engine='auto', limiter=None, meter=None)
+### foley.weave.master.master(mix, sample_rate, profile, `*`, engine='auto', limiter=None, meter=None)
 
 Master `mix` to `profile` — LUFS-normalise then true-peak-limit (report 06 §5).
 

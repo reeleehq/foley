@@ -40,7 +40,7 @@ declares none. A music library has one licence, so it declares `None`.
 * **Type:**
   `add_from`’s `license` default
 
-### foley.sources.pull.add_from(source, , query, license='source-default', limit=50, library=None, intended_use=None, adapter=None, on_unsupported=None, provider_params=None, \*\*affordances)
+### foley.sources.pull.add_from(source, `*`, query, license='source-default', limit=50, library=None, intended_use=None, adapter=None, on_unsupported=None, provider_params=None, \*\*affordances)
 
 Search a live `source` and ingest its license-clean hits into `library`.
 

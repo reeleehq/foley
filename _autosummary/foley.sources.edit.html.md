@@ -173,7 +173,7 @@ What an edit may be told it derives from (`derived_from=`).
 
 alias of [`SoundRecord`](foley.base.html.md#foley.base.SoundRecord) | [`LicenseRecord`](foley.base.html.md#foley.base.LicenseRecord)
 
-### foley.sources.edit.edit_backend(op, backend=None, , injected=None)
+### foley.sources.edit.edit_backend(op, backend=None, `*`, injected=None)
 
 The backend that runs an edit of `op`: `backend`, else the `injected`
 adapter config’s name, else the op’s default
@@ -188,7 +188,7 @@ estimate resolves the backend exactly as the call does.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### foley.sources.edit.edit_lineage(derived_from, , config, affordances)
+### foley.sources.edit.edit_lineage(derived_from, `*`, config, affordances)
 
 The gated [`EditLineage`](#foley.sources.edit.EditLineage) of an edit call: the edit mode’s licence gate (#162).
 
@@ -225,7 +225,7 @@ licence fits.
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### foley.sources.edit.estimate_edit(op, , source=None, backend=None, library=None, adapter=None, \*\*kwargs)
+### foley.sources.edit.estimate_edit(op, `*`, source=None, backend=None, library=None, adapter=None, \*\*kwargs)
 
 What [`foley.edit()`](foley.html.md#foley.edit) of `op` would cost in USD, or `None` if unknown.
 
@@ -254,7 +254,7 @@ the call would, and a price by the clip’s length is known.
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]
 
-### foley.sources.edit.resolve_edit(source, op, prompt='', , library, backend=None, adapter=None, affordances=None)
+### foley.sources.edit.resolve_edit(source, op, prompt='', `*`, library, backend=None, adapter=None, affordances=None)
 
 Resolve an edit of a library sound: its record, its op and its backend.
 

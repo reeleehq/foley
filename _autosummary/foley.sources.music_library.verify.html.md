@@ -54,7 +54,7 @@ audio stream).
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### foley.sources.music_library.verify.probe_verify(data, , probe=None, has_audio=None, suffix='.mp3')
+### foley.sources.music_library.verify.probe_verify(data, `*`, probe=None, has_audio=None, suffix='.mp3')
 
 The duration of the audio `data`, in seconds.
 

@@ -140,7 +140,7 @@ Largest per-channel absolute DC offset, `max_c |mean_n x[n, c]|`.
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### foley.qc.detect_clipping(samples, , full_scale=0.999, min_run=3)
+### foley.qc.detect_clipping(samples, `*`, full_scale=0.999, min_run=3)
 
 Detect hard (flat-topped) clipping.
 
@@ -164,7 +164,7 @@ Clip duration in seconds: `frames / sample_rate`.
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### foley.qc.estimate_snr(samples, sample_rate, , quiet_percentile=10.0, frame_s=0.025, hop_s=0.01)
+### foley.qc.estimate_snr(samples, sample_rate, `*`, quiet_percentile=10.0, frame_s=0.025, hop_s=0.01)
 
 Estimate SNR in dB (advisory — a busy-street SFX legitimately scores low).
 
@@ -206,7 +206,7 @@ as `fail` (fail-closed).
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### foley.qc.is_silent(samples, , rms_floor_dbfs=-60.0)
+### foley.qc.is_silent(samples, `*`, rms_floor_dbfs=-60.0)
 
 Return `True` when whole-clip RMS falls below `rms_floor_dbfs`.
 
@@ -215,7 +215,7 @@ A zero (exactly silent) clip has RMS `0` -> `-inf` dBFS -> `True`.
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### foley.qc.measure_lufs(samples, sample_rate, , gate_floor_lufs=-70.0, min_block_s=0.4, meter=None)
+### foley.qc.measure_lufs(samples, sample_rate, `*`, gate_floor_lufs=-70.0, min_block_s=0.4, meter=None)
 
 Integrated loudness (LUFS, ITU-R BS.1770-4) via [`foley.audio.integrated_lufs()`](foley.audio.html.md#foley.audio.integrated_lufs).
 
@@ -230,7 +230,7 @@ unstable — do not amplify, just flag).
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]
 
-### foley.qc.needs_edge_fade(samples, , rel_peak_dbfs=-40.0)
+### foley.qc.needs_edge_fade(samples, `*`, rel_peak_dbfs=-40.0)
 
 Return `True` when the first or last sample sits above `rel_peak_dbfs`
 relative to the clip peak — i.e. a nonzero boundary that clicks under
@@ -239,7 +239,7 @@ narration and needs a short fade.
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### foley.qc.run_qc(samples, sample_rate, , thresholds=QCThresholds(clip_full_scale=0.999, clip_min_run=3, clip_reject_ratio=0.0001, clip_reject_run=10, true_peak_max_dbtp=-1.0, true_peak_oversample=None, dc_offset_fail=0.01, dc_offset_warn=0.001, silence_rms_dbfs=-60.0, snr_clean_db=20.0, snr_quiet_percentile=10.0, snr_frame_s=0.025, snr_hop_s=0.01, edge_rel_peak_dbfs=-40.0, edge_fade_s=0.01, lufs_gate_floor=-70.0, lufs_outlier_lu=6.0, duration_min_s=0.1, deliver_min_sample_rate=44100))
+### foley.qc.run_qc(samples, sample_rate, `*`, thresholds=QCThresholds(clip_full_scale=0.999, clip_min_run=3, clip_reject_ratio=0.0001, clip_reject_run=10, true_peak_max_dbtp=-1.0, true_peak_oversample=None, dc_offset_fail=0.01, dc_offset_warn=0.001, silence_rms_dbfs=-60.0, snr_clean_db=20.0, snr_quiet_percentile=10.0, snr_frame_s=0.025, snr_hop_s=0.01, edge_rel_peak_dbfs=-40.0, edge_fade_s=0.01, lufs_gate_floor=-70.0, lufs_outlier_lu=6.0, duration_min_s=0.1, deliver_min_sample_rate=44100))
 
 Run every Tier-0 check and fold the results into a [`QCReport`](#foley.qc.QCReport).
 
@@ -268,7 +268,7 @@ stage).
 * **Returns:**
   A populated [`QCReport`](#foley.qc.QCReport).
 
-### foley.qc.true_peak_dbtp(samples, sample_rate, , oversample=None)
+### foley.qc.true_peak_dbtp(samples, sample_rate, `*`, oversample=None)
 
 Inter-sample true-peak level in dBTP (`-inf` for a silent clip).
 

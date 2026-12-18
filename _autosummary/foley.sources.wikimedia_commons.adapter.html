@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=d6b38487"></script>
+    <script src="../_static/documentation_options.js?v=72cb009e"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.172" />
+  <meta name="docsearch:version" content="0.0.173" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -415,6 +415,7 @@
 <li class="toctree-l2"><a class="reference internal" href="foley.licensing.html">foley.licensing</a></li>
 <li class="toctree-l2"><a class="reference internal" href="foley.prompt_match.html">foley.prompt_match</a></li>
 <li class="toctree-l2"><a class="reference internal" href="foley.qc.html">foley.qc</a></li>
+<li class="toctree-l2"><a class="reference internal" href="foley.query_match.html">foley.query_match</a></li>
 <li class="toctree-l2"><a class="reference internal" href="foley.requirements.html">foley.requirements</a></li>
 <li class="toctree-l2"><a class="reference internal" href="foley.runtime.html">foley.runtime</a></li>
 <li class="toctree-l2 current active has-children"><a class="reference internal" href="foley.sources.html">foley.sources</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
@@ -534,7 +535,9 @@ characters labelled public domain), so the pull gate stops it until a person con
 </ul>
 <p>The bytes come from <code class="docutils literal notranslate"><span class="pre">upload.wikimedia.org</span></code> with the same descriptive <code class="docutils literal notranslate"><span class="pre">User-Agent</span></code>;
 a 429 is waited out by the resilient transport the registry wraps around <code class="docutils literal notranslate"><span class="pre">http</span></code>
-(see <code class="docutils literal notranslate"><span class="pre">retry</span></code> in the config). HTTP is injected.</p>
+(see <code class="docutils literal notranslate"><span class="pre">retry</span></code> in the config). A busy answer in the body of a 200
+(<code class="docutils literal notranslate"><span class="pre">cirrussearch-too-busy-error</span></code>) raises the retryable
+<a class="reference internal" href="foley.sources.resilience.html#foley.sources.resilience.SourceBusy" title="foley.sources.resilience.SourceBusy"><code class="xref py py-class docutils literal notranslate"><span class="pre">SourceBusy</span></code></a>, never zero results. HTTP is injected.</p>
 <p class="rubric">Module Attributes</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
@@ -608,8 +611,16 @@ a 429 is waited out by the resilient transport the registry wraps around <code c
 <p>It bypasses the licence filter and the per-item licence check that
 <a class="reference internal" href="#foley.sources.wikimedia_commons.adapter.WikimediaCommonsAdapter.search" title="foley.sources.wikimedia_commons.adapter.WikimediaCommonsAdapter.search"><code class="xref py py-meth docutils literal notranslate"><span class="pre">search()</span></code></a> applies: the caller owns licence gating for what comes back.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a></span></p>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><a class="reference internal" href="foley.sources.resilience.html#foley.sources.resilience.SourceBusy" title="foley.sources.resilience.SourceBusy"><strong>SourceBusy</strong></a> – The API answered (HTTP 200) with a busy error in its body
+    (<code class="docutils literal notranslate"><span class="pre">cirrussearch-too-busy-error</span></code>, <code class="docutils literal notranslate"><span class="pre">maxlag</span></code>): retryable, and never
+    read as zero results.</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><strong>RuntimeError</strong></a> – Any other API error in the body.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a></span></p>
 </dd>
 </dl>
 </dd></dl>

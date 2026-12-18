@@ -111,7 +111,7 @@ ships without wav files, decoupling the nDCG gate’s scale from the demo fixtur
 
 The tiny wav-backed demo fixture (6 clips) — decoded by `foley.bootstrap` / `demo`.
 
-### foley.eval.golden.build_eval_library(, embedder=None, manifest_path=PosixPath('/home/runner/work/foley/foley/foley/data/golden/corpus.json'))
+### foley.eval.golden.build_eval_library(`*`, embedder=None, manifest_path=PosixPath('/home/runner/work/foley/foley/foley/data/golden/corpus.json'))
 
 Build the ephemeral Ring-0 eval library (stem ids + injected caption vectors).
 
@@ -133,7 +133,7 @@ Load and validate the frozen golden set from `path` (JSON list).
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`GoldenItem`](#foley.eval.golden.GoldenItem)]
 
-### foley.eval.golden.run_ring0_retrieval_eval(, k=10, golden_path=PosixPath('/home/runner/work/foley/foley/foley/data/golden/seed.json'), embedder=None)
+### foley.eval.golden.run_ring0_retrieval_eval(`*`, k=10, golden_path=PosixPath('/home/runner/work/foley/foley/foley/data/golden/seed.json'), embedder=None)
 
 Score the golden set’s queries against the Ring-0 library — the gate input.
 

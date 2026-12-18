@@ -58,7 +58,7 @@ by [`register_music_library()`](foley.sources.music_library.html.md#foley.source
 silently resolved to whichever module came first would send `add_from` to the
 wrong source, under the wrong licence.
 
-### foley.sources.registry.declared_source_names(, exclude=())
+### foley.sources.registry.declared_source_names(`*`, exclude=())
 
 `{source name: module}` of the sources the sub-packages declare, and of the
 sources registered directly ([`register_source()`](#foley.sources.registry.register_source), module `None`), leaving out
@@ -114,7 +114,7 @@ adapter on first use (cached in the entry).
   * [**EgressBlocked**](foley.runtime.html.md#foley.runtime.EgressBlocked) – If the source sends data off the device and an offline scope
         is active ([`foley.offline()`](foley.html.md#foley.offline) / `$FOLEY_OFFLINE`).
 
-### foley.sources.registry.list_sources(, egress_allow=None)
+### foley.sources.registry.list_sources(`*`, egress_allow=None)
 
 Return the names of registered live sources (runs discovery first).
 

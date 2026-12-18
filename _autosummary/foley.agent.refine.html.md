@@ -24,7 +24,7 @@ method only, so `import foley` stays dol-only).
 |------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------|
 | [`KeywordRefiner`](#foley.agent.refine.KeywordRefiner)()                                    | Deterministic template-expansion refiner — the default and CI fake. |
 
-### *class* foley.agent.refine.AnthropicRefiner(, client=None, model='claude-opus-4-8', max_tokens=500)
+### *class* foley.agent.refine.AnthropicRefiner(`*`, client=None, model='claude-opus-4-8', max_tokens=500)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -33,7 +33,7 @@ LLM-backed refiner (`foley[agent]`): Claude → a paraphrase list.
 `anthropic` imported lazily inside [`refine()`](#foley.agent.refine.AnthropicRefiner.refine). Stashes the `Message` on
 `self.last_response` for the GenAI span.
 
-#### refine(query, , n=3, hint=None)
+#### refine(query, `*`, n=3, hint=None)
 
 Call Claude for `n` paraphrases; the original `query` is always first.
 
@@ -50,7 +50,7 @@ Expands a query into `n` distinct paraphrases via fixed descriptor templates; a
 verify-failure `hint` nudges one extra variant. No RNG, no `anthropic` — same
 query → identical paraphrase list.
 
-#### refine(query, , n=3, hint=None)
+#### refine(query, `*`, n=3, hint=None)
 
 Return up to `n` distinct paraphrases of `query` (the first is `query`).
 
@@ -61,7 +61,7 @@ Return up to `n` distinct paraphrases of `query` (the first is `query`).
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### foley.agent.refine.refine_query(query, , n=3, hint=None, refiner=None, \_span=None)
+### foley.agent.refine.refine_query(query, `*`, n=3, hint=None, refiner=None, \_span=None)
 
 Expand `query` into up to `n` paraphrases for multi-query retrieval.
 

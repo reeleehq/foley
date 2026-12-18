@@ -71,7 +71,7 @@ under it alike, so they compare (`resolve()` would turn macOS `/var` into
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
 
-### foley.index.license_sidecar.find_sidecar(path, , root=None)
+### foley.index.license_sidecar.find_sidecar(path, `*`, root=None)
 
 The nearest sidecar for `path` (a file or folder), searching up to `root`.
 
@@ -95,7 +95,7 @@ A sidecar’s fields, checked against [`SIDECAR_FIELDS`](#foley.index.license_si
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### foley.index.license_sidecar.sidecar_license(path, , root=None)
+### foley.index.license_sidecar.sidecar_license(path, `*`, root=None)
 
 The [`LicenseRecord`](foley.base.html.md#foley.base.LicenseRecord) the nearest sidecar asserts for `path`.
 

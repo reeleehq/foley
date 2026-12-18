@@ -128,7 +128,7 @@ The request entry kept under `request_key` (a fallback pointer is followed).
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-#### evict(request_key, , keep_audio=False)
+#### evict(request_key, `*`, keep_audio=False)
 
 Forget a cached request (so the next identical one generates anew).
 
@@ -139,7 +139,7 @@ Forget a cached request (so the next identical one generates anew).
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-#### find(prompt=None, , backend=None, \*\*affordances)
+#### find(prompt=None, `*`, backend=None, \*\*affordances)
 
 The kept generations matching `prompt` / `backend` / affordances, newest first.
 
@@ -213,7 +213,7 @@ ValueError: session id must be one plain name (no '/', '\', '.' or '..'), got '.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### foley.stores.content_key(data, , algo='sha256')
+### foley.stores.content_key(data, `*`, algo='sha256')
 
 Return the content-address key for `data` — its hex digest.
 
@@ -308,7 +308,7 @@ exposing bare `run_id` keys; values are plain dicts ((de)serialized by
 * **Returns:**
   A `MutableMapping[str, dict]` keyed by `run_id`.
 
-### foley.stores.make_session_store(session_id='default', name='picks', , rootdir=None)
+### foley.stores.make_session_store(session_id='default', name='picks', `*`, rootdir=None)
 
 Build a per-session JSON store: `Mapping[key -> dict]` under `sessions/{id}/{name}/`.
 
@@ -331,7 +331,7 @@ Mapping for the cloud.
   [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – For a `session_id` that is not one plain name
       ([`check_session_id()`](#foley.stores.check_session_id)).
 
-### foley.stores.store_sound(record, data=None, , sounds, meta, cache_bytes_ok=None)
+### foley.stores.store_sound(record, data=None, `*`, sounds, meta, cache_bytes_ok=None)
 
 Persist a sound, choosing by-value vs by-reference from `cache_bytes_ok`.
 

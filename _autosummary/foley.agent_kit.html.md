@@ -13,7 +13,7 @@ for the AI-first surface. Stdlib-only, so importing this keeps `import foley` do
 | [`install_agent_kit`](#foley.agent_kit.install_agent_kit)([dest, overwrite])   | Copy the shipped skill + slash command + subagent into `dest` (a `.claude` dir).   |
 |-----------------------------------------------------------------------------------------|------------------------------------------------------------------------------------|
 
-### foley.agent_kit.install_agent_kit(dest='./.claude', , overwrite=False)
+### foley.agent_kit.install_agent_kit(dest='./.claude', `*`, overwrite=False)
 
 Copy the shipped skill + slash command + subagent into `dest` (a `.claude` dir).
 

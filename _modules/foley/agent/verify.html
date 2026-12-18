@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../_static/documentation_options.js?v=d6b38487"></script>
+    <script src="../../../_static/documentation_options.js?v=72cb009e"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.172" />
+  <meta name="docsearch:version" content="0.0.173" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -740,6 +740,7 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Optional</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">..base</span><span class="w"> </span><span class="kn">import</span> <span class="n">Candidate</span><span class="p">,</span> <span class="n">SoundEvent</span><span class="p">,</span> <span class="n">Verdict</span><span class="p">,</span> <span class="n">VerifyLevel</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..query_match</span><span class="w"> </span><span class="kn">import</span> <span class="n">TAU_CLAP</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.llm</span><span class="w"> </span><span class="kn">import</span> <span class="n">RUNG_MAX_TOKENS</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._genai</span><span class="w"> </span><span class="kn">import</span> <span class="n">DEFAULT_AGENT_MODEL</span><span class="p">,</span> <span class="n">record_genai</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.protocols</span><span class="w"> </span><span class="kn">import</span> <span class="n">Judge</span>
@@ -766,7 +767,7 @@ window.runMermaid = runMermaid;</script>
         <span class="n">candidate</span><span class="p">:</span> <span class="n">Candidate</span><span class="p">,</span>
         <span class="o">*</span><span class="p">,</span>
         <span class="n">level</span><span class="p">:</span> <span class="n">VerifyLevel</span> <span class="o">=</span> <span class="n">VerifyLevel</span><span class="o">.</span><span class="n">clap</span><span class="p">,</span>
-        <span class="n">tau_clap</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.35</span><span class="p">,</span>
+        <span class="n">tau_clap</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">TAU_CLAP</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Verdict</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return the ``clap``-rung :class:`Verdict` for ``candidate``."""</span>
         <span class="n">score</span> <span class="o">=</span> <span class="n">candidate</span><span class="o">.</span><span class="n">clap_score</span> <span class="k">if</span> <span class="n">candidate</span><span class="o">.</span><span class="n">clap_score</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="mf">0.0</span>
@@ -1185,7 +1186,7 @@ window.runMermaid = runMermaid;</script>
     <span class="o">*</span><span class="p">,</span>
     <span class="n">level</span><span class="p">:</span> <span class="s2">"str | VerifyLevel"</span> <span class="o">=</span> <span class="n">VerifyLevel</span><span class="o">.</span><span class="n">clap</span><span class="p">,</span>
     <span class="n">judge</span><span class="p">:</span> <span class="s2">"Optional[Judge]"</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-    <span class="n">tau_clap</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.35</span><span class="p">,</span>
+    <span class="n">tau_clap</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">TAU_CLAP</span><span class="p">,</span>
     <span class="n">_span</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Verdict</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Verify ``candidate`` against ``event`` up to rung ``level`` (AND-confirming ladder).</span>

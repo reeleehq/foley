@@ -30,7 +30,7 @@ enforcing the salience/density budget and the anachronism (`era_place`) guard.
 The default is the deterministic [`KeywordDecomposer`](foley.agent.decompose.html.md#foley.agent.decompose.KeywordDecomposer);
 [`AnthropicDecomposer`](foley.agent.decompose.html.md#foley.agent.decompose.AnthropicDecomposer) is the LLM-backed impl.
 
-#### decompose(context, , max_events=6, seconds=None)
+#### decompose(context, `*`, max_events=6, seconds=None)
 
 Decompose `context` into at most `max_events` sound events.
 
@@ -48,7 +48,7 @@ One rung of the verify ladder: does this candidate match this event? (report 10 
 returned `Verdict` carries `level` == the rung that produced it. Only the
 `judge` rung’s real impl calls the LLM.
 
-#### judge(event, candidate, , level=Ellipsis)
+#### judge(event, candidate, `*`, level=Ellipsis)
 
 Judge whether `candidate` matches `event` at verify rung `level`.
 
@@ -66,7 +66,7 @@ next paraphrases. v1 feeds the list into a multi-query RRF search (embedding-fus
 is a later drop-in behind this same seam). The default is the deterministic
 [`KeywordRefiner`](foley.agent.refine.html.md#foley.agent.refine.KeywordRefiner).
 
-#### refine(query, , n=3, hint=None)
+#### refine(query, `*`, n=3, hint=None)
 
 Return `n` paraphrases of `query`, steered by `hint` when given.
 

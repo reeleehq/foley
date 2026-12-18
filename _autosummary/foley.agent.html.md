@@ -51,7 +51,7 @@ verify + generate aggregate into a single reproducible run-manifest.
 | [`AnthropicJudge`](#foley.agent.AnthropicJudge)(\*[, client, model, max_tokens])   | LLM arbiter for the `judge` rung (`foley[agent]`): Claude → a `Verdict`.                                                       |
 | [`AudioLMJudge`](#foley.agent.AudioLMJudge)(\*[, pipeline, model, ...])          | The audio-LM `listen` rung (`foley[fit]`): Qwen2-Audio "does this contain {event}?".                                           |
 
-### *class* foley.agent.AnthropicDecomposer(, client=None, model='claude-opus-4-8', max_tokens=2000)
+### *class* foley.agent.AnthropicDecomposer(`*`, client=None, model='claude-opus-4-8', max_tokens=2000)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -63,14 +63,14 @@ dol-only. Stashes the returned `Message` on `self.last_response` so
 stop_reason). Model, thinking, and structured-output shape follow the `claude-api`
 conventions (`claude-opus-4-8`, adaptive thinking — never `budget_tokens`).
 
-#### decompose(context, , max_events=6, seconds=None)
+#### decompose(context, `*`, max_events=6, seconds=None)
 
 Call Claude and round-trip each event through `SoundEvent.from_dict()`.
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`SoundEvent`](foley.base.html.md#foley.base.SoundEvent)]
 
-### *class* foley.agent.AnthropicJudge(, client=None, model='claude-opus-4-8', max_tokens=500)
+### *class* foley.agent.AnthropicJudge(`*`, client=None, model='claude-opus-4-8', max_tokens=500)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -79,14 +79,14 @@ LLM arbiter for the `judge` rung (`foley[agent]`): Claude → a `Verdict`.
 `anthropic` imported lazily inside [`judge()`](#foley.agent.AnthropicJudge.judge). Stashes the `Message` on
 `self.last_response` for the GenAI span.
 
-#### judge(event, candidate, , level=VerifyLevel.judge)
+#### judge(event, candidate, `*`, level=VerifyLevel.judge)
 
 Call Claude to arbitrate the match; returns a `Verdict` at `level`.
 
 * **Return type:**
   [`Verdict`](foley.base.html.md#foley.base.Verdict)
 
-### *class* foley.agent.AnthropicRefiner(, client=None, model='claude-opus-4-8', max_tokens=500)
+### *class* foley.agent.AnthropicRefiner(`*`, client=None, model='claude-opus-4-8', max_tokens=500)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -95,14 +95,14 @@ LLM-backed refiner (`foley[agent]`): Claude → a paraphrase list.
 `anthropic` imported lazily inside [`refine()`](foley.agent.refine.html.md#module-foley.agent.refine). Stashes the `Message` on
 `self.last_response` for the GenAI span.
 
-#### refine(query, , n=3, hint=None)
+#### refine(query, `*`, n=3, hint=None)
 
 Call Claude for `n` paraphrases; the original `query` is always first.
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### *class* foley.agent.AudioLMJudge(, pipeline=None, model='Qwen/Qwen2-Audio-7B-Instruct', max_tokens=300, tau=0.5, load_kwargs=None)
+### *class* foley.agent.AudioLMJudge(`*`, pipeline=None, model='Qwen/Qwen2-Audio-7B-Instruct', max_tokens=300, tau=0.5, load_kwargs=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -123,7 +123,7 @@ GenAI span stays informative (same getattr contract [`AnthropicJudge`](#foley.ag
   * **tau** ([`float`](https://docs.python.org/3/builtins/functions.html#float)) – The P(yes) threshold for a match.
   * **load_kwargs** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]) – `from_pretrained` options (default `AUDIOLM_LOAD_KWARGS`).
 
-#### judge(event, candidate, , level=VerifyLevel.listen)
+#### judge(event, candidate, `*`, level=VerifyLevel.listen)
 
 Listen to the clip and return the AQAScore `Verdict` (`P(yes) ≥ tau`).
 
@@ -147,7 +147,7 @@ Two kinds of bound:
   `find` / `score` run. A call whose cost is unknown (estimate `None`) is
   refused unless `approve_unknown_cost` (or `$FOLEY_APPROVE_UNKNOWN_COST=1`).
 
-#### authorize(estimate_usd, , what)
+#### authorize(estimate_usd, `*`, what)
 
 Alias of [`check()`](#foley.agent.Budget.check) (kept for callers that only test affordability).
 
@@ -161,7 +161,7 @@ Record a call’s cost (`None` = unknown: counted, not summed).
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-#### check(estimate_usd, , what)
+#### check(estimate_usd, `*`, what)
 
 Raise if this run cannot afford `estimate_usd` (nothing is reserved).
 
@@ -199,7 +199,7 @@ Whether another refine→re-retrieve pass is within budget.
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-#### reserve(estimate_usd, , what)
+#### reserve(estimate_usd, `*`, what)
 
 Check, then count `estimate_usd` as spent at once (atomic under a lock).
 
@@ -290,7 +290,7 @@ The zero-config `clap` rung: gate on the retrieval cosine (no ML, no network).
 `match` iff the candidate’s `clap_score` clears `tau_clap`; `confidence` is
 the score clamped to `0..1` so it is comparable to the higher rungs’ 0..1 scores.
 
-#### judge(event, candidate, , level=VerifyLevel.clap, tau_clap=0.35)
+#### judge(event, candidate, `*`, level=VerifyLevel.clap, tau_clap=0.35)
 
 Return the `clap`-rung `Verdict` for `candidate`.
 
@@ -320,7 +320,7 @@ enforcing the salience/density budget and the anachronism (`era_place`) guard.
 The default is the deterministic [`KeywordDecomposer`](foley.agent.decompose.html.md#foley.agent.decompose.KeywordDecomposer);
 [`AnthropicDecomposer`](foley.agent.decompose.html.md#foley.agent.decompose.AnthropicDecomposer) is the LLM-backed impl.
 
-#### decompose(context, , max_events=6, seconds=None)
+#### decompose(context, `*`, max_events=6, seconds=None)
 
 Decompose `context` into at most `max_events` sound events.
 
@@ -338,7 +338,7 @@ One rung of the verify ladder: does this candidate match this event? (report 10 
 returned `Verdict` carries `level` == the rung that produced it. Only the
 `judge` rung’s real impl calls the LLM.
 
-#### judge(event, candidate, , level=Ellipsis)
+#### judge(event, candidate, `*`, level=Ellipsis)
 
 Judge whether `candidate` matches `event` at verify rung `level`.
 
@@ -356,7 +356,7 @@ matched cue in first-appearance order (so salience descends with reading order),
 dedupes by canonical query, and truncates to `max_events` (the sparse density
 budget). No RNG, no network, no `anthropic` — same passage → identical list.
 
-#### decompose(context, , max_events=6, seconds=None)
+#### decompose(context, `*`, max_events=6, seconds=None)
 
 Return `<= max_events` deterministic `SoundEvent`s for `context`.
 
@@ -378,7 +378,7 @@ Expands a query into `n` distinct paraphrases via fixed descriptor templates; a
 verify-failure `hint` nudges one extra variant. No RNG, no `anthropic` — same
 query → identical paraphrase list.
 
-#### refine(query, , n=3, hint=None)
+#### refine(query, `*`, n=3, hint=None)
 
 Return up to `n` distinct paraphrases of `query` (the first is `query`).
 
@@ -400,14 +400,14 @@ next paraphrases. v1 feeds the list into a multi-query RRF search (embedding-fus
 is a later drop-in behind this same seam). The default is the deterministic
 [`KeywordRefiner`](foley.agent.refine.html.md#foley.agent.refine.KeywordRefiner).
 
-#### refine(query, , n=3, hint=None)
+#### refine(query, `*`, n=3, hint=None)
 
 Return `n` paraphrases of `query`, steered by `hint` when given.
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### *class* foley.agent.StringOverlapJudge(, threshold=0.3)
+### *class* foley.agent.StringOverlapJudge(`*`, threshold=0.3)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -417,14 +417,14 @@ Jaccard token overlap of the event query vs the candidate’s caption + tags. Le
 full ladder + [`decide()`](foley.agent.policy.html.md#foley.agent.policy.decide) branch run with zero ML/network. The
 returned `Verdict` echoes back the requested `level`.
 
-#### judge(event, candidate, , level=VerifyLevel.listen)
+#### judge(event, candidate, `*`, level=VerifyLevel.listen)
 
 Return the token-overlap `Verdict` at the requested `level`.
 
 * **Return type:**
   [`Verdict`](foley.base.html.md#foley.base.Verdict)
 
-### foley.agent.decide(event, kept, verified, , tau_retrieve, budget, loop)
+### foley.agent.decide(event, kept, verified, `*`, tau_retrieve, budget, loop)
 
 The single generate-vs-retrieve branch — a PURE function (report 05 §4).
 
@@ -453,7 +453,7 @@ Policy (report 05 §4):
 * **Returns:**
   A [`Decision`](#foley.agent.Decision).
 
-### foley.agent.decompose_context(context, , max_events=6, seconds=None, decomposer=None, \_span=None)
+### foley.agent.decompose_context(context, `*`, max_events=6, seconds=None, decomposer=None, \_span=None)
 
 Decompose a passage into `<= max_events` sparse `SoundEvent`s.
 
@@ -471,7 +471,7 @@ span on the real path (the fake’s `last_response` is `None` → no-op).
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`SoundEvent`](foley.base.html.md#foley.base.SoundEvent)]
 
-### foley.agent.find(context, , max_events=6, seconds=None, intended_use=None, backend='auto', verify='listen', stream=False, k=10, tau_retrieve=0.5, tau_clap=0.35, max_refine_loops=1, budget=None, library=None, decomposer=None, judge=None, refiner=None, llm=None, layers=None)
+### foley.agent.find(context, `*`, max_events=6, seconds=None, intended_use=None, backend='auto', verify='listen', stream=False, k=10, tau_retrieve=0.5, tau_clap=0.35, max_refine_loops=1, budget=None, library=None, decomposer=None, judge=None, refiner=None, llm=None, layers=None)
 
 The headline: a narrative context → verified, license-clean sound candidates.
 
@@ -540,7 +540,7 @@ survivors are license-clean.
 * **Returns:**
   The license-clean sublist (each with `license_ok is True`), order preserved.
 
-### foley.agent.generate_sound(query, , backend='auto', library=None, intended_use=None)
+### foley.agent.generate_sound(query, `*`, backend='auto', library=None, intended_use=None)
 
 Generate a clip for `query` (the fallback tool) — a thin wrapper over `foley.generate`.
 
@@ -552,7 +552,7 @@ hierarchy on refusal / no-result (caught fail-closed by `_generate_and_reverify(
 * **Return type:**
   [`Candidate`](foley.base.html.md#foley.base.Candidate)
 
-### foley.agent.place_in_timeline(clip, , onset=None, gain=0.0, layer=Layer.sfx_fg, loop=False)
+### foley.agent.place_in_timeline(clip, `*`, onset=None, gain=0.0, layer=Layer.sfx_fg, loop=False)
 
 Emit the SPARSE per-item plan subset (`clip_ref·onset·gain·layer·loop`) — no more.
 
@@ -562,7 +562,7 @@ alignment / mastering are WEAVE’s (#8) job, not SELECT’s.
 * **Return type:**
   [`TimelineItem`](foley.base.html.md#foley.base.TimelineItem)
 
-### foley.agent.plan(candidates, , transcript=None, intended_use=None, library=None)
+### foley.agent.plan(candidates, `*`, transcript=None, intended_use=None, library=None)
 
 Fold verified candidates into the SPARSE `SoundDesignTimeline` (the SELECT→WEAVE bridge).
 
@@ -590,7 +590,7 @@ release gates by default.
 * **Return type:**
   [`SoundDesignTimeline`](foley.base.html.md#foley.base.SoundDesignTimeline)
 
-### foley.agent.refine_query(query, , n=3, hint=None, refiner=None, \_span=None)
+### foley.agent.refine_query(query, `*`, n=3, hint=None, refiner=None, \_span=None)
 
 Expand `query` into up to `n` paraphrases for multi-query retrieval.
 
@@ -604,7 +604,7 @@ Expand `query` into up to `n` paraphrases for multi-query retrieval.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### foley.agent.search_sounds(queries, , k=10, library=None, filters=None)
+### foley.agent.search_sounds(queries, `*`, k=10, library=None, filters=None)
 
 Hybrid search for one query, or a multi-query RRF-merge (the SELECT retrieval tool).
 
@@ -621,7 +621,7 @@ refine pass.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Candidate`](foley.base.html.md#foley.base.Candidate)]
 
-### foley.agent.verify_match(event, candidate, , level=VerifyLevel.clap, judge=None, tau_clap=0.35, \_span=None)
+### foley.agent.verify_match(event, candidate, `*`, level=VerifyLevel.clap, judge=None, tau_clap=0.35, \_span=None)
 
 Verify `candidate` against `event` up to rung `level` (AND-confirming ladder).
 

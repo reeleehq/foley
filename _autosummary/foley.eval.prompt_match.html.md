@@ -70,7 +70,7 @@ defaults to true; set it false for a clip a listener rejected for its prompt).
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`bytes`](https://docs.python.org/3/builtins/stdtypes.html#bytes), [`bool`](https://docs.python.org/3/builtins/functions.html#bool)]]
 
-### foley.eval.prompt_match.save_threshold(model_id, calibration, , source, path=PosixPath('/home/runner/work/foley/foley/foley/data/prompt_match/thresholds.json'))
+### foley.eval.prompt_match.save_threshold(model_id, calibration, `*`, source, path=PosixPath('/home/runner/work/foley/foley/foley/data/prompt_match/thresholds.json'))
 
 Record `calibration` for `model_id` (`source`: what set it was measured on).
 

@@ -63,7 +63,7 @@ PAM’s antonym prompts; the score is the probability of the first.
 
 The environment variable naming msclap’s interpreter when `python=` is not given.
 
-### *class* foley.eval.pam.Pam(, checkpoint=None, prompts=('the sound is clear and clean.', 'the sound is noisy and with artifacts.'), batch_size=10, device='cpu', floor=None, \*\*kwargs)
+### *class* foley.eval.pam.Pam(`*`, checkpoint=None, prompts=('the sound is clear and clean.', 'the sound is noisy and with artifacts.'), batch_size=10, device='cpu', floor=None, \*\*kwargs)
 
 Bases: [`ExternalToolkit`](foley.eval.external_toolkit.html.md#foley.eval.external_toolkit.ExternalToolkit)
 
@@ -88,7 +88,7 @@ Per-clip PAM scores computed by `msclap` in a separate interpreter.
     (a clip below it is flagged `low`, never quarantined). Default none: the
     verdict only records (no floor is calibrated for SFX).
 
-#### check_clip(clip, , sr, name)
+#### check_clip(clip, `*`, sr, name)
 
 Refuse an empty clip, or one with a NaN or infinite sample.
 
@@ -121,7 +121,7 @@ The one-line candidate note for a [`pam_verdict()`](#foley.eval.pam.pam_verdict)
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### foley.eval.pam.pam_verdict(audio_bytes, , scorer)
+### foley.eval.pam.pam_verdict(audio_bytes, `*`, scorer)
 
 Score `audio_bytes` with `scorer` and compare with its `floor`; never raises.
 

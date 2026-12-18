@@ -67,7 +67,7 @@ point `python` at that interpreter.
   * **timeout** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]) – Seconds before the run is abandoned (default: none).
   * **runner** ([`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis), [`CompletedProcess`](https://docs.python.org/3/library/subprocess.html#subprocess.CompletedProcess)]) – Runs the command (default `subprocess.run`).
 
-#### word_timeline(audio, sample_rate, , transcript=None, language='en')
+#### word_timeline(audio, sample_rate, `*`, transcript=None, language='en')
 
 Align `transcript` to `audio`; `[]` when there is no transcript.
 
@@ -96,7 +96,7 @@ punctuation, clitics) and writes `<unk>` for a word missing from its dictionary
   * **timeout** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]) – Seconds before the run is abandoned (default: none).
   * **runner** ([`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis), [`CompletedProcess`](https://docs.python.org/3/library/subprocess.html#subprocess.CompletedProcess)]) – Runs the command (default `subprocess.run`).
 
-#### word_timeline(audio, sample_rate, , transcript=None, language='en')
+#### word_timeline(audio, sample_rate, `*`, transcript=None, language='en')
 
 Align `transcript` to `audio`; `[]` when there is no transcript.
 
@@ -117,7 +117,7 @@ MFA’s (dictionary, acoustic model) per foley language code; names as in
 The tokens an aligner writes for a word it could not spell (MFA’s out-of-vocabulary
 marker); each stands for whichever transcript word(s) sit at its place.
 
-### foley.weave.cli_aligners.onto_transcript(words, timed, , unknown=frozenset({'<oov>', '<unk>', 'spn'}))
+### foley.weave.cli_aligners.onto_transcript(words, timed, `*`, unknown=frozenset({'<oov>', '<unk>', 'spn'}))
 
 `timed` (an aligner’s tokens) mapped back onto the transcript `words`.
 

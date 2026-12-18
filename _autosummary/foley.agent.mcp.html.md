@@ -33,7 +33,7 @@ so `mcp.foley_find` and `mcp.TOOLS` keep working.
 The shortest bearer token [`make_http_app()`](#foley.agent.mcp.make_http_app) accepts. A short token is guessable,
 and the floor also refuses a passphrase that `$FOLEY_MCP_TOKEN` would split into words.
 
-### foley.agent.mcp.accepted_tokens(tokens, , min_chars=16)
+### foley.agent.mcp.accepted_tokens(tokens, `*`, min_chars=16)
 
 `tokens` as the set a bearer gate accepts, or a `ValueError` (fail-closed).
 
@@ -53,7 +53,7 @@ ValueError: a bearer token is blank or shorter than 16 characters (token #1); us
 * **Return type:**
   [`frozenset`](https://docs.python.org/3/builtins/stdtypes.html#frozenset)
 
-### foley.agent.mcp.build_mcp_server(, library=None, session='default', runtime=None, byte_store=None, include=None, name='foley', max_usd=None)
+### foley.agent.mcp.build_mcp_server(`*`, library=None, session='default', runtime=None, byte_store=None, include=None, name='foley', max_usd=None)
 
 Build the foley MCP server (lazy `py2mcp`); registers the JSON-safe tool surface.
 
@@ -74,7 +74,7 @@ injectable library / runtime / byte-store, and hands the resolved tool functions
 * **Returns:**
   A `fastmcp.FastMCP` server.
 
-### foley.agent.mcp.make_http_app(, auth, path='/mcp', json_response=False, \*\*server_kwargs)
+### foley.agent.mcp.make_http_app(`*`, auth, path='/mcp', json_response=False, \*\*server_kwargs)
 
 Build a bearer-auth-gated ASGI app serving the foley MCP tools over streamable HTTP.
 
@@ -96,14 +96,14 @@ gunicorn, a parent FastAPI). `py2mcp` / `fastmcp` are imported lazily inside
 * **Raises:**
   [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – If `auth` carries no usable bearer token (no anonymous HTTP access).
 
-### foley.agent.mcp.serve(, name='foley', runtime=None, \*\*kwargs)
+### foley.agent.mcp.serve(`*`, name='foley', runtime=None, \*\*kwargs)
 
 Build and run the foley MCP server over stdio (blocks); enforces an offline posture.
 
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### foley.agent.mcp.serve_http(, host='127.0.0.1', port=8000, auth, path='/mcp', \*\*kwargs)
+### foley.agent.mcp.serve_http(`*`, host='127.0.0.1', port=8000, auth, path='/mcp', \*\*kwargs)
 
 Build and serve the foley MCP tools over authenticated streamable HTTP (blocks).
 

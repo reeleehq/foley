@@ -43,7 +43,7 @@ The regression tolerance from report 08 §5 (Δ [nDCG@10](mailto:nDCG@10) ≥ �
 
 The fit metric the Tier-2 baseline gates.
 
-### foley.eval.baseline.check_fit_baseline(report, baseline, , level='judge', sample=None, seed_path=None, manifest_path=None)
+### foley.eval.baseline.check_fit_baseline(report, baseline, `*`, level='judge', sample=None, seed_path=None, manifest_path=None)
 
 Gate `report` against a committed fit baseline: `(passed, message)`.
 
@@ -56,7 +56,7 @@ no longer matches the baseline’s stamp, when `seed_path` and `manifest_path` a
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`bool`](https://docs.python.org/3/builtins/functions.html#bool), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### foley.eval.baseline.is_stale(baseline, , seed_path, manifest_path)
+### foley.eval.baseline.is_stale(baseline, `*`, seed_path, manifest_path)
 
 True if the baseline’s fixture stamps no longer match the fixtures on disk.
 
@@ -70,7 +70,7 @@ Load the committed baseline dict from `path`.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### foley.eval.baseline.write_baseline(report, , path=PosixPath('/home/runner/work/foley/foley/foley/data/golden/baseline.json'), metric='ndcg@10', tolerance=0.02, seed_path, manifest_path, embedder_model_id='foley-eval/hashing-bow-v1', dim=64, rrf_k=60, updated_at, n_items, revision='gld-v1')
+### foley.eval.baseline.write_baseline(report, `*`, path=PosixPath('/home/runner/work/foley/foley/foley/data/golden/baseline.json'), metric='ndcg@10', tolerance=0.02, seed_path, manifest_path, embedder_model_id='foley-eval/hashing-bow-v1', dim=64, rrf_k=60, updated_at, n_items, revision='gld-v1')
 
 Write a fresh baseline from `report` (the `--update-baseline` action).
 
@@ -84,7 +84,7 @@ generation (bumped when the frozen set is regrown).
 * **Returns:**
   The baseline dict that was written.
 
-### foley.eval.baseline.write_fit_baseline(report, , path=PosixPath('/home/runner/work/foley/foley/foley/data/golden/fit_baseline.json'), level='judge', sample=None, tolerance=0.02, seed_path, manifest_path, updated_at, n_items, revision='gld-v1')
+### foley.eval.baseline.write_fit_baseline(report, `*`, path=PosixPath('/home/runner/work/foley/foley/foley/data/golden/fit_baseline.json'), level='judge', sample=None, tolerance=0.02, seed_path, manifest_path, updated_at, n_items, revision='gld-v1')
 
 Write a fresh Tier-2 fit baseline from a [`FitReport`](foley.eval.fit.html.md#foley.eval.fit.FitReport).
 

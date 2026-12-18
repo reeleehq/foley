@@ -35,14 +35,14 @@ inject plain dicts. All values are JSON-safe dicts.
     ([`foley.stores.check_session_id()`](foley.stores.html.md#foley.stores.check_session_id), else `ValueError`).
   * **rejects** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]) – Optional injected `MutableMapping` stores.
 
-#### add_pick(sound_id, , layer=None, onset=None)
+#### add_pick(sound_id, `*`, layer=None, onset=None)
 
 Persist an accepted pick (+ optional layer/onset); return the pick count.
 
 * **Return type:**
   [`int`](https://docs.python.org/3/builtins/functions.html#int)
 
-#### add_reject(sound_id, , reason=None)
+#### add_reject(sound_id, `*`, reason=None)
 
 Record a rejected sound (feeds `refine` relevance feedback); return the count.
 

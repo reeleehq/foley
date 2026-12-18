@@ -42,7 +42,7 @@ A single optional dependency: what it is, how to get it, why foley wants it.
 environment variable is set) | `'importable'` (a module is importable). The
 generalized [`foley.requirements`](foley.requirements.html.md#module-foley.requirements) onboarding dispatches on it.
 
-### foley.weave.requirements.check_requirements(, names=None, verbose=False)
+### foley.weave.requirements.check_requirements(`*`, names=None, verbose=False)
 
 Report which optional WEAVE system binaries are available (`shutil.which`).
 
@@ -55,7 +55,7 @@ Report which optional WEAVE system binaries are available (`shutil.which`).
   `{name: is_available}`. All-absent is fine — WEAVE degrades to its
   in-process path; the report just tells the user what each binary would unlock.
 
-### foley.weave.requirements.verify_and_setup(, names=None)
+### foley.weave.requirements.verify_and_setup(`*`, names=None)
 
 Check the optional system deps and return a per-dep status + guidance report.
 

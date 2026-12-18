@@ -32,5 +32,6 @@ foley.sources.resilience
    .. autosummary::
    
       RetryAfterTooLong
+      SourceBusy
       SourceUnavailable
    

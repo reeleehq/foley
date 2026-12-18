@@ -14,7 +14,7 @@ and aliases. [`titles_from_json()`](#foley.sources.music_library.credit_parser.t
 |----------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------|
 | [`titles_from_json`](#foley.sources.music_library.credit_parser.titles_from_json)(text)                            | A titles file's JSON: a list of titles, or `{title: {metadata}}`.                    |
 
-### foley.sources.music_library.credit_parser.titles_by_library(description, , libraries=None)
+### foley.sources.music_library.credit_parser.titles_by_library(description, `*`, libraries=None)
 
 The titles a video description credits, by library (default: the registered ones).
 

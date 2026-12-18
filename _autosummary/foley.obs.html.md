@@ -55,7 +55,7 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 The default [`Tracer`](#foley.obs.Tracer) — yields the shared `_NOOP_SPAN`, zero deps.
 
-#### start_as_current_span(name, , kind=None, attributes=None)
+#### start_as_current_span(name, `*`, kind=None, attributes=None)
 
 Yield the no-op span (context-manager protocol; nothing is recorded).
 
@@ -132,7 +132,7 @@ Sensitive prompt/query text lives redacted (see [`foley.obs.redact`](foley.obs.r
 clips are held by reference (`SoundRecord` id) so the manifest stays light and a
 trace can be replayed against a fresh index.
 
-### *class* foley.obs.RunRecorder(manifest, , tracer, redactor, run_store, clock, id_factory)
+### *class* foley.obs.RunRecorder(manifest, `*`, tracer, redactor, run_store, clock, id_factory)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -234,7 +234,7 @@ Set the manifest status.
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-#### span(name, , kind=None, \*\*attributes)
+#### span(name, `*`, kind=None, \*\*attributes)
 
 Open a span: append a [`SpanRecord`](#foley.obs.SpanRecord) (from our own clock/ids) + mirror it.
 
@@ -267,7 +267,7 @@ Bases: [`Protocol`](https://docs.python.org/3/library/typing.html#typing.Protoco
 
 Starts mirror spans; the DI seam (default no-op, OTel-backed when present).
 
-#### start_as_current_span(name, , kind=None, attributes=None)
+#### start_as_current_span(name, `*`, kind=None, attributes=None)
 
 Start a span named `name` and make it current for the `with` block.
 
@@ -292,7 +292,7 @@ Turn observability off process-wide (façades revert to a byte-for-byte no-op).
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### foley.obs.emit_run_manifest(store, manifest, , redactor=None)
+### foley.obs.emit_run_manifest(store, manifest, `*`, redactor=None)
 
 Serialize `manifest` (redacting the payload) and write it to `store`.
 
@@ -316,7 +316,7 @@ Turn observability on process-wide (and apply any [`ObsConfig`](#foley.obs.ObsCo
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### foley.obs.facade_run(op, , inputs=None, params=None)
+### foley.obs.facade_run(op, `*`, inputs=None, params=None)
 
 The get-or-create seam every façade wraps its body in.
 
@@ -324,7 +324,7 @@ Nested (a run is already active) → a child span into the SAME manifest, no emi
 (the outer owner emits). Enabled + top-level → a new recorder that emits one
 manifest on exit. Disabled → the zero-cost `_NULL_RUN`.
 
-### foley.obs.get_tracer(, prefer_otel=True)
+### foley.obs.get_tracer(`*`, prefer_otel=True)
 
 Return the effective [`Tracer`](#foley.obs.Tracer) (OTel-backed when available, else no-op).
 
@@ -371,7 +371,7 @@ Load and typed-rehydrate a [`RunManifest`](#foley.obs.RunManifest) from `store` 
 * **Return type:**
   [`RunManifest`](foley.obs.run_artifact.html.md#foley.obs.run_artifact.RunManifest)
 
-### foley.obs.redact_text(text, , mode=RedactionMode.hash, salt='foley-obs-v1', preview_chars=0)
+### foley.obs.redact_text(text, `*`, mode=RedactionMode.hash, salt='foley-obs-v1', preview_chars=0)
 
 Redact one string per `mode`.
 
@@ -393,7 +393,7 @@ Restore the default config (test teardown; clears injected store/tracer/clock).
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### foley.obs.run(op='run', , inputs=None, params=None, \*\*overrides)
+### foley.obs.run(op='run', `*`, inputs=None, params=None, \*\*overrides)
 
 Open an explicit run scope that aggregates nested façade calls into ONE manifest.
 

@@ -48,7 +48,7 @@ The id the thresholds file keys the quantised model under (the checkpoint + its 
 
 The ONNX export repo (an ungated mirror of the LAION checkpoint’s graphs).
 
-### *class* foley.index.onnx_clap.OnnxClapEmbedder(, threads=None, prompt_match_threshold=None)
+### *class* foley.index.onnx_clap.OnnxClapEmbedder(`*`, threads=None, prompt_match_threshold=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 

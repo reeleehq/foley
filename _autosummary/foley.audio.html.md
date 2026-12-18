@@ -171,7 +171,7 @@ decode/encode round trip sample-exact (FLAC archive -> WAV export keeps the samp
 * **Type:**
   The decode dtype of [`transcode()`](#foley.audio.transcode)
 
-### foley.audio.accent(samples, sample_rate, , target_lufs=-30.0, start_db=35.0, tail_db=50.0, window_s=0.002, pre_s=0.0, fade_in_s=0.003, fade_out_s=0.04, max_len_s=None, peak_ceiling_dbfs=-3.0, min_block_s=0.4, meter=None)
+### foley.audio.accent(samples, sample_rate, `*`, target_lufs=-30.0, start_db=35.0, tail_db=50.0, window_s=0.002, pre_s=0.0, fade_in_s=0.003, fade_out_s=0.04, max_len_s=None, peak_ceiling_dbfs=-3.0, min_block_s=0.4, meter=None)
 
 An accent-ready clip: its transient at t=0, its decay kept, its level set.
 
@@ -221,7 +221,7 @@ Lazy dependency: `soundfile`.
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### foley.audio.encode(samples, sample_rate, , fmt='flac', subtype='PCM_24')
+### foley.audio.encode(samples, sample_rate, `*`, fmt='flac', subtype='PCM_24')
 
 Encode `samples` fully in memory and return the container bytes.
 
@@ -240,7 +240,7 @@ the FLAC archive form.
 
 Lazy dependency: `soundfile`.
 
-### foley.audio.ensure_channels(samples, , channels)
+### foley.audio.ensure_channels(samples, `*`, channels)
 
 Coerce `samples` to exactly `channels` channels.
 
@@ -272,7 +272,7 @@ Lazy dependency: `soundfile`.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### foley.audio.fade(samples, sample_rate, , fade_in_s=0.01, fade_out_s=0.01, kind='linear')
+### foley.audio.fade(samples, sample_rate, `*`, fade_in_s=0.01, fade_out_s=0.01, kind='linear')
 
 Apply in/out gain ramps to `samples` (a short declick by default).
 
@@ -292,7 +292,7 @@ out-ramps never overlap on tiny inputs.
 
 Lazy dependency: `numpy`.
 
-### foley.audio.integrated_lufs(samples, sample_rate, , min_block_s=0.4, meter=None)
+### foley.audio.integrated_lufs(samples, sample_rate, `*`, min_block_s=0.4, meter=None)
 
 Integrated loudness (LUFS, BS.1770-4) of `samples`; `-inf` when too short to gate.
 
@@ -322,7 +322,7 @@ Whether re-encoding `src_subtype` samples as `dst_subtype` keeps them exactly.
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### foley.audio.limit_true_peak(samples, sample_rate, , ceiling_dbtp=-1.0, oversample=None)
+### foley.audio.limit_true_peak(samples, sample_rate, `*`, ceiling_dbtp=-1.0, oversample=None)
 
 Attenuate `samples` so their inter-sample true peak sits at or below `ceiling_dbtp`.
 
@@ -348,7 +348,7 @@ applies it only to a clip just over the clipping gate.
 
 Lazy dependency: `mixing[loudness]` (via [`foley.qc.true_peak_dbtp()`](foley.qc.html.md#foley.qc.true_peak_dbtp)).
 
-### foley.audio.load(src, , target_sr=None, mono=False, dtype='float32')
+### foley.audio.load(src, `*`, target_sr=None, mono=False, dtype='float32')
 
 Decode audio into a float working array.
 
@@ -376,7 +376,7 @@ The shared loudness component, `mixing.loudness` (foley#91).
 Raises `ImportError` naming the install line when it, or the scipy its
 meter and limiter filter with, is missing.
 
-### foley.audio.loudness_gain_db(samples, sample_rate, , target_lufs, peak_ceiling_dbfs=-1.0, short_peak_dbfs=None, max_boost_db=None, min_block_s=0.4, gate_floor_lufs=-70.0, silent_peak_dbfs=-80.0, meter=None)
+### foley.audio.loudness_gain_db(samples, sample_rate, `*`, target_lufs, peak_ceiling_dbfs=-1.0, short_peak_dbfs=None, max_boost_db=None, min_block_s=0.4, gate_floor_lufs=-70.0, silent_peak_dbfs=-80.0, meter=None)
 
 The one loudness-gain rule: `(gain_db, measured_lufs)` to bring a clip to a target.
 
@@ -404,7 +404,7 @@ given, the boost at that many dB. `meter` swaps the loudness measurer (see
 
 Lazy dependencies: `mixing.loudness` (+ `numpy`).
 
-### foley.audio.loudness_normalize(samples, sample_rate, , target_lufs=-16.0, peak_ceiling_dbfs=-1.0, min_block_s=0.4, meter=None)
+### foley.audio.loudness_normalize(samples, sample_rate, `*`, target_lufs=-16.0, peak_ceiling_dbfs=-1.0, min_block_s=0.4, meter=None)
 
 Loudness-normalize to `target_lufs`, then keep it peak-safe.
 
@@ -438,7 +438,7 @@ BS.1770 gating block (`min_block_s`) — which a gated meter cannot measure
 
 Lazy dependencies: `mixing.loudness` (+ `numpy`).
 
-### foley.audio.onset_offset_s(samples, sample_rate, , within_db=35.0, window_s=0.002)
+### foley.audio.onset_offset_s(samples, sample_rate, `*`, within_db=35.0, window_s=0.002)
 
 Seconds to the first sample within `within_db` of the clip’s loudest window:
 where its transient starts (`0.0` for a silent clip).
@@ -455,7 +455,7 @@ Sample-exact, unlike a hop-based trim (librosa’s starts up to a hop early).
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### foley.audio.resample(samples, sample_rate, , target_sr=48000, quality='HQ')
+### foley.audio.resample(samples, sample_rate, `*`, target_sr=48000, quality='HQ')
 
 Resample `samples` to `target_sr` (a no-op when already there).
 
@@ -483,7 +483,7 @@ is installed (measuring reports a missing one).
 * **Return type:**
   [`Union`](https://docs.python.org/3/library/typing.html#typing.Union)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[`ndarray`, [`int`](https://docs.python.org/3/builtins/functions.html#int)], [`float`](https://docs.python.org/3/builtins/functions.html#float)]]
 
-### foley.audio.save(samples, sample_rate, dst, , fmt='flac', subtype='PCM_24')
+### foley.audio.save(samples, sample_rate, dst, `*`, fmt='flac', subtype='PCM_24')
 
 Write `samples` to `dst` as `fmt`/`subtype` (default = FLAC archive).
 
@@ -510,7 +510,7 @@ Down-mix to mono by averaging channels; 1-D input passes through.
 * **Returns:**
   A 1-D mono array (dtype preserved).
 
-### foley.audio.to_working(samples, sample_rate, , mono=True, target_sr=48000, dtype='float32')
+### foley.audio.to_working(samples, sample_rate, `*`, mono=True, target_sr=48000, dtype='float32')
 
 Produce the canonical CLAP/QC working array from an arbitrary clip.
 
@@ -531,7 +531,7 @@ check consumes.
 
 Lazy dependency: `soxr` (only when `sample_rate != target_sr`).
 
-### foley.audio.transcode(data, , fmt, subtype=None, dtype='float64')
+### foley.audio.transcode(data, `*`, fmt, subtype=None, dtype='float64')
 
 Re-encode `data` as `fmt` with `subtype` (default: [`export_subtype()`](#foley.audio.export_subtype)).
 
@@ -545,7 +545,7 @@ Lazy dependency: `soundfile`.
 * **Return type:**
   [`bytes`](https://docs.python.org/3/builtins/stdtypes.html#bytes)
 
-### foley.audio.trim_silence(samples, sample_rate, , top_db=30.0)
+### foley.audio.trim_silence(samples, sample_rate, `*`, top_db=30.0)
 
 Strip leading/trailing silence, returning the clip and its kept span.
 

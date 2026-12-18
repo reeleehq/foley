@@ -38,39 +38,39 @@ tests inject a fake `client` and never touch the network.
 
 The default local model id (override per call or via `FOLEY_LLM_MODEL`).
 
-### *class* foley.agent.local_llm.LocalLLMDecomposer(, client=None, model=None, max_tokens=2000)
+### *class* foley.agent.local_llm.LocalLLMDecomposer(`*`, client=None, model=None, max_tokens=2000)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 OpenAI-compatible [`Decomposer`](foley.agent.protocols.html.md#foley.agent.protocols.Decomposer) (local endpoint).
 
-#### decompose(context, , max_events=6, seconds=None)
+#### decompose(context, `*`, max_events=6, seconds=None)
 
 Decompose `context` into `<= max_events` events via the local LLM.
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`SoundEvent`](foley.base.html.md#foley.base.SoundEvent)]
 
-### *class* foley.agent.local_llm.LocalLLMJudge(, client=None, model=None, max_tokens=500)
+### *class* foley.agent.local_llm.LocalLLMJudge(`*`, client=None, model=None, max_tokens=500)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 OpenAI-compatible [`Judge`](foley.agent.protocols.html.md#foley.agent.protocols.Judge) for the `judge` rung.
 
-#### judge(event, candidate, , level=None)
+#### judge(event, candidate, `*`, level=None)
 
 Arbitrate the match via the local LLM; returns a `Verdict` at `level`.
 
 * **Return type:**
   [`Verdict`](foley.base.html.md#foley.base.Verdict)
 
-### *class* foley.agent.local_llm.LocalLLMRefiner(, client=None, model=None, max_tokens=500)
+### *class* foley.agent.local_llm.LocalLLMRefiner(`*`, client=None, model=None, max_tokens=500)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 OpenAI-compatible [`Refiner`](foley.agent.protocols.html.md#foley.agent.protocols.Refiner) (local endpoint).
 
-#### refine(query, , n=3, hint=None)
+#### refine(query, `*`, n=3, hint=None)
 
 Return `n` paraphrases via the local LLM (the original `query` always first).
 

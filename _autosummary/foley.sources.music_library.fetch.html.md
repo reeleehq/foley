@@ -56,7 +56,7 @@ someone’s website); `retry.max_delay_s`: the longest `Retry-After` honoured
 (a longer one moves on to the next mirror); `pricing`: free, so a GET is
 re-sent after a dropped connection.
 
-### foley.sources.music_library.fetch.fetch_audio(url, , http, config=None)
+### foley.sources.music_library.fetch.fetch_audio(url, `*`, http, config=None)
 
 `url`’s bytes, asked for with the config’s user agent.
 

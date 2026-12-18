@@ -116,7 +116,7 @@ name, `page_url` the library’s own address for the title; `credited_by` the
 videos that credit it and `metadata` a titles file’s other fields (`feel`,
 `genre`, …).
 
-#### *classmethod* from_row(row, , libraries=None)
+#### *classmethod* from_row(row, `*`, libraries=None)
 
 The track a tracks-table `row` records: the inverse of [`row()`](#foley.sources.music_library.AcquiredTrack.row).
 
@@ -192,7 +192,7 @@ The library’s attribution for `title`, from its template.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-#### file_name(, suffix='.mp3')
+#### file_name(`*`, suffix='.mp3')
 
 `title` as a file name: NFC, path separators as `-`, no leading dot.
 
@@ -299,7 +299,7 @@ The URL itself: the library’s own server.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### foley.sources.music_library.fetch_audio(url, , http, config=None)
+### foley.sources.music_library.fetch_audio(url, `*`, http, config=None)
 
 `url`’s bytes, asked for with the config’s user agent.
 
@@ -386,7 +386,7 @@ The name a row records for `mirror` (its function name).
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### foley.sources.music_library.music_library(library, , libraries=None)
+### foley.sources.music_library.music_library(library, `*`, libraries=None)
 
 `library` itself, or the registered library of that name.
 
@@ -427,7 +427,7 @@ audio stream).
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### foley.sources.music_library.probe_verify(data, , probe=None, has_audio=None, suffix='.mp3')
+### foley.sources.music_library.probe_verify(data, `*`, probe=None, has_audio=None, suffix='.mp3')
 
 The duration of the audio `data`, in seconds.
 
@@ -473,7 +473,7 @@ byte-order mark an editor added (Excel does) is not part of the first column.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]]
 
-### foley.sources.music_library.register_music_library(library, , replace=False)
+### foley.sources.music_library.register_music_library(library, `*`, replace=False)
 
 Add `library` to `MUSIC_LIBRARIES` (`replace` to redefine one).
 
@@ -503,7 +503,7 @@ Raise [`MusicToolMissing`](#foley.sources.music_library.MusicToolMissing) unless
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### foley.sources.music_library.safe_file_name(title, , suffix='.mp3')
+### foley.sources.music_library.safe_file_name(title, `*`, suffix='.mp3')
 
 `title` as a file name: NFC, path separators as `-`, no leading dot.
 
@@ -527,7 +527,7 @@ The `title -> URL` rule that puts the URL-quoted title in `template`’s `{title
 * **Return type:**
   [`Callable`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable)[[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)], [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### foley.sources.music_library.titles_by_library(description, , libraries=None)
+### foley.sources.music_library.titles_by_library(description, `*`, libraries=None)
 
 The titles a video description credits, by library (default: the registered ones).
 
@@ -568,7 +568,7 @@ A titles file’s JSON: a list of titles, or `{title: {metadata}}`.
 * **Return type:**
   [`Union`](https://docs.python.org/3/library/typing.html#typing.Union)[[`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)], [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]]]
 
-### foley.sources.music_library.track_license(library, title, , page_url=None, sha256=None)
+### foley.sources.music_library.track_license(library, title, `*`, page_url=None, sha256=None)
 
 The [`LicenseRecord`](foley.base.html.md#foley.base.LicenseRecord) of `title` from `library`.
 

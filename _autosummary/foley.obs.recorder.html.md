@@ -54,7 +54,7 @@ ISO-8601 UTC timestamp (real wall-clock; overridden to `None` in tests).
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### *class* foley.obs.recorder.RunRecorder(manifest, , tracer, redactor, run_store, clock, id_factory)
+### *class* foley.obs.recorder.RunRecorder(manifest, `*`, tracer, redactor, run_store, clock, id_factory)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -156,7 +156,7 @@ Set the manifest status.
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-#### span(name, , kind=None, \*\*attributes)
+#### span(name, `*`, kind=None, \*\*attributes)
 
 Open a span: append a `SpanRecord` (from our own clock/ids) + mirror it.
 
@@ -185,7 +185,7 @@ Turn observability on process-wide (and apply any [`ObsConfig`](#foley.obs.recor
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### foley.obs.recorder.facade_run(op, , inputs=None, params=None)
+### foley.obs.recorder.facade_run(op, `*`, inputs=None, params=None)
 
 The get-or-create seam every façade wraps its body in.
 
@@ -212,7 +212,7 @@ Restore the default config (test teardown; clears injected store/tracer/clock).
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### foley.obs.recorder.run(op='run', , inputs=None, params=None, \*\*overrides)
+### foley.obs.recorder.run(op='run', `*`, inputs=None, params=None, \*\*overrides)
 
 Open an explicit run scope that aggregates nested façade calls into ONE manifest.
 

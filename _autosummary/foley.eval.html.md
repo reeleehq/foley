@@ -102,7 +102,7 @@ Codifies the promotion rule in one legible object: a model judge is `promoted` t
 unattended use only once its agreement with the human raters reaches the
 `ALPHA_RELIABLE` band.
 
-### *class* foley.eval.AudioboxAesthetics(, checkpoint=None, batch_size=10, min_seconds=0.025, floors=None, timeout=300.0, \*\*kwargs)
+### *class* foley.eval.AudioboxAesthetics(`*`, checkpoint=None, batch_size=10, min_seconds=0.025, floors=None, timeout=300.0, \*\*kwargs)
 
 Bases: [`ExternalToolkit`](foley.eval.external_toolkit.html.md#foley.eval.external_toolkit.ExternalToolkit)
 
@@ -127,7 +127,7 @@ Per-clip Audiobox Aesthetics scores computed in a separate interpreter.
   * **floors** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Mapping`](https://docs.python.org/3/library/typing.html#typing.Mapping)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`float`](https://docs.python.org/3/builtins/functions.html#float)]]) – Axis → the lowest acceptable score, read by
     [`aesthetics_verdict()`](#foley.eval.aesthetics_verdict) (default none: the verdict only records).
 
-#### check_clip(clip, , sr, name)
+#### check_clip(clip, `*`, sr, name)
 
 Refuse a clip shorter than `min_seconds`, or with a NaN or infinite sample.
 
@@ -142,7 +142,7 @@ A substring of a failed run’s output → what to do about it.
 
 Why the toolkit cannot live in foley’s environment (said when no interpreter).
 
-### *class* foley.eval.FadtkFidelity(, model=None, models=None, workers=1, \*\*kwargs)
+### *class* foley.eval.FadtkFidelity(`*`, model=None, models=None, workers=1, \*\*kwargs)
 
 Bases: [`ExternalFidelity`](foley.eval.external_fidelity.html.md#foley.eval.external_fidelity.ExternalFidelity)
 
@@ -273,7 +273,7 @@ The GoldenItem schema version.
 * **Type:**
   [`int`](https://docs.python.org/3/builtins/functions.html#int)
 
-### *class* foley.eval.HashingBowEmbedder(, dim=64)
+### *class* foley.eval.HashingBowEmbedder(`*`, dim=64)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -288,7 +288,7 @@ offline retrieval regression; real retrieval uses CLAP.
 
 Embed `text` (or a list of texts) -> a `(n, dim)` float32 array.
 
-### *class* foley.eval.KadtkFidelity(, bandwidth=None, device='cpu', warn_frames=100, clip_rule=None, \*\*kwargs)
+### *class* foley.eval.KadtkFidelity(`*`, bandwidth=None, device='cpu', warn_frames=100, clip_rule=None, \*\*kwargs)
 
 Bases: [`ExternalFidelity`](foley.eval.external_fidelity.html.md#foley.eval.external_fidelity.ExternalFidelity)
 
@@ -309,7 +309,7 @@ Set-level KAD computed by `kadtk` in a separate interpreter.
 
 `model` is a key of `KADTK_MODELS` (default `DEFAULT_KADTK_MODEL`).
 
-#### check_clip(clip, , sr, name)
+#### check_clip(clip, `*`, sr, name)
 
 Refuse a clip `clip_rule` says kadtk would crash on, before it runs.
 
@@ -334,7 +334,7 @@ kadtk’s bandwidth and device.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### *class* foley.eval.Pam(, checkpoint=None, prompts=('the sound is clear and clean.', 'the sound is noisy and with artifacts.'), batch_size=10, device='cpu', floor=None, \*\*kwargs)
+### *class* foley.eval.Pam(`*`, checkpoint=None, prompts=('the sound is clear and clean.', 'the sound is noisy and with artifacts.'), batch_size=10, device='cpu', floor=None, \*\*kwargs)
 
 Bases: [`ExternalToolkit`](foley.eval.external_toolkit.html.md#foley.eval.external_toolkit.ExternalToolkit)
 
@@ -359,7 +359,7 @@ Per-clip PAM scores computed by `msclap` in a separate interpreter.
     (a clip below it is flagged `low`, never quarantined). Default none: the
     verdict only records (no floor is calibrated for SFX).
 
-#### check_clip(clip, , sr, name)
+#### check_clip(clip, `*`, sr, name)
 
 Refuse an empty clip, or one with a NaN or infinite sample.
 
@@ -479,7 +479,7 @@ Plain, JSON-safe dict.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### foley.eval.aesthetics_verdict(audio_bytes, , scorer)
+### foley.eval.aesthetics_verdict(audio_bytes, `*`, scorer)
 
 Score `audio_bytes` with `scorer` and compare with its `floors`; never raises.
 
@@ -501,14 +501,14 @@ Score `audio_bytes` with `scorer` and compare with its `floors`; never raises.
 'ValueError: the scorer returned 0 scores for 1 clip'
 ```
 
-### foley.eval.average_precision_at_k(qrels_q, run_q, k=10, , rel_lvl=1)
+### foley.eval.average_precision_at_k(qrels_q, run_q, k=10, `*`, rel_lvl=1)
 
 Average precision (trec_eval `map`: divide by TOTAL relevant, not `min(R,k)`).
 
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### foley.eval.build_eval_library(, embedder=None, manifest_path=PosixPath('/home/runner/work/foley/foley/foley/data/golden/corpus.json'))
+### foley.eval.build_eval_library(`*`, embedder=None, manifest_path=PosixPath('/home/runner/work/foley/foley/foley/data/golden/corpus.json'))
 
 Build the ephemeral Ring-0 eval library (stem ids + injected caption vectors).
 
@@ -540,7 +540,7 @@ determinism the gate relies on. The doc id is `candidate.sound.id`.
 * **Returns:**
   `{clip_id: score}` with distinct descending scores.
 
-### foley.eval.calibrate_judge_vs_human(human_grades, judge_grades, , level='ordinal')
+### foley.eval.calibrate_judge_vs_human(human_grades, judge_grades, `*`, level='ordinal')
 
 Compute judge-vs-human agreement and the promotion verdict (report 08 §2.3).
 
@@ -558,7 +558,7 @@ reliable band — the model judge may then be trusted unattended on that slice.
 * **Returns:**
   An [`AlphaResult`](#foley.eval.AlphaResult).
 
-### foley.eval.check_fit_baseline(report, baseline, , level='judge', sample=None, seed_path=None, manifest_path=None)
+### foley.eval.check_fit_baseline(report, baseline, `*`, level='judge', sample=None, seed_path=None, manifest_path=None)
 
 Gate `report` against a committed fit baseline: `(passed, message)`.
 
@@ -571,7 +571,7 @@ no longer matches the baseline’s stamp, when `seed_path` and `manifest_path` a
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`bool`](https://docs.python.org/3/builtins/functions.html#bool), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### foley.eval.evaluate_run(run, qrels, , k=10, metrics=('ndcg@10', 'recall@10', 'map@10', 'mrr@10'), rel_lvl=1)
+### foley.eval.evaluate_run(run, qrels, `*`, k=10, metrics=('ndcg@10', 'recall@10', 'map@10', 'mrr@10'), rel_lvl=1)
 
 Score a `run` against `qrels`, returning a [`RetrievalReport`](#foley.eval.RetrievalReport).
 
@@ -631,7 +631,7 @@ embeddings for “FAD-P”, or CLAP for a domain-matched FAD.
   The FAD as a `float` (`≥ 0` up to numerical round-off; `~0` for identical
   distributions).
 
-### foley.eval.generation_fidelity(ref_wavs, gen_wavs, , embedder, sr=48000, metric='fad', toolkit='foley-numpy', version='1')
+### foley.eval.generation_fidelity(ref_wavs, gen_wavs, `*`, embedder, sr=48000, metric='fad', toolkit='foley-numpy', version='1')
 
 Embed two wav sets through an injected embedder and compute FAD or KAD.
 
@@ -652,14 +652,14 @@ hashing embedder in CI, PANNs / CLAP (`foley[fit]`) in prod. The embedder’s
 * **Returns:**
   A [`FidelityResult`](#foley.eval.FidelityResult) carrying the score and its [`FidelityStamp`](#foley.eval.FidelityStamp).
 
-### foley.eval.is_stale(baseline, , seed_path, manifest_path)
+### foley.eval.is_stale(baseline, `*`, seed_path, manifest_path)
 
 True if the baseline’s fixture stamps no longer match the fixtures on disk.
 
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### foley.eval.kernel_audio_distance(x_ref, x_gen, , bandwidth=None)
+### foley.eval.kernel_audio_distance(x_ref, x_gen, `*`, bandwidth=None)
 
 Kernel Audio Distance — the unbiased RBF-MMD² between two embedding sets.
 
@@ -678,7 +678,7 @@ spread wide, so a value near 0 means “indistinguishable”, not “identical�
 * **Returns:**
   The unbiased MMD² as a `float`.
 
-### foley.eval.krippendorff_alpha(reliability_data, , level='ordinal', value_domain=None)
+### foley.eval.krippendorff_alpha(reliability_data, `*`, level='ordinal', value_domain=None)
 
 Krippendorff’s α over `(raters × units)` ratings (`nan` = missing).
 
@@ -732,7 +732,7 @@ Macro-average of per-query metric values (0.0 for an empty list).
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### foley.eval.mrr_at_k(qrels_q, run_q, k=10, , rel_lvl=1)
+### foley.eval.mrr_at_k(qrels_q, run_q, k=10, `*`, rel_lvl=1)
 
 Reciprocal rank of the first relevant doc in the top-`k` (0.0 if none).
 
@@ -746,7 +746,7 @@ Normalized DCG at `k` with linear gains (0.0 when no graded answer).
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### foley.eval.pam_verdict(audio_bytes, , scorer)
+### foley.eval.pam_verdict(audio_bytes, `*`, scorer)
 
 Score `audio_bytes` with `scorer` and compare with its `floor`; never raises.
 
@@ -783,14 +783,14 @@ On foley’s skewed ‘most candidates irrelevant’ label distribution a chance
 * **Returns:**
   The fraction of same-unit rater pairs that agree (`0.0` if no pairs).
 
-### foley.eval.precision_at_k(qrels_q, run_q, k=10, , rel_lvl=1)
+### foley.eval.precision_at_k(qrels_q, run_q, k=10, `*`, rel_lvl=1)
 
 Fraction of the top-`k` that is relevant (denominator is literal `k`).
 
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### foley.eval.recall_at_k(qrels_q, run_q, k=10, , rel_lvl=1)
+### foley.eval.recall_at_k(qrels_q, run_q, k=10, `*`, rel_lvl=1)
 
 Fraction of ALL relevant docs (grade ≥ `rel_lvl`) retrieved in the top-`k`.
 
@@ -809,7 +809,7 @@ Map an α (or κ) to Krippendorff’s benchmark band.
   `'reliable'` (α ≥ 0.8), `'tentative'` (0.667 ≤ α < 0.8), else
   `'revise-rubric'`.
 
-### foley.eval.render_panel_html(tasks, , title='Listening panel')
+### foley.eval.render_panel_html(tasks, `*`, title='Listening panel')
 
 One self-contained HTML page for the blind `tasks` (see the module docstring).
 
@@ -819,7 +819,7 @@ The tasks are embedded as JSON, so the page needs nothing but the audio files th
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### foley.eval.run_fit_eval(, golden=None, golden_path=PosixPath('/home/runner/work/foley/foley/foley/data/golden/seed.json'), sample=None, strata_keys=('family', 'diegetic'), fit_judge=None, embedder=None, level=VerifyLevel.judge, seed=0, k=10, llm=None)
+### foley.eval.run_fit_eval(`*`, golden=None, golden_path=PosixPath('/home/runner/work/foley/foley/foley/data/golden/seed.json'), sample=None, strata_keys=('family', 'diegetic'), fit_judge=None, embedder=None, level=VerifyLevel.judge, seed=0, k=10, llm=None)
 
 Run the Tier-2 fit eval over a stratified golden sample → a [`FitReport`](#foley.eval.FitReport).
 
@@ -850,7 +850,7 @@ fit-judge as an independent audit, and aggregates fit-precision/recall/F1 + fit-
 * **Raises:**
   [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – If `level` is `'clap'` (fit judging requires a listen/judge rung).
 
-### foley.eval.run_ring0_retrieval_eval(, k=10, golden_path=PosixPath('/home/runner/work/foley/foley/foley/data/golden/seed.json'), embedder=None)
+### foley.eval.run_ring0_retrieval_eval(`*`, k=10, golden_path=PosixPath('/home/runner/work/foley/foley/foley/data/golden/seed.json'), embedder=None)
 
 Score the golden set’s queries against the Ring-0 library — the gate input.
 
@@ -867,7 +867,7 @@ resulting runs against the golden qrels.
 * **Returns:**
   A [`RetrievalReport`](#foley.eval.RetrievalReport) (per-query + mean [nDCG@10](mailto:nDCG@10) / recall / mAP / MRR).
 
-### foley.eval.run_taste_eval(passages=None, , designer=None, library=None, intended_use=None, thresholds=TasteThresholds(sounds_per_sentence=(0.1, 1.0), licence_clean_target=1.0, placement_tolerance_s=0.25, loudness_tolerance_lu=1.0))
+### foley.eval.run_taste_eval(passages=None, `*`, designer=None, library=None, intended_use=None, thresholds=TasteThresholds(sounds_per_sentence=(0.1, 1.0), licence_clean_target=1.0, placement_tolerance_s=0.25, loudness_tolerance_lu=1.0))
 
 Run `designer` over `passages` and report restraint / licence / placement / loudness.
 
@@ -889,7 +889,7 @@ front (`ValueError` naming every bad passage), and a metric bug raises.
 * **Returns:**
   A [`TasteReport`](#foley.eval.TasteReport) (`to_dict()` for JSON, `to_markdown()` for people).
 
-### foley.eval.score_designer(, library=None, intended_use=None, llm='fake', generate=False, aligner=None, \*\*score_kwargs)
+### foley.eval.score_designer(`*`, library=None, intended_use=None, llm='fake', generate=False, aligner=None, \*\*score_kwargs)
 
 A designer that is `foley.score` on a passage’s segments (and audio, when it has some).
 
@@ -902,7 +902,7 @@ production behaviour.
 * **Return type:**
   [`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[[`Passage`](foley.eval.taste.html.md#foley.eval.taste.Passage)], [`ScoreResult`](foley.html.md#foley.ScoreResult)]
 
-### foley.eval.stratified_sample(units, , strata_keys, sample, seed)
+### foley.eval.stratified_sample(units, `*`, strata_keys, sample, seed)
 
 Deterministic seeded stratified draw over `units` — the cost gate.
 
@@ -929,7 +929,7 @@ clip in `answer_clip_ids` carries its `grade`.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`int`](https://docs.python.org/3/builtins/functions.html#int)]]
 
-### foley.eval.write_baseline(report, , path=PosixPath('/home/runner/work/foley/foley/foley/data/golden/baseline.json'), metric='ndcg@10', tolerance=0.02, seed_path, manifest_path, embedder_model_id='foley-eval/hashing-bow-v1', dim=64, rrf_k=60, updated_at, n_items, revision='gld-v1')
+### foley.eval.write_baseline(report, `*`, path=PosixPath('/home/runner/work/foley/foley/foley/data/golden/baseline.json'), metric='ndcg@10', tolerance=0.02, seed_path, manifest_path, embedder_model_id='foley-eval/hashing-bow-v1', dim=64, rrf_k=60, updated_at, n_items, revision='gld-v1')
 
 Write a fresh baseline from `report` (the `--update-baseline` action).
 
@@ -943,7 +943,7 @@ generation (bumped when the frozen set is regrown).
 * **Returns:**
   The baseline dict that was written.
 
-### foley.eval.write_fit_baseline(report, , path=PosixPath('/home/runner/work/foley/foley/foley/data/golden/fit_baseline.json'), level='judge', sample=None, tolerance=0.02, seed_path, manifest_path, updated_at, n_items, revision='gld-v1')
+### foley.eval.write_fit_baseline(report, `*`, path=PosixPath('/home/runner/work/foley/foley/foley/data/golden/fit_baseline.json'), level='judge', sample=None, tolerance=0.02, seed_path, manifest_path, updated_at, n_items, revision='gld-v1')
 
 Write a fresh Tier-2 fit baseline from a [`FitReport`](foley.eval.fit.html.md#foley.eval.fit.FitReport).
 

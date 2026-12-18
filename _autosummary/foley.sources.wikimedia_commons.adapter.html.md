@@ -16,7 +16,9 @@ the same call (the generator form). Each file’s licence is read from `extmetad
 
 The bytes come from `upload.wikimedia.org` with the same descriptive `User-Agent`;
 a 429 is waited out by the resilient transport the registry wraps around `http`
-(see `retry` in the config). HTTP is injected.
+(see `retry` in the config). A busy answer in the body of a 200
+(`cirrussearch-too-busy-error`) raises the retryable
+[`SourceBusy`](foley.sources.resilience.html.md#foley.sources.resilience.SourceBusy), never zero results. HTTP is injected.
 
 ### Module Attributes
 
@@ -33,7 +35,7 @@ a 429 is waited out by the resilient transport the registry wraps around `http`
 
 Registry convention (arioso): the loader imports `adapter.Adapter`.
 
-### *class* foley.sources.wikimedia_commons.adapter.WikimediaCommonsAdapter(config=None, , http=None)
+### *class* foley.sources.wikimedia_commons.adapter.WikimediaCommonsAdapter(config=None, `*`, http=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -68,10 +70,15 @@ Returns the JSON response.
 It bypasses the licence filter and the per-item licence check that
 [`search()`](#foley.sources.wikimedia_commons.adapter.WikimediaCommonsAdapter.search) applies: the caller owns licence gating for what comes back.
 
+* **Raises:**
+  * [**SourceBusy**](foley.sources.resilience.html.md#foley.sources.resilience.SourceBusy) – The API answered (HTTP 200) with a busy error in its body
+        (`cirrussearch-too-busy-error`, `maxlag`): retryable, and never
+        read as zero results.
+  * [**RuntimeError**](https://docs.python.org/3/builtins/exceptions.html#RuntimeError) – Any other API error in the body.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-#### search(query, , license='cc0', k=15, page=1, provider_params=None, include_pronunciations=False, \*\*kw)
+#### search(query, `*`, license='cc0', k=15, page=1, provider_params=None, include_pronunciations=False, \*\*kw)
 
 Search Commons audio for `query`; return licence-checked candidates.
 

@@ -82,7 +82,7 @@ What `video=` accepts ([`MediaValue`](foley.sources.media.html.md#foley.sources.
 
 alias of [`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`RemoteVideo`](foley.sources.media.html.md#foley.sources.media.RemoteVideo) | `os.PathLike[str]` | [`bytes`](https://docs.python.org/3/builtins/stdtypes.html#bytes)
 
-### foley.sources.video.audio_track(container, , ffmpeg=None, timeout_s=120.0)
+### foley.sources.video.audio_track(container, `*`, ffmpeg=None, timeout_s=120.0)
 
 The audio of a muxed video, as WAV bytes (16-bit PCM, its own rate and channels).
 
@@ -111,7 +111,7 @@ An `ffmpeg` binary: mixing’s resolver (a pip-bundled one too), else `PATH`.
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### foley.sources.video.ffprobe_seconds(path, , ffprobe=None)
+### foley.sources.video.ffprobe_seconds(path, `*`, ffprobe=None)
 
 The length of the video file at `path` by `ffprobe` (default: the one on
 `PATH`), or `None` when there is none or it cannot read it.
@@ -119,7 +119,7 @@ The length of the video file at `path` by `ffprobe` (default: the one on
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]
 
-### foley.sources.video.has_audio_stream(path, , ffprobe=None)
+### foley.sources.video.has_audio_stream(path, `*`, ffprobe=None)
 
 Whether the media file at `path` has an audio stream, or `None` when that
 cannot be told.
@@ -145,7 +145,7 @@ installed or finds no ffmpeg. Unbounded: mixing’s probe has no timeout yet
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]
 
-### foley.sources.video.video_seconds(video, , probe=None)
+### foley.sources.video.video_seconds(video, `*`, probe=None)
 
 The length of a local `video` in seconds, or `None` when it cannot be read.
 

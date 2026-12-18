@@ -24,7 +24,7 @@ Constructing it without the opt-in raises [`SourceConfigurationError`](foley.sou
 
 Registry convention (arioso): the loader imports `adapter.Adapter`.
 
-### *class* foley.sources.internet_archive.adapter.InternetArchiveAdapter(config=None, , opt_in=None, http=None)
+### *class* foley.sources.internet_archive.adapter.InternetArchiveAdapter(config=None, `*`, opt_in=None, http=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -65,7 +65,7 @@ It bypasses the licence filter and the per-item licence check that
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-#### search(query, , license=None, k=15, page=1, sources=None, provider_params=None, \*\*kw)
+#### search(query, `*`, license=None, k=15, page=1, sources=None, provider_params=None, \*\*kw)
 
 Search archive audio for `query`; return candidates (all unverified).
 

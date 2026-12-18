@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../_static/documentation_options.js?v=d6b38487"></script>
+    <script src="../../../_static/documentation_options.js?v=72cb009e"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.172" />
+  <meta name="docsearch:version" content="0.0.173" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -732,6 +732,10 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">* **circuit-break** — after N consecutive failures the breaker opens and fast-fails</span>
 <span class="sd">  with :class:`SourceUnavailable` for a cool-down window (no thundering herd).</span>
 
+<span class="sd">A source that signals overload in the body of a 200 answer (not in its status) raises</span>
+<span class="sd">:class:`SourceBusy` from its adapter: a retryable :class:`SourceUnavailable`, so the</span>
+<span class="sd">caller reports a failed search rather than an empty one.</span>
+
 <span class="sd">:func:`per_host` gives each host its own wrapped transport (its own pace and breaker),</span>
 <span class="sd">for a caller that fetches from several websites through one transport (a music</span>
 <span class="sd">library and its Wayback mirror); :func:`pace_per_host` is that pace alone, for a</span>
@@ -761,6 +765,25 @@ window.runMermaid = runMermaid;</script>
 <a class="viewcode-back" href="../../../_autosummary/foley.sources.resilience.html#foley.sources.resilience.SourceUnavailable">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">SourceUnavailable</span><span class="p">(</span><span class="ne">RuntimeError</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Raised when a source's circuit breaker is open or its retries are exhausted."""</span></div>
+
+
+
+<div class="viewcode-block" id="SourceBusy">
+<a class="viewcode-back" href="../../../_autosummary/foley.sources.resilience.html#foley.sources.resilience.SourceBusy">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">SourceBusy</span><span class="p">(</span><span class="n">SourceUnavailable</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The source answered, often with HTTP 200, but said it is too busy to serve the request.</span>
+
+<span class="sd">    Retryable: the same request may succeed later. Raised by an adapter that reads the</span>
+<span class="sd">    busy signal from the response body (Wikimedia Commons' ``cirrussearch-too-busy-error``),</span>
+<span class="sd">    which the status-based retries of :func:`resilient` cannot see, so a busy answer is</span>
+<span class="sd">    never read as zero results. ``code`` is the source's own error code.</span>
+<span class="sd">    """</span>
+
+    <span class="n">retryable</span> <span class="o">=</span> <span class="kc">True</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">message</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">code</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">message</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">code</span> <span class="o">=</span> <span class="n">code</span></div>
 
 
 

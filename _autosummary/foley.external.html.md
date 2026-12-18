@@ -33,7 +33,7 @@ Runs a command (`subprocess.run`’s signature); injected in tests.
 
 alias of `Callable`[[…], [`subprocess.CompletedProcess`](https://docs.python.org/3/library/subprocess.html#subprocess.CompletedProcess)]
 
-### foley.external.resolve_program(program, , what, install)
+### foley.external.resolve_program(program, `*`, what, install)
 
 `program` as an executable path, or a [`FileNotFoundError`](https://docs.python.org/3/builtins/exceptions.html#FileNotFoundError) saying how to get it.
 

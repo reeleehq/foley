@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=d6b38487"></script>
+    <script src="../_static/documentation_options.js?v=72cb009e"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.172" />
+  <meta name="docsearch:version" content="0.0.173" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -852,6 +852,7 @@ window.runMermaid = runMermaid;</script>
     <span class="n">run_qc</span><span class="p">,</span>
     <span class="n">true_peak_dbtp</span><span class="p">,</span>
 <span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.query_match</span><span class="w"> </span><span class="kn">import</span> <span class="n">TAU_CLAP</span><span class="p">,</span> <span class="n">flag_weak_matches</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.stores</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">DEFAULT_AUDIO_DIR</span><span class="p">,</span>
     <span class="n">DEFAULT_GENERATIONS_DIR</span><span class="p">,</span>
@@ -1105,6 +1106,8 @@ window.runMermaid = runMermaid;</script>
     <span class="s2">"SoundLibrary"</span><span class="p">,</span>
     <span class="s2">"default_library"</span><span class="p">,</span>
     <span class="s2">"search"</span><span class="p">,</span>
+    <span class="s2">"TAU_CLAP"</span><span class="p">,</span>
+    <span class="s2">"flag_weak_matches"</span><span class="p">,</span>
     <span class="s2">"estimate"</span><span class="p">,</span>
     <span class="s2">"similar"</span><span class="p">,</span>
     <span class="s2">"Embedder"</span><span class="p">,</span>
@@ -1364,6 +1367,7 @@ window.runMermaid = runMermaid;</script>
     <span class="n">rerank</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
     <span class="n">intended_use</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">IntendedUse</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">library</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+    <span class="n">tau_clap</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">TAU_CLAP</span><span class="p">,</span>
 <span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Hybrid (CLAP vector ⊕ BM25) search of the default library.</span>
 
@@ -1379,6 +1383,14 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    defaults to the one rights intent every verb shares</span>
 <span class="sd">    (:data:`foley.licensing.DEFAULT_INTENDED_USE`: commercial), so only commercially</span>
 <span class="sd">    usable, verified sounds come back; pass ``commercial_ok=False`` to include the rest.</span>
+
+<span class="sd">    **Weak matches are marked, never hidden** (:func:`foley.query_match.flag_weak_matches`).</span>
+<span class="sd">    The library returns its ``k`` nearest sounds however far they are, and a local</span>
+<span class="sd">    library may hold only a handful. Each hit whose CLAP similarity is under</span>
+<span class="sd">    ``tau_clap`` (default :data:`TAU_CLAP`) gets ``query_match='weak'`` and a ``weak</span>
+<span class="sd">    match`` note; when none clears it, a ``UserWarning`` starting ``No hit matches``</span>
+<span class="sd">    names the next rungs (``foley.add_from(...)``, then ``foley.generate(...)``). A</span>
+<span class="sd">    library whose embedder cannot compare text with audio marks hits ``'unchecked'``.</span>
 <span class="sd">    """</span>
     <span class="n">lib</span> <span class="o">=</span> <span class="n">library</span> <span class="k">if</span> <span class="n">library</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">default_library</span><span class="p">()</span>
     <span class="n">kw</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span>
@@ -1391,16 +1403,17 @@ window.runMermaid = runMermaid;</script>
     <span class="p">)</span>
     <span class="k">if</span> <span class="n">intended_use</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">use</span> <span class="o">=</span> <span class="n">_rights_intent</span><span class="p">(</span><span class="n">intended_use</span><span class="p">,</span> <span class="n">commercial_ok</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">_gated</span><span class="p">(</span>
+        <span class="n">hits</span> <span class="o">=</span> <span class="n">_gated</span><span class="p">(</span>
             <span class="n">lib</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">query</span><span class="p">,</span> <span class="n">commercial_ok</span><span class="o">=</span><span class="n">use</span><span class="o">.</span><span class="n">commercial</span> <span class="ow">or</span> <span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">kw</span><span class="p">),</span> <span class="n">use</span>
         <span class="p">)</span>
+        <span class="k">return</span> <span class="n">flag_weak_matches</span><span class="p">(</span><span class="n">hits</span><span class="p">,</span> <span class="n">query</span><span class="p">,</span> <span class="n">library</span><span class="o">=</span><span class="n">lib</span><span class="p">,</span> <span class="n">tau_clap</span><span class="o">=</span><span class="n">tau_clap</span><span class="p">)</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">.licensing</span><span class="w"> </span><span class="kn">import</span> <span class="n">intended_use_for</span>
 
     <span class="n">commercial</span> <span class="o">=</span> <span class="n">intended_use_for</span><span class="p">(</span><span class="n">commercial_ok</span><span class="o">=</span><span class="n">commercial_ok</span><span class="p">)</span><span class="o">.</span><span class="n">commercial</span>
     <span class="n">hits</span> <span class="o">=</span> <span class="n">lib</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">query</span><span class="p">,</span> <span class="n">commercial_ok</span><span class="o">=</span><span class="n">commercial</span> <span class="ow">or</span> <span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">kw</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">commercial</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">hits</span><span class="p">:</span>
         <span class="n">_warn_if_hidden</span><span class="p">(</span><span class="n">lib</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">query</span><span class="p">,</span> <span class="n">commercial_ok</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">kw</span><span class="p">))</span>
-    <span class="k">return</span> <span class="n">hits</span></div>
+    <span class="k">return</span> <span class="n">flag_weak_matches</span><span class="p">(</span><span class="n">hits</span><span class="p">,</span> <span class="n">query</span><span class="p">,</span> <span class="n">library</span><span class="o">=</span><span class="n">lib</span><span class="p">,</span> <span class="n">tau_clap</span><span class="o">=</span><span class="n">tau_clap</span><span class="p">)</span></div>
 
 
 

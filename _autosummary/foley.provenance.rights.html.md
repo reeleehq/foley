@@ -142,7 +142,7 @@ are left out by the writer.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### foley.provenance.rights.export_sound(sound_id, fmt='wav', , library=None, subtype=None, embed_metadata=True, ucs_filename=True, ucs_table=None)
+### foley.provenance.rights.export_sound(sound_id, fmt='wav', `*`, library=None, subtype=None, embed_metadata=True, ucs_filename=True, ucs_table=None)
 
 Export a sound’s bytes as `fmt` with its rights and provenance (#66, #231).
 
@@ -185,7 +185,7 @@ then gets its `bext` / `iXML` metadata ([`export_metadata()`](#foley.provenance.
   * [**LookupError**](https://docs.python.org/3/builtins/exceptions.html#LookupError) – the bytes are not available locally.
   * [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – the record names no content hash, or the bytes no longer match it.
 
-### foley.provenance.rights.export_ucs_filename(record, rights, , ext='wav', table=None, fx_name_max_chars=25)
+### foley.provenance.rights.export_ucs_filename(record, rights, `*`, ext='wav', table=None, fx_name_max_chars=25)
 
 The UCS filename of `record`’s export, or `None` when it has no CatID in `table`.
 
@@ -244,7 +244,7 @@ field; `None` when the licence is unknown (a restriction alone grants nothing).
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### foley.provenance.rights.rights_provider(lic, , license_id=None)
+### foley.provenance.rights.rights_provider(lic, `*`, license_id=None)
 
 Who the rights come from: the owner of the provider-terms licence exported
 (`license_id`, else `lic`’s own), else the source. Keyed on the exported code,
@@ -263,7 +263,7 @@ so a terms owner is never paired with another licence’s code.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### foley.provenance.rights.sound_provenance(record, , archived_sha256, sha256, fmt, subtype, archived_subtype=None, lossless=True)
+### foley.provenance.rights.sound_provenance(record, `*`, archived_sha256, sha256, fmt, subtype, archived_subtype=None, lossless=True)
 
 What an export must carry that `Rights` has no field for (JSON-native).
 

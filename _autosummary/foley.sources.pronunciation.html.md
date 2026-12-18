@@ -16,7 +16,7 @@ the rule cannot drift between them:
 | [`is_pronunciation`](#foley.sources.pronunciation.is_pronunciation)(rule, \*[, title, categories])   | Whether a file with this `title` and these `categories` is a spoken word.   |
 |----------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------|
 
-### foley.sources.pronunciation.is_pronunciation(rule, , title='', categories=())
+### foley.sources.pronunciation.is_pronunciation(rule, `*`, title='', categories=())
 
 Whether a file with this `title` and these `categories` is a spoken word.
 

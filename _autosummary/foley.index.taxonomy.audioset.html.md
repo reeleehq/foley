@@ -21,7 +21,7 @@ The process-wide default AudioSet->UCS map (seed + any JSON drop).
 * **Return type:**
   [`AudioSetUcsMap`](foley.index.taxonomy.model.html.md#foley.index.taxonomy.model.AudioSetUcsMap)
 
-### foley.index.taxonomy.audioset.load_audioset_ucs_map(, data_dir=None, table=None, include_seed=True)
+### foley.index.taxonomy.audioset.load_audioset_ucs_map(`*`, data_dir=None, table=None, include_seed=True)
 
 Build the AudioSet(name|MID) -> UCS-CatID map.
 

@@ -44,7 +44,7 @@ not reproduce, so it declares `deterministic: False`).
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### foley.sources.capabilities.ledger(, targets=None)
+### foley.sources.capabilities.ledger(`*`, targets=None)
 
 Implemented vs planned backends, computed from the registry (never hand-kept).
 
@@ -57,7 +57,7 @@ Implemented vs planned backends, computed from the registry (never hand-kept).
   `{'implemented': {name: capabilities}, 'planned': [target, ...]}`;
   `planned` holds only targets with no registered source of that name.
 
-### foley.sources.capabilities.list_backends(, kind=None, supports=None)
+### foley.sources.capabilities.list_backends(`*`, kind=None, supports=None)
 
 Names of registered live sources, filtered by `kind` and by what they support.
 

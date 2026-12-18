@@ -82,7 +82,7 @@ A callable performing ONE HTTP request and returning a [`Response`](#foley.sourc
 The dependency-injection seam: the default is [`requests_transport()`](#foley.sources.http.requests_transport);
 tests pass a fake. Keyword-only `params` / `headers` mirror `requests`.
 
-### foley.sources.http.requests_transport(method, url, , params=None, headers=None, json=None)
+### foley.sources.http.requests_transport(method, url, `*`, params=None, headers=None, json=None)
 
 The default [`Transport`](#foley.sources.http.Transport) — a thin, lazy wrapper over `requests`.
 

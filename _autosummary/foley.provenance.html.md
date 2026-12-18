@@ -73,7 +73,7 @@ The machine-readable JSON manifest (a plain dict).
 
 The rendered `CREDITS.md` document.
 
-### foley.provenance.attribution_line(source, , fmt='markdown')
+### foley.provenance.attribution_line(source, `*`, fmt='markdown')
 
 Render one sound’s TASL attribution line.
 
@@ -93,7 +93,7 @@ turn, for an edit of an edit).
 * **Returns:**
   The attribution line (no leading bullet / trailing newline).
 
-### foley.provenance.credit_entry(record, , title=None)
+### foley.provenance.credit_entry(record, `*`, title=None)
 
 Build a [`CreditEntry`](#foley.provenance.CreditEntry) from a record (title override optional).
 
@@ -110,7 +110,7 @@ it on top of its own).
 * **Return type:**
   [`CreditEntry`](foley.provenance.credits.html.md#foley.provenance.credits.CreditEntry)
 
-### foley.provenance.credits_for(sounds, , title='Credits', only_required=False, sort='appearance')
+### foley.provenance.credits_for(sounds, `*`, title='Credits', only_required=False, sort='appearance')
 
 Build the deduplicated [`Credits`](#foley.provenance.Credits) for the sounds used in a run.
 
@@ -155,7 +155,7 @@ are left out by the writer.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### foley.provenance.export_sound(sound_id, fmt='wav', , library=None, subtype=None, embed_metadata=True, ucs_filename=True, ucs_table=None)
+### foley.provenance.export_sound(sound_id, fmt='wav', `*`, library=None, subtype=None, embed_metadata=True, ucs_filename=True, ucs_table=None)
 
 Export a sound’s bytes as `fmt` with its rights and provenance (#66, #231).
 
@@ -198,7 +198,7 @@ then gets its `bext` / `iXML` metadata ([`export_metadata()`](#foley.provenance.
   * [**LookupError**](https://docs.python.org/3/builtins/exceptions.html#LookupError) – the bytes are not available locally.
   * [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – the record names no content hash, or the bytes no longer match it.
 
-### foley.provenance.export_ucs_filename(record, rights, , ext='wav', table=None, fx_name_max_chars=25)
+### foley.provenance.export_ucs_filename(record, rights, `*`, ext='wav', table=None, fx_name_max_chars=25)
 
 The UCS filename of `record`’s export, or `None` when it has no CatID in `table`.
 
@@ -241,7 +241,7 @@ in case (which a case-insensitive filesystem, macOS or Windows, would merge).
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### foley.provenance.make_c2pa_signer(cert_chain_pem, private_key_pem, , alg='es256', tsa_url=None, password=None)
+### foley.provenance.make_c2pa_signer(cert_chain_pem, private_key_pem, `*`, alg='es256', tsa_url=None, password=None)
 
 A `c2pa.Signer` for `foley.weave(..., sign_cert=...)` from a cert chain and key.
 
@@ -260,7 +260,7 @@ A `c2pa.Signer` for `foley.weave(..., sign_cert=...)` from a cert chain and key.
         no acceptable ExtendedKeyUsage, an invalid validity window, or an RSA key under `MIN_RSA_KEY_BITS`).
   * [**ImportError**](https://docs.python.org/3/builtins/exceptions.html#ImportError) – `c2pa-python` / `cryptography` missing (`pip install 'foley[c2pa]'`).
 
-### foley.provenance.make_self_signed_c2pa_certs(, common_name='foley-dev-signer', valid_days=3650, backdate_days=1, key=None, end_entity_extensions=None)
+### foley.provenance.make_self_signed_c2pa_certs(`*`, common_name='foley-dev-signer', valid_days=3650, backdate_days=1, key=None, end_entity_extensions=None)
 
 A throwaway C2PA-conformant `(cert_chain_pem, private_key_pem)` for dev and tests.
 
@@ -283,7 +283,7 @@ PKCS#8 PEM.
 
 Lazy dependency: `cryptography`.
 
-### foley.provenance.render_credits_md(credits, , title=None, heading_level=2)
+### foley.provenance.render_credits_md(credits, `*`, title=None, heading_level=2)
 
 Render `credits` as a deterministic `CREDITS.md` document.
 
@@ -297,7 +297,7 @@ Render `credits` as a deterministic `CREDITS.md` document.
   The Markdown document (bulleted attribution lines, then each distinct
   `notice_text_required`; a placeholder note when empty), ending in a single trailing newline.
 
-### foley.provenance.sound_provenance(record, , archived_sha256, sha256, fmt, subtype, archived_subtype=None, lossless=True)
+### foley.provenance.sound_provenance(record, `*`, archived_sha256, sha256, fmt, subtype, archived_subtype=None, lossless=True)
 
 What an export must carry that `Rights` has no field for (JSON-native).
 

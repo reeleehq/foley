@@ -192,7 +192,7 @@ What stands in for a recorded URL’s query and fragment.
 
 Schemes of a URL the backend fetches from a server (what it serves may change).
 
-### *class* foley.sources.media.RemoteVideo(, url, sha256)
+### *class* foley.sources.media.RemoteVideo(`*`, url, sha256)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -303,7 +303,7 @@ True
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### foley.sources.media.local_media_file(media, , suffix=None)
+### foley.sources.media.local_media_file(media, `*`, suffix=None)
 
 A local path holding `media` (bytes are written to a temporary file).
 

@@ -75,7 +75,7 @@ dependency-light.
 | [`WatermarkUnavailable`](#foley.provenance.disclosure.WatermarkUnavailable)   | Raised when a watermark is explicitly requested but `foley[provenance]` is absent.   |
 |-------------------------------------------------------------------------|--------------------------------------------------------------------------------------|
 
-### *class* foley.provenance.disclosure.AudioSealWatermarker(, message=61470)
+### *class* foley.provenance.disclosure.AudioSealWatermarker(`*`, message=61470)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -89,7 +89,7 @@ Because AudioSeal is a 16 kHz mono model, 44.1 kHz stereo SFX is watermarked
 per channel via a 16 kHz round-trip (lossy) — the mark is a soft-binding
 signal and the achieved detection probability is recorded in the meta.
 
-#### embed(audio_bytes, , message=None)
+#### embed(audio_bytes, `*`, message=None)
 
 Embed the AudioSeal watermark; return the marked bytes + meta.
 
@@ -164,7 +164,7 @@ True if the prompt matched any trademark or recognizable-voice pattern.
 
 True if the prompt matched a branded-audio-logo entry.
 
-### foley.provenance.disclosure.TRADEMARK_REGISTRY *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[TrademarkEntry](#foley.provenance.disclosure.TrademarkEntry), ...]* *= (TrademarkEntry(canonical='THX Deep Note', aliases=frozenset({'deep note', 'thx'})), TrademarkEntry(canonical='NBC chimes', aliases=frozenset({'nbc three-note', 'nbc chimes', 'nbc chime'})), TrademarkEntry(canonical='Netflix Ta-dum', aliases=frozenset({'ta dum', 'netflix sound', 'tudum', 'ta-dum', 'netflix intro', 'netflix chime'})), TrademarkEntry(canonical='MGM lion roar', aliases=frozenset({'mgm roar', 'mgm lion', 'metro-goldwyn-mayer lion'})), TrademarkEntry(canonical='20th Century Fox fanfare', aliases=frozenset({'20th century fox fanfare', 'fox fanfare', 'century fox intro'})), TrademarkEntry(canonical='Intel five-note bong', aliases=frozenset({'intel inside', 'intel jingle', 'intel chime', 'intel bong'})), TrademarkEntry(canonical="Homer Simpson D'oh", aliases=frozenset({"d'oh", 'homer doh', 'homer simpson doh'})))*
+### foley.provenance.disclosure.TRADEMARK_REGISTRY *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[TrademarkEntry](#foley.provenance.disclosure.TrademarkEntry), ...]* *= (TrademarkEntry(canonical='THX Deep Note', aliases=frozenset({'thx', 'deep note'})), TrademarkEntry(canonical='NBC chimes', aliases=frozenset({'nbc chime', 'nbc chimes', 'nbc three-note'})), TrademarkEntry(canonical='Netflix Ta-dum', aliases=frozenset({'ta dum', 'ta-dum', 'tudum', 'netflix intro', 'netflix chime', 'netflix sound'})), TrademarkEntry(canonical='MGM lion roar', aliases=frozenset({'metro-goldwyn-mayer lion', 'mgm lion', 'mgm roar'})), TrademarkEntry(canonical='20th Century Fox fanfare', aliases=frozenset({'20th century fox fanfare', 'fox fanfare', 'century fox intro'})), TrademarkEntry(canonical='Intel five-note bong', aliases=frozenset({'intel bong', 'intel chime', 'intel inside', 'intel jingle'})), TrademarkEntry(canonical="Homer Simpson D'oh", aliases=frozenset({'homer doh', "d'oh", 'homer simpson doh'})))*
 
 Seed registry of branded audio logos foley must not knowingly generate for
 commercial use (report 07 §7.2). Each entry maps a canonical mark to a set of
@@ -201,7 +201,7 @@ fake — exactly the `adapter=` / `pipeline=` seam the source adapters use.
 same output bytes) so the stored content-hash id stays reproducible and the
 generation-flywheel dedup keeps working.
 
-#### embed(audio_bytes, , message=61470)
+#### embed(audio_bytes, `*`, message=61470)
 
 Return the watermarked bytes + a provenance meta dict.
 
@@ -228,7 +228,7 @@ rollup over a whole mix is a weave/#8 concern.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### foley.provenance.disclosure.as_c2pa_ingredient(credential, , index)
+### foley.provenance.disclosure.as_c2pa_ingredient(credential, `*`, index)
 
 A per-sound content credential, declared as a C2PA `componentOf` ingredient.
 
@@ -243,7 +243,7 @@ stays in the sidecar: `c2pa` drops the unknown key when it embeds the manifest
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### foley.provenance.disclosure.build_content_credential(record, , asset_id, asset_hash=None)
+### foley.provenance.disclosure.build_content_credential(record, `*`, asset_id, asset_hash=None)
 
 Build the portable, self-asserted C2PA-shaped content-credential dict.
 
@@ -264,7 +264,7 @@ never fork between the generate-time sidecar and the export-time manifest.
   A JSON-serializable content-credential dict (`signed`/`embedded` False —
   it is self-asserted until #8 signs it).
 
-### foley.provenance.disclosure.build_mix_credential(records, , asset_id, ai_disclosed, watermark_meta, fmt='wav')
+### foley.provenance.disclosure.build_mix_credential(records, `*`, asset_id, ai_disclosed, watermark_meta, fmt='wav')
 
 Build the MIX-level C2PA-shaped content credential (report 07 / #9b), as re-asserted by `weave.reassert_provenance`.
 

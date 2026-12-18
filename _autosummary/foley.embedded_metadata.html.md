@@ -285,7 +285,7 @@ foley’s fields from parsed chunks (`{"bext": {...}, "ixml": {...}}`), non-empt
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### foley.embedded_metadata.iter_riff_chunks(f, , forms=(b'RIFF', b'RF64', b'BW64'), stop_at_declared_end=False)
+### foley.embedded_metadata.iter_riff_chunks(f, `*`, forms=(b'RIFF', b'RF64', b'BW64'), stop_at_declared_end=False)
 
 `(chunk_id, offset, size)` for each top-level chunk of a RIFF / RF64 / BW64 WAVE.
 
@@ -363,7 +363,7 @@ The text fields of a `LIST` chunk of form `INFO` (`INAM`, `ICMT`, …), non-empt
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### foley.embedded_metadata.read_cue_points(path, , max_chunk_bytes=4194304, chunks=None)
+### foley.embedded_metadata.read_cue_points(path, `*`, max_chunk_bytes=4194304, chunks=None)
 
 The cue points of a WAV with their `adtl` labels (see [`parse_cue_points()`](#foley.embedded_metadata.parse_cue_points)), or `[]`.
 

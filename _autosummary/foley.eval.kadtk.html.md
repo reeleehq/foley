@@ -68,7 +68,7 @@ its constructor args): fadtk’s, plus the PANNs models. Extend with
 `KadtkFidelity(models={...})`. The default, `encodec-emb`, downloads the
 smallest weights (EnCodec 24 kHz, about 90 MB).
 
-### *class* foley.eval.kadtk.KadtkFidelity(, bandwidth=None, device='cpu', warn_frames=100, clip_rule=None, \*\*kwargs)
+### *class* foley.eval.kadtk.KadtkFidelity(`*`, bandwidth=None, device='cpu', warn_frames=100, clip_rule=None, \*\*kwargs)
 
 Bases: [`ExternalFidelity`](foley.eval.external_fidelity.html.md#foley.eval.external_fidelity.ExternalFidelity)
 
@@ -89,7 +89,7 @@ Set-level KAD computed by `kadtk` in a separate interpreter.
 
 `model` is a key of [`KADTK_MODELS`](#foley.eval.kadtk.KADTK_MODELS) (default `DEFAULT_KADTK_MODEL`).
 
-#### check_clip(clip, , sr, name)
+#### check_clip(clip, `*`, sr, name)
 
 Refuse a clip `clip_rule` says kadtk would crash on, before it runs.
 

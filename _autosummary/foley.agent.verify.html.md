@@ -56,7 +56,7 @@ Qwen2-Audio, ~15 GB) placed by `accelerate` across what devices there are.
 * **Type:**
   `from_pretrained` options for the audio-LM
 
-### *class* foley.agent.verify.AnthropicJudge(, client=None, model='claude-opus-4-8', max_tokens=500)
+### *class* foley.agent.verify.AnthropicJudge(`*`, client=None, model='claude-opus-4-8', max_tokens=500)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -65,14 +65,14 @@ LLM arbiter for the `judge` rung (`foley[agent]`): Claude → a `Verdict`.
 `anthropic` imported lazily inside [`judge()`](#foley.agent.verify.AnthropicJudge.judge). Stashes the `Message` on
 `self.last_response` for the GenAI span.
 
-#### judge(event, candidate, , level=VerifyLevel.judge)
+#### judge(event, candidate, `*`, level=VerifyLevel.judge)
 
 Call Claude to arbitrate the match; returns a `Verdict` at `level`.
 
 * **Return type:**
   [`Verdict`](foley.base.html.md#foley.base.Verdict)
 
-### *class* foley.agent.verify.AudioLMJudge(, pipeline=None, model='Qwen/Qwen2-Audio-7B-Instruct', max_tokens=300, tau=0.5, load_kwargs=None)
+### *class* foley.agent.verify.AudioLMJudge(`*`, pipeline=None, model='Qwen/Qwen2-Audio-7B-Instruct', max_tokens=300, tau=0.5, load_kwargs=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -93,7 +93,7 @@ GenAI span stays informative (same getattr contract [`AnthropicJudge`](#foley.ag
   * **tau** ([`float`](https://docs.python.org/3/builtins/functions.html#float)) – The P(yes) threshold for a match.
   * **load_kwargs** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]) – `from_pretrained` options (default [`AUDIOLM_LOAD_KWARGS`](#foley.agent.verify.AUDIOLM_LOAD_KWARGS)).
 
-#### judge(event, candidate, , level=VerifyLevel.listen)
+#### judge(event, candidate, `*`, level=VerifyLevel.listen)
 
 Listen to the clip and return the AQAScore `Verdict` (`P(yes) ≥ tau`).
 
@@ -109,7 +109,7 @@ The zero-config `clap` rung: gate on the retrieval cosine (no ML, no network).
 `match` iff the candidate’s `clap_score` clears `tau_clap`; `confidence` is
 the score clamped to `0..1` so it is comparable to the higher rungs’ 0..1 scores.
 
-#### judge(event, candidate, , level=VerifyLevel.clap, tau_clap=0.35)
+#### judge(event, candidate, `*`, level=VerifyLevel.clap, tau_clap=0.35)
 
 Return the `clap`-rung `Verdict` for `candidate`.
 
@@ -121,7 +121,7 @@ Return the `clap`-rung `Verdict` for `candidate`.
 `load_kwargs` that only the model takes; the rest (`revision`, `cache_dir`,
 `token`, …) also go to the processor so both come from the same snapshot.
 
-### *class* foley.agent.verify.StringOverlapJudge(, threshold=0.3)
+### *class* foley.agent.verify.StringOverlapJudge(`*`, threshold=0.3)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -131,7 +131,7 @@ Jaccard token overlap of the event query vs the candidate’s caption + tags. Le
 full ladder + [`decide()`](foley.agent.policy.html.md#foley.agent.policy.decide) branch run with zero ML/network. The
 returned `Verdict` echoes back the requested `level`.
 
-#### judge(event, candidate, , level=VerifyLevel.listen)
+#### judge(event, candidate, `*`, level=VerifyLevel.listen)
 
 Return the token-overlap `Verdict` at the requested `level`.
 
@@ -145,7 +145,7 @@ The one-turn chat the audio-LM sees: the clip as an audio part, then `prompt`.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
 
-### foley.agent.verify.qwen2_audio_pipeline(processor, model, , answers=(('Yes', 'yes'), ('No', 'no')))
+### foley.agent.verify.qwen2_audio_pipeline(processor, model, `*`, answers=(('Yes', 'yes'), ('No', 'no')))
 
 The `(prompt, wav, sr) -> {'p_yes', 'p_no'}` pipeline over a loaded Qwen2-Audio.
 
@@ -156,7 +156,7 @@ yes- and no-spellings together (the AQAScore read-out, report 08 §2.1). A clip
 longer than the feature extractor’s window (Whisper’s 30 s) is truncated by it,
 so that is warned about.
 
-### foley.agent.verify.verify_match(event, candidate, , level=VerifyLevel.clap, judge=None, tau_clap=0.35, \_span=None)
+### foley.agent.verify.verify_match(event, candidate, `*`, level=VerifyLevel.clap, judge=None, tau_clap=0.35, \_span=None)
 
 Verify `candidate` against `event` up to rung `level` (AND-confirming ladder).
 

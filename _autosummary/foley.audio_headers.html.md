@@ -21,7 +21,7 @@ their facts need a tag reader (see [`foley.index.inventory`](foley.index.invento
 | [`read_audio_header`](#foley.audio_headers.read_audio_header)(src, \*[, chunks])   | Format, `sample_rate`, `channels`, `bits_per_sample`, `frames`, `duration_s`.   |
 |-----------------------------------------------------------------------------------------|---------------------------------------------------------------------------------|
 
-### foley.audio_headers.read_audio_header(src, , chunks=None)
+### foley.audio_headers.read_audio_header(src, `*`, chunks=None)
 
 Format, `sample_rate`, `channels`, `bits_per_sample`, `frames`, `duration_s`.
 

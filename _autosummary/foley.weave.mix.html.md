@@ -72,7 +72,7 @@ separately via [`reverb_send()`](#foley.weave.mix.reverb_send). `distance == 0` 
 * **Returns:**
   The attenuated, low-passed clip (a new array; input not mutated).
 
-### foley.weave.mix.attack_release_envelope(target, sample_rate, , attack=0.02, release=0.3, initial=1.0)
+### foley.weave.mix.attack_release_envelope(target, sample_rate, `*`, attack=0.02, release=0.3, initial=1.0)
 
 Smooth a gain `target` with the one-pole attack/release follower.
 
@@ -115,7 +115,7 @@ Pan a (mono or stereo) clip to a stereo image with a constant-power law (report 
 * **Returns:**
   A stereo `(frames, 2)` array.
 
-### foley.weave.mix.convolution_reverb(clip, sample_rate, ir, , amount)
+### foley.weave.mix.convolution_reverb(clip, sample_rate, ir, `*`, amount)
 
 Convolution reverb with a real (recorded or synthesised) impulse response (report 06 §3.5).
 
@@ -143,7 +143,7 @@ Convert decibels to a linear amplitude factor (`10 ** (db/20)`).
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### foley.weave.mix.declick(clip, sample_rate, , fade_in=0.008, fade_out=0.012)
+### foley.weave.mix.declick(clip, sample_rate, `*`, fade_in=0.008, fade_out=0.012)
 
 Apply short in/out fades so an edit point produces no click (report 06 §3.6).
 
@@ -169,7 +169,7 @@ bed loops and ambience swaps.
 * **Returns:**
   The crossfaded concatenation `(len(a) + len(b) - overlap,)` frames.
 
-### foley.weave.mix.fit_duration(clip, sample_rate, , duration=None, loop=False, crossfade_s=0.05, stretch=False)
+### foley.weave.mix.fit_duration(clip, sample_rate, `*`, duration=None, loop=False, crossfade_s=0.05, stretch=False)
 
 Fit `clip` to `duration` seconds — seamless loop (beds) or trim/pass-through (report 06 §4).
 
@@ -226,7 +226,7 @@ optional `foley[weave]` upgrade. `amount == 0` is a no-op (fully dry).
 * **Returns:**
   The dry/wet-blended clip (a new array; input not mutated).
 
-### foley.weave.mix.speech_duck_gain(n_samples, sample_rate, speech_spans, , duck_db=-10.0, attack=0.02, release=0.3)
+### foley.weave.mix.speech_duck_gain(n_samples, sample_rate, speech_spans, `*`, duck_db=-10.0, attack=0.02, release=0.3)
 
 Build a (linear) gain envelope that dips to `duck_db` during speech spans (report 06 §3.2).
 
@@ -246,7 +246,7 @@ without clicks. Deterministic and testable — the envelope-follower alternative
 * **Returns:**
   A `(n_samples,)` linear gain envelope in `[db_to_lin(duck_db), 1.0]`.
 
-### foley.weave.mix.time_stretch(clip, sample_rate, , rate)
+### foley.weave.mix.time_stretch(clip, sample_rate, `*`, rate)
 
 Pitch-preserving time-stretch by `rate` via `rubberband` (report 06 §4, optional).
 

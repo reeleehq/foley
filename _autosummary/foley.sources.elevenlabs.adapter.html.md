@@ -39,7 +39,7 @@ shared ingest pipeline.
 
 Registry convention (arioso): the loader imports `adapter.Adapter`.
 
-### *class* foley.sources.elevenlabs.adapter.ElevenLabsAdapter(config=None, , api_key=None, http=None, plan=None)
+### *class* foley.sources.elevenlabs.adapter.ElevenLabsAdapter(config=None, `*`, api_key=None, http=None, plan=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -70,7 +70,7 @@ The account a call is made on, for the generations cache (`'operator'` or a fing
 
 The ElevenLabs token (constructor, else a bound key, else `$ELEVENLABS_API_KEY`).
 
-#### generate(prompt, , duration_s=None, model=None, prompt_influence=None, negative_prompt=None, steps=None, seed=None, loop=False, output_format='wav', sample_rate=None, provider_params=None, \*\*kw)
+#### generate(prompt, `*`, duration_s=None, model=None, prompt_influence=None, negative_prompt=None, steps=None, seed=None, loop=False, output_format='wav', sample_rate=None, provider_params=None, \*\*kw)
 
 Generate a sound effect for `prompt`; return its bytes + provisional candidate.
 
@@ -109,7 +109,7 @@ Generate a sound effect for `prompt`; return its bytes + provisional candidate.
 * **Raises:**
   [**RuntimeError**](https://docs.python.org/3/builtins/exceptions.html#RuntimeError) – If the plan is unknown (before any API call).
 
-#### invoke_native(, params, body)
+#### invoke_native(`*`, params, body)
 
 POST native `params` (URL query) and `body` (JSON) to the SFX endpoint.
 

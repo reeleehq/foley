@@ -160,7 +160,7 @@ How a WEAVE `Placement` binds its symbolic time to the narration (report 06 §2.
 `word_timeline` — `word` to a trigger word’s onset, `sentence` across a
 sentence span, `scene`/`paragraph` to a boundary’s first spoken word.
 
-### *class* foley.base.Candidate(sound, origin=CandidateOrigin.retrieved, event=None, clap_score=None, bm25_score=None, rrf_score=None, rerank_score=None, verdict=None, license_ok=None, preview_uri=None, notes=list(), cost_estimate_usd=None, cost_actual_usd=None)
+### *class* foley.base.Candidate(sound, origin=CandidateOrigin.retrieved, event=None, clap_score=None, bm25_score=None, rrf_score=None, rerank_score=None, verdict=None, license_ok=None, query_match=None, preview_uri=None, notes=list(), cost_estimate_usd=None, cost_actual_usd=None)
 
 Bases: [`SerializableMixin`](#foley.base.SerializableMixin)
 
@@ -470,7 +470,7 @@ subclasses `str`); nested dataclasses are recursed via
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-#### to_json(, indent=None)
+#### to_json(`*`, indent=None)
 
 Return a JSON string (str-enums serialize to their `.value`).
 
@@ -567,7 +567,7 @@ Which rung of the verification ladder produced a `Verdict`.
 The territory of a sound used everywhere (online publishing reaches every country):
 a licence that excludes any territory refuses it (#175).
 
-### foley.base.check_edit_args(op, affordances, , clip_s=None, limits=None, floors=None, bounds=None)
+### foley.base.check_edit_args(op, affordances, `*`, clip_s=None, limits=None, floors=None, bounds=None)
 
 Raise `ValueError` unless `affordances` are a valid call of the edit `op`.
 

@@ -1,0 +1,22 @@
+foley.query\_match
+==================
+
+.. automodule:: foley.query_match
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      TAU_CLAP
+      MATCH
+      WEAK
+      UNCHECKED
+      NEXT_RUNGS
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      flag_weak_matches
+   

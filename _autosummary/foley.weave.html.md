@@ -91,7 +91,7 @@ point `python` at that interpreter.
   * **timeout** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]) – Seconds before the run is abandoned (default: none).
   * **runner** ([`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis), [`CompletedProcess`](https://docs.python.org/3/library/subprocess.html#subprocess.CompletedProcess)]) – Runs the command (default `subprocess.run`).
 
-#### word_timeline(audio, sample_rate, , transcript=None, language='en')
+#### word_timeline(audio, sample_rate, `*`, transcript=None, language='en')
 
 Align `transcript` to `audio`; `[]` when there is no transcript.
 
@@ -111,7 +111,7 @@ torch-free [`FakeAligner`](foley.weave.align.html.md#foley.weave.align.FakeAlign
 transcript’s words across the clip); [`WhisperXAligner`](foley.weave.align.html.md#foley.weave.align.WhisperXAligner)
 is the real ≈±50 ms impl behind `foley[align]`.
 
-#### word_timeline(audio, sample_rate, , transcript=None, language='en')
+#### word_timeline(audio, sample_rate, `*`, transcript=None, language='en')
 
 Return per-word timings (`list[dict]`) for `audio`, aligned to `transcript` when given.
 
@@ -134,7 +134,7 @@ overlay (fast preview / DSP-free fallback). `item` is already anchor-resolved
 its output should expose them as a `cache_key` string: the [`RenderCache`](#foley.weave.RenderCache)
 keys on it (default: the class name).
 
-#### apply(item, bus, clip, , sample_rate)
+#### apply(item, bus, clip, `*`, sample_rate)
 
 Place `clip` onto `bus` for `item` and return the new bus.
 
@@ -230,14 +230,14 @@ per whitespace token, spread uniformly across the clip’s duration (or at
 `WORDS_PER_SECOND` when the audio is empty). No transcript → an empty
 `word_timeline` (the render then falls back to absolute anchors).
 
-#### word_timeline(audio, sample_rate, , transcript=None, language='en')
+#### word_timeline(audio, sample_rate, `*`, transcript=None, language='en')
 
 Return an evenly-spaced word timeline for `transcript` over `audio`’s duration.
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
 
-### *class* foley.weave.FullRender(, level_clips=True)
+### *class* foley.weave.FullRender(`*`, level_clips=True)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -250,7 +250,7 @@ onset. Levelling first means the layer gains act on clips of equal loudness, wha
 level each was generated or recorded at (#111); `level_clips=False` renders the
 clips as stored.
 
-#### apply(item, bus, clip, , sample_rate)
+#### apply(item, bus, clip, `*`, sample_rate)
 
 Fit, process and overlay `clip` onto `bus` for `item`; return the new bus.
 
@@ -283,7 +283,7 @@ punctuation, clitics) and writes `<unk>` for a word missing from its dictionary
   * **timeout** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]) – Seconds before the run is abandoned (default: none).
   * **runner** ([`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis), [`CompletedProcess`](https://docs.python.org/3/library/subprocess.html#subprocess.CompletedProcess)]) – Runs the command (default `subprocess.run`).
 
-#### word_timeline(audio, sample_rate, , transcript=None, language='en')
+#### word_timeline(audio, sample_rate, `*`, transcript=None, language='en')
 
 Align `transcript` to `audio`; `[]` when there is no transcript.
 
@@ -331,7 +331,7 @@ Dry [`ApplyStrategy`](#foley.weave.ApplyStrategy) — declicked placement, no ga
 The fast preview / DSP-free fallback path: fit-duration → declick → overlay at the
 resolved onset, at unity gain.
 
-#### apply(item, bus, clip, , sample_rate)
+#### apply(item, bus, clip, `*`, sample_rate)
 
 Fit, declick and overlay `clip` onto `bus` at the item’s onset, at unity gain.
 
@@ -359,7 +359,7 @@ the aligner that produced them (`"fake"`, `"whisperx"`, a class name), or
 * **Type:**
   Where the word timings came from
 
-### *class* foley.weave.SegmentedAligner(starts, segments, , base=None)
+### *class* foley.weave.SegmentedAligner(starts, segments, `*`, base=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -394,7 +394,7 @@ The per-slice aligner (the injected one, else the zero-config default).
 
 The base aligner’s name, so weave’s alignment notes describe the real timings.
 
-#### spans(duration, , sample_rate)
+#### spans(duration, `*`, sample_rate)
 
 Each segment’s `(start, end)` in audio of `duration` seconds (`ValueError`
 if a segment with words starts at or past the end, or spans no sample).
@@ -409,7 +409,7 @@ if a segment with words starts at or past the end, or spans no sample).
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]]
 
-#### word_timeline(audio, sample_rate, , transcript=None, language=None)
+#### word_timeline(audio, sample_rate, `*`, transcript=None, language=None)
 
 Align each segment on its own slice of `audio`; timings in whole-file seconds.
 
@@ -438,7 +438,7 @@ estimates, `whisperx`, `mfa`, …) or `cached` (the timeline already had them).
 What the caller should know about how the mix was made, e.g. that word timings
 are estimates because no forced aligner is installed (#65).
 
-### *class* foley.weave.WhisperXAligner(, model_size='small', device='cpu', batch_size=16)
+### *class* foley.weave.WhisperXAligner(`*`, model_size='small', device='cpu', batch_size=16)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -454,14 +454,14 @@ so aligning many clips, or a [`SegmentedAligner`](#foley.weave.SegmentedAligner)
   * **device** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – `'cpu'` or `'cuda'`.
   * **batch_size** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – Transcription batch size.
 
-#### word_timeline(audio, sample_rate, , transcript=None, language='en')
+#### word_timeline(audio, sample_rate, `*`, transcript=None, language='en')
 
 Force-align `audio` to its transcript, returning word-level timestamps.
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
 
-### foley.weave.broadcast_bed(lines, , bed=None, bed_prompt=None, treatment='am_radio', gap_s=0.6, duration=None, bed_under_speech_db=-12.0, duck_db=-10.0, duck_attack_s=0.02, duck_release_s=0.3, loop_speech=True, crossfade_s=0.05, ceiling_db=-1.0, speech_license=None, bed_license=None, tts=None, library=None, generate=None, generate_options=None, store=False, accept_ai_restricted=False, restamp=False, ingest_options=None, sr=None)
+### foley.weave.broadcast_bed(lines, `*`, bed=None, bed_prompt=None, treatment='am_radio', gap_s=0.6, duration=None, bed_under_speech_db=-12.0, duck_db=-10.0, duck_attack_s=0.02, duck_release_s=0.3, loop_speech=True, crossfade_s=0.05, ceiling_db=-1.0, speech_license=None, bed_license=None, tts=None, library=None, generate=None, generate_options=None, store=False, accept_ai_restricted=False, restamp=False, ingest_options=None, sr=None)
 
 Speech lines heard through a radio/TV/PA/phone over a bed, looped for a scene (#108).
 
@@ -541,7 +541,7 @@ then is the text spoken.
         anything is spent).
   * [**KeyError**](https://docs.python.org/3/builtins/exceptions.html#KeyError) – A bed id that is neither a file nor in the library.
 
-### foley.weave.check_requirements(, names=None, verbose=False)
+### foley.weave.check_requirements(`*`, names=None, verbose=False)
 
 Report which optional WEAVE system binaries are available (`shutil.which`).
 
@@ -554,7 +554,7 @@ Report which optional WEAVE system binaries are available (`shutil.which`).
   `{name: is_available}`. All-absent is fine — WEAVE degrades to its
   in-process path; the report just tells the user what each binary would unlock.
 
-### foley.weave.export(timeline, , fmt='auto')
+### foley.weave.export(timeline, `*`, fmt='auto')
 
 Export `timeline` as `(format, text)` — OTIO when available, else EDL.
 
@@ -623,7 +623,7 @@ unresolvable, so there the shift is relative to 0 — hydrate/weave first for su
 * **Return type:**
   [`SoundDesignTimeline`](foley.base.html.md#foley.base.SoundDesignTimeline)
 
-### foley.weave.parse_symbolic_anchor(onset, , layer=Layer.sfx_fg, loop=False)
+### foley.weave.parse_symbolic_anchor(onset, `*`, layer=Layer.sfx_fg, loop=False)
 
 Parse SELECT’s sparse symbolic `onset` string into a resolved-later `Placement`.
 
@@ -644,7 +644,7 @@ told never to emit one) is read as an absolute offset in seconds.
   A `Placement` whose `onset` (seconds) is resolved later by
   [`resolve_anchor()`](#foley.weave.resolve_anchor) against the `word_timeline`.
 
-### foley.weave.reassert_provenance(audio, sample_rate, records, , asset_id, watermark=None, watermarker=None, sign_cert=None, provenance_store=None)
+### foley.weave.reassert_provenance(audio, sample_rate, records, `*`, asset_id, watermark=None, watermarker=None, sign_cert=None, provenance_store=None)
 
 Re-assert provenance over the mastered mix — watermark + C2PA sidecar (fail-safe).
 
@@ -661,7 +661,7 @@ sidecar-only, so weaving is never blocked by provenance.
   `content_credential` the sidecar dict (always present unless credential
   construction itself failed).
 
-### foley.weave.render(timeline, library, , sr=48000, transcript=None, language=None, aligner=None, apply_strategy=None, cache=None, sfx_gain_db=None)
+### foley.weave.render(timeline, library, `*`, sr=48000, transcript=None, language=None, aligner=None, apply_strategy=None, cache=None, sfx_gain_db=None)
 
 Render `timeline` against `library` into a mastered mix (PURE, deterministic).
 
@@ -695,7 +695,7 @@ Render `timeline` against `library` into a mastered mix (PURE, deterministic).
   A [`RenderResult`](#foley.weave.RenderResult) — the mastered stereo mix, the hydrated timeline (with
   `word_timeline` cached), and the [`MasterReport`](foley.weave.master.html.md#foley.weave.master.MasterReport).
 
-### foley.weave.resolve_anchor(placement, word_timeline, , snap_pauses=False)
+### foley.weave.resolve_anchor(placement, word_timeline, `*`, snap_pauses=False)
 
 Resolve a `Placement` to `(onset_seconds, duration_seconds_or_None)`.
 
@@ -704,7 +704,7 @@ The tuple view of [`resolve_placement()`](#foley.weave.resolve_placement) (which
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`float`](https://docs.python.org/3/builtins/functions.html#float), [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]]
 
-### foley.weave.resolve_placement(placement, word_timeline, , snap_pauses=False)
+### foley.weave.resolve_placement(placement, word_timeline, `*`, snap_pauses=False)
 
 Resolve a `Placement` against the `word_timeline` — a NEW placement.
 
@@ -748,7 +748,7 @@ Swap an item’s clip (keeping its placement/processing) — a NEW timeline.
 * **Return type:**
   [`SoundDesignTimeline`](foley.base.html.md#foley.base.SoundDesignTimeline)
 
-### foley.weave.to_edl(timeline, , title='foley SFX')
+### foley.weave.to_edl(timeline, `*`, title='foley SFX')
 
 Export `timeline` as a pure-stdlib CMX3600 EDL (deterministic, pinned ids).
 
@@ -758,7 +758,7 @@ its clip name as the source comment. Always available (no dependency).
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### foley.weave.to_otio(timeline, , rate=25)
+### foley.weave.to_otio(timeline, `*`, rate=25)
 
 Export `timeline` as an OpenTimelineIO JSON string (lazy `foley[weave]`).
 
@@ -775,14 +775,14 @@ are a later slice).
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### foley.weave.to_srt(timeline, , window_s=2.0)
+### foley.weave.to_srt(timeline, `*`, window_s=2.0)
 
 Render the timeline’s SFX cues as an SRT SDH caption file (report 06 / issue #8).
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### foley.weave.to_webvtt(timeline, , window_s=2.0)
+### foley.weave.to_webvtt(timeline, `*`, window_s=2.0)
 
 Render the timeline’s SFX cues as a WebVTT SDH caption file (report 06 / issue #8).
 
@@ -798,7 +798,7 @@ Non-destructively mute/unmute an item — a NEW timeline.
 * **Return type:**
   [`SoundDesignTimeline`](foley.base.html.md#foley.base.SoundDesignTimeline)
 
-### foley.weave.verify_and_setup(, names=None)
+### foley.weave.verify_and_setup(`*`, names=None)
 
 Check the optional system deps and return a per-dep status + guidance report.
 
@@ -810,7 +810,7 @@ sudo). Surfaces the exact per-platform command so the user can opt in.
 * **Returns:**
   `{name: {'available': bool, 'purpose': str, 'install': str, 'url': str}}`.
 
-### foley.weave.weave(narration, timeline, , master='podcast', library=None, transcript=None, language=None, aligner=None, apply_strategy=None, sr=48000, cache=None, watermark=None, watermarker=None, sign_cert=None, export_captions=True, provenance_store=None, intended_use=None, sfx_gain_db=None)
+### foley.weave.weave(narration, timeline, `*`, master='podcast', library=None, transcript=None, language=None, aligner=None, apply_strategy=None, sr=48000, cache=None, watermark=None, watermarker=None, sign_cert=None, export_captions=True, provenance_store=None, intended_use=None, sfx_gain_db=None)
 
 Weave the chosen sounds under `narration` into a mastered, editable mix.
 

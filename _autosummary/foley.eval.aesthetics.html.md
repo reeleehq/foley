@@ -73,7 +73,7 @@ The axes and the stamp as one flat JSON-safe dict.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### *class* foley.eval.aesthetics.AudioboxAesthetics(, checkpoint=None, batch_size=10, min_seconds=0.025, floors=None, timeout=300.0, \*\*kwargs)
+### *class* foley.eval.aesthetics.AudioboxAesthetics(`*`, checkpoint=None, batch_size=10, min_seconds=0.025, floors=None, timeout=300.0, \*\*kwargs)
 
 Bases: [`ExternalToolkit`](foley.eval.external_toolkit.html.md#foley.eval.external_toolkit.ExternalToolkit)
 
@@ -98,7 +98,7 @@ Per-clip Audiobox Aesthetics scores computed in a separate interpreter.
   * **floors** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Mapping`](https://docs.python.org/3/library/typing.html#typing.Mapping)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`float`](https://docs.python.org/3/builtins/functions.html#float)]]) – Axis → the lowest acceptable score, read by
     [`aesthetics_verdict()`](#foley.eval.aesthetics.aesthetics_verdict) (default none: the verdict only records).
 
-#### check_clip(clip, , sr, name)
+#### check_clip(clip, `*`, sr, name)
 
 Refuse a clip shorter than `min_seconds`, or with a NaN or infinite sample.
 
@@ -113,7 +113,7 @@ A substring of a failed run’s output → what to do about it.
 
 Why the toolkit cannot live in foley’s environment (said when no interpreter).
 
-### foley.eval.aesthetics.aesthetics_verdict(audio_bytes, , scorer)
+### foley.eval.aesthetics.aesthetics_verdict(audio_bytes, `*`, scorer)
 
 Score `audio_bytes` with `scorer` and compare with its `floors`; never raises.
 

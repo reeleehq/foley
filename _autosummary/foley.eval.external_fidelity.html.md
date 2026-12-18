@@ -24,7 +24,7 @@ interpreter variable, install line) and says how many embedding frames each set 
 | [`ExternalFidelity`](#foley.eval.external_fidelity.ExternalFidelity)(\*[, model, models, workers])   | A set-level fidelity score computed by a toolkit in a separate interpreter.   |
 |---------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------|
 
-### *class* foley.eval.external_fidelity.ExternalFidelity(, model=None, models=None, workers=1, \*\*kwargs)
+### *class* foley.eval.external_fidelity.ExternalFidelity(`*`, model=None, models=None, workers=1, \*\*kwargs)
 
 Bases: [`ExternalToolkit`](foley.eval.external_toolkit.html.md#foley.eval.external_toolkit.ExternalToolkit)
 
@@ -48,7 +48,7 @@ the toolkit cannot embed before anything runs.
   * **timeout** – Seconds before the run is abandoned (default: none).
   * **runner** – Runs the command (default `subprocess.run`).
 
-#### check_clip(clip, , sr, name)
+#### check_clip(clip, `*`, sr, name)
 
 Raise [`ValueError`](https://docs.python.org/3/builtins/exceptions.html#ValueError) if the toolkit cannot embed `clip` (default: accept).
 

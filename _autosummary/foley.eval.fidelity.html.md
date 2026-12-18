@@ -68,7 +68,7 @@ embeddings for “FAD-P”, or CLAP for a domain-matched FAD.
   The FAD as a `float` (`≥ 0` up to numerical round-off; `~0` for identical
   distributions).
 
-### foley.eval.fidelity.generation_fidelity(ref_wavs, gen_wavs, , embedder, sr=48000, metric='fad', toolkit='foley-numpy', version='1')
+### foley.eval.fidelity.generation_fidelity(ref_wavs, gen_wavs, `*`, embedder, sr=48000, metric='fad', toolkit='foley-numpy', version='1')
 
 Embed two wav sets through an injected embedder and compute FAD or KAD.
 
@@ -89,7 +89,7 @@ hashing embedder in CI, PANNs / CLAP (`foley[fit]`) in prod. The embedder’s
 * **Returns:**
   A [`FidelityResult`](#foley.eval.fidelity.FidelityResult) carrying the score and its [`FidelityStamp`](#foley.eval.fidelity.FidelityStamp).
 
-### foley.eval.fidelity.kernel_audio_distance(x_ref, x_gen, , bandwidth=None)
+### foley.eval.fidelity.kernel_audio_distance(x_ref, x_gen, `*`, bandwidth=None)
 
 Kernel Audio Distance — the unbiased RBF-MMD² between two embedding sets.
 

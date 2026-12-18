@@ -93,14 +93,14 @@ Swap an item’s clip (keeping its placement/processing) — a NEW timeline.
 * **Return type:**
   [`SoundDesignTimeline`](foley.base.html.md#foley.base.SoundDesignTimeline)
 
-### foley.weave.timeline.to_srt(timeline, , window_s=2.0)
+### foley.weave.timeline.to_srt(timeline, `*`, window_s=2.0)
 
 Render the timeline’s SFX cues as an SRT SDH caption file (report 06 / issue #8).
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### foley.weave.timeline.to_webvtt(timeline, , window_s=2.0)
+### foley.weave.timeline.to_webvtt(timeline, `*`, window_s=2.0)
 
 Render the timeline’s SFX cues as a WebVTT SDH caption file (report 06 / issue #8).
 

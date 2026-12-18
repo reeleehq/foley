@@ -97,7 +97,7 @@ makes the end-to-end value tautological, so the metric math is tested in isolati
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### foley.eval.fit.run_fit_eval(, golden=None, golden_path=PosixPath('/home/runner/work/foley/foley/foley/data/golden/seed.json'), sample=None, strata_keys=('family', 'diegetic'), fit_judge=None, embedder=None, level=VerifyLevel.judge, seed=0, k=10, llm=None)
+### foley.eval.fit.run_fit_eval(`*`, golden=None, golden_path=PosixPath('/home/runner/work/foley/foley/foley/data/golden/seed.json'), sample=None, strata_keys=('family', 'diegetic'), fit_judge=None, embedder=None, level=VerifyLevel.judge, seed=0, k=10, llm=None)
 
 Run the Tier-2 fit eval over a stratified golden sample → a [`FitReport`](#foley.eval.fit.FitReport).
 
@@ -128,7 +128,7 @@ fit-judge as an independent audit, and aggregates fit-precision/recall/F1 + fit-
 * **Raises:**
   [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – If `level` is `'clap'` (fit judging requires a listen/judge rung).
 
-### foley.eval.fit.stratified_sample(units, , strata_keys, sample, seed)
+### foley.eval.fit.stratified_sample(units, `*`, strata_keys, sample, seed)
 
 Deterministic seeded stratified draw over `units` — the cost gate.
 

@@ -93,7 +93,7 @@ appeared only in the vector list).
 
 Standard RRF damping constant (Cormack et al., SIGIR 2009). Larger => flatter.
 
-### foley.index.search.fuse_hits(vector_hits, keyword_hits, , k, rrf_k=60)
+### foley.index.search.fuse_hits(vector_hits, keyword_hits, `*`, k, rrf_k=60)
 
 RRF-fuse a vector ranker’s hits with a keyword ranker’s hits.
 
@@ -115,7 +115,7 @@ RRF-fuse a vector ranker’s hits with a keyword ranker’s hits.
 
   FusedHit\`s, each carrying its raw component scores.
 
-### foley.index.search.hybrid_search(query, , embedder, vindex, kindex, k=10, candidate_k=50, rrf_k=60, where=None)
+### foley.index.search.hybrid_search(query, `*`, embedder, vindex, kindex, k=10, candidate_k=50, rrf_k=60, where=None)
 
 Embed `query`, run the vector + keyword rankers, and RRF-fuse them.
 
@@ -140,7 +140,7 @@ Embed `query`, run the vector + keyword rankers, and RRF-fuse them.
 
   FusedHit\`s.
 
-### foley.index.search.reciprocal_rank_fusion(ranked_id_lists, , k=60)
+### foley.index.search.reciprocal_rank_fusion(ranked_id_lists, `*`, k=60)
 
 Fuse several ranked id lists into one, by reciprocal rank.
 
@@ -154,7 +154,7 @@ Fuse several ranked id lists into one, by reciprocal rank.
   `[(id, fused_score), ...]` sorted by fused score descending, ties
   broken by `id` ascending (so the fusion is fully deterministic).
 
-### foley.index.search.vector_search(qvec, , vindex, k=10, where=None)
+### foley.index.search.vector_search(qvec, `*`, vindex, k=10, where=None)
 
 Pure audio<->audio (or clip->library) vector search — no keyword leg.
 

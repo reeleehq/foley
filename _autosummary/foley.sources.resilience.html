@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=d6b38487"></script>
+    <script src="../_static/documentation_options.js?v=72cb009e"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.172" />
+  <meta name="docsearch:version" content="0.0.173" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -415,6 +415,7 @@
 <li class="toctree-l2"><a class="reference internal" href="foley.licensing.html">foley.licensing</a></li>
 <li class="toctree-l2"><a class="reference internal" href="foley.prompt_match.html">foley.prompt_match</a></li>
 <li class="toctree-l2"><a class="reference internal" href="foley.qc.html">foley.qc</a></li>
+<li class="toctree-l2"><a class="reference internal" href="foley.query_match.html">foley.query_match</a></li>
 <li class="toctree-l2"><a class="reference internal" href="foley.requirements.html">foley.requirements</a></li>
 <li class="toctree-l2"><a class="reference internal" href="foley.runtime.html">foley.runtime</a></li>
 <li class="toctree-l2 current active has-children"><a class="reference internal" href="foley.sources.html">foley.sources</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
@@ -535,6 +536,9 @@ to the policy’s <code class="docutils literal notranslate"><span class="pre">m
 <li><p><strong>circuit-break</strong> — after N consecutive failures the breaker opens and fast-fails
 with <a class="reference internal" href="#foley.sources.resilience.SourceUnavailable" title="foley.sources.resilience.SourceUnavailable"><code class="xref py py-class docutils literal notranslate"><span class="pre">SourceUnavailable</span></code></a> for a cool-down window (no thundering herd).</p></li>
 </ul>
+<p>A source that signals overload in the body of a 200 answer (not in its status) raises
+<a class="reference internal" href="#foley.sources.resilience.SourceBusy" title="foley.sources.resilience.SourceBusy"><code class="xref py py-class docutils literal notranslate"><span class="pre">SourceBusy</span></code></a> from its adapter: a retryable <a class="reference internal" href="#foley.sources.resilience.SourceUnavailable" title="foley.sources.resilience.SourceUnavailable"><code class="xref py py-class docutils literal notranslate"><span class="pre">SourceUnavailable</span></code></a>, so the
+caller reports a failed search rather than an empty one.</p>
 <p><a class="reference internal" href="#foley.sources.resilience.per_host" title="foley.sources.resilience.per_host"><code class="xref py py-func docutils literal notranslate"><span class="pre">per_host()</span></code></a> gives each host its own wrapped transport (its own pace and breaker),
 for a caller that fetches from several websites through one transport (a music
 library and its Wayback mirror); <a class="reference internal" href="#foley.sources.resilience.pace_per_host" title="foley.sources.resilience.pace_per_host"><code class="xref py py-func docutils literal notranslate"><span class="pre">pace_per_host()</span></code></a> is that pace alone, for a
@@ -590,7 +594,10 @@ with a fake clock and a no-op sleep — no real network, no real waiting. Stdlib
 <tr class="row-odd"><td><p><a class="reference internal" href="#foley.sources.resilience.RetryAfterTooLong" title="foley.sources.resilience.RetryAfterTooLong"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RetryAfterTooLong</span></code></a>(message, *, retry_after_s, ...)</p></td>
 <td><p>A <code class="docutils literal notranslate"><span class="pre">Retry-After</span></code> asked for longer than the policy waits, and the policy gives up rather than wait its cap (<a class="reference internal" href="#foley.sources.resilience.RetryPolicy.give_up_over_max_delay" title="foley.sources.resilience.RetryPolicy.give_up_over_max_delay"><code class="xref py py-attr docutils literal notranslate"><span class="pre">RetryPolicy.give_up_over_max_delay</span></code></a>).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#foley.sources.resilience.SourceUnavailable" title="foley.sources.resilience.SourceUnavailable"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SourceUnavailable</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#foley.sources.resilience.SourceBusy" title="foley.sources.resilience.SourceBusy"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SourceBusy</span></code></a>(message, *[, code])</p></td>
+<td><p>The source answered, often with HTTP 200, but said it is too busy to serve the request.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#foley.sources.resilience.SourceUnavailable" title="foley.sources.resilience.SourceUnavailable"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SourceUnavailable</span></code></a></p></td>
 <td><p>Raised when a source's circuit breaker is open or its retries are exhausted.</p></td>
 </tr>
 </tbody>
@@ -641,6 +648,19 @@ up rather than wait its cap (<a class="reference internal" href="#foley.sources.
 <dt class="sig sig-object py" id="foley.sources.resilience.SECONDS_PER_DAY">
 <span class="sig-prename descclassname"><span class="pre">foley.sources.resilience.</span></span><span class="sig-name descname"><span class="pre">SECONDS_PER_DAY</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">86400.0</span></span><a class="headerlink" href="#foley.sources.resilience.SECONDS_PER_DAY" title="Link to this definition">#</a></dt>
 <dd><p>Seconds in a rolling rate-limit day (the <code class="docutils literal notranslate"><span class="pre">per_day</span></code> window length).</p>
+</dd></dl>
+
+<dl class="py exception">
+<dt class="sig sig-object py" id="foley.sources.resilience.SourceBusy">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">foley.sources.resilience.</span></span><span class="sig-name descname"><span class="pre">SourceBusy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">message</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">code</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/foley/sources/resilience.html#SourceBusy"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#foley.sources.resilience.SourceBusy" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#foley.sources.resilience.SourceUnavailable" title="foley.sources.resilience.SourceUnavailable"><code class="xref py py-class docutils literal notranslate"><span class="pre">SourceUnavailable</span></code></a></p>
+<p>The source answered, often with HTTP 200, but said it is too busy to serve the request.</p>
+<p>Retryable: the same request may succeed later. Raised by an adapter that reads the
+busy signal from the response body (Wikimedia Commons’ <code class="docutils literal notranslate"><span class="pre">cirrussearch-too-busy-error</span></code>),
+which the status-based retries of <a class="reference internal" href="#foley.sources.resilience.resilient" title="foley.sources.resilience.resilient"><code class="xref py py-func docutils literal notranslate"><span class="pre">resilient()</span></code></a> cannot see, so a busy answer is
+never read as zero results. <code class="docutils literal notranslate"><span class="pre">code</span></code> is the source’s own error code.</p>
+<dl class="field-list simple">
+</dl>
 </dd></dl>
 
 <dl class="py exception">
@@ -827,6 +847,7 @@ unreadable value, and a date in the past, are <code class="docutils literal notr
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.sources.resilience.SECONDS_PER_DAY"><code class="docutils literal notranslate"><span class="pre">SECONDS_PER_DAY</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.sources.resilience.SourceBusy"><code class="docutils literal notranslate"><span class="pre">SourceBusy</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.sources.resilience.SourceUnavailable"><code class="docutils literal notranslate"><span class="pre">SourceUnavailable</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.sources.resilience.make_resilient_transport_from_config"><code class="docutils literal notranslate"><span class="pre">make_resilient_transport_from_config()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.sources.resilience.pace_per_host"><code class="docutils literal notranslate"><span class="pre">pace_per_host()</span></code></a></li>

@@ -63,7 +63,7 @@ the clip matches its prompt, does not, or was not checked.
 * **Type:**
   `status` values
 
-### foley.prompt_match.calibrated_threshold(model_id, override=None, , provisional)
+### foley.prompt_match.calibrated_threshold(model_id, override=None, `*`, provisional)
 
 An embedder’s prompt-match threshold: its override, else the calibration, else `provisional`.
 
@@ -84,7 +84,7 @@ The one-line candidate note for a [`prompt_match()`](#foley.prompt_match.prompt_
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### foley.prompt_match.prompt_match(prompt, audio_bytes, , embedder, fallback=None)
+### foley.prompt_match.prompt_match(prompt, audio_bytes, `*`, embedder, fallback=None)
 
 Score `audio_bytes` against `prompt` with `embedder`; never raises.
 
@@ -109,7 +109,7 @@ Score `audio_bytes` against `prompt` with `embedder`; never raises.
 'unchecked'
 ```
 
-### foley.prompt_match.threshold_for(model_id, , path=PosixPath('/home/runner/work/foley/foley/foley/data/prompt_match/thresholds.json'))
+### foley.prompt_match.threshold_for(model_id, `*`, path=PosixPath('/home/runner/work/foley/foley/foley/data/prompt_match/thresholds.json'))
 
 The calibrated threshold of checkpoint `model_id`, or `None`.
 

@@ -335,7 +335,7 @@ missing value means no stated preference; an unrecognised one fails closed.
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`bool`](https://docs.python.org/3/builtins/functions.html#bool)], [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]]
 
-### foley.licensing.ai_use_permitted(record, , open_source_model, commercial)
+### foley.licensing.ai_use_permitted(record, `*`, open_source_model, commercial)
 
 Whether AI use of the sound (CLAP-embedding it counts) is allowed here.
 
@@ -351,7 +351,7 @@ also needs a non-commercial purpose, `none` admits nothing.
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### foley.licensing.apply_license_flags(record, , overrides=None)
+### foley.licensing.apply_license_flags(record, `*`, overrides=None)
 
 Populate `record`’s eight derived flags from its `license_id`
 (+ overrides), in place, and return it.
@@ -468,7 +468,7 @@ refused, for a message that is not “cannot read a licence”.
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis)]
 
-### foley.licensing.check_placed(records, intended_use, , what)
+### foley.licensing.check_placed(records, intended_use, `*`, what)
 
 The one rights gate for placed sounds (a plan’s, a weave’s): raise, warn, or pass.
 
@@ -514,7 +514,7 @@ True
 "its licence could not be checked (AttributeError: 'NoneType' object has no attribute 'rights_verified')"
 ```
 
-### foley.licensing.code_implies_at_most(code, record, , restrictions=())
+### foley.licensing.code_implies_at_most(code, record, `*`, restrictions=())
 
 Whether exporting `record` under the licence `code`, with `restrictions`
 stated beside it (`lacing.Restriction` dicts, [`license_restrictions()`](#foley.licensing.license_restrictions)),
@@ -609,7 +609,7 @@ True
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### foley.licensing.derive_license_flags(license_id, , overrides=None)
+### foley.licensing.derive_license_flags(license_id, `*`, overrides=None)
 
 Look up the flag set for a `license_id` (fail-closed fallback), then
 apply per-source overrides.
@@ -736,7 +736,7 @@ True
 * **Return type:**
   [`LicenseFlags`](#foley.licensing.LicenseFlags)
 
-### foley.licensing.intended_use_for(intended_use=None, , commercial_ok=None, territory=None)
+### foley.licensing.intended_use_for(intended_use=None, `*`, commercial_ok=None, territory=None)
 
 The rights intent a verb runs under — every verb and surface resolves it here (#63).
 
@@ -905,7 +905,7 @@ flags still come from the policy layer, never set by hand.
 * **Return type:**
   [`LicenseRecord`](foley.base.html.md#foley.base.LicenseRecord)
 
-### foley.licensing.placed_record(library, sound_id, , missing=None, unreadable=None)
+### foley.licensing.placed_record(library, sound_id, `*`, missing=None, unreadable=None)
 
 `library`’s record for `sound_id` as a rights gate reads it, never raising.
 
@@ -967,7 +967,7 @@ sound is kept.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### foley.licensing.restamped_license(stored, fresh, , widen=True, remade=False)
+### foley.licensing.restamped_license(stored, fresh, `*`, widen=True, remade=False)
 
 What a stored sound’s licence becomes when its source now states `fresh`.
 
@@ -1010,7 +1010,7 @@ source restates its terms and the stored lineage (the edits made since) is kept.
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`LicenseRecord`](foley.base.html.md#foley.base.LicenseRecord)], [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]]
 
-### foley.licensing.rights_license_id(record, , restrictions=())
+### foley.licensing.rights_license_id(record, `*`, restrictions=())
 
 The licence id a consumer should read `record` under, or `None` (UNKNOWN).
 

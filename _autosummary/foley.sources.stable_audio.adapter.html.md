@@ -78,7 +78,7 @@ the seeded RNG the pipeline draws from.
 
 alias of `Callable`[[[`Any`](https://docs.python.org/3/library/typing.html#typing.Any), [`int`](https://docs.python.org/3/builtins/functions.html#int)], [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]
 
-### *class* foley.sources.stable_audio.adapter.StableAudioAdapter(config=None, , pipeline=None, make_generator=None)
+### *class* foley.sources.stable_audio.adapter.StableAudioAdapter(config=None, `*`, pipeline=None, make_generator=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -145,7 +145,7 @@ that seed. Takes the keywords of [`generate()`](#foley.sources.stable_audio.adap
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`GeneratedClip`](foley.sources.base.html.md#foley.sources.base.GeneratedClip)]
 
-#### invoke_native(prompt, , native, seed=None)
+#### invoke_native(prompt, `*`, native, seed=None)
 
 Run the pipeline with native kwargs; return `(encoded_bytes, sample_rate)`.
 

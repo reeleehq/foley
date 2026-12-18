@@ -133,7 +133,7 @@ Whether an offline runtime scope is currently active.
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### foley.runtime.load_pretrained(loader, model_id, , how_to_fetch=None, \*\*kwargs)
+### foley.runtime.load_pretrained(loader, model_id, `*`, how_to_fetch=None, \*\*kwargs)
 
 Call `loader(model_id, **kwargs)` — a `from_pretrained` — honouring the posture.
 
@@ -151,7 +151,7 @@ with no local-only switch (AudioSeal, whisperX) go through [`no_download()`](#fo
     `huggingface-cli download` command).
   * **\*\*kwargs** – Passed to `loader`.
 
-### foley.runtime.no_download(what, , how_to_fetch)
+### foley.runtime.no_download(what, `*`, how_to_fetch)
 
 Under an offline posture, forbid outbound connections in this context for the block.
 
@@ -181,7 +181,7 @@ captured on entry and restored on exit (so a scope never leaks its posture).
 * **Yields:**
   The applied [`RuntimeConfig`](#foley.runtime.RuntimeConfig).
 
-### foley.runtime.require_egress(data_egress, , what)
+### foley.runtime.require_egress(data_egress, `*`, what)
 
 Raise [`EgressBlocked`](#foley.runtime.EgressBlocked) unless the active runtime allows `data_egress`.
 
@@ -193,7 +193,7 @@ Raise [`EgressBlocked`](#foley.runtime.EgressBlocked) unless the active runtime 
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### foley.runtime.require_local_files(paths, , what, how_to_fetch, min_bytes=None)
+### foley.runtime.require_local_files(paths, `*`, what, how_to_fetch, min_bytes=None)
 
 Under an offline posture, raise [`ModelNotCached`](#foley.runtime.ModelNotCached) unless every path exists.
 

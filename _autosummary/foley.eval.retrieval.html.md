@@ -61,7 +61,7 @@ A human diff for a failing gate: mean vs baseline + the worst queries.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### foley.eval.retrieval.average_precision_at_k(qrels_q, run_q, k=10, , rel_lvl=1)
+### foley.eval.retrieval.average_precision_at_k(qrels_q, run_q, k=10, `*`, rel_lvl=1)
 
 Average precision (trec_eval `map`: divide by TOTAL relevant, not `min(R,k)`).
 
@@ -85,7 +85,7 @@ determinism the gate relies on. The doc id is `candidate.sound.id`.
 * **Returns:**
   `{clip_id: score}` with distinct descending scores.
 
-### foley.eval.retrieval.evaluate_run(run, qrels, , k=10, metrics=('ndcg@10', 'recall@10', 'map@10', 'mrr@10'), rel_lvl=1)
+### foley.eval.retrieval.evaluate_run(run, qrels, `*`, k=10, metrics=('ndcg@10', 'recall@10', 'map@10', 'mrr@10'), rel_lvl=1)
 
 Score a `run` against `qrels`, returning a [`RetrievalReport`](#foley.eval.retrieval.RetrievalReport).
 
@@ -103,7 +103,7 @@ Macro-average of per-query metric values (0.0 for an empty list).
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### foley.eval.retrieval.mrr_at_k(qrels_q, run_q, k=10, , rel_lvl=1)
+### foley.eval.retrieval.mrr_at_k(qrels_q, run_q, k=10, `*`, rel_lvl=1)
 
 Reciprocal rank of the first relevant doc in the top-`k` (0.0 if none).
 
@@ -117,14 +117,14 @@ Normalized DCG at `k` with linear gains (0.0 when no graded answer).
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### foley.eval.retrieval.precision_at_k(qrels_q, run_q, k=10, , rel_lvl=1)
+### foley.eval.retrieval.precision_at_k(qrels_q, run_q, k=10, `*`, rel_lvl=1)
 
 Fraction of the top-`k` that is relevant (denominator is literal `k`).
 
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### foley.eval.retrieval.recall_at_k(qrels_q, run_q, k=10, , rel_lvl=1)
+### foley.eval.retrieval.recall_at_k(qrels_q, run_q, k=10, `*`, rel_lvl=1)
 
 Fraction of ALL relevant docs (grade ≥ `rel_lvl`) retrieved in the top-`k`.
 

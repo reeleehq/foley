@@ -53,7 +53,7 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 The default [`Tracer`](#foley.obs.trace.Tracer) — yields the shared `_NOOP_SPAN`, zero deps.
 
-#### start_as_current_span(name, , kind=None, attributes=None)
+#### start_as_current_span(name, `*`, kind=None, attributes=None)
 
 Yield the no-op span (context-manager protocol; nothing is recorded).
 
@@ -63,7 +63,7 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 An OpenTelemetry-backed [`Tracer`](#foley.obs.trace.Tracer) (lazy import; requires `foley[obs]`).
 
-#### start_as_current_span(name, , kind=None, attributes=None)
+#### start_as_current_span(name, `*`, kind=None, attributes=None)
 
 Open a real OTel span, mapping `kind` to `SpanKind` and yielding a mirror.
 
@@ -100,14 +100,14 @@ Bases: [`Protocol`](https://docs.python.org/3/library/typing.html#typing.Protoco
 
 Starts mirror spans; the DI seam (default no-op, OTel-backed when present).
 
-#### start_as_current_span(name, , kind=None, attributes=None)
+#### start_as_current_span(name, `*`, kind=None, attributes=None)
 
 Start a span named `name` and make it current for the `with` block.
 
 * **Return type:**
   [`ContextManager`](https://docs.python.org/3/library/typing.html#typing.ContextManager)[[`Span`](#foley.obs.trace.Span)]
 
-### foley.obs.trace.get_tracer(, prefer_otel=True)
+### foley.obs.trace.get_tracer(`*`, prefer_otel=True)
 
 Return the effective [`Tracer`](#foley.obs.trace.Tracer) (OTel-backed when available, else no-op).
 

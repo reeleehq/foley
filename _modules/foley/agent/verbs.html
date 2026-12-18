@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../_static/documentation_options.js?v=d6b38487"></script>
+    <script src="../../../_static/documentation_options.js?v=72cb009e"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.172" />
+  <meta name="docsearch:version" content="0.0.173" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -910,6 +910,8 @@ window.runMermaid = runMermaid;</script>
             <span class="s2">"rerank"</span><span class="p">:</span> <span class="n">c</span><span class="o">.</span><span class="n">rerank_score</span><span class="p">,</span>
         <span class="p">},</span>
         <span class="s2">"verdict"</span><span class="p">:</span> <span class="n">verdict</span><span class="p">,</span>
+        <span class="c1"># 'weak' = probably not the sound asked for (foley.query_match); never hidden</span>
+        <span class="s2">"query_match"</span><span class="p">:</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="s2">"query_match"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span>
         <span class="s2">"license"</span><span class="p">:</span> <span class="n">_license_summary</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">license</span><span class="p">),</span>
         <span class="s2">"license_ok"</span><span class="p">:</span> <span class="n">c</span><span class="o">.</span><span class="n">license_ok</span><span class="p">,</span>
         <span class="s2">"preview_uri"</span><span class="p">:</span> <span class="n">c</span><span class="o">.</span><span class="n">preview_uri</span><span class="p">,</span>

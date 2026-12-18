@@ -28,7 +28,7 @@ the real path.
 |--------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------|
 | [`KeywordDecomposer`](#foley.agent.decompose.KeywordDecomposer)()                             | Deterministic cue-lexicon decomposer — the zero-dependency default and CI fake. |
 
-### *class* foley.agent.decompose.AnthropicDecomposer(, client=None, model='claude-opus-4-8', max_tokens=2000)
+### *class* foley.agent.decompose.AnthropicDecomposer(`*`, client=None, model='claude-opus-4-8', max_tokens=2000)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -40,7 +40,7 @@ dol-only. Stashes the returned `Message` on `self.last_response` so
 stop_reason). Model, thinking, and structured-output shape follow the `claude-api`
 conventions (`claude-opus-4-8`, adaptive thinking — never `budget_tokens`).
 
-#### decompose(context, , max_events=6, seconds=None)
+#### decompose(context, `*`, max_events=6, seconds=None)
 
 Call Claude and round-trip each event through `SoundEvent.from_dict()`.
 
@@ -58,7 +58,7 @@ matched cue in first-appearance order (so salience descends with reading order),
 dedupes by canonical query, and truncates to `max_events` (the sparse density
 budget). No RNG, no network, no `anthropic` — same passage → identical list.
 
-#### decompose(context, , max_events=6, seconds=None)
+#### decompose(context, `*`, max_events=6, seconds=None)
 
 Return `<= max_events` deterministic `SoundEvent`s for `context`.
 
@@ -70,7 +70,7 @@ Return `<= max_events` deterministic `SoundEvent`s for `context`.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`SoundEvent`](foley.base.html.md#foley.base.SoundEvent)]
 
-### foley.agent.decompose.decompose_context(context, , max_events=6, seconds=None, decomposer=None, \_span=None)
+### foley.agent.decompose.decompose_context(context, `*`, max_events=6, seconds=None, decomposer=None, \_span=None)
 
 Decompose a passage into `<= max_events` sparse `SoundEvent`s.
 

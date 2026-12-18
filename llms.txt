@@ -2,16 +2,15 @@
 
 > Unified facade for sourcing, indexing, and searching sound effects to weave into narration
 
-
 ## Pages
 
-- [foley](index.html.md): Find (or generate) the &#42;&#42;right sound effect for a moment of narration&#42;&#42; — and weave it in.
-- [API reference](api.html.md): | &#96;foley&#96;   | foley — a retrieval-first façade for sound effects.   |
+- [foley](index.html.md): Find (or generate) the right sound effect for a moment of narration — and weave it in.
+- [API reference](api.html.md): | foley | foley — a retrieval-first façade for sound effects. |
 - [foley](_autosummary/foley.html.md): foley — a retrieval-first façade for sound effects.
 - [foley.repair](_autosummary/foley.repair.html.md): Repair instead of quarantine: the fixes a Tier-0 QC report suggests, applied and re-checked (#107).
 - [foley.audio](_autosummary/foley.audio.html.md): Audio I/O and DSP primitives for foley.
-- [foley.index](_autosummary/foley.index.html.md): foley INDEX stage — make every sound findable by keyword &#42;and&#42; meaning.
-- [foley.index.taxonomy](_autosummary/foley.index.taxonomy.html.md): UCS + AudioSet taxonomy: the &#96;tags -&gt; UCS CatID&#96; resolver for foley.
+- [foley.index](_autosummary/foley.index.html.md): foley INDEX stage — make every sound findable by keyword and meaning.
+- [foley.index.taxonomy](_autosummary/foley.index.taxonomy.html.md): UCS + AudioSet taxonomy: the tags -&gt; UCS CatID resolver for foley.
 - [foley.index.taxonomy.audioset](_autosummary/foley.index.taxonomy.audioset.html.md): AudioSet-label -&gt; UCS-CatID overlap map (report 04 §5.3, &#91;11 §3.1&#93;).
 - [foley.index.taxonomy.model](_autosummary/foley.index.taxonomy.model.html.md): Data structures for the UCS/AudioSet taxonomy resolver (stdlib-only).
 - [foley.index.taxonomy.resolver](_autosummary/foley.index.taxonomy.resolver.html.md): Resolve free tags/caption/labels to a UCS CatID (the EnvSound-UCS pipeline).
@@ -22,7 +21,7 @@
 - [foley.index.indexes](_autosummary/foley.index.indexes.html.md): Concrete vector + keyword index backends (the swappable retrieval engines).
 - [foley.index.ingest](_autosummary/foley.index.ingest.html.md): The ingestion pipeline — turn any audio file into a searchable SoundRecord.
 - [foley.index.inventory](_autosummary/foley.index.inventory.html.md): A header-only, resumable inventory of a local folder of audio files (#329).
-- [foley.index.library](_autosummary/foley.index.library.html.md): The &#96;SoundLibrary&#96; façade — one searchable, license-aware sound library.
+- [foley.index.library](_autosummary/foley.index.library.html.md): The SoundLibrary façade — one searchable, license-aware sound library.
 - [foley.index.license_sidecar](_autosummary/foley.index.license_sidecar.html.md): A licence stated once per folder: the sidecar for owned sound packs (#229).
 - [foley.index.licensed_library](_autosummary/foley.index.licensed_library.html.md): A folder of owned sound packs, each ingested under its own licence (#230).
 - [foley.index.onnx_clap](_autosummary/foley.index.onnx_clap.html.md): CLAP on a small host: the same checkpoint through ONNX Runtime, no torch, no transformers.
@@ -32,29 +31,29 @@
 - [foley.obs](_autosummary/foley.obs.html.md): Observability &amp; the reproducible run-artifact for foley (#11).
 - [foley.obs.recorder](_autosummary/foley.obs.recorder.html.md): The run-recorder: owns the manifest, drives the OTel mirror, off by default (#11).
 - [foley.obs.redact](_autosummary/foley.obs.redact.html.md): Redaction of sensitive narration / prompt / query text in telemetry (#11).
-- [foley.obs.run_artifact](_autosummary/foley.obs.run_artifact.html.md): The reproducible run-artifact SSOT — &#96;RunManifest&#96; + &#96;SpanRecord&#96; (#11).
+- [foley.obs.run_artifact](_autosummary/foley.obs.run_artifact.html.md): The reproducible run-artifact SSOT — RunManifest + SpanRecord (#11).
 - [foley.obs.trace](_autosummary/foley.obs.trace.html.md): The OpenTelemetry MIRROR seam for foley’s observability (#11).
 - [foley.agent](_autosummary/foley.agent.html.md): The SELECT stage — the search-agent that finds the right sound for a context (#7).
-- [foley.agent.decompose](_autosummary/foley.agent.decompose.html.md): &#96;decompose_context&#96; — narrative passage → a sparse, salience-ranked event list.
-- [foley.agent.llm](_autosummary/foley.agent.llm.html.md): Which LLM the SELECT rungs use — one explicit, spend-safe resolver (the &#96;llm=&#96; seam).
-- [foley.agent.local_llm](_autosummary/foley.agent.local_llm.html.md): Offline / local-LLM SELECT rungs — OpenAI-compatible &#96;Decomposer&#96; / &#96;Judge&#96; / &#96;Refiner&#96;.
+- [foley.agent.decompose](_autosummary/foley.agent.decompose.html.md): decompose_context — narrative passage → a sparse, salience-ranked event list.
+- [foley.agent.llm](_autosummary/foley.agent.llm.html.md): Which LLM the SELECT rungs use — one explicit, spend-safe resolver (the llm= seam).
+- [foley.agent.local_llm](_autosummary/foley.agent.local_llm.html.md): Offline / local-LLM SELECT rungs — OpenAI-compatible Decomposer / Judge / Refiner.
 - [foley.agent.mcp](_autosummary/foley.agent.mcp.html.md): The MCP surface — foley’s façade as agent-callable tools (py2mcp, #12, report 05/10).
 - [foley.agent.policy](_autosummary/foley.agent.policy.html.md): The SELECT policy: the fail-closed rights gate + the single generate-vs-retrieve branch.
 - [foley.agent.preview](_autosummary/foley.agent.preview.html.md): Audition UX — preview a sound, find similar ones, and refine by relevance feedback (#12).
-- [foley.agent.protocols](_autosummary/foley.agent.protocols.html.md): The structural DI seams of the SELECT stage — &#96;Decomposer&#96; / &#96;Judge&#96; / &#96;Refiner&#96;.
-- [foley.agent.refine](_autosummary/foley.agent.refine.html.md): &#96;refine_query&#96; — one event query → 2–4 paraphrases for multi-query retrieval.
+- [foley.agent.protocols](_autosummary/foley.agent.protocols.html.md): The structural DI seams of the SELECT stage — Decomposer / Judge / Refiner.
+- [foley.agent.refine](_autosummary/foley.agent.refine.html.md): refine_query — one event query → 2–4 paraphrases for multi-query retrieval.
 - [foley.agent.session](_autosummary/foley.agent.session.html.md): Session-scoped audition state — cached candidates, picks, and rejects (#12).
-- [foley.agent.tools](_autosummary/foley.agent.tools.html.md): The SELECT orchestration: &#96;find()&#96; / &#96;plan()&#96; + the small pure tool wrappers.
+- [foley.agent.tools](_autosummary/foley.agent.tools.html.md): The SELECT orchestration: find() / plan() + the small pure tool wrappers.
 - [foley.agent.verbs](_autosummary/foley.agent.verbs.html.md): foley’s JSON-safe verbs: the one table the MCP server and the CLI are built from (#62).
-- [foley.agent.verify](_autosummary/foley.agent.verify.html.md): &#96;verify_match&#96; — the retrieve→verify ladder (clap → listen → judge) + &#96;Judge&#96; impls.
+- [foley.agent.verify](_autosummary/foley.agent.verify.html.md): verify_match — the retrieve→verify ladder (clap → listen → judge) + Judge impls.
 - [foley.weave](_autosummary/foley.weave.html.md): WEAVE — the compositor façade: narration + timeline → a finished, editable mix.
-- [foley.weave.align](_autosummary/foley.weave.align.html.md): Forced-alignment adapters — the &#96;Aligner&#96; seam’s fake default + WhisperX real impl.
+- [foley.weave.align](_autosummary/foley.weave.align.html.md): Forced-alignment adapters — the Aligner seam’s fake default + WhisperX real impl.
 - [foley.weave.anchor](_autosummary/foley.weave.anchor.html.md): Symbolic-anchor → sample-onset heuristics — the SELECT→WEAVE timing bridge (report 06 §2.4).
 - [foley.weave.broadcast](_autosummary/foley.weave.broadcast.html.md): A diegetic broadcast bed: speech lines heard through a radio/TV/PA/phone over a bed (#108).
 - [foley.weave.cli_aligners](_autosummary/foley.weave.cli_aligners.html.md): Forced aligners run as external programs: Montreal Forced Aligner and aeneas (#43).
 - [foley.weave.master](_autosummary/foley.weave.master.html.md): Mastering — loudness-normalize + true-peak-limit the finished mix (report 06 §5).
 - [foley.weave.mix](_autosummary/foley.weave.mix.html.md): Pure-numpy mixing DSP — making a clip sit under the voice (report 06 §3).
-- [foley.weave.protocols](_autosummary/foley.weave.protocols.html.md): The structural DI seams of the WEAVE stage — &#96;Aligner&#96; / &#96;ApplyStrategy&#96;.
+- [foley.weave.protocols](_autosummary/foley.weave.protocols.html.md): The structural DI seams of the WEAVE stage — Aligner / ApplyStrategy.
 - [foley.weave.reaction](_autosummary/foley.weave.reaction.html.md): Audience-reaction timing — a crowd answers an event, it does not coincide with it.
 - [foley.weave.requirements](_autosummary/foley.weave.requirements.html.md): System-dependency onboarding for WEAVE’s optional upgrade paths (accompy-style).
 - [foley.weave.timeline](_autosummary/foley.weave.timeline.html.md): The sound-design timeline as an editable document — hydrate, edit, caption.
@@ -63,97 +62,98 @@
 - [foley.eval.panel](_autosummary/foley.eval.panel.html.md): Human-panel infrastructure: blind tasks, a listening page, responses, and the calibration feed (#49)...
 - [foley.eval.aesthetics](_autosummary/foley.eval.aesthetics.html.md): Per-clip generation quality from Meta’s Audiobox Aesthetics, run in its own interpreter (#262).
 - [foley.eval.baseline](_autosummary/foley.eval.baseline.html.md): The committed nDCG baseline — the PR gate’s SSOT + staleness stamps.
-- [foley.eval.clip_checks](_autosummary/foley.eval.clip_checks.html.md): The per-clip scorers &#96;foley.generate&#96; can run on each stored clip: one table (#277).
+- [foley.eval.clip_checks](_autosummary/foley.eval.clip_checks.html.md): The per-clip scorers foley.generate can run on each stored clip: one table (#277).
 - [foley.eval.embedder](_autosummary/foley.eval.embedder.html.md): A deterministic, numpy-only text embedder for the retrieval eval gate.
 - [foley.eval.external_fidelity](_autosummary/foley.eval.external_fidelity.html.md): Set-level fidelity from a reference toolkit run in its own interpreter (#48, #262).
 - [foley.eval.external_toolkit](_autosummary/foley.eval.external_toolkit.html.md): A reference toolkit run in its own interpreter: the part every adapter shares (#48, #262).
-- [foley.eval.fadtk](_autosummary/foley.eval.fadtk.html.md): Reference FAD from Microsoft’s &#96;fadtk&#96;, run in its own interpreter (#48).
+- [foley.eval.fadtk](_autosummary/foley.eval.fadtk.html.md): Reference FAD from Microsoft’s fadtk, run in its own interpreter (#48).
 - [foley.eval.fidelity](_autosummary/foley.eval.fidelity.html.md): Set-level generation-fidelity — Fréchet Audio Distance (FAD) + Kernel Audio Distance (KAD).
 - [foley.eval.fit](_autosummary/foley.eval.fit.html.md): Tier-2 fit evaluation — “does the accepted clip actually match the intent?” (report 08 §2/§5).
 - [foley.eval.golden](_autosummary/foley.eval.golden.html.md): The frozen golden set + the deterministic Ring-0 retrieval harness.
-- [foley.eval.kadtk](_autosummary/foley.eval.kadtk.html.md): Reference KAD from &#96;kadtk&#96;, run in its own interpreter (#262).
-- [foley.eval.pam](_autosummary/foley.eval.pam.html.md): Per-clip, reference-free audio quality from PAM, run in an &#96;msclap&#96; interpreter (#262).
+- [foley.eval.kadtk](_autosummary/foley.eval.kadtk.html.md): Reference KAD from kadtk, run in its own interpreter (#262).
+- [foley.eval.pam](_autosummary/foley.eval.pam.html.md): Per-clip, reference-free audio quality from PAM, run in an msclap interpreter (#262).
 - [foley.eval.panel_page](_autosummary/foley.eval.panel_page.html.md): A self-contained listening page for a human panel (#49): open it in a browser, rate, download.
 - [foley.eval.prompt_match](_autosummary/foley.eval.prompt_match.html.md): Calibrate the prompt-match threshold of a text-audio embedder on a labelled set (#111).
 - [foley.eval.reliability](_autosummary/foley.eval.reliability.html.md): Inter-rater reliability — Krippendorff’s α + the judge-vs-human calibration guardrail.
 - [foley.eval.retrieval](_autosummary/foley.eval.retrieval.html.md): Tier-1 retrieval metrics + run assembly — pure stdlib, CI-safe, ranx-exact.
-- [foley.eval.taste](_autosummary/foley.eval.taste.html.md): The “tasteful weave” eval: does a sound designer produce a &#42;restrained, clean, well-placed&#42; result?
-- [foley.eval.toolkit_driver](_autosummary/foley.eval.toolkit_driver.html.md): The script &#96;foley.eval.external_toolkit.ExternalToolkit&#96; runs inside a toolkit’s interpreter.
+- [foley.eval.taste](_autosummary/foley.eval.taste.html.md): The “tasteful weave” eval: does a sound designer produce a restrained, clean, well-placed result?
+- [foley.eval.toolkit_driver](_autosummary/foley.eval.toolkit_driver.html.md): The script foley.eval.external_toolkit.ExternalToolkit runs inside a toolkit’s interpreter.
 - [foley.provenance](_autosummary/foley.provenance.html.md): Provenance layer for foley — attribution/credits (and, later, disclosure).
 - [foley.provenance.credits](_autosummary/foley.provenance.credits.html.md): TASL attribution / credits generator — the provenance render layer (#9a).
 - [foley.provenance.disclosure](_autosummary/foley.provenance.disclosure.html.md): Disclosure, watermarking &amp; safety for AI-generated audio (#9b).
 - [foley.provenance.rights](_autosummary/foley.provenance.rights.html.md): Export a sound with its rights and provenance, for a store outside foley (#66).
 - [foley.provenance.signing](_autosummary/foley.provenance.signing.html.md): Build a C2PA signer from a certificate chain + private key (the #38 gotchas, solved once).
 - [foley.agent_kit](_autosummary/foley.agent_kit.html.md): Install foley’s shipped agent kit — the consumer skill + Claude slash command + subagent.
-- [foley.analysis](_autosummary/foley.analysis.html.md): The one text analyzer foley’s keyword matchers share: lowercase &#96;&#91;a-z0-9&#93;+&#96; words.
+- [foley.analysis](_autosummary/foley.analysis.html.md): The one text analyzer foley’s keyword matchers share: lowercase &#91;a-z0-9&#93;+ words.
 - [foley.audio_headers](_autosummary/foley.audio_headers.html.md): Audio facts from container headers alone: format, rate, channels, bit depth, length.
 - [foley.base](_autosummary/foley.base.html.md): Canonical data models for foley — the single source of truth (SSOT) types.
-- [foley.cli](_autosummary/foley.cli.html.md): The &#96;foley&#96; command-line interface (&#96;argparse&#96;, the verbs generated by &#96;cw&#96;).
+- [foley.cli](_autosummary/foley.cli.html.md): The foley command-line interface (argparse, the verbs generated by cw).
 - [foley.cost](_autosummary/foley.cost.html.md): Cost: what a call will cost before it is made, and a cumulative cap on a run (#57).
 - [foley.dataset](_autosummary/foley.dataset.html.md): Bulk training-dataset synthesis over foley’s generators (#321).
-- [foley.embedded_metadata](_autosummary/foley.embedded_metadata.html.md): What a pro sound file says about itself: Broadcast-WAV &#96;bext&#96; and iXML (#228, #231).
+- [foley.embedded_metadata](_autosummary/foley.embedded_metadata.html.md): What a pro sound file says about itself: Broadcast-WAV bext and iXML (#228, #231).
 - [foley.external](_autosummary/foley.external.html.md): Running a tool as an external program: find it, run it, report its failure.
 - [foley.level](_autosummary/foley.level.html.md): Level a clip to a stated loudness target for its class, so relative levels are sane.
 - [foley.licensing](_autosummary/foley.licensing.html.md): License policy for foley: the license_id -&gt; flag-set SSOT, flag derivation
 - [foley.prompt_match](_autosummary/foley.prompt_match.html.md): Does a generated clip sound like what was asked for? A text-audio check, or an honest “unchecked”.
 - [foley.qc](_autosummary/foley.qc.html.md): Tier-0 deterministic audio QC for foley (research report 08 §3).
+- [foley.query_match](_autosummary/foley.query_match.html.md): Does a search hit sound like the query? A visible weak match mark, never a hidden hit.
 - [foley.requirements](_autosummary/foley.requirements.html.md): Onboarding — check what foley needs, tell the user how to get it (accompy-style, #12).
 - [foley.runtime](_autosummary/foley.runtime.html.md): Runtime posture — local-first / offline mode as one verifiable contract (#12, report 12).
 - [foley.sources](_autosummary/foley.sources.html.md): Bulk-corpus source adapters for foley’s SOURCE stage.
 - [foley.sources.base](_autosummary/foley.sources.base.html.md): The bulk-corpus source contract — a downloaded corpus as an ingestable stream.
 - [foley.sources.bbc_remarc](_autosummary/foley.sources.bbc_remarc.html.md): BBC RemArc (Rewind Archive) — a Ring-2, quarantined corpus.
-- [foley.sources.capabilities](_autosummary/foley.sources.capabilities.html.md): What each live source emits, and what foley plans to support: &#96;list_backends&#96; + &#96;ledger&#96;.
+- [foley.sources.capabilities](_autosummary/foley.sources.capabilities.html.md): What each live source emits, and what foley plans to support: list_backends + ledger.
 - [foley.sources.clotho](_autosummary/foley.sources.clotho.html.md): Clotho-eval — a captioned Ring-0 corpus that doubles as a retrieval fixture.
 - [foley.sources.edit](_autosummary/foley.sources.edit.html.md): Edits of a sound (#162): audio-to-audio, inpaint, extend — the parts an edit adds to generation.
 - [foley.sources.elevenlabs](_autosummary/foley.sources.elevenlabs.html.md): ElevenLabs Sound Effects generate source (hosted; #6).
 - [foley.sources.elevenlabs.adapter](_autosummary/foley.sources.elevenlabs.adapter.html.md): ElevenLabs Sound Effects generate adapter — hosted Text-to-SFX v2 over HTTP.
-- [foley.sources.elevenlabs.config](_autosummary/foley.sources.elevenlabs.config.html.md): &#96;SOURCE_CONFIG&#96; for the ElevenLabs Sound Effects generator (report 02 · 07 · 10 §4.1).
-- [foley.sources.fal](_autosummary/foley.sources.fal.html.md): fal-hosted generate sources, executed through &#96;falaw&#96; (#73).
-- [foley.sources.fal.adapter](_autosummary/foley.sources.fal.adapter.html.md): The fal generate adapter — one class for every fal-hosted SFX endpoint, run through &#96;falaw&#96;.
-- [foley.sources.fal.config](_autosummary/foley.sources.fal.config.html.md): &#96;SOURCE_CONFIGS&#96; for the fal-hosted SFX endpoints (text-, video-to-audio and edits), executed throug...
+- [foley.sources.elevenlabs.config](_autosummary/foley.sources.elevenlabs.config.html.md): SOURCE_CONFIG for the ElevenLabs Sound Effects generator (report 02 · 07 · 10 §4.1).
+- [foley.sources.fal](_autosummary/foley.sources.fal.html.md): fal-hosted generate sources, executed through falaw (#73).
+- [foley.sources.fal.adapter](_autosummary/foley.sources.fal.adapter.html.md): The fal generate adapter — one class for every fal-hosted SFX endpoint, run through falaw.
+- [foley.sources.fal.config](_autosummary/foley.sources.fal.config.html.md): SOURCE_CONFIGS for the fal-hosted SFX endpoints (text-, video-to-audio and edits), executed through ...
 - [foley.sources.foleyset](_autosummary/foley.sources.foleyset.html.md): FoleySet — a CC-BY, Foley-native starter corpus (Ring 0).
-- [foley.sources.freesound](_autosummary/foley.sources.freesound.html.md): Freesound APIv2 retrieve source — CC0 sounds, stored by-reference (&#96;foley&#91;freesound&#93;&#96;).
+- [foley.sources.freesound](_autosummary/foley.sources.freesound.html.md): Freesound APIv2 retrieve source — CC0 sounds, stored by-reference (foley&#91;freesound&#93;).
 - [foley.sources.freesound.adapter](_autosummary/foley.sources.freesound.adapter.html.md): Freesound APIv2 retrieve adapter — CC0 (and CC-BY) sounds, stored strictly by-reference.
-- [foley.sources.freesound.config](_autosummary/foley.sources.freesound.config.html.md): &#96;SOURCE_CONFIG&#96; for the Freesound APIv2 retrieve source (report 01 · 07 · 10 §4.1).
+- [foley.sources.freesound.config](_autosummary/foley.sources.freesound.config.html.md): SOURCE_CONFIG for the Freesound APIv2 retrieve source (report 01 · 07 · 10 §4.1).
 - [foley.sources.fsd50k](_autosummary/foley.sources.fsd50k.html.md): FSD50K — the labeled, commercial-safe backbone corpus (Ring 1).
 - [foley.sources.http](_autosummary/foley.sources.http.html.md): Injectable HTTP transport for foley’s live source adapters.
-- [foley.sources.internet_archive](_autosummary/foley.sources.internet_archive.html.md): Internet Archive retrieve source: keyless, opt-in, uploader-asserted licences (&#96;foley&#91;internet-archi...
+- [foley.sources.internet_archive](_autosummary/foley.sources.internet_archive.html.md): Internet Archive retrieve source: keyless, opt-in, uploader-asserted licences (foley&#91;internet-archiv...
 - [foley.sources.internet_archive.adapter](_autosummary/foley.sources.internet_archive.adapter.html.md): Internet Archive retrieve adapter: opt-in discovery of archival sounds, never auto-verified.
-- [foley.sources.internet_archive.config](_autosummary/foley.sources.internet_archive.config.html.md): &#96;SOURCE_CONFIG&#96; for the Internet Archive retrieve source (#79 · report 14 §3.4).
-- [foley.sources.media](_autosummary/foley.sources.media.html.md): Media inputs of generation (#74, #162, #215): what &#96;video=&#96; and an edit’s &#96;audio=&#96; may be, and their...
+- [foley.sources.internet_archive.config](_autosummary/foley.sources.internet_archive.config.html.md): SOURCE_CONFIG for the Internet Archive retrieve source (#79 · report 14 §3.4).
+- [foley.sources.media](_autosummary/foley.sources.media.html.md): Media inputs of generation (#74, #162, #215): what video= and an edit’s audio= may be, and their ide...
 - [foley.sources.music_library](_autosummary/foley.sources.music_library.html.md): Acquire a licensed music library, with provenance: verified files, a tracks table, attribution.
 - [foley.sources.music_library.acquisition](_autosummary/foley.sources.music_library.acquisition.html.md): Acquire a music library’s titles: verified files, one provenance row each, a resumable table.
 - [foley.sources.music_library.adapter](_autosummary/foley.sources.music_library.adapter.html.md): A free music library as a live retrieve source: titles in, licensed tracks out (#212).
-- [foley.sources.music_library.config](_autosummary/foley.sources.music_library.config.html.md): &#96;SOURCE_CONFIGS&#96; for the music libraries: one retrieve source per free library (#212).
+- [foley.sources.music_library.config](_autosummary/foley.sources.music_library.config.html.md): SOURCE_CONFIGS for the music libraries: one retrieve source per free library (#212).
 - [foley.sources.music_library.credit_parser](_autosummary/foley.sources.music_library.credit_parser.html.md): Which titles a video credits, by library: the credit-block parser and the titles file.
 - [foley.sources.music_library.fetch](_autosummary/foley.sources.music_library.fetch.html.md): Fetching a library’s files politely, through foley’s transport and its resilience layer.
 - [foley.sources.music_library.libraries](_autosummary/foley.sources.music_library.libraries.html.md): Music libraries as data: who made one, its licence, its credit, where a title’s file is.
 - [foley.sources.music_library.mirrors](_autosummary/foley.sources.music_library.mirrors.html.md): Where else a track’s bytes may be: the library’s own server, then the Internet Archive.
 - [foley.sources.music_library.verify](_autosummary/foley.sources.music_library.verify.html.md): Checking a downloaded file is audio: an audio stream and a duration, read by foley’s probes.
-- [foley.sources.openverse](_autosummary/foley.sources.openverse.html.md): Openverse retrieve source: keyless, licence-rich audio search (&#96;foley&#91;openverse&#93;&#96;).
+- [foley.sources.openverse](_autosummary/foley.sources.openverse.html.md): Openverse retrieve source: keyless, licence-rich audio search (foley&#91;openverse&#93;).
 - [foley.sources.openverse.adapter](_autosummary/foley.sources.openverse.adapter.html.md): Openverse retrieve adapter: keyless audio search with ready attribution strings.
-- [foley.sources.openverse.config](_autosummary/foley.sources.openverse.config.html.md): &#96;SOURCE_CONFIG&#96; for the Openverse retrieve source (#79 · report 14 §3.2).
+- [foley.sources.openverse.config](_autosummary/foley.sources.openverse.config.html.md): SOURCE_CONFIG for the Openverse retrieve source (#79 · report 14 §3.2).
 - [foley.sources.pronunciation](_autosummary/foley.sources.pronunciation.html.md): The one rule that tells a person saying a word from a sound effect (#295, #328).
-- [foley.sources.pull](_autosummary/foley.sources.pull.html.md): &#96;add_from&#96; — the live-source pull façade (SOURCE → INDEX in one call).
+- [foley.sources.pull](_autosummary/foley.sources.pull.html.md): add_from — the live-source pull façade (SOURCE → INDEX in one call).
 - [foley.sources.pyfxr](_autosummary/foley.sources.pyfxr.html.md): pyfxr procedural source: sfxr-family category presets, free, offline and seeded (#76).
 - [foley.sources.pyfxr.adapter](_autosummary/foley.sources.pyfxr.adapter.html.md): pyfxr procedural adapter: a category preset, seeded, rendered to audio bytes (#76).
-- [foley.sources.pyfxr.config](_autosummary/foley.sources.pyfxr.config.html.md): &#96;SOURCE_CONFIG&#96; for pyfxr, the first procedural source (#76; report 13 §2E, §5.12).
+- [foley.sources.pyfxr.config](_autosummary/foley.sources.pyfxr.config.html.md): SOURCE_CONFIG for pyfxr, the first procedural source (#76; report 13 §2E, §5.12).
 - [foley.sources.registry](_autosummary/foley.sources.registry.html.md): Live-source adapter registry: auto-discovery + lazy loading (arioso’s registry, ported).
 - [foley.sources.resilience](_autosummary/foley.sources.resilience.html.md): Graceful degradation for HTTP source adapters — throttle · backoff · circuit-break (#12).
 - [foley.sources.sonniss](_autosummary/foley.sources.sonniss.html.md): Sonniss GameAudioGDC — a Ring-2, quarantined corpus.
 - [foley.sources.stable_audio](_autosummary/foley.sources.stable_audio.html.md): Stable Audio Open 1.0 generate source (local default; #6).
-- [foley.sources.stable_audio.adapter](_autosummary/foley.sources.stable_audio.adapter.html.md): Stable Audio Open 1.0 generate adapter — local &#96;diffusers&#96; inference.
-- [foley.sources.stable_audio.config](_autosummary/foley.sources.stable_audio.config.html.md): &#96;SOURCE_CONFIG&#96; for the local Stable Audio Open 1.0 generator (report 02 · 07 · 10 §4.1).
+- [foley.sources.stable_audio.adapter](_autosummary/foley.sources.stable_audio.adapter.html.md): Stable Audio Open 1.0 generate adapter — local diffusers inference.
+- [foley.sources.stable_audio.config](_autosummary/foley.sources.stable_audio.config.html.md): SOURCE_CONFIG for the local Stable Audio Open 1.0 generator (report 02 · 07 · 10 §4.1).
 - [foley.sources.stable_audio_3](_autosummary/foley.sources.stable_audio_3.html.md): Stable Audio 3 Small-SFX generate source (local, CPU, no GPU and no HF token; #72).
 - [foley.sources.stable_audio_3.adapter](_autosummary/foley.sources.stable_audio_3.adapter.html.md): Stable Audio 3 Small-SFX generate adapter: Stability’s TFLite CPU build, run as a process.
-- [foley.sources.stable_audio_3.config](_autosummary/foley.sources.stable_audio_3.config.html.md): &#96;SOURCE_CONFIG&#96; for the local Stable Audio 3 Small-SFX generator (#72 · report 13 · 17).
+- [foley.sources.stable_audio_3.config](_autosummary/foley.sources.stable_audio_3.config.html.md): SOURCE_CONFIG for the local Stable Audio 3 Small-SFX generator (#72 · report 13 · 17).
 - [foley.sources.video](_autosummary/foley.sources.video.html.md): Video inputs of generation (#74): a video’s length, and the audio of a muxed video answer.
-- [foley.sources.wikimedia_commons](_autosummary/foley.sources.wikimedia_commons.html.md): Wikimedia Commons retrieve source: keyless, licence per file (&#96;foley&#91;wikimedia-commons&#93;&#96;).
+- [foley.sources.wikimedia_commons](_autosummary/foley.sources.wikimedia_commons.html.md): Wikimedia Commons retrieve source: keyless, licence per file (foley&#91;wikimedia-commons&#93;).
 - [foley.sources.wikimedia_commons.adapter](_autosummary/foley.sources.wikimedia_commons.adapter.html.md): Wikimedia Commons retrieve adapter: audio files with their licence, keyless.
-- [foley.sources.wikimedia_commons.config](_autosummary/foley.sources.wikimedia_commons.config.html.md): &#96;SOURCE_CONFIG&#96; for the Wikimedia Commons retrieve source (#79 · report 14 §3.3).
+- [foley.sources.wikimedia_commons.config](_autosummary/foley.sources.wikimedia_commons.config.html.md): SOURCE_CONFIG for the Wikimedia Commons retrieve source (#79 · report 14 §3.3).
 - [foley.stores](_autosummary/foley.stores.html.md): dol-backed storage for foley: content-addressed bytes + a metadata store.
-- [For AI agents](ai-agents.html.md): &#96;foley&#96; ships artifacts for coding agents alongside its code. This page lists
-- [About this build](about-this-build.html.md): This documentation was built on &#42;&#42;2026-12-14 15:43 UTC&#42;&#42; from commit &lt;a href="https://github.com/ree...
+- [For AI agents](ai-agents.html.md): foley ships artifacts for coding agents alongside its code. This page lists
+- [About this build](about-this-build.html.md): This documentation was built on 2026-12-18 10:04 UTC from commit caf7a1a on branch main, for foley 0...
 
 ## Optional
 

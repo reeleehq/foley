@@ -110,7 +110,7 @@ The default is LanceDB’s Tantivy FTS (report 04 §3.4); SQLite FTS5 is the
 single-file fallback. Same `where` push-down contract as
 [`VectorIndex`](#foley.index.protocols.VectorIndex).
 
-#### bm25(query, k, , where=None)
+#### bm25(query, k, `*`, where=None)
 
 Return the top-`k` BM25 matches for `query`, best first.
 
@@ -142,7 +142,7 @@ AudioSet; the default zero-shot tagger scores a clip against a custom/UCS
 label set via CLAP (report 03). BEATs/AST are drop-in upgrades. Consumes the
 working array (`float32`, any sr — the impl resamples to its model’s rate).
 
-#### tag(wav, sr, , taxonomy='audioset', top_k=10)
+#### tag(wav, sr, `*`, taxonomy='audioset', top_k=10)
 
 Return the top-`k` `(label, score)` tags for the clip, best first.
 
@@ -170,7 +170,7 @@ Needed by `SoundLibrary.similar` (fetch a sound’s own vector, then run
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[`ndarray`]
 
-#### knn(vector, k, , where=None)
+#### knn(vector, k, `*`, where=None)
 
 Return the `k` nearest ids to `vector`, most-similar first.
 

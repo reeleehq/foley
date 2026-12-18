@@ -48,7 +48,7 @@ Codifies the promotion rule in one legible object: a model judge is `promoted` t
 unattended use only once its agreement with the human raters reaches the
 [`ALPHA_RELIABLE`](#foley.eval.reliability.ALPHA_RELIABLE) band.
 
-### foley.eval.reliability.alpha_result(reliability_data, , level='ordinal')
+### foley.eval.reliability.alpha_result(reliability_data, `*`, level='ordinal')
 
 An [`AlphaResult`](#foley.eval.reliability.AlphaResult) for any `(raters × units)` matrix (`nan` = missing).
 
@@ -58,7 +58,7 @@ judge-vs-human matrix here and for human-only agreement in [`foley.eval.panel`](
 * **Return type:**
   [`AlphaResult`](#foley.eval.reliability.AlphaResult)
 
-### foley.eval.reliability.calibrate_judge_vs_human(human_grades, judge_grades, , level='ordinal')
+### foley.eval.reliability.calibrate_judge_vs_human(human_grades, judge_grades, `*`, level='ordinal')
 
 Compute judge-vs-human agreement and the promotion verdict (report 08 §2.3).
 
@@ -76,7 +76,7 @@ reliable band — the model judge may then be trusted unattended on that slice.
 * **Returns:**
   An [`AlphaResult`](#foley.eval.reliability.AlphaResult).
 
-### foley.eval.reliability.krippendorff_alpha(reliability_data, , level='ordinal', value_domain=None)
+### foley.eval.reliability.krippendorff_alpha(reliability_data, `*`, level='ordinal', value_domain=None)
 
 Krippendorff’s α over `(raters × units)` ratings (`nan` = missing).
 

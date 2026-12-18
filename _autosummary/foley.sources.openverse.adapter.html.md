@@ -27,7 +27,7 @@ the row’s `url` (cached from search, else resolved from `/audio/{id}/`). HTTP 
 
 Registry convention (arioso): the loader imports `adapter.Adapter`.
 
-### *class* foley.sources.openverse.adapter.OpenverseAdapter(config=None, , include_freesound=False, http=None)
+### *class* foley.sources.openverse.adapter.OpenverseAdapter(config=None, `*`, include_freesound=False, http=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -69,7 +69,7 @@ It bypasses the licence filter and the per-item licence check that
 
 The sentence Openverse’s terms require an app to show prominently.
 
-#### search(query, , license='cc0', k=15, page=1, include_explicit=False, sources=None, kind='sfx', provider_params=None, include_pronunciations=False, \*\*kw)
+#### search(query, `*`, license='cc0', k=15, page=1, include_explicit=False, sources=None, kind='sfx', provider_params=None, include_pronunciations=False, \*\*kw)
 
 Search Openverse audio for `query`; return licence-checked candidates.
 

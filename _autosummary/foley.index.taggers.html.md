@@ -40,7 +40,7 @@ importing this module costs only the stdlib.
 |----------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------|
 | [`PannsTagger`](#foley.index.taggers.PannsTagger)(\*[, device, threshold])              | PANNs CNN14 supervised tagger over the 527 AudioSet classes (`foley[tag]`). |
 
-### *class* foley.index.taggers.ClapZeroShotTagger(, embedder=None, labels=None, prompt='this is a sound of {label}', threshold=0.0)
+### *class* foley.index.taggers.ClapZeroShotTagger(`*`, embedder=None, labels=None, prompt='this is a sound of {label}', threshold=0.0)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -70,14 +70,14 @@ calibration (thresholds, label curation) is an eval-harness concern (#10).
 * **Type:**
   The label vocabulary ([*default*](foley.html.md#foley.Affordance.default)
 
-#### tag(wav, sr, , taxonomy='custom', top_k=10)
+#### tag(wav, sr, `*`, taxonomy='custom', top_k=10)
 
 Return the top-`k` `(label, cosine)` tags for the clip, best first.
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`float`](https://docs.python.org/3/builtins/functions.html#float)]]
 
-#### tag_vector(audio_vec, , top_k=10)
+#### tag_vector(audio_vec, `*`, top_k=10)
 
 Score a **precomputed** (L2-normalized) audio vector against the labels.
 
@@ -100,7 +100,7 @@ Where panns-inference keeps (and, when missing, `wget`-downloads) its files.
 
 PANNs CNN14 expects 32 kHz mono audio.
 
-### *class* foley.index.taggers.PannsTagger(, device='cpu', threshold=0.1)
+### *class* foley.index.taggers.PannsTagger(`*`, device='cpu', threshold=0.1)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -110,7 +110,7 @@ The checkpoint auto-downloads to `~/panns_data` (~327 MB) on the first
 [`tag()`](#foley.index.taggers.PannsTagger.tag). PANNs expects 32 kHz mono; the clip is resampled via
 [`foley.audio.to_working()`](foley.audio.html.md#foley.audio.to_working).
 
-#### tag(wav, sr, , taxonomy='audioset', top_k=10)
+#### tag(wav, sr, `*`, taxonomy='audioset', top_k=10)
 
 Return the top-`k` `(AudioSet label, score)` tags, best first.
 

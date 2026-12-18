@@ -109,7 +109,7 @@ MUSHRA tasks also carry the visible `reference` clip.
 
 The z of a 95% normal interval on a mean score.
 
-### foley.eval.panel.calibrate_against_judge(units, judge_grades, , level='ordinal', min_raters=3, min_units=50)
+### foley.eval.panel.calibrate_against_judge(units, judge_grades, `*`, level='ordinal', min_raters=3, min_units=50)
 
 Human-human and judge-vs-human agreement, ready for the calibration report.
 
@@ -174,7 +174,7 @@ Read `tasks.json`.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Task`](#foley.eval.panel.Task)]
 
-### foley.eval.panel.mushra_scores(tasks, key, responses, , raters=None)
+### foley.eval.panel.mushra_scores(tasks, key, responses, `*`, raters=None)
 
 `{system: (mean, ci_low, ci_high)}` over MUSHRA answers (95% normal interval).
 
@@ -184,7 +184,7 @@ anchor are reported under their own names.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`float`](https://docs.python.org/3/builtins/functions.html#float), [`float`](https://docs.python.org/3/builtins/functions.html#float), [`float`](https://docs.python.org/3/builtins/functions.html#float)]]
 
-### foley.eval.panel.mushra_tasks(trials, , seed=0)
+### foley.eval.panel.mushra_tasks(trials, `*`, seed=0)
 
 MUSHRA-style tasks; `trials` are `(unit_id, prompt, reference_clip, [(clip, system), ...], anchor_clip)`.
 
@@ -194,7 +194,7 @@ Each task shows the reference, and the systems plus a hidden copy of the referen
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Task`](#foley.eval.panel.Task)], [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
 
-### foley.eval.panel.mushra_to_grade(score, , bounds=(0, 25, 60, 85))
+### foley.eval.panel.mushra_to_grade(score, `*`, bounds=(0, 25, 60, 85))
 
 A 0-100 score as a 0-3 grade (the highest grade whose lower bound the score reaches).
 
@@ -208,7 +208,7 @@ A 0-100 score as a 0-3 grade (the highest grade whose lower bound the score reac
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]]
 
-### foley.eval.panel.pairwise_tasks(comparisons, , seed=0)
+### foley.eval.panel.pairwise_tasks(comparisons, `*`, seed=0)
 
 2AFC tasks; `comparisons` are `(prompt, (clip_a, system_a), (clip_b, system_b))`.
 
@@ -228,7 +228,7 @@ reference and anchor are not units.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`int`](https://docs.python.org/3/builtins/functions.html#int)]]
 
-### foley.eval.panel.save_tasks(tasks, key, directory, , audio_dir='audio')
+### foley.eval.panel.save_tasks(tasks, key, directory, `*`, audio_dir='audio')
 
 Write the panel folder: `tasks.json` (for raters), `key.json` (keep private), the audio.
 
@@ -244,7 +244,7 @@ rewritten ones (hand them to [`foley.eval.panel_page.render_panel_html()`](foley
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path), [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path), [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Task`](#foley.eval.panel.Task)]]
 
-### foley.eval.panel.screen_mushra(tasks, key, responses, , reference_min=90, max_violation_rate=0.15)
+### foley.eval.panel.screen_mushra(tasks, key, responses, `*`, reference_min=90, max_violation_rate=0.15)
 
 `(accepted_raters, {rejected_rater: violation_rate})` by the hidden-reference rule.
 

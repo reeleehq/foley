@@ -100,7 +100,7 @@ This machine’s home and temp directories, as given and resolved (`/var` → `/
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### foley.obs.redact.redact_paths(text, , prefixes=(), placeholder='<path>')
+### foley.obs.redact.redact_paths(text, `*`, prefixes=(), placeholder='<path>')
 
 `text` with every local filesystem path replaced by `placeholder`.
 
@@ -120,7 +120,7 @@ prefix, become `placeholder` too.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### foley.obs.redact.redact_text(text, , mode=RedactionMode.hash, salt='foley-obs-v1', preview_chars=0)
+### foley.obs.redact.redact_text(text, `*`, mode=RedactionMode.hash, salt='foley-obs-v1', preview_chars=0)
 
 Redact one string per `mode`.
 

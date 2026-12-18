@@ -62,7 +62,7 @@ The credential name falaw binds a fal key under (`falaw.using_fal_credentials`).
 
 The env vars falaw reads a fal key from, in order.
 
-### *class* foley.sources.fal.adapter.FalAdapter(config, , api_key=None, runner=None, uploader=None, demux=None, http=None)
+### *class* foley.sources.fal.adapter.FalAdapter(config, `*`, api_key=None, runner=None, uploader=None, demux=None, http=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -108,7 +108,7 @@ How to take the audio out of this endpoint’s answer, or `None` (audio already)
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[[`bytes`](https://docs.python.org/3/builtins/stdtypes.html#bytes)], [`bytes`](https://docs.python.org/3/builtins/stdtypes.html#bytes)]]
 
-#### generate(prompt, , provider_params=None, \*\*affordances)
+#### generate(prompt, `*`, provider_params=None, \*\*affordances)
 
 Generate a sound for `prompt` on this source’s fal endpoint.
 
@@ -123,7 +123,7 @@ the endpoint’s response (its audio is a URL, not the bytes).
 * **Return type:**
   [`GeneratedClip`](foley.sources.base.html.md#foley.sources.base.GeneratedClip)
 
-#### generate_takes(prompt, n, , provider_params=None, \*\*affordances)
+#### generate_takes(prompt, n, `*`, provider_params=None, \*\*affordances)
 
 `n` takes of `prompt` from one call, through the endpoint’s batch knob
 (`native_defaults['batch']`: Mirelo’s `num_samples`, #210).
@@ -221,7 +221,7 @@ answers a list (Mirelo’s `audio`, #210).
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### foley.sources.fal.adapter.falaw_runner(endpoint_id, arguments, , api_key, audio_field='audio', all_audio=False)
+### foley.sources.fal.adapter.falaw_runner(endpoint_id, arguments, `*`, api_key, audio_field='audio', all_audio=False)
 
 Call a fal endpoint through falaw and return `(audio bytes, raw response)`.
 
@@ -246,7 +246,7 @@ docstring: foley’s generations cache owns replay). The audio is downloaded by
 * **Return type:**
   [`FalAnswer`](#foley.sources.fal.adapter.FalAnswer)
 
-### foley.sources.fal.adapter.falaw_uploader(path, , api_key)
+### foley.sources.fal.adapter.falaw_uploader(path, `*`, api_key)
 
 A fal-fetchable URL for the local file at `path` (`falaw.upload`: content-addressed,
 so an unchanged file is not uploaded twice).

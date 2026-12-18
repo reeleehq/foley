@@ -53,7 +53,7 @@ Two kinds of bound:
   `find` / `score` run. A call whose cost is unknown (estimate `None`) is
   refused unless `approve_unknown_cost` (or `$FOLEY_APPROVE_UNKNOWN_COST=1`).
 
-#### authorize(estimate_usd, , what)
+#### authorize(estimate_usd, `*`, what)
 
 Alias of [`check()`](#foley.agent.policy.Budget.check) (kept for callers that only test affordability).
 
@@ -67,7 +67,7 @@ Record a call’s cost (`None` = unknown: counted, not summed).
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-#### check(estimate_usd, , what)
+#### check(estimate_usd, `*`, what)
 
 Raise if this run cannot afford `estimate_usd` (nothing is reserved).
 
@@ -105,7 +105,7 @@ Whether another refine→re-retrieve pass is within budget.
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-#### reserve(estimate_usd, , what)
+#### reserve(estimate_usd, `*`, what)
 
 Check, then count `estimate_usd` as spent at once (atomic under a lock).
 
@@ -207,7 +207,7 @@ addition is within it, for the next call’s check and for `overshoot_usd` alike
 * **Type:**
   Float noise allowed on the cap
 
-### foley.agent.policy.decide(event, kept, verified, , tau_retrieve, budget, loop)
+### foley.agent.policy.decide(event, kept, verified, `*`, tau_retrieve, budget, loop)
 
 The single generate-vs-retrieve branch — a PURE function (report 05 §4).
 

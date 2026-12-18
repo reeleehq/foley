@@ -95,7 +95,7 @@ one. Tags are the embedded keywords plus the UCS UserCategory and VendorCategory
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### foley.index.licensed_library.ingest_licensed_folder(path, , library=None, root=None, accept_ai_restricted=False, recursive=True, exts=('.wav', '.flac', '.aiff', '.aif', '.ogg', '.mp3', '.opus', '.m4a'), on_error='collect', \*\*ingest_one_kw)
+### foley.index.licensed_library.ingest_licensed_folder(path, `*`, library=None, root=None, accept_ai_restricted=False, recursive=True, exts=('.wav', '.flac', '.aiff', '.aif', '.ogg', '.mp3', '.opus', '.m4a'), on_error='collect', \*\*ingest_one_kw)
 
 Ingest a folder of owned packs, each file under its sidecar’s licence (module docs).
 
@@ -120,7 +120,7 @@ Ingest a folder of owned packs, each file under its sidecar’s licence (module 
   * [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – If `path` is not under `root`.
   * [**TypeError**](https://docs.python.org/3/builtins/exceptions.html#TypeError) – If a [`REFUSED_KEYS`](#foley.index.licensed_library.REFUSED_KEYS) keyword is passed.
 
-### foley.index.licensed_library.licensed_file_kwargs(path, , root, library=None)
+### foley.index.licensed_library.licensed_file_kwargs(path, `*`, root, library=None)
 
 The [`ingest_one()`](foley.index.ingest.html.md#foley.index.ingest.ingest_one) keywords for one pack file ([`PLAN_KEYS`](#foley.index.licensed_library.PLAN_KEYS)).
 

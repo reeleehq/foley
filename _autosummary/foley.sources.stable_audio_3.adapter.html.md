@@ -48,7 +48,7 @@ which the generation order treats as “skip this backend”.
 
 Registry convention (arioso): the loader imports `adapter.Adapter`.
 
-### *class* foley.sources.stable_audio_3.adapter.StableAudio3Adapter(config=None, , runner=None, home=None)
+### *class* foley.sources.stable_audio_3.adapter.StableAudio3Adapter(config=None, `*`, runner=None, home=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -61,7 +61,7 @@ Local Stable Audio 3 Small-SFX adapter (a [`GenerateAdapter`](foley.sources.base
     instead of waiting).
   * **home** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)]) – The Stability checkout; defaults to [`sa3_home()`](#foley.sources.stable_audio_3.adapter.sa3_home).
 
-#### generate(prompt, , duration_s=None, prompt_influence=None, negative_prompt=None, steps=None, seed=None, loop=False, output_format='wav', provider_params=None, \*\*kw)
+#### generate(prompt, `*`, duration_s=None, prompt_influence=None, negative_prompt=None, steps=None, seed=None, loop=False, output_format='wav', provider_params=None, \*\*kw)
 
 Generate a sound for `prompt` on the CPU; return its bytes + provisional candidate.
 
@@ -92,7 +92,7 @@ runs (cost, egress): a caller owns those.
 * **Return type:**
   [`bytes`](https://docs.python.org/3/builtins/stdtypes.html#bytes)
 
-### foley.sources.stable_audio_3.adapter.runtime_ready(config=None, , home=None)
+### foley.sources.stable_audio_3.adapter.runtime_ready(config=None, `*`, home=None)
 
 Whether the checkout and its virtualenv are in place (weights download on first use).
 
@@ -106,7 +106,7 @@ Where the Stability checkout lives: `$FOLEY_SA3_DIR`, else the config’s defaul
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
 
-### foley.sources.stable_audio_3.adapter.sa3_runtime(config=None, , home=None)
+### foley.sources.stable_audio_3.adapter.sa3_runtime(config=None, `*`, home=None)
 
 The Stability checkout as a `ps.isolated.Runtime` pinned to `repo_commit`.
 

@@ -101,6 +101,7 @@ lazy-imported inside the audio/QC functions that need them (install via the
 | [`to_working`](#foley.to_working)(samples, sample_rate, \*[, mono, ...])   | Produce the canonical CLAP/QC working array from an arbitrary clip.                                                                                                            |
 | [`default_library`](#foley.default_library)()                                   | The process-wide default library (local stores + CLAP + best index).                                                                                                           |
 | [`search`](#foley.search)(query, \*[, k, filters, ...])                | Hybrid (CLAP vector ⊕ BM25) search of the default library.                                                                                                                     |
+| [`flag_weak_matches`](#foley.flag_weak_matches)(hits, query, \*[, library, ...])  | Mark each hit under `tau_clap` as a `weak match`; return `hits` (same list, same order).                                                                                       |
 | [`estimate`](#foley.estimate)(verb, \*\*kwargs)                          | What a call would cost in USD before making it — `None` when it cannot be known (#57).                                                                                         |
 | [`similar`](#foley.similar)(sound_id, \*[, k, commercial_ok, ...])      | Find sounds similar to a stored sound (audio<->audio) in the default library.                                                                                                  |
 | [`default_embedder`](#foley.default_embedder)()                                  | Return a process-wide default [`ClapEmbedder`](#foley.ClapEmbedder) (loaded once, reused).                                                             |
@@ -438,7 +439,7 @@ Two kinds of bound:
   `find` / `score` run. A call whose cost is unknown (estimate `None`) is
   refused unless `approve_unknown_cost` (or `$FOLEY_APPROVE_UNKNOWN_COST=1`).
 
-#### authorize(estimate_usd, , what)
+#### authorize(estimate_usd, `*`, what)
 
 Alias of [`check()`](#foley.Budget.check) (kept for callers that only test affordability).
 
@@ -452,7 +453,7 @@ Record a call’s cost (`None` = unknown: counted, not summed).
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-#### check(estimate_usd, , what)
+#### check(estimate_usd, `*`, what)
 
 Raise if this run cannot afford `estimate_usd` (nothing is reserved).
 
@@ -490,7 +491,7 @@ Whether another refine→re-retrieve pass is within budget.
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-#### reserve(estimate_usd, , what)
+#### reserve(estimate_usd, `*`, what)
 
 Check, then count `estimate_usd` as spent at once (atomic under a lock).
 
@@ -572,7 +573,7 @@ every enclosing budget ([`foley.cost.spend_scope()`](foley.cost.html.md#foley.co
 * **Return type:**
   [`Budget`](foley.agent.policy.html.md#foley.agent.policy.Budget)
 
-### *class* foley.Candidate(sound, origin=CandidateOrigin.retrieved, event=None, clap_score=None, bm25_score=None, rrf_score=None, rerank_score=None, verdict=None, license_ok=None, preview_uri=None, notes=list(), cost_estimate_usd=None, cost_actual_usd=None)
+### *class* foley.Candidate(sound, origin=CandidateOrigin.retrieved, event=None, clap_score=None, bm25_score=None, rrf_score=None, rerank_score=None, verdict=None, license_ok=None, query_match=None, preview_uri=None, notes=list(), cost_estimate_usd=None, cost_actual_usd=None)
 
 Bases: [`SerializableMixin`](foley.base.html.md#foley.base.SerializableMixin)
 
@@ -635,7 +636,7 @@ The result of resolving free tags/caption/labels to a UCS CatID.
 `subcategory` feeds `ucs_subcategory` on
 ingest, and `ucs_catid` on the query side.
 
-### *class* foley.ClapEmbedder(model_id='laion/larger_clap_general', , device=None, prompt_match_threshold=None)
+### *class* foley.ClapEmbedder(model_id='laion/larger_clap_general', `*`, device=None, prompt_match_threshold=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -700,7 +701,7 @@ Calibrated per checkpoint on a labelled set ([`foley.eval.prompt_match`](foley.e
 `foley/data/prompt_match/thresholds.json`); a checkpoint nobody has calibrated
 gets `PROVISIONAL_PROMPT_MATCH_THRESHOLD`.
 
-### *class* foley.ClapZeroShotTagger(, embedder=None, labels=None, prompt='this is a sound of {label}', threshold=0.0)
+### *class* foley.ClapZeroShotTagger(`*`, embedder=None, labels=None, prompt='this is a sound of {label}', threshold=0.0)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -730,14 +731,14 @@ calibration (thresholds, label curation) is an eval-harness concern (#10).
 * **Type:**
   The label vocabulary ([*default*](#foley.Affordance.default)
 
-#### tag(wav, sr, , taxonomy='custom', top_k=10)
+#### tag(wav, sr, `*`, taxonomy='custom', top_k=10)
 
 Return the top-`k` `(label, cosine)` tags for the clip, best first.
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`float`](https://docs.python.org/3/builtins/functions.html#float)]]
 
-#### tag_vector(audio_vec, , top_k=10)
+#### tag_vector(audio_vec, `*`, top_k=10)
 
 Score a **precomputed** (L2-normalized) audio vector against the labels.
 
@@ -784,7 +785,7 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 The tiny result of [`decide()`](#foley.decide); `reason` feeds the refine hint + the audit Step.
 
-### *exception* foley.EditRefusal(message, , source_id, reason)
+### *exception* foley.EditRefusal(message, `*`, source_id, reason)
 
 Bases: [`GenerationError`](foley.sources.html.md#foley.sources.GenerationError)
 
@@ -898,7 +899,7 @@ appeared only in the vector list).
 * **Type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]
 
-### *exception* foley.GenerationError(message, , report, status, cache_key=None)
+### *exception* foley.GenerationError(message, `*`, report, status, cache_key=None)
 
 Bases: [`RuntimeError`](https://docs.python.org/3/builtins/exceptions.html#RuntimeError)
 
@@ -964,7 +965,7 @@ The request entry kept under `request_key` (a fallback pointer is followed).
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-#### evict(request_key, , keep_audio=False)
+#### evict(request_key, `*`, keep_audio=False)
 
 Forget a cached request (so the next identical one generates anew).
 
@@ -975,7 +976,7 @@ Forget a cached request (so the next identical one generates anew).
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-#### find(prompt=None, , backend=None, \*\*affordances)
+#### find(prompt=None, `*`, backend=None, \*\*affordances)
 
 The kept generations matching `prompt` / `backend` / affordances, newest first.
 
@@ -1132,7 +1133,7 @@ One rung of the verify ladder: does this candidate match this event? (report 10 
 returned [`Verdict`](#foley.Verdict) carries `level` == the rung that produced it. Only the
 `judge` rung’s real impl calls the LLM.
 
-#### judge(event, candidate, , level=Ellipsis)
+#### judge(event, candidate, `*`, level=Ellipsis)
 
 Judge whether `candidate` matches `event` at verify rung `level`.
 
@@ -1149,7 +1150,7 @@ The default is LanceDB’s Tantivy FTS (report 04 §3.4); SQLite FTS5 is the
 single-file fallback. Same `where` push-down contract as
 [`VectorIndex`](#foley.VectorIndex).
 
-#### bm25(query, k, , where=None)
+#### bm25(query, k, `*`, where=None)
 
 Return the top-`k` BM25 matches for `query`, best first.
 
@@ -1169,7 +1170,7 @@ Insert or replace the searchable text (and light metadata) for `id`.
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### *class* foley.LanceIndex(, uri, dim, table_name='sounds')
+### *class* foley.LanceIndex(`*`, uri, dim, table_name='sounds')
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -1190,7 +1191,7 @@ matching `upsert()` stages a text-only row that stays unflushed (never
 keyword-searchable). For a keyword-only library with no embeddings, use
 [`MemoryIndex`](#foley.MemoryIndex) or [`SqliteVecIndex`](#foley.SqliteVecIndex) (independent vector/text tables).
 
-#### bm25(query, k, , where=None)
+#### bm25(query, k, `*`, where=None)
 
 Native full-text (BM25) search; returns `[(id, score), ...]`.
 
@@ -1222,7 +1223,7 @@ Stage the searchable text for `id` (flushed on the next read/commit).
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-#### knn(vector, k, , where=None)
+#### knn(vector, k, `*`, where=None)
 
 Exact cosine KNN; returns `[(id, cosine_similarity), ...]`.
 
@@ -1338,7 +1339,7 @@ nothing matched (or there were no word timings), so the stored onset or the whol
 narration was used; `absolute` — the placement names no word to match (an
 absolute offset, or a bed with no cue spanning the narration).
 
-### *class* foley.MemoryIndex(, dim=None)
+### *class* foley.MemoryIndex(`*`, dim=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -1350,7 +1351,7 @@ so the full hybrid + façade path is testable and usable with only `numpy`
 ephemeral libraries. The vector and text stores are independent dicts, so
 [`upsert()`](#foley.MemoryIndex.upsert) and [`index()`](foley.index.html.md#module-foley.index) never contend.
 
-#### bm25(query, k, , where=None)
+#### bm25(query, k, `*`, where=None)
 
 Return the top-`k` BM25 matches for `query` (best first).
 
@@ -1381,7 +1382,7 @@ Insert or replace the searchable text (and light metadata) for `id`.
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-#### knn(vector, k, , where=None)
+#### knn(vector, k, `*`, where=None)
 
 Return the `k` cosine-nearest ids to `vector` (most-similar first).
 
@@ -1395,7 +1396,7 @@ Insert or replace the vector (and light metadata) for `id`.
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### *class* foley.PannsTagger(, device='cpu', threshold=0.1)
+### *class* foley.PannsTagger(`*`, device='cpu', threshold=0.1)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -1405,7 +1406,7 @@ The checkpoint auto-downloads to `~/panns_data` (~327 MB) on the first
 [`tag()`](#foley.PannsTagger.tag). PANNs expects 32 kHz mono; the clip is resampled via
 [`foley.audio.to_working()`](foley.audio.html.md#foley.audio.to_working).
 
-#### tag(wav, sr, , taxonomy='audioset', top_k=10)
+#### tag(wav, sr, `*`, taxonomy='audioset', top_k=10)
 
 Return the top-`k` `(AudioSet label, score)` tags, best first.
 
@@ -1481,13 +1482,13 @@ stays at least 192 kHz): the limiter uses the same, so the two agree.
 * **Type:**
   `None`
 
-### *exception* foley.RecognizableVoiceRefusal(message, , hits, report)
+### *exception* foley.RecognizableVoiceRefusal(message, `*`, hits, report)
 
 Bases: [`SafetyRefusal`](foley.sources.html.md#foley.sources.SafetyRefusal)
 
 A [`SafetyRefusal`](#foley.SafetyRefusal) for a prompt requesting a recognizable / cloned voice (report 07 §7.1).
 
-### *class* foley.RemoteVideo(, url, sha256)
+### *class* foley.RemoteVideo(`*`, url, sha256)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -1569,7 +1570,7 @@ The local-first offline posture: local-only egress, telemetry off, hashed redact
 * **Return type:**
   [`RuntimeConfig`](foley.runtime.html.md#foley.runtime.RuntimeConfig)
 
-### *exception* foley.SafetyRefusal(message, , hits, report)
+### *exception* foley.SafetyRefusal(message, `*`, hits, report)
 
 Bases: [`GenerationError`](foley.sources.html.md#foley.sources.GenerationError)
 
@@ -1678,7 +1679,7 @@ subclasses `str`); nested dataclasses are recursed via
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-#### to_json(, indent=None)
+#### to_json(`*`, indent=None)
 
 Return a JSON string (str-enums serialize to their `.value`).
 
@@ -1701,14 +1702,14 @@ inject plain dicts. All values are JSON-safe dicts.
     ([`foley.stores.check_session_id()`](foley.stores.html.md#foley.stores.check_session_id), else `ValueError`).
   * **rejects** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]) – Optional injected `MutableMapping` stores.
 
-#### add_pick(sound_id, , layer=None, onset=None)
+#### add_pick(sound_id, `*`, layer=None, onset=None)
 
 Persist an accepted pick (+ optional layer/onset); return the pick count.
 
 * **Return type:**
   [`int`](https://docs.python.org/3/builtins/functions.html#int)
 
-#### add_reject(sound_id, , reason=None)
+#### add_reject(sound_id, `*`, reason=None)
 
 Record a rejected sound (feeds `refine` relevance feedback); return the count.
 
@@ -1802,7 +1803,7 @@ Bases: [`SerializableMixin`](foley.base.html.md#foley.base.SerializableMixin)
 
 One salient, physically-audible event decomposed from a passage.
 
-### *class* foley.SoundLibrary(, sounds=None, meta=None, vindex=None, kindex=None, embedder=None, data_dir=None, candidate_k=50, rrf_k=60)
+### *class* foley.SoundLibrary(`*`, sounds=None, meta=None, vindex=None, kindex=None, embedder=None, data_dir=None, candidate_k=50, rrf_k=60)
 
 Bases: [`Mapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping)
 
@@ -1812,7 +1813,7 @@ Read it as a `Mapping` of `SoundRecord`s; search it with
 :meth:`search` (text) / [`search_clip()`](#foley.SoundLibrary.search_clip) (a reference clip) / [`similar()`](#foley.similar)
 (audio<->audio by id); browse it with [`filter()`](#foley.SoundLibrary.filter); grow it with [`add()`](#foley.SoundLibrary.add).
 
-#### add(record, , data=None, vector=None)
+#### add(record, `*`, data=None, vector=None)
 
 Store a sound and index it (the ingest write path).
 
@@ -1842,7 +1843,7 @@ producing backend-dependent search results).
   [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – If neither `data` nor `vector` is provided (no way to
       obtain an embedding).
 
-#### array(sound_id, , sr=None, mono=True)
+#### array(sound_id, `*`, sr=None, mono=True)
 
 Decode a sound to a working array (`float32`).
 
@@ -1898,7 +1899,7 @@ The keyword index.
 
 The metadata store (`id -> SoundRecord`).
 
-#### search(query, , k=10, filters=None, commercial_ok=None, ucs_category=None, min_snr=None, duration_range=None, rerank=False)
+#### search(query, `*`, k=10, filters=None, commercial_ok=None, ucs_category=None, min_snr=None, duration_range=None, rerank=False)
 
 Hybrid (CLAP vector ⊕ BM25) search for a text query.
 
@@ -1924,7 +1925,7 @@ Hybrid (CLAP vector ⊕ BM25) search for a text query.
 
   ~foley.base.Candidate\`s, best first.
 
-#### search_clip(clip, , sr=None, k=10)
+#### search_clip(clip, `*`, sr=None, k=10)
 
 Search by a reference audio clip (audio<->audio via CLAP).
 
@@ -1944,7 +1945,7 @@ Search by a reference audio clip (audio<->audio via CLAP).
 
   ~foley.base.Candidate\`s, most-similar first.
 
-#### similar(sound_id, , k=10)
+#### similar(sound_id, `*`, k=10)
 
 Return the `k` sounds most similar to `sound_id` (audio<->audio).
 
@@ -1992,7 +1993,7 @@ One node of the run’s span tree (the trace half of the artifact).
 Built by the recorder from its own clock + id-factory, independent of any tracer,
 so the tree is complete even when the OTel mirror is a total no-op.
 
-### *class* foley.SqliteVecIndex(, path, dim)
+### *class* foley.SqliteVecIndex(`*`, path, dim)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -2004,7 +2005,7 @@ whose `sqlite3` permits loadable extensions\*\* — probe with
 [`sqlite_vec_loadable()`](#foley.sqlite_vec_loadable) before constructing; the constructor raises a
 clear error otherwise.
 
-#### bm25(query, k, , where=None)
+#### bm25(query, k, `*`, where=None)
 
 FTS5 BM25 search; returns `[(id, score), ...]` best-first.
 
@@ -2042,7 +2043,7 @@ Insert or replace the searchable text for `id` in the FTS5 table.
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-#### knn(vector, k, , where=None)
+#### knn(vector, k, `*`, where=None)
 
 KNN over `vec0` (cosine); returns `[(id, cosine_similarity), ...]`.
 
@@ -2074,7 +2075,7 @@ AudioSet; the default zero-shot tagger scores a clip against a custom/UCS
 label set via CLAP (report 03). BEATs/AST are drop-in upgrades. Consumes the
 working array (`float32`, any sr — the impl resamples to its model’s rate).
 
-#### tag(wav, sr, , taxonomy='audioset', top_k=10)
+#### tag(wav, sr, `*`, taxonomy='audioset', top_k=10)
 
 Return the top-`k` `(label, score)` tags for the clip, best first.
 
@@ -2094,7 +2095,7 @@ The sparse flat fields are never removed — they stay SELECT’s SSOT input; th
 reads the resolved `placement`/`processing` (falling back to the flat fields when
 those are absent).
 
-### *exception* foley.TrademarkRefusal(message, , hits, report)
+### *exception* foley.TrademarkRefusal(message, `*`, hits, report)
 
 Bases: [`SafetyRefusal`](foley.sources.html.md#foley.sources.SafetyRefusal)
 
@@ -2121,7 +2122,7 @@ Needed by `SoundLibrary.similar` (fetch a sound’s own vector, then run
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[`ndarray`]
 
-#### knn(vector, k, , where=None)
+#### knn(vector, k, `*`, where=None)
 
 Return the `k` nearest ids to `vector`, most-similar first.
 
@@ -2175,7 +2176,7 @@ estimates, `whisperx`, `mfa`, …) or `cached` (the timeline already had them).
 What the caller should know about how the mix was made, e.g. that word timings
 are estimates because no forced aligner is installed (#65).
 
-### foley.accent(samples, sample_rate, , target_lufs=-30.0, start_db=35.0, tail_db=50.0, window_s=0.002, pre_s=0.0, fade_in_s=0.003, fade_out_s=0.04, max_len_s=None, peak_ceiling_dbfs=-3.0, min_block_s=0.4, meter=None)
+### foley.accent(samples, sample_rate, `*`, target_lufs=-30.0, start_db=35.0, tail_db=50.0, window_s=0.002, pre_s=0.0, fade_in_s=0.003, fade_out_s=0.04, max_len_s=None, peak_ceiling_dbfs=-3.0, min_block_s=0.4, meter=None)
 
 An accent-ready clip: its transient at t=0, its decay kept, its level set.
 
@@ -2204,7 +2205,7 @@ by [`loudness_normalize()`](#foley.loudness_normalize). In order:
 
 Lazy dependencies: `numpy`, `mixing.loudness` (the meter).
 
-### foley.add_from(source, , query, license='source-default', limit=50, library=None, intended_use=None, adapter=None, on_unsupported=None, provider_params=None, \*\*affordances)
+### foley.add_from(source, `*`, query, license='source-default', limit=50, library=None, intended_use=None, adapter=None, on_unsupported=None, provider_params=None, \*\*affordances)
 
 Search a live `source` and ingest its license-clean hits into `library`.
 
@@ -2258,7 +2259,7 @@ applies the by-reference storage gate from the sound’s own license.
         `ucs_category` naming two different top levels.
   * [**SourceConfigurationError**](foley.sources.base.html.md#foley.sources.base.SourceConfigurationError) – A missing key or optional dependency.
 
-### foley.apply_license_flags(record, , overrides=None)
+### foley.apply_license_flags(record, `*`, overrides=None)
 
 Populate `record`’s eight derived flags from its `license_id`
 (+ overrides), in place, and return it.
@@ -2287,7 +2288,7 @@ Does NOT touch `rights_verified` — verification is a separate concern.
 False
 ```
 
-### foley.attribution_line(source, , fmt='markdown')
+### foley.attribution_line(source, `*`, fmt='markdown')
 
 Render one sound’s TASL attribution line.
 
@@ -2307,7 +2308,7 @@ turn, for an edit of an edit).
 * **Returns:**
   The attribution line (no leading bullet / trailing newline).
 
-### foley.bootstrap(, rings=(0, 1), corpora=None, data_dir=None, library=None, roots=None, accept_ai_restricted=False, commercial_only=None, \*\*ingest_one_kw)
+### foley.bootstrap(`*`, rings=(0, 1), corpora=None, data_dir=None, library=None, roots=None, accept_ai_restricted=False, commercial_only=None, \*\*ingest_one_kw)
 
 Seed `library` from the selected bulk corpora, returning per-corpus reports.
 
@@ -2333,7 +2334,7 @@ Seed `library` from the selected bulk corpora, returning per-corpus reports.
 * **Returns:**
   `{corpus_name: IngestReport}` — inspect each `.summary()`.
 
-### foley.broadcast_bed(lines, , bed=None, bed_prompt=None, treatment='am_radio', gap_s=0.6, duration=None, bed_under_speech_db=-12.0, duck_db=-10.0, duck_attack_s=0.02, duck_release_s=0.3, loop_speech=True, crossfade_s=0.05, ceiling_db=-1.0, speech_license=None, bed_license=None, tts=None, library=None, generate=None, generate_options=None, store=False, accept_ai_restricted=False, restamp=False, ingest_options=None, sr=None)
+### foley.broadcast_bed(lines, `*`, bed=None, bed_prompt=None, treatment='am_radio', gap_s=0.6, duration=None, bed_under_speech_db=-12.0, duck_db=-10.0, duck_attack_s=0.02, duck_release_s=0.3, loop_speech=True, crossfade_s=0.05, ceiling_db=-1.0, speech_license=None, bed_license=None, tts=None, library=None, generate=None, generate_options=None, store=False, accept_ai_restricted=False, restamp=False, ingest_options=None, sr=None)
 
 Speech lines heard through a radio/TV/PA/phone over a bed, looped for a scene (#108).
 
@@ -2413,7 +2414,7 @@ then is the text spoken.
         anything is spent).
   * [**KeyError**](https://docs.python.org/3/builtins/exceptions.html#KeyError) – A bed id that is neither a file nor in the library.
 
-### foley.build_mcp_server(, library=None, session='default', runtime=None, byte_store=None, include=None, name='foley', max_usd=None)
+### foley.build_mcp_server(`*`, library=None, session='default', runtime=None, byte_store=None, include=None, name='foley', max_usd=None)
 
 Build the foley MCP server (lazy `py2mcp`); registers the JSON-safe tool surface.
 
@@ -2469,7 +2470,7 @@ not reproduce, so it declares `deterministic: False`).
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### foley.capability_report(, runtime=None)
+### foley.capability_report(`*`, runtime=None)
 
 A JSON-safe capability + posture snapshot for the CLI, docs, and the MCP tool.
 
@@ -2487,7 +2488,7 @@ lists `degraded_tools` — capabilities whose requirement is unmet.
   (see [`foley.agent.llm.resolve_llm()`](foley.agent.llm.html.md#foley.agent.llm.resolve_llm)), or the reason it cannot resolve.
   `backends` is [`foley.ledger()`](#foley.ledger) (per-source capabilities + planned targets).
 
-### foley.check_requirements(, names=None, verbose=False)
+### foley.check_requirements(`*`, names=None, verbose=False)
 
 Report which optional foley capabilities are available (`{name: is_available}`).
 
@@ -2501,7 +2502,7 @@ Report which optional foley capabilities are available (`{name: is_available}`).
   (deterministic fakes, offline mode, in-process DSP); the report just shows what
   each capability would unlock.
 
-### foley.content_key(data, , algo='sha256')
+### foley.content_key(data, `*`, algo='sha256')
 
 Return the content-address key for `data` — its hex digest.
 
@@ -2516,7 +2517,7 @@ the same key) and immutability (a key always names the exact same bytes).
 * **Returns:**
   The lowercase hex digest of `data` under `algo`.
 
-### foley.credit_entry(record, , title=None)
+### foley.credit_entry(record, `*`, title=None)
 
 Build a [`CreditEntry`](#foley.CreditEntry) from a record (title override optional).
 
@@ -2533,7 +2534,7 @@ it on top of its own).
 * **Return type:**
   [`CreditEntry`](foley.provenance.credits.html.md#foley.provenance.credits.CreditEntry)
 
-### foley.credits(sounds, , title='Credits', only_required=False, write_to=None)
+### foley.credits(sounds, `*`, title='Credits', only_required=False, write_to=None)
 
 Build the TASL attribution [`Credits`](foley.provenance.html.md#foley.provenance.Credits) for `sounds`.
 
@@ -2553,7 +2554,7 @@ document) / `.manifest` (a JSON-serializable dict) on the result.
 * **Returns:**
   A [`Credits`](foley.provenance.html.md#foley.provenance.Credits).
 
-### foley.credits_for(sounds, , title='Credits', only_required=False, sort='appearance')
+### foley.credits_for(sounds, `*`, title='Credits', only_required=False, sort='appearance')
 
 Build the deduplicated [`Credits`](#foley.Credits) for the sounds used in a run.
 
@@ -2578,7 +2579,7 @@ Largest per-channel absolute DC offset, `max_c |mean_n x[n, c]|`.
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### foley.decide(event, kept, verified, , tau_retrieve, budget, loop)
+### foley.decide(event, kept, verified, `*`, tau_retrieve, budget, loop)
 
 The single generate-vs-retrieve branch — a PURE function (report 05 §4).
 
@@ -2607,7 +2608,7 @@ Policy (report 05 §4):
 * **Returns:**
   A [`Decision`](#foley.Decision).
 
-### foley.decompose_context(context, , max_events=6, seconds=None, decomposer=None, \_span=None)
+### foley.decompose_context(context, `*`, max_events=6, seconds=None, decomposer=None, \_span=None)
 
 Decompose a passage into `<= max_events` sparse [`SoundEvent`](#foley.SoundEvent)s.
 
@@ -2634,7 +2635,7 @@ Cached so repeated `foley.search()` calls share a single loaded model.
 * **Return type:**
   [`ClapEmbedder`](foley.index.embedders.html.md#foley.index.embedders.ClapEmbedder)
 
-### foley.default_index(, data_dir, dim)
+### foley.default_index(`*`, data_dir, dim)
 
 Build the best available persistent index for a library.
 
@@ -2677,7 +2678,7 @@ default embedder.
 * **Return type:**
   [`ClapZeroShotTagger`](foley.index.taggers.html.md#foley.index.taggers.ClapZeroShotTagger)
 
-### foley.demo(, library=None, query='rain on a window', k=3)
+### foley.demo(`*`, library=None, query='rain on a window', k=3)
 
 Ingest the bundled Ring-0 fixture and run one search — the smoke test.
 
@@ -2698,7 +2699,7 @@ unless one is injected. The fixture’s per-clip captions + tags (from its
 * **Returns:**
   `{"ingested": <summary dict>, "top_hit": <id or None>, "caption": <str>}`.
 
-### foley.derive_license_flags(license_id, , overrides=None)
+### foley.derive_license_flags(license_id, `*`, overrides=None)
 
 Look up the flag set for a `license_id` (fail-closed fallback), then
 apply per-source overrides.
@@ -2717,7 +2718,7 @@ apply per-source overrides.
   [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – If `overrides` contains a key that is not a
       [`LicenseFlags`](#foley.LicenseFlags) field.
 
-### foley.detect_clipping(samples, , full_scale=0.999, min_run=3)
+### foley.detect_clipping(samples, `*`, full_scale=0.999, min_run=3)
 
 Detect hard (flat-topped) clipping.
 
@@ -2741,7 +2742,7 @@ Clip duration in seconds: `frames / sample_rate`.
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### foley.edit(source, op, prompt='', , backend=None, library=None, budget=None, \*\*kwargs)
+### foley.edit(source, op, prompt='', `*`, backend=None, library=None, budget=None, \*\*kwargs)
 
 Edit a library sound into a new one: audio-to-audio, inpaint or extend (#162).
 
@@ -2798,7 +2799,7 @@ opted in (`$FOLEY_GENERATE_PAID=1`), or a backend named — is the whole call.
   * [**GenerationError**](#foley.GenerationError) – As [`generate()`](#foley.generate), when the backend yields no stored sound
         (`rights_blocked`: a byte-identical sound with wider rights is stored).
 
-### foley.encode(samples, sample_rate, , fmt='flac', subtype='PCM_24')
+### foley.encode(samples, sample_rate, `*`, fmt='flac', subtype='PCM_24')
 
 Encode `samples` fully in memory and return the container bytes.
 
@@ -2817,7 +2818,7 @@ the FLAC archive form.
 
 Lazy dependency: `soundfile`.
 
-### foley.ensure_channels(samples, , channels)
+### foley.ensure_channels(samples, `*`, channels)
 
 Coerce `samples` to exactly `channels` channels.
 
@@ -2867,7 +2868,7 @@ remote LLM endpoint, an unlisted model), and such a call needs the run’s appro
         would be refused before anything is paid, so it has no price (#164). An
         order passes such a backend over, as `generate` does.
 
-### foley.estimate_snr(samples, sample_rate, , quiet_percentile=10.0, frame_s=0.025, hop_s=0.01)
+### foley.estimate_snr(samples, sample_rate, `*`, quiet_percentile=10.0, frame_s=0.025, hop_s=0.01)
 
 Estimate SNR in dB (advisory — a busy-street SFX legitimately scores low).
 
@@ -2887,7 +2888,7 @@ an exactly-zero floor returns `inf` and a silent clip returns `-inf`.
 * **Returns:**
   SNR in dB.
 
-### foley.evaluate(, golden=None, k=10)
+### foley.evaluate(`*`, golden=None, k=10)
 
 Run the Tier-1 retrieval eval over the golden set ([nDCG@10](mailto:nDCG@10) / recall / mAP / MRR).
 
@@ -2901,7 +2902,7 @@ PR gate asserts on. See [`foley.eval`](foley.eval.html.md#module-foley.eval).
 * **Returns:**
   A [`foley.eval.RetrievalReport`](foley.eval.html.md#foley.eval.RetrievalReport).
 
-### foley.evaluate_fit(, golden=None, sample=None, level=VerifyLevel.judge, fit_judge=None, embedder=None, seed=0, k=10, llm=None)
+### foley.evaluate_fit(`*`, golden=None, sample=None, level=VerifyLevel.judge, fit_judge=None, embedder=None, seed=0, k=10, llm=None)
 
 Run the Tier-2 **fit** eval over the golden set — “does the accepted clip fit?” (#10b).
 
@@ -2930,7 +2931,7 @@ Ring-0 fixture with the deterministic fake judge — no network, key, or heavy d
 * **Returns:**
   A [`foley.eval.FitReport`](foley.eval.html.md#foley.eval.FitReport).
 
-### foley.export_sound(sound_id, fmt='wav', , library=None, subtype=None, embed_metadata=True, ucs_filename=True, ucs_table=None)
+### foley.export_sound(sound_id, fmt='wav', `*`, library=None, subtype=None, embed_metadata=True, ucs_filename=True, ucs_table=None)
 
 Export a sound’s bytes as `fmt` with its rights and provenance (#66, #231).
 
@@ -2973,7 +2974,7 @@ then gets its `bext` / `iXML` metadata (`export_metadata()`).
   * [**LookupError**](https://docs.python.org/3/builtins/exceptions.html#LookupError) – the bytes are not available locally.
   * [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – the record names no content hash, or the bytes no longer match it.
 
-### foley.fade(samples, sample_rate, , fade_in_s=0.01, fade_out_s=0.01, kind='linear')
+### foley.fade(samples, sample_rate, `*`, fade_in_s=0.01, fade_out_s=0.01, kind='linear')
 
 Apply in/out gain ramps to `samples` (a short declick by default).
 
@@ -2993,7 +2994,7 @@ out-ramps never overlap on tiny inputs.
 
 Lazy dependency: `numpy`.
 
-### foley.find(context, , max_events=6, seconds=None, intended_use=None, backend='auto', verify='listen', stream=False, k=10, tau_retrieve=0.5, tau_clap=0.35, max_refine_loops=1, budget=None, library=None, decomposer=None, judge=None, refiner=None, llm=None, layers=None)
+### foley.find(context, `*`, max_events=6, seconds=None, intended_use=None, backend='auto', verify='listen', stream=False, k=10, tau_retrieve=0.5, tau_clap=0.35, max_refine_loops=1, budget=None, library=None, decomposer=None, judge=None, refiner=None, llm=None, layers=None)
 
 The headline: a narrative context → verified, license-clean sound candidates.
 
@@ -3044,7 +3045,35 @@ deterministic defaults; every model / threshold / seam is an optional keyword.
   `list[Candidate]` (`stream=False`) or an `Iterator[Candidate]`
   (`stream=True`) — one verified, license-clean candidate per resolved event.
 
-### foley.fuse_hits(vector_hits, keyword_hits, , k, rrf_k=60)
+### foley.flag_weak_matches(hits, query, `*`, library=None, embedder=None, tau_clap=0.35, warn=True, stacklevel=2)
+
+Mark each hit under `tau_clap` as a `weak match`; return `hits` (same list, same order).
+
+Sets `candidate.query_match` to `'match'` / `'weak'` / `'unchecked'` and, for
+`weak` and `unchecked`, appends a one-line note to `candidate.notes`. Nothing
+is dropped.
+
+* **Parameters:**
+  * **hits** ([`list`](https://docs.python.org/3/builtins/stdtypes.html#list)) – The [`Candidate`](foley.base.html.md#foley.base.Candidate) list a text search returned.
+  * **query** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – The text the hits were searched for.
+  * **library** – The library searched: its `embedder` decides whether the scores are
+    comparable at all, and its `vindex` scores a keyword-only hit.
+  * **embedder** – Overrides `library.embedder`.
+  * **tau_clap** ([`float`](https://docs.python.org/3/builtins/functions.html#float)) – The threshold (default `TAU_CLAP`).
+  * **warn** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – Emit a `UserWarning` starting `No hit matches` when hits were checked
+    and none clears `tau_clap`.
+  * **stacklevel** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – Passed to [`warnings.warn()`](https://docs.python.org/3/library/warnings.html#warnings.warn) (the caller’s frame by default).
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)
+
+```pycon
+>>> from foley.base import Candidate, SoundRecord
+>>> hits = [Candidate(sound=SoundRecord(id="a"), clap_score=0.9)]
+>>> flag_weak_matches(hits, "a door", embedder=None)[0].query_match
+'unchecked'
+```
+
+### foley.fuse_hits(vector_hits, keyword_hits, `*`, k, rrf_k=60)
 
 RRF-fuse a vector ranker’s hits with a keyword ranker’s hits.
 
@@ -3066,7 +3095,7 @@ RRF-fuse a vector ranker’s hits with a keyword ranker’s hits.
 
   FusedHit\`s, each carrying its raw component scores.
 
-### foley.generate(prompt, , backend=None, library=None, store=True, adapter=None, watermark=None, on_flagged='refuse', watermarker=None, provenance_store=None, on_unsupported=None, reuse_cached=True, budget=None, repair=True, level=None, check_prompt=True, aesthetics=None, pam=None, intended_use=None, provider_params=None, variation=0, derived_from=None, \*\*affordances)
+### foley.generate(prompt, `*`, backend=None, library=None, store=True, adapter=None, watermark=None, on_flagged='refuse', watermarker=None, provenance_store=None, on_unsupported=None, reuse_cached=True, budget=None, repair=True, level=None, check_prompt=True, aesthetics=None, pam=None, intended_use=None, provider_params=None, variation=0, derived_from=None, \*\*affordances)
 
 Generate a sound effect for `prompt` and add it to the library (by-value).
 
@@ -3228,7 +3257,7 @@ Return `True` if any sample is `NaN` or `Inf` (corrupt-clip guard).
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### foley.hybrid_search(query, , embedder, vindex, kindex, k=10, candidate_k=50, rrf_k=60, where=None)
+### foley.hybrid_search(query, `*`, embedder, vindex, kindex, k=10, candidate_k=50, rrf_k=60, where=None)
 
 Embed `query`, run the vector + keyword rankers, and RRF-fuse them.
 
@@ -3253,7 +3282,7 @@ Embed `query`, run the vector + keyword rankers, and RRF-fuse them.
 
   FusedHit\`s.
 
-### foley.ingest(path, , library=None, backend='local', qc=True, recursive=True, \*\*kw)
+### foley.ingest(path, `*`, library=None, backend='local', qc=True, recursive=True, \*\*kw)
 
 Ingest a folder (or single file) of sounds into the default library.
 
@@ -3275,7 +3304,7 @@ per-file options (`license`, taggers, `min_status`, …).
     [`keep()`](#foley.keep) refuses them for every use); pass `license="user-owned"`
     to assert you own them (#55).
 
-### foley.ingest_folder(path, , library=None, recursive=True, exts=('.wav', '.flac', '.aiff', '.aif', '.ogg', '.mp3', '.opus', '.m4a'), on_error='collect', file_kwargs=None, \*\*ingest_one_kw)
+### foley.ingest_folder(path, `*`, library=None, recursive=True, exts=('.wav', '.flac', '.aiff', '.aif', '.ogg', '.mp3', '.opus', '.m4a'), on_error='collect', file_kwargs=None, \*\*ingest_one_kw)
 
 Ingest every audio file under `path` and return an [`IngestReport`](#foley.IngestReport).
 
@@ -3302,7 +3331,7 @@ Ingest every audio file under `path` and return an [`IngestReport`](#foley.Inges
 * **Returns:**
   An [`IngestReport`](#foley.IngestReport) (with `.summary()` counts and per-file results).
 
-### foley.ingest_library(path, , library=None, accept_ai_restricted=False, qc=True, recursive=True, \*\*kw)
+### foley.ingest_library(path, `*`, library=None, accept_ai_restricted=False, qc=True, recursive=True, \*\*kw)
 
 Ingest a folder of owned sound packs, each file under its pack’s licence sidecar (#230).
 
@@ -3323,7 +3352,7 @@ UCS filename. See [`foley.index.licensed_library.ingest_licensed_folder()`](fole
   * **\*\*kw** – Forwarded to `ingest_licensed_folder` (`root`, `min_status`,
     taggers, …).
 
-### foley.ingest_one(src, , library=None, sound_id=None, source_uri=None, license=None, tagger=None, zeroshot_tagger=None, captioner=None, do_qc=True, min_status=QCStatus.warn, do_supervised=True, do_zeroshot=True, do_caption=True, thresholds=QCThresholds(clip_full_scale=0.999, clip_min_run=3, clip_reject_ratio=0.0001, clip_reject_run=10, true_peak_max_dbtp=-1.0, true_peak_oversample=None, dc_offset_fail=0.01, dc_offset_warn=0.001, silence_rms_dbfs=-60.0, snr_clean_db=20.0, snr_quiet_percentile=10.0, snr_frame_s=0.025, snr_hop_s=0.01, edge_rel_peak_dbfs=-40.0, edge_fade_s=0.01, lufs_gate_floor=-70.0, lufs_outlier_lu=6.0, duration_min_s=0.1, deliver_min_sample_rate=44100), store=True, allow_ai_training_forbidden=False, seed_tags=None, ucs_catid=None, restamp_duplicate=False, commercial=None, catid_min_confidence=0.5)
+### foley.ingest_one(src, `*`, library=None, sound_id=None, source_uri=None, license=None, tagger=None, zeroshot_tagger=None, captioner=None, do_qc=True, min_status=QCStatus.warn, do_supervised=True, do_zeroshot=True, do_caption=True, thresholds=QCThresholds(clip_full_scale=0.999, clip_min_run=3, clip_reject_ratio=0.0001, clip_reject_run=10, true_peak_max_dbtp=-1.0, true_peak_oversample=None, dc_offset_fail=0.01, dc_offset_warn=0.001, silence_rms_dbfs=-60.0, snr_clean_db=20.0, snr_quiet_percentile=10.0, snr_frame_s=0.025, snr_hop_s=0.01, edge_rel_peak_dbfs=-40.0, edge_fade_s=0.01, lufs_gate_floor=-70.0, lufs_outlier_lu=6.0, duration_min_s=0.1, deliver_min_sample_rate=44100), store=True, allow_ai_training_forbidden=False, seed_tags=None, ucs_catid=None, restamp_duplicate=False, commercial=None, catid_min_confidence=0.5)
 
 Ingest one clip into `library` and return an [`IngestResult`](#foley.IngestResult).
 
@@ -3411,7 +3440,7 @@ Pipeline: probe + decode-once -> content-address dedup -> QC gate -> embed
   An [`IngestResult`](#foley.IngestResult); its `record` is `None` when quarantined, a
   duplicate, or rights-blocked.
 
-### foley.install_agent_kit(dest='./.claude', , overwrite=False)
+### foley.install_agent_kit(dest='./.claude', `*`, overwrite=False)
 
 Copy the shipped skill + slash command + subagent into `dest` (a `.claude` dir).
 
@@ -3437,7 +3466,7 @@ Whether an offline runtime scope is currently active.
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### foley.is_silent(samples, , rms_floor_dbfs=-60.0)
+### foley.is_silent(samples, `*`, rms_floor_dbfs=-60.0)
 
 Return `True` when whole-clip RMS falls below `rms_floor_dbfs`.
 
@@ -3482,7 +3511,7 @@ True if `lancedb` is importable (the `foley[index]` extra is present).
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### foley.ledger(, targets=None)
+### foley.ledger(`*`, targets=None)
 
 Implemented vs planned backends, computed from the registry (never hand-kept).
 
@@ -3538,7 +3567,7 @@ Return the display [`LicenseMeta`](#foley.LicenseMeta) for `license_id` (fail-cl
   The mapped [`LicenseMeta`](#foley.LicenseMeta), or `UNKNOWN_LICENSE_META` for an
   unrecognized / `Proprietary-*` id.
 
-### foley.list_backends(, kind=None, supports=None)
+### foley.list_backends(`*`, kind=None, supports=None)
 
 Names of registered live sources, filtered by `kind` and by what they support.
 
@@ -3560,7 +3589,7 @@ Names of registered live sources, filtered by `kind` and by what they support.
 True
 ```
 
-### foley.list_sources(, egress_allow=None)
+### foley.list_sources(`*`, egress_allow=None)
 
 Return the names of registered live sources (runs discovery first).
 
@@ -3572,7 +3601,7 @@ Return the names of registered live sources (runs discovery first).
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### foley.load(src, , target_sr=None, mono=False, dtype='float32')
+### foley.load(src, `*`, target_sr=None, mono=False, dtype='float32')
 
 Decode audio into a float working array.
 
@@ -3593,7 +3622,7 @@ Decode audio into a float working array.
 
 Lazy dependencies: `soundfile` (and `soxr` when `target_sr` differs).
 
-### foley.loudness_normalize(samples, sample_rate, , target_lufs=-16.0, peak_ceiling_dbfs=-1.0, min_block_s=0.4, meter=None)
+### foley.loudness_normalize(samples, sample_rate, `*`, target_lufs=-16.0, peak_ceiling_dbfs=-1.0, min_block_s=0.4, meter=None)
 
 Loudness-normalize to `target_lufs`, then keep it peak-safe.
 
@@ -3654,7 +3683,7 @@ Build the paid-generations cache (local files by default; any `dol` pair works).
 * **Returns:**
   A [`GenerationsCache`](#foley.GenerationsCache).
 
-### foley.make_http_app(, auth, path='/mcp', json_response=False, \*\*server_kwargs)
+### foley.make_http_app(`*`, auth, path='/mcp', json_response=False, \*\*server_kwargs)
 
 Build a bearer-auth-gated ASGI app serving the foley MCP tools over streamable HTTP.
 
@@ -3710,7 +3739,7 @@ exposing bare `run_id` keys; values are plain dicts ((de)serialized by
 * **Returns:**
   A `MutableMapping[str, dict]` keyed by `run_id`.
 
-### foley.make_session_store(session_id='default', name='picks', , rootdir=None)
+### foley.make_session_store(session_id='default', name='picks', `*`, rootdir=None)
 
 Build a per-session JSON store: `Mapping[key -> dict]` under `sessions/{id}/{name}/`.
 
@@ -3733,7 +3762,7 @@ Mapping for the cloud.
   [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – For a `session_id` that is not one plain name
       (`check_session_id()`).
 
-### foley.mcp_server(, library=None, session='default', runtime=None, byte_store=None, include=None, name='foley', max_usd=None)
+### foley.mcp_server(`*`, library=None, session='default', runtime=None, byte_store=None, include=None, name='foley', max_usd=None)
 
 Build the foley MCP server (lazy `py2mcp`); registers the JSON-safe tool surface.
 
@@ -3754,7 +3783,7 @@ injectable library / runtime / byte-store, and hands the resolved tool functions
 * **Returns:**
   A `fastmcp.FastMCP` server.
 
-### foley.measure_lufs(samples, sample_rate, , gate_floor_lufs=-70.0, min_block_s=0.4, meter=None)
+### foley.measure_lufs(samples, sample_rate, `*`, gate_floor_lufs=-70.0, min_block_s=0.4, meter=None)
 
 Integrated loudness (LUFS, ITU-R BS.1770-4) via [`foley.audio.integrated_lufs()`](foley.audio.html.md#foley.audio.integrated_lufs).
 
@@ -3769,7 +3798,7 @@ unstable — do not amplify, just flag).
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]
 
-### foley.needs_edge_fade(samples, , rel_peak_dbfs=-40.0)
+### foley.needs_edge_fade(samples, `*`, rel_peak_dbfs=-40.0)
 
 Return `True` when the first or last sample sits above `rel_peak_dbfs`
 relative to the clip peak — i.e. a nonzero boundary that clicks under
@@ -3782,7 +3811,7 @@ narration and needs a short fade.
 
 Alias of `offline_scope()` — `with foley.offline(): ...` for local-first runs.
 
-### foley.onset_offset_s(samples, sample_rate, , within_db=35.0, window_s=0.002)
+### foley.onset_offset_s(samples, sample_rate, `*`, within_db=35.0, window_s=0.002)
 
 Seconds to the first sample within `within_db` of the clip’s loudest window:
 where its transient starts (`0.0` for a silent clip).
@@ -3799,7 +3828,7 @@ Sample-exact, unlike a hop-based trim (librosa’s starts up to a hop early).
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### foley.parse_ucs_filename(filename, , table=None)
+### foley.parse_ucs_filename(filename, `*`, table=None)
 
 Parse a UCS-conformant filename to `(ucs_category, ucs_subcategory)`.
 
@@ -3813,7 +3842,7 @@ its CatID token is unknown (so a wrong subcategory is never emitted).
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)], [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]]
 
-### foley.plan(candidates, , transcript=None, intended_use=None, library=None)
+### foley.plan(candidates, `*`, transcript=None, intended_use=None, library=None)
 
 Fold verified candidates into the SPARSE [`SoundDesignTimeline`](#foley.SoundDesignTimeline) (the SELECT→WEAVE bridge).
 
@@ -3841,7 +3870,7 @@ release gates by default.
 * **Return type:**
   [`SoundDesignTimeline`](foley.base.html.md#foley.base.SoundDesignTimeline)
 
-### foley.preview(candidate_or_id, , seconds=6, library=None, byte_store=None, session=None)
+### foley.preview(candidate_or_id, `*`, seconds=6, library=None, byte_store=None, session=None)
 
 Produce a short audition of a sound; set its `preview_uri` to a store key.
 
@@ -3863,7 +3892,7 @@ still let a client fetch it).
 * **Returns:**
   The candidate with `preview_uri` set (or `None` on graceful degradation).
 
-### foley.reciprocal_rank_fusion(ranked_id_lists, , k=60)
+### foley.reciprocal_rank_fusion(ranked_id_lists, `*`, k=60)
 
 Fuse several ranked id lists into one, by reciprocal rank.
 
@@ -3877,7 +3906,7 @@ Fuse several ranked id lists into one, by reciprocal rank.
   `[(id, fused_score), ...]` sorted by fused score descending, ties
   broken by `id` ascending (so the fusion is fully deterministic).
 
-### foley.refine(session=None, , query=None, picked_ids=(), rejected_ids=(), hint=None, n=3, k=10, library=None, refiner=None)
+### foley.refine(session=None, `*`, query=None, picked_ids=(), rejected_ids=(), hint=None, n=3, k=10, library=None, refiner=None)
 
 Relevance-feedback refinement: expand for recall, boost picks, drop rejects, re-rank.
 
@@ -3900,7 +3929,7 @@ the rejects, and re-ranks by score.
 * **Returns:**
   A `RefineResult`.
 
-### foley.refine_query(query, , n=3, hint=None, refiner=None, \_span=None)
+### foley.refine_query(query, `*`, n=3, hint=None, refiner=None, \_span=None)
 
 Expand `query` into up to `n` paraphrases for multi-query retrieval.
 
@@ -3930,7 +3959,7 @@ importable `foley.sources.<name>` package).
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### foley.resample(samples, sample_rate, , target_sr=48000, quality='HQ')
+### foley.resample(samples, sample_rate, `*`, target_sr=48000, quality='HQ')
 
 Resample `samples` to `target_sr` (a no-op when already there).
 
@@ -3947,7 +3976,7 @@ Resample `samples` to `target_sr` (a no-op when already there).
 
 Lazy dependency: `soxr`.
 
-### foley.resolve_catid(\*, tags=(), caption=None, audioset_labels=(), filename=None, catid=None, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'our', 'also', 'that', 'some', 'he', 'here', 'his', 'not', 'the', 'it', 'but', 'be', 'they', 'us', 'me', 'no', 'any', 'an', 'too', 'which', 'can', 'my', 'by', 'then', 'am', 'when', 'most', 'might', 'those', 'its', 'been', 'have', 'of', 'what', 'very', 'had', 'them', 'every', 'she', 'will', 'were', 'about', 'being', 'just', 'how', 'are', 'only', 'who', 'a', 'why', 'their', 'i', 'under', 'should', 'these', 'would', 'into', 'as', 'you', 'your', 'in', 'her', 'must', 'few', 'than', 'at', 'this', 'there', 'where', 'same', 'more', 'all', 'other', 'onto', 'has', 'may', 'and', 'so', 'with', 'if', 'each', 'could', 'do', 'for', 'him', 'such', 'nor', 'did', 'was', 'we', 'own', 'without', 'or', 'is', 'on', 'to', 'from', 'does'}), ambiguous_words=frozenset({'place', 'run', 'down', 'meeting', 'tone', 'handle', 'sound', 'blue', 'piece', 'drop', 'person', 'fall', 'side', 'hold', 'shot', 'general', 'open', 'light', 'way', 'small', 'out', 'release', 'little', 'heavy', 'over', 'day', 'bang', 'quiet', 'work', 'catch', 'hit', 'big', 'beat', 'arc', 'time', 'part', 'large', 'break', 'misc', 'thing', 'night', 'off', 'long', 'set', 'up'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
+### foley.resolve_catid(\*, tags=(), caption=None, audioset_labels=(), filename=None, catid=None, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'from', 'by', 'might', 'their', 'that', 'them', 'have', 'no', 'was', 'if', 'our', 'than', 'must', 'to', 'any', 'which', 'these', 'some', 'a', 'could', 'the', 'what', 'most', 'when', 'those', 'into', 'he', 'who', 'there', 'other', 'him', 'are', 'too', 'i', 'were', 'me', 'does', 'us', 'with', 'also', 'is', 'should', 'same', 'will', 'not', 'own', 'few', 'onto', 'all', 'for', 'we', 'you', 'on', 'or', 'has', 'been', 'my', 'its', 'an', 'under', 'here', 'his', 'they', 'had', 'be', 'your', 'can', 'am', 'in', 'of', 'such', 'how', 'may', 'her', 'do', 'at', 'it', 'and', 'without', 'did', 'being', 'so', 'every', 'this', 'she', 'just', 'would', 'nor', 'about', 'only', 'each', 'but', 'very', 'then', 'more', 'where', 'why', 'as'}), ambiguous_words=frozenset({'light', 'catch', 'set', 'long', 'tone', 'open', 'side', 'drop', 'meeting', 'out', 'hold', 'over', 'handle', 'large', 'shot', 'general', 'small', 'big', 'off', 'little', 'beat', 'misc', 'hit', 'way', 'blue', 'day', 'piece', 'time', 'night', 'fall', 'work', 'person', 'arc', 'break', 'place', 'part', 'up', 'run', 'quiet', 'thing', 'release', 'down', 'bang', 'sound', 'heavy'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
 
 Resolve inputs to a best UCS CatID by the staged precedence.
 
@@ -3984,7 +4013,7 @@ Resolve a master spec (profile name, explicit profile, or `None`) to a `MasterPr
 * **Raises:**
   [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – If `master` is an unknown profile name.
 
-### foley.restamp_rights(library=None, , license='unknown', ids=None, where=None, select='legacy-user-owned', from_license=None, apply=False)
+### foley.restamp_rights(library=None, `*`, license='unknown', ids=None, where=None, select='legacy-user-owned', from_license=None, apply=False)
 
 Re-stamp the licence of stored sounds; a dry run unless `apply=True`.
 
@@ -4029,7 +4058,7 @@ bounded by its parent’s licence, not its grandparent’s.
 * **Raises:**
   [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – If `license` or `select` is unknown.
 
-### foley.run_qc(samples, sample_rate, , thresholds=QCThresholds(clip_full_scale=0.999, clip_min_run=3, clip_reject_ratio=0.0001, clip_reject_run=10, true_peak_max_dbtp=-1.0, true_peak_oversample=None, dc_offset_fail=0.01, dc_offset_warn=0.001, silence_rms_dbfs=-60.0, snr_clean_db=20.0, snr_quiet_percentile=10.0, snr_frame_s=0.025, snr_hop_s=0.01, edge_rel_peak_dbfs=-40.0, edge_fade_s=0.01, lufs_gate_floor=-70.0, lufs_outlier_lu=6.0, duration_min_s=0.1, deliver_min_sample_rate=44100))
+### foley.run_qc(samples, sample_rate, `*`, thresholds=QCThresholds(clip_full_scale=0.999, clip_min_run=3, clip_reject_ratio=0.0001, clip_reject_run=10, true_peak_max_dbtp=-1.0, true_peak_oversample=None, dc_offset_fail=0.01, dc_offset_warn=0.001, silence_rms_dbfs=-60.0, snr_clean_db=20.0, snr_quiet_percentile=10.0, snr_frame_s=0.025, snr_hop_s=0.01, edge_rel_peak_dbfs=-40.0, edge_fade_s=0.01, lufs_gate_floor=-70.0, lufs_outlier_lu=6.0, duration_min_s=0.1, deliver_min_sample_rate=44100))
 
 Run every Tier-0 check and fold the results into a [`QCReport`](#foley.QCReport).
 
@@ -4058,7 +4087,7 @@ stage).
 * **Returns:**
   A populated [`QCReport`](#foley.QCReport).
 
-### foley.save(samples, sample_rate, dst, , fmt='flac', subtype='PCM_24')
+### foley.save(samples, sample_rate, dst, `*`, fmt='flac', subtype='PCM_24')
 
 Write `samples` to `dst` as `fmt`/`subtype` (default = FLAC archive).
 
@@ -4074,7 +4103,7 @@ Write `samples` to `dst` as `fmt`/`subtype` (default = FLAC archive).
 
 Lazy dependency: `soundfile`.
 
-### foley.score(segments, , audio=None, transcript=None, segment_starts=None, library=None, intended_use=None, commercial_ok=None, max_events=6, verify='listen', backend='auto', allow_generate=True, master='podcast', weave=None, llm=None, budget=None, max_usd=None, layers=None, \*\*weave_kwargs)
+### foley.score(segments, `*`, audio=None, transcript=None, segment_starts=None, library=None, intended_use=None, commercial_ok=None, max_events=6, verify='listen', backend='auto', allow_generate=True, master='podcast', weave=None, llm=None, budget=None, max_usd=None, layers=None, \*\*weave_kwargs)
 
 Choose sounds for narration text and (optionally) weave them into the narration audio.
 
@@ -4160,7 +4189,7 @@ editable [`SoundDesignTimeline`](foley.base.html.md#foley.base.SoundDesignTimeli
         audio’s duration, all raised just as early. For a library ref or a file-like
         `audio`, a start past its end is only caught once `weave` decodes it.
 
-### foley.search(query, , k=10, filters=None, commercial_ok=None, ucs_category=None, min_snr=None, duration_range=None, rerank=False, intended_use=None, library=None)
+### foley.search(query, `*`, k=10, filters=None, commercial_ok=None, ucs_category=None, min_snr=None, duration_range=None, rerank=False, intended_use=None, library=None, tau_clap=0.35)
 
 Hybrid (CLAP vector ⊕ BM25) search of the default library.
 
@@ -4177,7 +4206,15 @@ defaults to the one rights intent every verb shares
 ([`foley.licensing.DEFAULT_INTENDED_USE`](foley.licensing.html.md#foley.licensing.DEFAULT_INTENDED_USE): commercial), so only commercially
 usable, verified sounds come back; pass `commercial_ok=False` to include the rest.
 
-### foley.serve_http(, host='127.0.0.1', port=8000, auth, path='/mcp', \*\*kwargs)
+**Weak matches are marked, never hidden** ([`foley.query_match.flag_weak_matches()`](foley.query_match.html.md#foley.query_match.flag_weak_matches)).
+The library returns its `k` nearest sounds however far they are, and a local
+library may hold only a handful. Each hit whose CLAP similarity is under
+`tau_clap` (default `TAU_CLAP`) gets `query_match='weak'` and a `weak
+match` note; when none clears it, a `UserWarning` starting `No hit matches`
+names the next rungs (`foley.add_from(...)`, then `foley.generate(...)`). A
+library whose embedder cannot compare text with audio marks hits `'unchecked'`.
+
+### foley.serve_http(`*`, host='127.0.0.1', port=8000, auth, path='/mcp', \*\*kwargs)
 
 Build and serve the foley MCP tools over authenticated streamable HTTP (blocks).
 
@@ -4187,7 +4224,7 @@ posture (`_posture()`), as `serve()` does. `auth` is required (fail-closed).
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### foley.similar(sound_id, , k=10, commercial_ok=None, intended_use=None, library=None)
+### foley.similar(sound_id, `*`, k=10, commercial_ok=None, intended_use=None, library=None)
 
 Find sounds similar to a stored sound (audio<->audio) in the default library.
 
@@ -4196,7 +4233,7 @@ explicit `intended_use` only the neighbours it keeps (fail-closed, each
 `license_ok=True`); without one, only sounds cleared for the default
 (commercial) intent unless `commercial_ok=False`.
 
-### foley.similar_to(clip_or_candidate, , k=10, library=None)
+### foley.similar_to(clip_or_candidate, `*`, k=10, library=None)
 
 “More like this” — neighbours of a sound id / candidate, or of a raw clip.
 
@@ -4230,7 +4267,7 @@ pip install\`\`ed. This probes both.
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### foley.store_sound(record, data=None, , sounds, meta, cache_bytes_ok=None)
+### foley.store_sound(record, data=None, `*`, sounds, meta, cache_bytes_ok=None)
 
 Persist a sound, choosing by-value vs by-reference from `cache_bytes_ok`.
 
@@ -4278,7 +4315,7 @@ Down-mix to mono by averaging channels; 1-D input passes through.
 * **Returns:**
   A 1-D mono array (dtype preserved).
 
-### foley.to_working(samples, sample_rate, , mono=True, target_sr=48000, dtype='float32')
+### foley.to_working(samples, sample_rate, `*`, mono=True, target_sr=48000, dtype='float32')
 
 Produce the canonical CLAP/QC working array from an arbitrary clip.
 
@@ -4299,7 +4336,7 @@ check consumes.
 
 Lazy dependency: `soxr` (only when `sample_rate != target_sr`).
 
-### foley.trim_silence(samples, sample_rate, , top_db=30.0)
+### foley.trim_silence(samples, sample_rate, `*`, top_db=30.0)
 
 Strip leading/trailing silence, returning the clip and its kept span.
 
@@ -4323,7 +4360,7 @@ axis 0, preserving its channel layout.
 
 Lazy dependency: `librosa`.
 
-### foley.true_peak_dbtp(samples, sample_rate, , oversample=None)
+### foley.true_peak_dbtp(samples, sample_rate, `*`, oversample=None)
 
 Inter-sample true-peak level in dBTP (`-inf` for a silent clip).
 
@@ -4367,7 +4404,7 @@ block the operator’s key and plan apply again.
 * **Raises:**
   [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – For a field an account cannot carry.
 
-### foley.variations(prompt, n, , backend=None, seed=None, budget=None, provider_params=None, \*\*kwargs)
+### foley.variations(prompt, n, `*`, backend=None, seed=None, budget=None, provider_params=None, \*\*kwargs)
 
 `n` variations of one sound for `prompt`: `n` stored, distinct candidates (#161).
 
@@ -4422,7 +4459,7 @@ other, under one budget for the whole set.
         `EgressBlocked`, …). Whatever it is, its `variations` attribute holds
         the takes already made (stored, and paid for), in order.
 
-### foley.vector_search(qvec, , vindex, k=10, where=None)
+### foley.vector_search(qvec, `*`, vindex, k=10, where=None)
 
 Pure audio<->audio (or clip->library) vector search — no keyword leg.
 
@@ -4447,7 +4484,7 @@ fusion).
 
   FusedHit\`s in descending-similarity order.
 
-### foley.verify_and_setup(, names=None)
+### foley.verify_and_setup(`*`, names=None)
 
 Return a per-requirement status + guidance report (never runs an installer).
 
@@ -4456,7 +4493,7 @@ Return a per-requirement status + guidance report (never runs an installer).
 * **Returns:**
   `{name: {'available', 'purpose', 'install', 'url', 'probe'}}`.
 
-### foley.verify_match(event, candidate, , level=VerifyLevel.clap, judge=None, tau_clap=0.35, \_span=None)
+### foley.verify_match(event, candidate, `*`, level=VerifyLevel.clap, judge=None, tau_clap=0.35, \_span=None)
 
 Verify `candidate` against `event` up to rung `level` (AND-confirming ladder).
 
@@ -4503,6 +4540,7 @@ escalates to the injected/​default judge for that rung and returns *its* verdi
 | [`licensing`](foley.licensing.html.md#module-foley.licensing)                 | License policy for foley: the license_id -> flag-set SSOT, flag derivation (with per-source overrides), and the fail-closed candidate `keep()` gate. |
 | [`prompt_match`](foley.prompt_match.html.md#module-foley.prompt_match)           | Does a generated clip sound like what was asked for? A text-audio check, or an honest "unchecked".                                                   |
 | [`qc`](foley.qc.html.md#module-foley.qc)                               | Tier-0 deterministic audio QC for foley (research report 08 §3).                                                                                     |
+| [`query_match`](foley.query_match.html.md#module-foley.query_match)             | Does a search hit sound like the query? A visible `weak match` mark, never a hidden hit.                                                             |
 | [`requirements`](foley.requirements.html.md#module-foley.requirements)           | Onboarding — check what foley needs, tell the user how to get it (accompy-style, #12).                                                               |
 | [`runtime`](foley.runtime.html.md#module-foley.runtime)                     | Runtime posture — local-first / offline mode as one verifiable contract (#12, report 12).                                                            |
 | [`sources`](foley.sources.html.md#module-foley.sources)                     | Bulk-corpus source adapters for foley's SOURCE stage.                                                                                                |

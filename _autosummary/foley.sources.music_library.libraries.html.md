@@ -92,7 +92,7 @@ The library’s attribution for `title`, from its template.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-#### file_name(, suffix='.mp3')
+#### file_name(`*`, suffix='.mp3')
 
 `title` as a file name: NFC, path separators as `-`, no leading dot.
 
@@ -134,7 +134,7 @@ no rights are claimed (fail-closed).
 * **Type:**
   The licence id of a paid library’s row
 
-### foley.sources.music_library.libraries.music_library(library, , libraries=None)
+### foley.sources.music_library.libraries.music_library(library, `*`, libraries=None)
 
 `library` itself, or the registered library of that name.
 
@@ -143,7 +143,7 @@ no rights are claimed (fail-closed).
 * **Return type:**
   [`MusicLibrary`](#foley.sources.music_library.libraries.MusicLibrary)
 
-### foley.sources.music_library.libraries.register_music_library(library, , replace=False)
+### foley.sources.music_library.libraries.register_music_library(library, `*`, replace=False)
 
 Add `library` to [`MUSIC_LIBRARIES`](#foley.sources.music_library.libraries.MUSIC_LIBRARIES) (`replace` to redefine one).
 
@@ -166,7 +166,7 @@ never become one.
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### foley.sources.music_library.libraries.safe_file_name(title, , suffix='.mp3')
+### foley.sources.music_library.libraries.safe_file_name(title, `*`, suffix='.mp3')
 
 `title` as a file name: NFC, path separators as `-`, no leading dot.
 
@@ -190,7 +190,7 @@ The `title -> URL` rule that puts the URL-quoted title in `template`’s `{title
 * **Return type:**
   [`Callable`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable)[[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)], [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### foley.sources.music_library.libraries.track_license(library, title, , page_url=None, sha256=None)
+### foley.sources.music_library.libraries.track_license(library, title, `*`, page_url=None, sha256=None)
 
 The [`LicenseRecord`](foley.base.html.md#foley.base.LicenseRecord) of `title` from `library`.
 

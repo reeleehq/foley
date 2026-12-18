@@ -45,6 +45,7 @@
       to_working
       default_library
       search
+      flag_weak_matches
       estimate
       similar
       default_embedder
@@ -211,6 +212,7 @@
    licensing
    prompt_match
    qc
+   query_match
    requirements
    runtime
    sources

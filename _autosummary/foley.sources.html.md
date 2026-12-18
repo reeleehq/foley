@@ -155,7 +155,7 @@ Return the fully-derived rights record for `spec` (licensing SSOT).
 * **Type:**
   Bootstrap ring
 
-### *exception* foley.sources.EditRefusal(message, , source_id, reason)
+### *exception* foley.sources.EditRefusal(message, `*`, source_id, reason)
 
 Bases: [`GenerationError`](#foley.sources.GenerationError)
 
@@ -319,7 +319,7 @@ not kept in the generations cache, so a replayed clip has none.
 * **Type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
 
-### *exception* foley.sources.GenerationError(message, , report, status, cache_key=None)
+### *exception* foley.sources.GenerationError(message, `*`, report, status, cache_key=None)
 
 Bases: [`RuntimeError`](https://docs.python.org/3/builtins/exceptions.html#RuntimeError)
 
@@ -361,13 +361,13 @@ exception a take raises, not only this one.
 
 The takes made before the failure, when raised from [`foley.variations()`](foley.html.md#foley.variations).
 
-### *exception* foley.sources.RecognizableVoiceRefusal(message, , hits, report)
+### *exception* foley.sources.RecognizableVoiceRefusal(message, `*`, hits, report)
 
 Bases: [`SafetyRefusal`](#foley.sources.SafetyRefusal)
 
 A [`SafetyRefusal`](#foley.sources.SafetyRefusal) for a prompt requesting a recognizable / cloned voice (report 07 §7.1).
 
-### *exception* foley.sources.SafetyRefusal(message, , hits, report)
+### *exception* foley.sources.SafetyRefusal(message, `*`, hits, report)
 
 Bases: [`GenerationError`](#foley.sources.GenerationError)
 
@@ -424,7 +424,7 @@ Return ranked candidates for `query` (license filter pushed native).
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Candidate`](foley.base.html.md#foley.base.Candidate)]
 
-### *exception* foley.sources.TrademarkRefusal(message, , hits, report)
+### *exception* foley.sources.TrademarkRefusal(message, `*`, hits, report)
 
 Bases: [`SafetyRefusal`](#foley.sources.SafetyRefusal)
 
@@ -468,7 +468,7 @@ Stamp the corpus’s uniform license (derived via the licensing SSOT).
 * **Return type:**
   [`LicenseRecord`](foley.base.html.md#foley.base.LicenseRecord)
 
-### foley.sources.add_from(source, , query, license='source-default', limit=50, library=None, intended_use=None, adapter=None, on_unsupported=None, provider_params=None, \*\*affordances)
+### foley.sources.add_from(source, `*`, query, license='source-default', limit=50, library=None, intended_use=None, adapter=None, on_unsupported=None, provider_params=None, \*\*affordances)
 
 Search a live `source` and ingest its license-clean hits into `library`.
 
@@ -522,7 +522,7 @@ applies the by-reference storage gate from the sound’s own license.
         `ucs_category` naming two different top levels.
   * [**SourceConfigurationError**](foley.sources.base.html.md#foley.sources.base.SourceConfigurationError) – A missing key or optional dependency.
 
-### foley.sources.api_license(, source, license_id, rights_verified, overrides=None, source_id=None, source_url=None, license_url=None, creator_name=None, attribution_text=None, terms=None)
+### foley.sources.api_license(`*`, source, license_id, rights_verified, overrides=None, source_id=None, source_url=None, license_url=None, creator_name=None, attribution_text=None, terms=None)
 
 Build an API-acquisition [`LicenseRecord`](foley.base.html.md#foley.base.LicenseRecord), flags derived.
 
@@ -556,7 +556,7 @@ caching the bytes even for CC0. `redistribute_standalone_ok` (copyright) and
 * **Returns:**
   A populated `LicenseRecord` with its derived flags (+ overrides) applied.
 
-### foley.sources.bulk_license(, source, license_id, rights_verified, source_id=None, source_url=None, license_url=None, creator_name=None, attribution_text=None)
+### foley.sources.bulk_license(`*`, source, license_id, rights_verified, source_id=None, source_url=None, license_url=None, creator_name=None, attribution_text=None)
 
 Build a bulk-acquisition [`LicenseRecord`](foley.base.html.md#foley.base.LicenseRecord), flags derived.
 
@@ -629,7 +629,7 @@ adapter class, see `_declared_configs()`). Flat modules (bulk-corpus adapters
       over every declaration before anything is registered, so the outcome does
       not depend on the order the packages are walked in).
 
-### foley.sources.generate(prompt, , backend=None, library=None, store=True, adapter=None, watermark=None, on_flagged='refuse', watermarker=None, provenance_store=None, on_unsupported=None, reuse_cached=True, generations_cache=None, repair=True, level=None, check_prompt=True, aesthetics=None, pam=None, provider_params=None, variation=0, derived_from=None, takes=1, \*\*affordances)
+### foley.sources.generate(prompt, `*`, backend=None, library=None, store=True, adapter=None, watermark=None, on_flagged='refuse', watermarker=None, provenance_store=None, on_unsupported=None, reuse_cached=True, generations_cache=None, repair=True, level=None, check_prompt=True, aesthetics=None, pam=None, provider_params=None, variation=0, derived_from=None, takes=1, \*\*affordances)
 
 Generate a sound via `backend` and ingest it (by-value) into `library`.
 
@@ -789,7 +789,7 @@ Disclosure/safety (#9b), all optional and degrading gracefully:
         not allow it (before anything is paid for).
   * [**WatermarkUnavailable**](foley.provenance.disclosure.html.md#foley.provenance.disclosure.WatermarkUnavailable) – If `watermark=True` but `foley[provenance]` is absent.
 
-### foley.sources.generated_license(, source, license_id, generator_model, generation_prompt, rights_verified=True, generator_version=None, generation_seed=None, generation_params=None, generation_prompt_used=None, disclosure_recommended=True, watermark=None, c2pa_manifest_ref=None, overrides=None, source_id=None, source_url=None, license_url=None, creator_name=None, attribution_text=None, ai_generated=True, terms=None)
+### foley.sources.generated_license(`*`, source, license_id, generator_model, generation_prompt, rights_verified=True, generator_version=None, generation_seed=None, generation_params=None, generation_prompt_used=None, disclosure_recommended=True, watermark=None, c2pa_manifest_ref=None, overrides=None, source_id=None, source_url=None, license_url=None, creator_name=None, attribution_text=None, ai_generated=True, terms=None)
 
 Build a generated [`LicenseRecord`](foley.base.html.md#foley.base.LicenseRecord), flags derived + provenance stamped.
 
@@ -869,7 +869,7 @@ adapter on first use (cached in the entry).
   * [**EgressBlocked**](foley.runtime.html.md#foley.runtime.EgressBlocked) – If the source sends data off the device and an offline scope
         is active ([`foley.offline()`](foley.html.md#foley.offline) / `$FOLEY_OFFLINE`).
 
-### foley.sources.list_sources(, egress_allow=None)
+### foley.sources.list_sources(`*`, egress_allow=None)
 
 Return the names of registered live sources (runs discovery first).
 
@@ -913,7 +913,7 @@ Return the ring of the registered corpus `name` (raises `KeyError`).
 * **Return type:**
   [`int`](https://docs.python.org/3/builtins/functions.html#int)
 
-### foley.sources.select_corpora(, rings=(0, 1), corpora=None)
+### foley.sources.select_corpora(`*`, rings=(0, 1), corpora=None)
 
 Resolve the adapters a bootstrap run should touch.
 

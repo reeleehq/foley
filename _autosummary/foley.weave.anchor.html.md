@@ -83,7 +83,7 @@ The `word_timeline` entry best matching `ref` (see [`match_word()`](#foley.weave
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
 
-### foley.weave.anchor.parse_symbolic_anchor(onset, , layer=Layer.sfx_fg, loop=False)
+### foley.weave.anchor.parse_symbolic_anchor(onset, `*`, layer=Layer.sfx_fg, loop=False)
 
 Parse SELECT’s sparse symbolic `onset` string into a resolved-later `Placement`.
 
@@ -104,7 +104,7 @@ told never to emit one) is read as an absolute offset in seconds.
   A `Placement` whose `onset` (seconds) is resolved later by
   [`resolve_anchor()`](#foley.weave.anchor.resolve_anchor) against the `word_timeline`.
 
-### foley.weave.anchor.resolve_anchor(placement, word_timeline, , snap_pauses=False)
+### foley.weave.anchor.resolve_anchor(placement, word_timeline, `*`, snap_pauses=False)
 
 Resolve a `Placement` to `(onset_seconds, duration_seconds_or_None)`.
 
@@ -113,7 +113,7 @@ The tuple view of [`resolve_placement()`](#foley.weave.anchor.resolve_placement)
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`float`](https://docs.python.org/3/builtins/functions.html#float), [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]]
 
-### foley.weave.anchor.resolve_placement(placement, word_timeline, , snap_pauses=False)
+### foley.weave.anchor.resolve_placement(placement, word_timeline, `*`, snap_pauses=False)
 
 Resolve a `Placement` against the `word_timeline` — a NEW placement.
 

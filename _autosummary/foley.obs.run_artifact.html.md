@@ -66,7 +66,7 @@ already-redacted dict (event text lives under the `query` key so the redactor
 catches it). Rehydrated element-wise by `RunManifest.from_dict()` exactly like
 `spans` (see the module docstring).
 
-### foley.obs.run_artifact.emit_run_manifest(store, manifest, , redactor=None)
+### foley.obs.run_artifact.emit_run_manifest(store, manifest, `*`, redactor=None)
 
 Serialize `manifest` (redacting the payload) and write it to `store`.
 

@@ -37,7 +37,7 @@ stdlib; the ~1.7 GB checkpoint loads on the first `embed_*` call.
 
 Sample rate CLAP expects at its audio input (report 04 §1.2).
 
-### *class* foley.index.embedders.ClapEmbedder(model_id='laion/larger_clap_general', , device=None, prompt_match_threshold=None)
+### *class* foley.index.embedders.ClapEmbedder(model_id='laion/larger_clap_general', `*`, device=None, prompt_match_threshold=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 

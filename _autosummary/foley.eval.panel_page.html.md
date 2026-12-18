@@ -15,7 +15,7 @@ next to it, or use URLs).
 | [`render_panel_html`](#foley.eval.panel_page.render_panel_html)(tasks, \*[, title])   | One self-contained HTML page for the blind `tasks` (see the module docstring).   |
 |------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------|
 
-### foley.eval.panel_page.render_panel_html(tasks, , title='Listening panel')
+### foley.eval.panel_page.render_panel_html(tasks, `*`, title='Listening panel')
 
 One self-contained HTML page for the blind `tasks` (see the module docstring).
 

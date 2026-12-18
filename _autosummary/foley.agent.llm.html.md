@@ -74,7 +74,7 @@ Whether `host` is this machine (`localhost`, `127.*`, `::1`, `0.0.0.0`).
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### foley.agent.llm.llm_call_estimate(provider, , model=None, max_tokens=None, kind=None, input_chars=0)
+### foley.agent.llm.llm_call_estimate(provider, `*`, model=None, max_tokens=None, kind=None, input_chars=0)
 
 An upper bound on one rung call’s USD cost, or `None` when it is unknown.
 
@@ -94,7 +94,7 @@ The `data_egress` class (`'local'` | `'external'`) of an LLM provider.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### foley.agent.llm.make_rung(kind, llm=None, , implicit_local=True, \*\*kwargs)
+### foley.agent.llm.make_rung(kind, llm=None, `*`, implicit_local=True, \*\*kwargs)
 
 Build the `kind` rung (`'decomposer'` | `'refiner'` | `'judge'`) for `llm`.
 
@@ -104,7 +104,7 @@ Build the `kind` rung (`'decomposer'` | `'refiner'` | `'judge'`) for `llm`.
   * **implicit_local** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – Forwarded to [`resolve_llm()`](#foley.agent.llm.resolve_llm).
   * **\*\*kwargs** – Passed to the rung’s constructor.
 
-### foley.agent.llm.metered_create(client, , sleep=None, \*\*request)
+### foley.agent.llm.metered_create(client, `*`, sleep=None, \*\*request)
 
 `client.messages.create(**request)`, priced, capped and charged (#57).
 
@@ -130,7 +130,7 @@ model, so a rung built online and called inside [`foley.offline()`](foley.html.m
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### foley.agent.llm.resolve_llm(llm=None, , implicit_local=True)
+### foley.agent.llm.resolve_llm(llm=None, `*`, implicit_local=True)
 
 Resolve which LLM provider the SELECT rungs use (see the module docstring).
 

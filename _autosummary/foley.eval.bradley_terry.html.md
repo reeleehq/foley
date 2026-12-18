@@ -57,7 +57,7 @@ Items from strongest to weakest.
 
 Virtual half-wins each way between every pair of items (the Bayesian regulariser).
 
-### foley.eval.bradley_terry.fit(comparisons, , prior=0.5, max_iter=1000, tol=1e-10, bootstrap=0, ci=0.95, seed=0)
+### foley.eval.bradley_terry.fit(comparisons, `*`, prior=0.5, max_iter=1000, tol=1e-10, bootstrap=0, ci=0.95, seed=0)
 
 Fit Bradley-Terry strengths to `(winner, loser)` comparisons.
 

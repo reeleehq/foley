@@ -263,7 +263,7 @@ is scaled to full scale 1.0.
 * **Return type:**
   `ndarray`
 
-### foley.weave.broadcast.bed_gain_db(speech, bed, sample_rate, , under_db=-12.0)
+### foley.weave.broadcast.bed_gain_db(speech, bed, sample_rate, `*`, under_db=-12.0)
 
 The gain that puts `bed` `under_db` below `speech` in integrated loudness.
 
@@ -274,7 +274,7 @@ capped at `mixing.loudness.MAX_GAIN_DB`.
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`float`](https://docs.python.org/3/builtins/functions.html#float), [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]]
 
-### foley.weave.broadcast.broadcast_bed(lines, , bed=None, bed_prompt=None, treatment='am_radio', gap_s=0.6, duration=None, bed_under_speech_db=-12.0, duck_db=-10.0, duck_attack_s=0.02, duck_release_s=0.3, loop_speech=True, crossfade_s=0.05, ceiling_db=-1.0, speech_license=None, bed_license=None, tts=None, library=None, generate=None, generate_options=None, store=False, accept_ai_restricted=False, restamp=False, ingest_options=None, sr=None)
+### foley.weave.broadcast.broadcast_bed(lines, `*`, bed=None, bed_prompt=None, treatment='am_radio', gap_s=0.6, duration=None, bed_under_speech_db=-12.0, duck_db=-10.0, duck_attack_s=0.02, duck_release_s=0.3, loop_speech=True, crossfade_s=0.05, ceiling_db=-1.0, speech_license=None, bed_license=None, tts=None, library=None, generate=None, generate_options=None, store=False, accept_ai_restricted=False, restamp=False, ingest_options=None, sr=None)
 
 Speech lines heard through a radio/TV/PA/phone over a bed, looped for a scene (#108).
 
@@ -354,7 +354,7 @@ then is the text spoken.
         anything is spent).
   * [**KeyError**](https://docs.python.org/3/builtins/exceptions.html#KeyError) – A bed id that is neither a file nor in the library.
 
-### foley.weave.broadcast.broadcast_license(bed, speech, , treatment)
+### foley.weave.broadcast.broadcast_license(bed, speech, `*`, treatment)
 
 The broadcast’s rights: the bed’s, narrowed to the speech’s (never widened).
 
@@ -377,7 +377,7 @@ nothing foley could use it for in a work of its own).
 * **Return type:**
   [`LicenseRecord`](foley.base.html.md#foley.base.LicenseRecord)
 
-### foley.weave.broadcast.duck_envelope(activity, sample_rate, , duck_db=-10.0, attack=0.02, release=0.3)
+### foley.weave.broadcast.duck_envelope(activity, sample_rate, `*`, duck_db=-10.0, attack=0.02, release=0.3)
 
 The bed’s linear gain: `1` while speech is active, up to `-duck_db` dB above between.
 
@@ -394,7 +394,7 @@ positive `duck_db` would invert the effect, so it is refused.
 * **Return type:**
   `ndarray`
 
-### foley.weave.broadcast.join_lines(clips, sample_rate, , gap_s=0.6)
+### foley.weave.broadcast.join_lines(clips, sample_rate, `*`, gap_s=0.6)
 
 Concatenate mono `clips` with `gap_s` of silence after each one.
 
@@ -407,7 +407,7 @@ Concatenate mono `clips` with `gap_s` of silence after each one.
 * **Return type:**
   `ndarray`
 
-### foley.weave.broadcast.mix_program(speech, bed, sample_rate, , duration=None, bed_under_speech_db=-12.0, activity=None, duck_db=-10.0, duck_attack_s=0.02, duck_release_s=0.3, loop_speech=True, crossfade_s=0.05)
+### foley.weave.broadcast.mix_program(speech, bed, sample_rate, `*`, duration=None, bed_under_speech_db=-12.0, activity=None, duck_db=-10.0, duck_attack_s=0.02, duck_release_s=0.3, loop_speech=True, crossfade_s=0.05)
 
 Speech over the bed, both fitted to `duration` (default: the speech’s length).
 
@@ -421,7 +421,7 @@ the speech is spoken, as from [`speech_activity()`](#foley.weave.broadcast.speec
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[`ndarray`, [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]]
 
-### foley.weave.broadcast.mix_refusal(source, , share_alike=None)
+### foley.weave.broadcast.mix_refusal(source, `*`, share_alike=None)
 
 Why a sound with rights `source` may not be treated and mixed in, or `None`.
 
@@ -453,7 +453,7 @@ True
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### foley.weave.broadcast.speech_activity(clips, sample_rate, , gap_s=0.6)
+### foley.weave.broadcast.speech_activity(clips, sample_rate, `*`, gap_s=0.6)
 
 Where [`join_lines()`](#foley.weave.broadcast.join_lines) puts speech: `1` over each clip, `0` in the gaps.
 
@@ -466,7 +466,7 @@ Where [`join_lines()`](#foley.weave.broadcast.join_lines) puts speech: `1` over 
 * **Return type:**
   `ndarray`
 
-### foley.weave.broadcast.store_refusal(rights, library, , accept_ai_restricted=False)
+### foley.weave.broadcast.store_refusal(rights, library, `*`, accept_ai_restricted=False)
 
 Why a broadcast with `rights` may not go into `library`, or `None`.
 

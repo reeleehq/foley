@@ -45,7 +45,7 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 The output of [`refine()`](#foley.agent.preview.refine): the expanded queries and the re-ranked candidates.
 
-### foley.agent.preview.preview(candidate_or_id, , seconds=6, library=None, byte_store=None, session=None)
+### foley.agent.preview.preview(candidate_or_id, `*`, seconds=6, library=None, byte_store=None, session=None)
 
 Produce a short audition of a sound; set its `preview_uri` to a store key.
 
@@ -67,7 +67,7 @@ still let a client fetch it).
 * **Returns:**
   The candidate with `preview_uri` set (or `None` on graceful degradation).
 
-### foley.agent.preview.refine(session=None, , query=None, picked_ids=(), rejected_ids=(), hint=None, n=3, k=10, library=None, refiner=None)
+### foley.agent.preview.refine(session=None, `*`, query=None, picked_ids=(), rejected_ids=(), hint=None, n=3, k=10, library=None, refiner=None)
 
 Relevance-feedback refinement: expand for recall, boost picks, drop rejects, re-rank.
 
@@ -90,7 +90,7 @@ the rejects, and re-ranks by score.
 * **Returns:**
   A [`RefineResult`](#foley.agent.preview.RefineResult).
 
-### foley.agent.preview.similar_to(clip_or_candidate, , k=10, library=None)
+### foley.agent.preview.similar_to(clip_or_candidate, `*`, k=10, library=None)
 
 “More like this” — neighbours of a sound id / candidate, or of a raw clip.
 

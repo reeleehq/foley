@@ -41,7 +41,7 @@ The pyfxr procedural adapter (a [`GenerateAdapter`](foley.sources.base.html.md#f
   **config** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]) – The `SOURCE_CONFIG` (defaults to the module’s), passed positionally
   by the registry’s lazy loader.
 
-#### generate(prompt, , preset=None, seed=None, provider_params=None, loop=False, output_format='wav', \*\*kw)
+#### generate(prompt, `*`, preset=None, seed=None, provider_params=None, loop=False, output_format='wav', \*\*kw)
 
 Synthesize the category preset `prompt` names (or `preset`).
 

@@ -75,7 +75,7 @@ The result of resolving free tags/caption/labels to a UCS CatID.
 `subcategory` feeds `ucs_subcategory` on
 ingest, and `ucs_catid` on the query side.
 
-### *class* foley.index.taxonomy.KeywordResolver(\*, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'our', 'also', 'that', 'some', 'he', 'here', 'his', 'not', 'the', 'it', 'but', 'be', 'they', 'us', 'me', 'no', 'any', 'an', 'too', 'which', 'can', 'my', 'by', 'then', 'am', 'when', 'most', 'might', 'those', 'its', 'been', 'have', 'of', 'what', 'very', 'had', 'them', 'every', 'she', 'will', 'were', 'about', 'being', 'just', 'how', 'are', 'only', 'who', 'a', 'why', 'their', 'i', 'under', 'should', 'these', 'would', 'into', 'as', 'you', 'your', 'in', 'her', 'must', 'few', 'than', 'at', 'this', 'there', 'where', 'same', 'more', 'all', 'other', 'onto', 'has', 'may', 'and', 'so', 'with', 'if', 'each', 'could', 'do', 'for', 'him', 'such', 'nor', 'did', 'was', 'we', 'own', 'without', 'or', 'is', 'on', 'to', 'from', 'does'}), ambiguous_words=frozenset({'place', 'run', 'down', 'meeting', 'tone', 'handle', 'sound', 'blue', 'piece', 'drop', 'person', 'fall', 'side', 'hold', 'shot', 'general', 'open', 'light', 'way', 'small', 'out', 'release', 'little', 'heavy', 'over', 'day', 'bang', 'quiet', 'work', 'catch', 'hit', 'big', 'beat', 'arc', 'time', 'part', 'large', 'break', 'misc', 'thing', 'night', 'off', 'long', 'set', 'up'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
+### *class* foley.index.taxonomy.KeywordResolver(\*, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'from', 'by', 'might', 'their', 'that', 'them', 'have', 'no', 'was', 'if', 'our', 'than', 'must', 'to', 'any', 'which', 'these', 'some', 'a', 'could', 'the', 'what', 'most', 'when', 'those', 'into', 'he', 'who', 'there', 'other', 'him', 'are', 'too', 'i', 'were', 'me', 'does', 'us', 'with', 'also', 'is', 'should', 'same', 'will', 'not', 'own', 'few', 'onto', 'all', 'for', 'we', 'you', 'on', 'or', 'has', 'been', 'my', 'its', 'an', 'under', 'here', 'his', 'they', 'had', 'be', 'your', 'can', 'am', 'in', 'of', 'such', 'how', 'may', 'her', 'do', 'at', 'it', 'and', 'without', 'did', 'being', 'so', 'every', 'this', 'she', 'just', 'would', 'nor', 'about', 'only', 'each', 'but', 'very', 'then', 'more', 'where', 'why', 'as'}), ambiguous_words=frozenset({'light', 'catch', 'set', 'long', 'tone', 'open', 'side', 'drop', 'meeting', 'out', 'hold', 'over', 'handle', 'large', 'shot', 'general', 'small', 'big', 'off', 'little', 'beat', 'misc', 'hit', 'way', 'blue', 'day', 'piece', 'time', 'night', 'fall', 'work', 'person', 'arc', 'break', 'place', 'part', 'up', 'run', 'quiet', 'thing', 'release', 'down', 'bang', 'sound', 'heavy'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -178,7 +178,7 @@ yields to one.
 * **Type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-#### band(strength, , confident=True)
+#### band(strength, `*`, confident=True)
 
 The band of evidence of `strength`; an unverified row drops one.
 
@@ -335,7 +335,7 @@ not parse. An all-capitals CatID keeps every mandatory block, empty if need be
 255
 ```
 
-### foley.index.taxonomy.load_audioset_ucs_map(, data_dir=None, table=None, include_seed=True)
+### foley.index.taxonomy.load_audioset_ucs_map(`*`, data_dir=None, table=None, include_seed=True)
 
 Build the AudioSet(name|MID) -> UCS-CatID map.
 
@@ -369,7 +369,7 @@ default table ([`default_ucs_table()`](#foley.index.taxonomy.default_ucs_table))
 * **Return type:**
   [`UcsTable`](foley.index.taxonomy.model.html.md#foley.index.taxonomy.model.UcsTable)
 
-### foley.index.taxonomy.load_ucs_table(, data_dir=None, master=PosixPath('/home/runner/work/foley/foley/foley/index/taxonomy/data/ucs_master.json'), include_seed=True, legacy_catids={'AMBNature': 'AMBForst', 'AMBUrban': 'AMBUrbn', 'ANMLBird': 'BIRDSong', 'CLOTHMove': 'CLOTHMvmt', 'COMMPhone': 'COMTelph', 'DESTGeneral': 'DESTRCrsh', 'DOORKnob': 'DOORHdwr', 'DOORMetal': 'DOORMetl', 'EXPLGeneral': 'EXPLReal', 'FIREGeneral': 'FIREBurn', 'FIREWhoosh': 'FIREWhsh', 'FOOTConc': 'FEETHmn', 'FOOTGravel': 'FEETHmn', 'FOOTWood': 'FEETHmn', 'GLASBreak': 'GLASBrk', 'GUIBeep': 'UIBeep', 'GUIWhoosh': 'UIMvmt', 'GUNHandgun': 'GUNPis', 'LIQDPour': 'WATRPour', 'MACHGeneral': 'MACHMisc', 'PAPRHandle': 'PAPRHndl', 'VEHCarExt': 'VEHCar', 'VEHCarInt': 'VEHInt', 'WATRRun': 'WATRFlow', 'WATRSplash': 'WATRSplsh', 'WEATHRain': 'RAIN', 'WEATHThunder': 'THUN', 'WEATHWind': 'WIND'})
+### foley.index.taxonomy.load_ucs_table(`*`, data_dir=None, master=PosixPath('/home/runner/work/foley/foley/foley/index/taxonomy/data/ucs_master.json'), include_seed=True, legacy_catids={'AMBNature': 'AMBForst', 'AMBUrban': 'AMBUrbn', 'ANMLBird': 'BIRDSong', 'CLOTHMove': 'CLOTHMvmt', 'COMMPhone': 'COMTelph', 'DESTGeneral': 'DESTRCrsh', 'DOORKnob': 'DOORHdwr', 'DOORMetal': 'DOORMetl', 'EXPLGeneral': 'EXPLReal', 'FIREGeneral': 'FIREBurn', 'FIREWhoosh': 'FIREWhsh', 'FOOTConc': 'FEETHmn', 'FOOTGravel': 'FEETHmn', 'FOOTWood': 'FEETHmn', 'GLASBreak': 'GLASBrk', 'GUIBeep': 'UIBeep', 'GUIWhoosh': 'UIMvmt', 'GUNHandgun': 'GUNPis', 'LIQDPour': 'WATRPour', 'MACHGeneral': 'MACHMisc', 'PAPRHandle': 'PAPRHndl', 'VEHCarExt': 'VEHCar', 'VEHCarInt': 'VEHInt', 'WATRRun': 'WATRFlow', 'WATRSplash': 'WATRSplsh', 'WEATHRain': 'RAIN', 'WEATHThunder': 'THUN', 'WEATHWind': 'WIND'})
 
 Build the UCS lookup: the v8.2.1 master, the seed’s phrases, then a JSON drop.
 
@@ -412,7 +412,7 @@ one `_` (the field delimiter). Does not validate the token against the table.
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### foley.index.taxonomy.parse_ucs_filename(filename, , table=None)
+### foley.index.taxonomy.parse_ucs_filename(filename, `*`, table=None)
 
 Parse a UCS-conformant filename to `(ucs_category, ucs_subcategory)`.
 
@@ -458,7 +458,7 @@ True
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`UcsName`](foley.index.taxonomy.model.html.md#foley.index.taxonomy.model.UcsName)]
 
-### foley.index.taxonomy.resolve_catid(\*, tags=(), caption=None, audioset_labels=(), filename=None, catid=None, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'our', 'also', 'that', 'some', 'he', 'here', 'his', 'not', 'the', 'it', 'but', 'be', 'they', 'us', 'me', 'no', 'any', 'an', 'too', 'which', 'can', 'my', 'by', 'then', 'am', 'when', 'most', 'might', 'those', 'its', 'been', 'have', 'of', 'what', 'very', 'had', 'them', 'every', 'she', 'will', 'were', 'about', 'being', 'just', 'how', 'are', 'only', 'who', 'a', 'why', 'their', 'i', 'under', 'should', 'these', 'would', 'into', 'as', 'you', 'your', 'in', 'her', 'must', 'few', 'than', 'at', 'this', 'there', 'where', 'same', 'more', 'all', 'other', 'onto', 'has', 'may', 'and', 'so', 'with', 'if', 'each', 'could', 'do', 'for', 'him', 'such', 'nor', 'did', 'was', 'we', 'own', 'without', 'or', 'is', 'on', 'to', 'from', 'does'}), ambiguous_words=frozenset({'place', 'run', 'down', 'meeting', 'tone', 'handle', 'sound', 'blue', 'piece', 'drop', 'person', 'fall', 'side', 'hold', 'shot', 'general', 'open', 'light', 'way', 'small', 'out', 'release', 'little', 'heavy', 'over', 'day', 'bang', 'quiet', 'work', 'catch', 'hit', 'big', 'beat', 'arc', 'time', 'part', 'large', 'break', 'misc', 'thing', 'night', 'off', 'long', 'set', 'up'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
+### foley.index.taxonomy.resolve_catid(\*, tags=(), caption=None, audioset_labels=(), filename=None, catid=None, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'from', 'by', 'might', 'their', 'that', 'them', 'have', 'no', 'was', 'if', 'our', 'than', 'must', 'to', 'any', 'which', 'these', 'some', 'a', 'could', 'the', 'what', 'most', 'when', 'those', 'into', 'he', 'who', 'there', 'other', 'him', 'are', 'too', 'i', 'were', 'me', 'does', 'us', 'with', 'also', 'is', 'should', 'same', 'will', 'not', 'own', 'few', 'onto', 'all', 'for', 'we', 'you', 'on', 'or', 'has', 'been', 'my', 'its', 'an', 'under', 'here', 'his', 'they', 'had', 'be', 'your', 'can', 'am', 'in', 'of', 'such', 'how', 'may', 'her', 'do', 'at', 'it', 'and', 'without', 'did', 'being', 'so', 'every', 'this', 'she', 'just', 'would', 'nor', 'about', 'only', 'each', 'but', 'very', 'then', 'more', 'where', 'why', 'as'}), ambiguous_words=frozenset({'light', 'catch', 'set', 'long', 'tone', 'open', 'side', 'drop', 'meeting', 'out', 'hold', 'over', 'handle', 'large', 'shot', 'general', 'small', 'big', 'off', 'little', 'beat', 'misc', 'hit', 'way', 'blue', 'day', 'piece', 'time', 'night', 'fall', 'work', 'person', 'arc', 'break', 'place', 'part', 'up', 'run', 'quiet', 'thing', 'release', 'down', 'bang', 'sound', 'heavy'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
 
 Resolve inputs to a best UCS CatID by the staged precedence.
 

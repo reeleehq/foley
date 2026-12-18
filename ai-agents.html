@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=d6b38487"></script>
+    <script src="_static/documentation_options.js?v=72cb009e"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -57,7 +57,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.172" />
+  <meta name="docsearch:version" content="0.0.173" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -384,7 +384,7 @@ machine-readable copies of this documentation.</p>
 <p>Skills are folders holding a <code class="docutils literal notranslate"><span class="pre">SKILL.md</span></code> (the <a class="reference external" href="https://agentskills.io">Agent Skills</a> format): a description that tells an agent when to use it and a body with the procedure. Install one into your agent with <code class="docutils literal notranslate"><span class="pre">gh</span> <span class="pre">skill</span></code> (any host: <code class="docutils literal notranslate"><span class="pre">--agent</span> <span class="pre">claude-code</span></code>, <code class="docutils literal notranslate"><span class="pre">copilot</span></code>, <code class="docutils literal notranslate"><span class="pre">cursor</span></code>, <code class="docutils literal notranslate"><span class="pre">codex</span></code>, <code class="docutils literal notranslate"><span class="pre">gemini</span></code>), or use the copy bundled in the wheel.</p>
 <section id="foley-sound-design">
 <h3><code class="docutils literal notranslate"><span class="pre">foley-sound-design</span></code><a class="headerlink" href="#foley-sound-design" title="Link to this heading">#</a></h3>
-<p>Use when sound-designing a NARRATION with the <code class="docutils literal notranslate"><span class="pre">foley</span></code> package — choosing sound effects for narrated/voiced text and weaving them under the voice. Triggers on: “add sound effects to this narration”, “score this passage”, “sound-design this audiobook/podcast/video script”, “find a sound for this line”, “weave SFX into the voiceover”, “make a sound-design timeline”, or any task that pairs narration text (or a transcript) with choosing + placing sounds. Covers the find→plan→weave loop, the one-call <code class="docutils literal notranslate"><span class="pre">foley.score()</span></code>, the MCP tool surface, and the taste heuristics (restraint, layering, ducking, licensing).</p>
+<p>Use when sound-designing a NARRATION with the <code class="docutils literal notranslate"><span class="pre">foley</span></code> package — choosing sound effects for narrated/voiced text and weaving them under the voice. Triggers on: “add sound effects to this narration”, “score this passage”, “sound-design this audiobook/podcast/video script”, “find a sound for this line”, “weave SFX into the voiceover”, “make a sound-design timeline”, or any task that pairs narration text (or a transcript) with choosing + placing sounds; also one sound effect for a video edit (“a whoosh over this cut”, “a tape rewind over the photos”, a riser, an impact, a record scratch: see “One sound for an edit”). Covers the find→plan→weave loop, the one-call <code class="docutils literal notranslate"><span class="pre">foley.score()</span></code>, the MCP tool surface, and the taste heuristics (restraint, layering, ducking, licensing).</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>gh<span class="w"> </span>skill<span class="w"> </span>install<span class="w"> </span>reeleehq/foley<span class="w"> </span>foley-sound-design<span class="w"> </span>--agent<span class="w"> </span>claude-code
 </pre></div>
 </div>

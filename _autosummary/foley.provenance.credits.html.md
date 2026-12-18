@@ -97,7 +97,7 @@ The machine-readable JSON manifest (a plain dict).
 
 The rendered `CREDITS.md` document.
 
-### foley.provenance.credits.attribution_line(source, , fmt='markdown')
+### foley.provenance.credits.attribution_line(source, `*`, fmt='markdown')
 
 Render one sound’s TASL attribution line.
 
@@ -117,7 +117,7 @@ turn, for an edit of an edit).
 * **Returns:**
   The attribution line (no leading bullet / trailing newline).
 
-### foley.provenance.credits.credit_entry(record, , title=None)
+### foley.provenance.credits.credit_entry(record, `*`, title=None)
 
 Build a [`CreditEntry`](#foley.provenance.credits.CreditEntry) from a record (title override optional).
 
@@ -134,7 +134,7 @@ it on top of its own).
 * **Return type:**
   [`CreditEntry`](#foley.provenance.credits.CreditEntry)
 
-### foley.provenance.credits.credits_for(sounds, , title='Credits', only_required=False, sort='appearance')
+### foley.provenance.credits.credits_for(sounds, `*`, title='Credits', only_required=False, sort='appearance')
 
 Build the deduplicated [`Credits`](#foley.provenance.credits.Credits) for the sounds used in a run.
 
@@ -205,7 +205,7 @@ The license (name, url): the record’s own when populated, else the SSOT table.
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]]
 
-### foley.provenance.credits.render_credits_md(credits, , title=None, heading_level=2)
+### foley.provenance.credits.render_credits_md(credits, `*`, title=None, heading_level=2)
 
 Render `credits` as a deterministic `CREDITS.md` document.
 

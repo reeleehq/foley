@@ -83,7 +83,7 @@ An `x509.KeyUsage` with every flag off except those set in `on` (lazy `cryptogra
 * **Return type:**
   x509.KeyUsage
 
-### foley.provenance.signing.make_c2pa_signer(cert_chain_pem, private_key_pem, , alg='es256', tsa_url=None, password=None)
+### foley.provenance.signing.make_c2pa_signer(cert_chain_pem, private_key_pem, `*`, alg='es256', tsa_url=None, password=None)
 
 A `c2pa.Signer` for `foley.weave(..., sign_cert=...)` from a cert chain and key.
 
@@ -102,7 +102,7 @@ A `c2pa.Signer` for `foley.weave(..., sign_cert=...)` from a cert chain and key.
         no acceptable ExtendedKeyUsage, an invalid validity window, or an RSA key under [`MIN_RSA_KEY_BITS`](#foley.provenance.signing.MIN_RSA_KEY_BITS)).
   * [**ImportError**](https://docs.python.org/3/builtins/exceptions.html#ImportError) – `c2pa-python` / `cryptography` missing (`pip install 'foley[c2pa]'`).
 
-### foley.provenance.signing.make_self_signed_c2pa_certs(, common_name='foley-dev-signer', valid_days=3650, backdate_days=1, key=None, end_entity_extensions=None)
+### foley.provenance.signing.make_self_signed_c2pa_certs(`*`, common_name='foley-dev-signer', valid_days=3650, backdate_days=1, key=None, end_entity_extensions=None)
 
 A throwaway C2PA-conformant `(cert_chain_pem, private_key_pem)` for dev and tests.
 

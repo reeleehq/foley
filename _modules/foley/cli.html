@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=d6b38487"></script>
+    <script src="../../_static/documentation_options.js?v=72cb009e"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.172" />
+  <meta name="docsearch:version" content="0.0.173" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1069,8 +1069,12 @@ window.runMermaid = runMermaid;</script>
     <span class="n">hits</span> <span class="o">=</span> <span class="n">search</span><span class="p">(</span><span class="n">args</span><span class="o">.</span><span class="n">query</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">k</span><span class="p">,</span> <span class="n">commercial_ok</span><span class="o">=</span><span class="ow">not</span> <span class="n">args</span><span class="o">.</span><span class="n">include_noncommercial</span><span class="p">)</span>
     <span class="k">for</span> <span class="n">hit</span> <span class="ow">in</span> <span class="n">hits</span><span class="p">:</span>
         <span class="n">rec</span> <span class="o">=</span> <span class="n">hit</span><span class="o">.</span><span class="n">sound</span>
+        <span class="n">mark</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"weak"</span><span class="p">:</span> <span class="s2">"  (weak match)"</span><span class="p">,</span> <span class="s2">"unchecked"</span><span class="p">:</span> <span class="s2">"  (match unchecked)"</span><span class="p">}</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
+            <span class="n">hit</span><span class="o">.</span><span class="n">query_match</span><span class="p">,</span> <span class="s2">""</span>
+        <span class="p">)</span>
         <span class="nb">print</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">rec</span><span class="o">.</span><span class="n">id</span><span class="p">[:</span><span class="mi">12</span><span class="p">]</span><span class="si">}</span><span class="s2">  </span><span class="si">{</span><span class="n">rec</span><span class="o">.</span><span class="n">caption</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="s1">'(no caption)'</span><span class="si">}</span><span class="s2">  [</span><span class="si">{</span><span class="n">rec</span><span class="o">.</span><span class="n">license</span><span class="o">.</span><span class="n">license_id</span><span class="si">}</span><span class="s2">]"</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">rec</span><span class="o">.</span><span class="n">id</span><span class="p">[:</span><span class="mi">12</span><span class="p">]</span><span class="si">}</span><span class="s2">  </span><span class="si">{</span><span class="n">rec</span><span class="o">.</span><span class="n">caption</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="s1">'(no caption)'</span><span class="si">}</span><span class="s2">  "</span>
+            <span class="sa">f</span><span class="s2">"[</span><span class="si">{</span><span class="n">rec</span><span class="o">.</span><span class="n">license</span><span class="o">.</span><span class="n">license_id</span><span class="si">}</span><span class="s2">]</span><span class="si">{</span><span class="n">mark</span><span class="si">}</span><span class="s2">"</span>
         <span class="p">)</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">hits</span><span class="p">:</span>
         <span class="nb">print</span><span class="p">(</span><span class="s2">"(no hits)"</span><span class="p">)</span>

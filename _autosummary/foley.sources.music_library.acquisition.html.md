@@ -99,7 +99,7 @@ name, `page_url` the library’s own address for the title; `credited_by` the
 videos that credit it and `metadata` a titles file’s other fields (`feel`,
 `genre`, …).
 
-#### *classmethod* from_row(row, , libraries=None)
+#### *classmethod* from_row(row, `*`, libraries=None)
 
 The track a tracks-table `row` records: the inverse of [`row()`](#foley.sources.music_library.acquisition.AcquiredTrack.row).
 
@@ -286,7 +286,7 @@ http://creativecommons.org/licenses/by/4.0/
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### foley.sources.music_library.acquisition.fetch_verified(url, , mirrors, fetch, verify)
+### foley.sources.music_library.acquisition.fetch_verified(url, `*`, mirrors, fetch, verify)
 
 `(bytes, seconds, the URL that served them, its mirror's name)` from the
 first of `mirrors` whose bytes `verify` accepts; every mirror’s reason in one
