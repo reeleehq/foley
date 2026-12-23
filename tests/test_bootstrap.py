@@ -237,6 +237,11 @@ def test_bootstrap_repair_keeps_a_stored_licence_version(library, tmp_path):
     rerun = bootstrap(**kw)["sonniss"]
     assert [r.status for r in rerun.results] == ["skipped_dup"]
     assert library.meta[stored.id].license.license_id == "Sonniss-GDC-2.0"
+    # ... nor does one that cannot read it, whose note claims no other licence
+    (root / "downloaded-on.txt").write_text("garbage")
+    rerun = bootstrap(**kw)["sonniss"]
+    assert library.meta[stored.id].license.license_id == "Sonniss-GDC-2.0"
+    assert len(rerun.notes) == 1 and "Sonniss-GDC" not in rerun.notes[0]
 
 
 @pytest.mark.parametrize("text", ["garbage", "2999-01-01", None])
