@@ -84,6 +84,8 @@ def _cmd_bootstrap(args) -> int:
     )
     for name, report in reports.items():
         print(f"{name}: {json.dumps(report.summary())}")
+        for note in report.notes:
+            print(f"{name}: {note}", file=sys.stderr)
     return 0
 
 
@@ -183,7 +185,7 @@ def _assertable_license_ids() -> "list[str]":
 
 
 def _known_license_ids() -> "list[str]":
-    """Every licence id a sound may be stored under."""
+    """Every licence id foley has flags for (a LICENSE_FLAGS row)."""
     from .licensing import LICENSE_FLAGS
 
     return sorted(LICENSE_FLAGS)
@@ -194,7 +196,7 @@ def _cmd_restamp(args) -> int:
 
     changed = restamp_rights(
         license=args.license,
-        ids=args.ids or None,
+        ids=args.ids,
         select=args.select,
         from_license=args.from_license,
         apply=args.apply,

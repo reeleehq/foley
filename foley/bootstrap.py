@@ -128,7 +128,6 @@ def _ingest_corpus(
                 status="skipped_license",
                 notes=[f"dropped: {lic.license_id} not commercial-use-clean"],
             )
-            _note_license(spec, res)
             if has_prior:
                 _repair_stored(library, content_id(spec.path), lic, spec, res)
             report.record(res)
@@ -147,19 +146,17 @@ def _ingest_corpus(
             allow_ai_training_forbidden=accept_ai_restricted,
             **kw,
         )
-        _note_license(spec, res)
+        note = spec.meta.get("license_note")  # what the adapter says of the licence
+        if note:
+            res.notes.append(note)
+            if note not in report.notes:
+                report.notes.append(note)
         if accept_ai_restricted and not lic.ai_training_ok:
             res.notes.append(CONSENT_NOTE)
         if res.status == "skipped_dup":
             _repair_stored(library, res.id, lic, spec, res)
         report.record(res)
     return report
-
-
-def _note_license(spec, res: IngestResult) -> None:
-    """Carry what the adapter had to say about a clip's licence into its result."""
-    if spec.meta.get("license_note"):
-        res.notes.append(spec.meta["license_note"])
 
 
 def _names_a_version_of(stored_id: str, license_id: str) -> bool:

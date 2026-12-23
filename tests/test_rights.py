@@ -563,3 +563,17 @@ def test_restamp_refuses_an_unknown_from_license_and_says_when_it_is_moot(librar
         foley.restamp_rights(library, from_license="Sonniss-GDC", ids=["x"])
     with pytest.warns(UserWarning, match="where already says"):
         foley.restamp_rights(library, from_license="Sonniss-GDC", where=lambda lic: False)
+
+
+def test_restamp_with_an_empty_id_list_touches_nothing(library):
+    lic = foley.licensing.apply_license_flags(
+        LicenseRecord(source="user", license_id="user-owned", rights_verified=True)
+    )
+    library.add(
+        SoundRecord(id="s1", license=lic, caption="s1", uri="x"),
+        vector=np.ones(library.embedder.dim, dtype=np.float32),
+    )
+    everything = dict(license="CC0-1.0", where=lambda lic: True)
+    assert foley.restamp_rights(library, **everything) == ["s1"]
+    assert foley.restamp_rights(library, ids=[], apply=True, **everything) == []
+    assert library.meta["s1"].license.license_id == "user-owned"

@@ -399,6 +399,8 @@ def test_a_sonniss_download_date_after_today_is_refused(tmp_path):
     assert not (tmp_path / DOWNLOAD_DATE_FILE).exists()
     record_download_date(tmp_path)  # today is fine
     assert read_download_date(tmp_path) == date.today()
+    (tmp_path / DOWNLOAD_DATE_FILE).write_text("2026-09-01", encoding="utf-8-sig")
+    assert read_download_date(tmp_path) == date(2026, 9, 1)  # as Notepad may save it
     (tmp_path / DOWNLOAD_DATE_FILE).write_text(future.isoformat())  # typed by hand
     (tmp_path / "a.wav").write_bytes(b"RIFF")
     assert read_download_date(tmp_path) is None

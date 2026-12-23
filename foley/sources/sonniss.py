@@ -107,7 +107,7 @@ def _read_date_file(root: "str | Path") -> "tuple[date | None, str | None]":
     file is there and cannot be used."""
     target = Path(root).expanduser() / DOWNLOAD_DATE_FILE
     try:
-        text = target.read_text(encoding="utf-8")
+        text = target.read_text(encoding="utf-8-sig")  # Notepad may add a mark
         return _download_day(date.fromisoformat(text.strip()[:10])), None
     except (FileNotFoundError, NotADirectoryError):
         return None, None
@@ -131,8 +131,8 @@ class SonnissCorpus(UniformCorpus):
         extra = {"license_id": sonniss_license_id(day)}
         if problem:
             extra["license_note"] = (
-                f"{DOWNLOAD_DATE_FILE} is there but unusable ({problem}); licensed as "
-                f"the unversioned {extra['license_id']}"
+                f"{DOWNLOAD_DATE_FILE} is there but unusable ({problem}): the download "
+                "date, so the licence version, is unknown"
             )
         for spec in super().iter_clips(root):
             yield ClipSpec(

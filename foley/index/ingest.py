@@ -120,7 +120,9 @@ class IngestReport(SerializableMixin):
 
     root: str
     results: "list[IngestResult]" = field(default_factory=list)
-    notes: list = field(default_factory=list)  # run-level notes (dropped search params)
+    notes: list = field(
+        default_factory=list
+    )  # run-level notes (dropped search params, licence doubts)
 
     #: The exception behind the last ``error`` result, kept so a raising façade can
     #: chain it (``raise ... from``); a plain attribute, never serialized.
@@ -1039,7 +1041,8 @@ def restamp_rights(
         license: The ``license_id`` to stamp (a ``LICENSE_FLAGS`` row; default
             ``'unknown'``), or :data:`FROM_LICENSE_URL` to re-derive each record from
             its own ``license_url``.
-        ids: Re-stamp exactly these sound ids (overrides ``where`` / ``select``).
+        ids: Re-stamp exactly these sound ids (overrides ``where`` / ``select``); an
+            empty list re-stamps nothing.
         where: A predicate ``LicenseRecord -> bool`` choosing the records (overrides
             ``select``).
         select: A :data:`LEGACY_SELECTORS` name (default ``'legacy-user-owned'``).
@@ -1060,8 +1063,11 @@ def restamp_rights(
         raise ValueError(f"unknown license id {license!r}")
     if from_license is not None:
         if from_license not in LICENSE_FLAGS:
-            raise ValueError(f"unknown license id {from_license!r} (from_license)")
-        winner = "ids" if ids else "where" if where is not None else None
+            raise ValueError(
+                f"unknown license id {from_license!r} (from_license); choose records "
+                "stored under another id with ids= or where="
+            )
+        winner = "ids" if ids is not None else "where" if where is not None else None
         if winner:
             warnings.warn(
                 f"from_license={from_license!r} is ignored: {winner} already says "
@@ -1075,7 +1081,7 @@ def restamp_rights(
             raise ValueError(f"select must be one of {sorted(LEGACY_SELECTORS)}")
         where = LEGACY_SELECTORS[select]
     lib = library if library is not None else default_library()
-    wanted = set(ids) if ids else None
+    wanted = None if ids is None else set(ids)
     changed: "list[str]" = []
     for sid in list(lib.meta):
         rec = lib.meta[sid]

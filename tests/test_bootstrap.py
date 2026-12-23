@@ -252,6 +252,18 @@ def test_an_unusable_download_date_is_noted_on_every_clip(library, tmp_path, tex
         report = bootstrap(accept_ai_restricted=True, **kw)["sonniss"]
         noted = [any("downloaded-on.txt" in n for n in r.notes) for r in report.results]
         assert noted == [text is not None] * 2  # absent is normal: nothing to say
+        assert len(report.notes) == (text is not None)  # and once for the run
+
+
+def test_the_bootstrap_command_shows_the_note(monkeypatch, capsys):
+    import foley
+    from foley.cli import main
+    from foley.index.ingest import IngestReport
+
+    report = IngestReport(root="x", notes=["downloaded-on.txt is there but unusable"])
+    monkeypatch.setattr(foley, "bootstrap", lambda **kw: {"sonniss": report})
+    assert main(["bootstrap", "--corpora", "sonniss"]) == 0
+    assert "sonniss: downloaded-on.txt is there" in capsys.readouterr().err
 
 
 def test_bootstrap_repair_replaces_an_id_that_only_starts_like_the_corpus_one(
