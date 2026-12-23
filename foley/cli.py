@@ -84,6 +84,8 @@ def _cmd_bootstrap(args) -> int:
     )
     for name, report in reports.items():
         print(f"{name}: {json.dumps(report.summary())}")
+        for note in report.notes:
+            print(f"{name}: {note}", file=sys.stderr)
     return 0
 
 
@@ -182,12 +184,19 @@ def _assertable_license_ids() -> "list[str]":
     return sorted(ASSERTABLE_LICENSE_IDS)
 
 
+def _known_license_ids() -> "list[str]":
+    """Every licence id foley has flags for (a LICENSE_FLAGS row)."""
+    from .licensing import LICENSE_FLAGS
+
+    return sorted(LICENSE_FLAGS)
+
+
 def _cmd_restamp(args) -> int:
     from .index.ingest import restamp_rights
 
     changed = restamp_rights(
         license=args.license,
-        ids=args.ids or None,
+        ids=args.ids,
         select=args.select,
         from_license=args.from_license,
         apply=args.apply,
@@ -598,9 +607,10 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_rs.add_argument(
         "--from-license",
+        choices=_known_license_ids(),
         metavar="LICENSE_ID",
-        help="re-stamp the sounds stored under this licence id (overrides --select), "
-        "e.g. Sonniss-GDC with --license Sonniss-GDC-2.0",
+        help="re-stamp the sounds stored under this licence id (overrides --select, "
+        "ignored with --ids), e.g. Sonniss-GDC with --license Sonniss-GDC-2.0",
     )
     p_rs.add_argument("--ids", nargs="*", help="re-stamp exactly these sound ids")
     p_rs.add_argument("--apply", action="store_true", help="write (default: dry run)")

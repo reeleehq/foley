@@ -237,3 +237,51 @@ def test_bootstrap_repair_keeps_a_stored_licence_version(library, tmp_path):
     rerun = bootstrap(**kw)["sonniss"]
     assert [r.status for r in rerun.results] == ["skipped_dup"]
     assert library.meta[stored.id].license.license_id == "Sonniss-GDC-2.0"
+    # ... nor does one that cannot read it, whose note claims no other licence
+    (root / "downloaded-on.txt").write_text("garbage")
+    rerun = bootstrap(**kw)["sonniss"]
+    assert library.meta[stored.id].license.license_id == "Sonniss-GDC-2.0"
+    assert len(rerun.notes) == 1 and "Sonniss-GDC" not in rerun.notes[0]
+
+
+@pytest.mark.parametrize("text", ["garbage", "2999-01-01", None])
+def test_an_unusable_download_date_is_noted_on_every_clip(library, tmp_path, text):
+    root = tmp_path / "sonniss"
+    root.mkdir()
+    for name, freq in (("a", 440), ("b", 880)):
+        _write_wav(root / f"{name}.wav", freq=freq)
+    if text is not None:
+        (root / "downloaded-on.txt").write_text(text)
+    kw = dict(corpora=["sonniss"], roots={"sonniss": str(root)}, library=library)
+    for _ in range(2):  # stored, then met again
+        report = bootstrap(accept_ai_restricted=True, **kw)["sonniss"]
+        noted = [any("downloaded-on.txt" in n for n in r.notes) for r in report.results]
+        assert noted == [text is not None] * 2  # absent is normal: nothing to say
+        assert len(report.notes) == (text is not None)  # and once for the run
+
+
+def test_the_bootstrap_command_shows_the_note(monkeypatch, capsys):
+    import foley
+    from foley.cli import main
+    from foley.index.ingest import IngestReport
+
+    report = IngestReport(root="x", notes=["downloaded-on.txt is there but unusable"])
+    monkeypatch.setattr(foley, "bootstrap", lambda **kw: {"sonniss": report})
+    assert main(["bootstrap", "--corpora", "sonniss"]) == 0
+    assert "sonniss: downloaded-on.txt is there" in capsys.readouterr().err
+
+
+def test_bootstrap_repair_replaces_an_id_that_only_starts_like_the_corpus_one(
+    library, tmp_path
+):
+    """The repair kept any stored id that began with the corpus licence's."""
+    root = tmp_path / "sonniss"
+    root.mkdir()
+    _write_wav(root / "s.wav", freq=440)
+    kw = dict(corpora=["sonniss"], roots={"sonniss": str(root)}, library=library)
+    [stored] = bootstrap(accept_ai_restricted=True, **kw)["sonniss"].ingested
+    rec = library.meta[stored.id]
+    rec.license.license_id = "Sonniss-GDC-typo"
+    library.meta[stored.id] = rec
+    bootstrap(accept_ai_restricted=True, **kw)
+    assert library.meta[stored.id].license.license_id == "Sonniss-GDC"

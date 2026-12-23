@@ -549,3 +549,40 @@ def test_restamp_selects_by_stored_licence_id(library):
     foley.restamp_rights(library, license="Sonniss-GDC-2.0", from_license="Sonniss-GDC", apply=True)
     assert library.meta["s1"].license.license_id == "Sonniss-GDC-2.0"
     assert library.meta["s2"].license.license_id == "CC0-1.0"
+
+
+def test_restamp_refuses_an_unknown_from_license_and_says_when_it_is_moot(library, capsys):
+    from foley.cli import main
+
+    with pytest.raises(ValueError, match="Sonnis-GDC"):
+        foley.restamp_rights(library, from_license="Sonnis-GDC")  # matched nothing before
+    with pytest.raises(SystemExit):
+        main(["restamp-rights", "--from-license", "Sonnis-GDC"])
+    assert "--from-license" in capsys.readouterr().err
+    with pytest.warns(UserWarning, match="ids already says"):
+        foley.restamp_rights(library, from_license="Sonniss-GDC", ids=["x"])
+    with pytest.warns(UserWarning, match="where already says"):
+        foley.restamp_rights(library, from_license="Sonniss-GDC", where=lambda lic: False)
+
+
+def test_restamp_with_an_empty_id_list_touches_nothing(library, monkeypatch):
+    lic = foley.licensing.apply_license_flags(
+        LicenseRecord(source="user", license_id="user-owned", rights_verified=True)
+    )
+    library.add(
+        SoundRecord(id="s1", license=lic, caption="s1", uri="x"),
+        vector=np.ones(library.embedder.dim, dtype=np.float32),
+    )
+    everything = dict(license="CC0-1.0", where=lambda lic: True)
+    assert foley.restamp_rights(library, **everything) == ["s1"]
+    assert foley.restamp_rights(library, ids=[], apply=True, **everything) == []
+    assert library.meta["s1"].license.license_id == "user-owned"
+
+    # `restamp-rights --ids $EMPTY` hands the empty list on, not "no list given"
+    from foley.cli import main
+    from foley.index import ingest
+
+    seen = {}
+    monkeypatch.setattr(ingest, "restamp_rights", lambda **kw: seen.update(kw) or [])
+    assert main(["restamp-rights", "--ids", "--apply"]) == 0
+    assert seen["ids"] == []

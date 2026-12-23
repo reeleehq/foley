@@ -370,7 +370,39 @@ def test_sonniss_stamps_the_licence_version_of_the_recorded_download_date(tmp_pa
     assert read_download_date(tmp_path).isoformat() == "2026-09-01" and ids() == {"Sonniss-GDC-2.0"}
     record_download_date(tmp_path, "2026-08-26")
     assert ids() == {"Sonniss-GDC"}  # downloaded before 2.0 took effect
+    # the date file itself is not a clip
+    assert [s.source_id for s in SONNISS.iter_clips(str(tmp_path))] == ["a"]
     (tmp_path / DOWNLOAD_DATE_FILE).write_text("garbage")
     assert read_download_date(tmp_path) is None and ids() == {"Sonniss-GDC"}
     lic = SONNISS.resolve_license(ClipSpec(path="x.wav", source_id="x", meta={"license_id": "Sonniss-GDC-2.0"}))
     assert lic.license_id == "Sonniss-GDC-2.0" and lic.ai_training_ok is False
+
+
+def test_a_sonniss_download_date_after_today_is_refused(tmp_path):
+    from datetime import date, timedelta
+
+    import pytest
+
+    from foley.sources.sonniss import (
+        DOWNLOAD_DATE_FILE,
+        read_download_date,
+        record_download_date,
+        sonniss_license_id,
+    )
+
+    future = date.today() + timedelta(days=3)
+    for value in (future, future.isoformat()):
+        with pytest.raises(ValueError, match="after today"):
+            record_download_date(tmp_path, value)
+        with pytest.raises(ValueError, match="after today"):
+            sonniss_license_id(value)
+    assert not (tmp_path / DOWNLOAD_DATE_FILE).exists()
+    record_download_date(tmp_path)  # today is fine
+    assert read_download_date(tmp_path) == date.today()
+    (tmp_path / DOWNLOAD_DATE_FILE).write_text("2026-09-01", encoding="utf-8-sig")
+    assert read_download_date(tmp_path) == date(2026, 9, 1)  # as Notepad may save it
+    (tmp_path / DOWNLOAD_DATE_FILE).write_text(future.isoformat())  # typed by hand
+    (tmp_path / "a.wav").write_bytes(b"RIFF")
+    assert read_download_date(tmp_path) is None
+    [clip] = SONNISS.iter_clips(str(tmp_path))
+    assert SONNISS.resolve_license(clip).license_id == "Sonniss-GDC"

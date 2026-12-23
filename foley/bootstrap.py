@@ -146,12 +146,26 @@ def _ingest_corpus(
             allow_ai_training_forbidden=accept_ai_restricted,
             **kw,
         )
+        note = spec.meta.get("license_note")  # what the adapter says of the licence
+        if note:
+            res.notes.append(note)
+            if note not in report.notes:
+                report.notes.append(note)
         if accept_ai_restricted and not lic.ai_training_ok:
             res.notes.append(CONSENT_NOTE)
         if res.status == "skipped_dup":
             _repair_stored(library, res.id, lic, spec, res)
         report.record(res)
     return report
+
+
+def _names_a_version_of(stored_id: str, license_id: str) -> bool:
+    """Whether ``stored_id`` is a known version of the unversioned ``license_id``."""
+    from .sources.sonniss import SONNISS_GDC_UNVERSIONED, SONNISS_GDC_VERSIONS
+
+    return license_id == SONNISS_GDC_UNVERSIONED and stored_id in {
+        version for _, version in SONNISS_GDC_VERSIONS
+    }
 
 
 def _repair_stored(library, sound_id: str, lic, spec, res: IngestResult) -> None:
@@ -167,8 +181,8 @@ def _repair_stored(library, sound_id: str, lic, spec, res: IngestResult) -> None
     if rec is None:
         return
     stored_id = rec.license.license_id or ""
-    if stored_id.startswith(lic.license_id + "-"):
-        return  # a version of this licence (Sonniss-GDC-2.0): the unversioned id is no news
+    if _names_a_version_of(stored_id, lic.license_id):
+        return  # Sonniss-GDC-2.0 is stored: the unversioned id is no news
     # the corpus is the authority (widen=True); the stored lineage (edits) is kept
     new, change = restamped_license(rec.license, lic)
     changes = [change] if change else []
