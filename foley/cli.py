@@ -182,6 +182,13 @@ def _assertable_license_ids() -> "list[str]":
     return sorted(ASSERTABLE_LICENSE_IDS)
 
 
+def _known_license_ids() -> "list[str]":
+    """Every licence id a sound may be stored under."""
+    from .licensing import LICENSE_FLAGS
+
+    return sorted(LICENSE_FLAGS)
+
+
 def _cmd_restamp(args) -> int:
     from .index.ingest import restamp_rights
 
@@ -598,9 +605,10 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_rs.add_argument(
         "--from-license",
+        choices=_known_license_ids(),
         metavar="LICENSE_ID",
-        help="re-stamp the sounds stored under this licence id (overrides --select), "
-        "e.g. Sonniss-GDC with --license Sonniss-GDC-2.0",
+        help="re-stamp the sounds stored under this licence id (overrides --select, "
+        "ignored with --ids), e.g. Sonniss-GDC with --license Sonniss-GDC-2.0",
     )
     p_rs.add_argument("--ids", nargs="*", help="re-stamp exactly these sound ids")
     p_rs.add_argument("--apply", action="store_true", help="write (default: dry run)")

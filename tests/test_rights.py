@@ -549,3 +549,17 @@ def test_restamp_selects_by_stored_licence_id(library):
     foley.restamp_rights(library, license="Sonniss-GDC-2.0", from_license="Sonniss-GDC", apply=True)
     assert library.meta["s1"].license.license_id == "Sonniss-GDC-2.0"
     assert library.meta["s2"].license.license_id == "CC0-1.0"
+
+
+def test_restamp_refuses_an_unknown_from_license_and_says_when_it_is_moot(library, capsys):
+    from foley.cli import main
+
+    with pytest.raises(ValueError, match="Sonnis-GDC"):
+        foley.restamp_rights(library, from_license="Sonnis-GDC")  # matched nothing before
+    with pytest.raises(SystemExit):
+        main(["restamp-rights", "--from-license", "Sonnis-GDC"])
+    assert "--from-license" in capsys.readouterr().err
+    with pytest.warns(UserWarning, match="ids already says"):
+        foley.restamp_rights(library, from_license="Sonniss-GDC", ids=["x"])
+    with pytest.warns(UserWarning, match="where already says"):
+        foley.restamp_rights(library, from_license="Sonniss-GDC", where=lambda lic: False)

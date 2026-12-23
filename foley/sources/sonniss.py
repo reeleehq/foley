@@ -14,16 +14,22 @@ downloads or bundles it. The licence is versioned by download date: assert
 2026-08-27 (:func:`sonniss_license_id` maps a date to the id). ``ingest`` refuses it
 without consent for AI-restricted corpora: use ``ingest-library`` with a
 ``foley-license.toml`` (``license = "Sonniss-GDC-2.0"``, ``ai_training = true``).
+``foley bootstrap`` reads the date itself, from a ``downloaded-on.txt``
+(``YYYY-MM-DD``) in the bundle's root, which :func:`record_download_date` writes;
+without one, or with one it cannot use, the clips get the unversioned id.
 """
 
 from __future__ import annotations
 
 from collections.abc import Iterator
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from .base import ClipSpec, UniformCorpus, bulk_license, register_corpus
+
+#: The licence id of a bundle no known version is said to govern.
+SONNISS_GDC_UNVERSIONED = "Sonniss-GDC"
 
 #: The Sonniss licence versions, as ``(effective date, licence id)``, oldest
 #: first: a bundle is governed by the version in force on its DOWNLOAD date
@@ -34,24 +40,41 @@ SONNISS_GDC_VERSIONS: tuple[tuple[date, str], ...] = (
 )
 
 
+def _latest_today() -> date:
+    """Today's date where it is latest (UTC+14), so a date written in one time zone is
+    never "in the future" for a machine in another."""
+    return datetime.now(timezone(timedelta(hours=14))).date()
+
+
+def _download_day(value: "date | datetime | str") -> date:
+    """``value`` as a day; ``ValueError`` when it is no date, or is after today."""
+    if isinstance(value, str):
+        value = datetime.fromisoformat(value.strip())
+    day = value.date() if isinstance(value, datetime) else value
+    if day > _latest_today():
+        raise ValueError(f"the download date {day.isoformat()} is after today")
+    return day
+
+
 def sonniss_license_id(downloaded_on: "date | datetime | str | None") -> str:
     """The licence id for a Sonniss bundle downloaded on ``downloaded_on``.
 
     The unversioned ``Sonniss-GDC`` when the date is unknown or older than the
-    oldest version read: nothing says which version governs it.
+    oldest version read: nothing says which version governs it. A date after today
+    raises ``ValueError``.
 
     >>> sonniss_license_id("2026-09-01"), sonniss_license_id("2026-08-26")
     ('Sonniss-GDC-2.0', 'Sonniss-GDC')
     >>> sonniss_license_id(None), sonniss_license_id("2026-09-01T10:00:00")
     ('Sonniss-GDC', 'Sonniss-GDC-2.0')
     """
-    if isinstance(downloaded_on, str):
-        downloaded_on = downloaded_on.strip() and datetime.fromisoformat(downloaded_on)
-    if not downloaded_on:
-        return "Sonniss-GDC"
-    day = downloaded_on.date() if isinstance(downloaded_on, datetime) else downloaded_on
+    if not downloaded_on or (
+        isinstance(downloaded_on, str) and not downloaded_on.strip()
+    ):
+        return SONNISS_GDC_UNVERSIONED
+    day = _download_day(downloaded_on)
     in_force = [lid for effective, lid in SONNISS_GDC_VERSIONS if effective <= day]
-    return in_force[-1] if in_force else "Sonniss-GDC"
+    return in_force[-1] if in_force else SONNISS_GDC_UNVERSIONED
 
 
 #: The file in a bundle's root that holds its download date (``YYYY-MM-DD``); foley never
@@ -64,6 +87,7 @@ def record_download_date(
 ) -> Path:
     """Write the download date of the Sonniss tree at ``root`` (today when ``on`` is
     ``None``), so ingest stamps the licence version in force that day (foley#346).
+    A date after today raises ``ValueError`` and writes nothing.
 
     >>> import tempfile
     >>> d = tempfile.mkdtemp()
@@ -72,25 +96,30 @@ def record_download_date(
     >>> _ = record_download_date(d, "2026-09-01"); read_download_date(d)
     datetime.date(2026, 9, 1)
     """
-    if on is None:
-        on = date.today()
-    day = on.date() if isinstance(on, datetime) else on
-    day = date.fromisoformat(day) if isinstance(day, str) else day
+    day = _download_day(date.today() if on is None else on)
     target = Path(root).expanduser() / DOWNLOAD_DATE_FILE
     target.write_text(day.isoformat() + "\n", encoding="utf-8")
     return target
 
 
-def read_download_date(root: "str | Path") -> "date | None":
-    """The date recorded in the tree at ``root``; ``None`` when absent or unreadable
-    (the licence then stays the unversioned ``Sonniss-GDC``: fail closed on the version)."""
+def _read_date_file(root: "str | Path") -> "tuple[date | None, str | None]":
+    """``(date, problem)`` of the tree at ``root``: the problem is set only when the date
+    file is there and cannot be used."""
+    target = Path(root).expanduser() / DOWNLOAD_DATE_FILE
     try:
-        text = (Path(root).expanduser() / DOWNLOAD_DATE_FILE).read_text(
-            encoding="utf-8"
-        )
-        return date.fromisoformat(text.strip()[:10])
-    except (OSError, ValueError):
-        return None
+        text = target.read_text(encoding="utf-8")
+        return _download_day(date.fromisoformat(text.strip()[:10])), None
+    except (FileNotFoundError, NotADirectoryError):
+        return None, None
+    except (OSError, ValueError) as exc:
+        return None, str(exc)
+
+
+def read_download_date(root: "str | Path") -> "date | None":
+    """The date recorded in the tree at ``root``; ``None`` when absent, unreadable or
+    after today (the licence then stays the unversioned ``Sonniss-GDC``: fail closed on
+    the version). ``foley bootstrap`` notes a file it could not use on every clip."""
+    return _read_date_file(root)[0]
 
 
 @dataclass
@@ -98,12 +127,16 @@ class SonnissCorpus(UniformCorpus):
     """The Sonniss bundle, licensed by the version in force on its recorded download date."""
 
     def iter_clips(self, root: str) -> Iterator[ClipSpec]:
-        license_id = sonniss_license_id(read_download_date(root))
+        day, problem = _read_date_file(root)
+        extra = {"license_id": sonniss_license_id(day)}
+        if problem:
+            extra["license_note"] = (
+                f"{DOWNLOAD_DATE_FILE} is there but unusable ({problem}); licensed as "
+                f"the unversioned {extra['license_id']}"
+            )
         for spec in super().iter_clips(root):
             yield ClipSpec(
-                path=spec.path,
-                source_id=spec.source_id,
-                meta={**spec.meta, "license_id": license_id},
+                path=spec.path, source_id=spec.source_id, meta={**spec.meta, **extra}
             )
 
     def resolve_license(self, spec: ClipSpec):
@@ -120,7 +153,7 @@ SONNISS = register_corpus(
     SonnissCorpus(
         name="sonniss",
         ring=2,
-        default_license_id="Sonniss-GDC",
+        default_license_id=SONNISS_GDC_UNVERSIONED,
         source="sonniss",
         rights_verified=True,
     )

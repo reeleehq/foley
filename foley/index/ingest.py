@@ -25,6 +25,7 @@ from __future__ import annotations
 import functools
 import io
 import os
+import warnings
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import TYPE_CHECKING, Callable, Iterator, Literal, Optional
@@ -1044,18 +1045,29 @@ def restamp_rights(
         select: A :data:`LEGACY_SELECTORS` name (default ``'legacy-user-owned'``).
         from_license: Choose the records stored under this ``license_id`` (for example
             ``'Sonniss-GDC'`` to move a bundle to ``Sonniss-GDC-2.0``); overrides ``select``.
+            ``ids`` and ``where`` override it, with a warning.
         apply: Write the change. ``False`` (default) only reports what would change.
 
     Returns:
         The ids that were (or, in a dry run, would be) re-stamped.
 
     Raises:
-        ValueError: If ``license`` or ``select`` is unknown.
+        ValueError: If ``license``, ``from_license`` or ``select`` is unknown.
     """
     from .library import default_library
 
     if license != FROM_LICENSE_URL and license not in LICENSE_FLAGS:
         raise ValueError(f"unknown license id {license!r}")
+    if from_license is not None:
+        if from_license not in LICENSE_FLAGS:
+            raise ValueError(f"unknown license id {from_license!r} (from_license)")
+        winner = "ids" if ids else "where" if where is not None else None
+        if winner:
+            warnings.warn(
+                f"from_license={from_license!r} is ignored: {winner} already says "
+                "which sounds to re-stamp",
+                stacklevel=2,
+            )
     if where is None and from_license is not None:
         where = lambda lic: lic.license_id == from_license  # noqa: E731
     if where is None:
