@@ -3,8 +3,8 @@
 FSD50K — the labeled, commercial-safe backbone corpus (Ring 1).
 
 FSD50K (report 11 §1.1, Zenodo 4060432) is ~51 k Freesound clips with AudioSet
-labels. Its *compilation* is CC-BY-4.0, but \*\*each clip carries its own Freesound
-license\*\* (CC0 / CC-BY / CC-BY-NC / Sampling+), so licensing is resolved
+labels. Its *compilation* is CC-BY-4.0, but **each clip carries its own Freesound
+license** (CC0 / CC-BY / CC-BY-NC / Sampling+), so licensing is resolved
 **per-clip** from the shipped metadata, not stamped uniformly. The bootstrap
 Ring-1 policy then drops the non-commercial slice (CC-BY-NC / Sampling+) via the
 fail-closed commercial filter, keeping the ~85 % CC0/CC-BY backbone.

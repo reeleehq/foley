@@ -14,8 +14,8 @@ accepted (report 05 §3). Three rungs, cheapest first:
   `foley[agent]`; `anthropic` imported lazily.
 
 The ladder is AND-confirming: the `clap` gate must pass before a higher rung is asked
-to confirm. \*\*This module is the extension point #10b (the Tier-2 fit-judge) plugs
-into\*\* — a new `Judge` bound at `level=judge` via the `judge=` keyword, with its
+to confirm. **This module is the extension point #10b (the Tier-2 fit-judge) plugs
+into** — a new `Judge` bound at `level=judge` via the `judge=` keyword, with its
 own fit-precision metric; it does not touch retrieval ranking (the [nDCG@10](mailto:nDCG@10) gate).
 
 ### Module Attributes

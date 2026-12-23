@@ -5,8 +5,8 @@ Taggers — auto-fill a sound’s semantic labels on ingest (report 03).
 Two default taggers behind the [`Tagger`](foley.index.protocols.html.md#foley.index.protocols.Tagger) protocol:
 
 > * [`ClapZeroShotTagger`](#foley.index.taggers.ClapZeroShotTagger) — foley’s default. Scores a clip against a
->   custom/UCS label set by CLAP cosine (report 03 Part 2), \*\*reusing the same
->   embedder the Index already loads\*\* — so ingest never loads CLAP twice and
+>   custom/UCS label set by CLAP cosine (report 03 Part 2), **reusing the same
+>   embedder the Index already loads** — so ingest never loads CLAP twice and
 >   it needs no dependency beyond `foley[clap]`.
 > * [`PannsTagger`](#foley.index.taggers.PannsTagger) — PANNs CNN14 supervised tagging over the 527 AudioSet
 >   classes (report 03 Part 1); `foley[tag]`. The checkpoint auto-downloads

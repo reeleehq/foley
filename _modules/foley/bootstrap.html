@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=72cb009e"></script>
+    <script src="../../_static/documentation_options.js?v=b9429053"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.173" />
+  <meta name="docsearch:version" content="0.0.174" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -863,12 +863,26 @@ window.runMermaid = runMermaid;</script>
             <span class="n">allow_ai_training_forbidden</span><span class="o">=</span><span class="n">accept_ai_restricted</span><span class="p">,</span>
             <span class="o">**</span><span class="n">kw</span><span class="p">,</span>
         <span class="p">)</span>
+        <span class="n">note</span> <span class="o">=</span> <span class="n">spec</span><span class="o">.</span><span class="n">meta</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"license_note"</span><span class="p">)</span>  <span class="c1"># what the adapter says of the licence</span>
+        <span class="k">if</span> <span class="n">note</span><span class="p">:</span>
+            <span class="n">res</span><span class="o">.</span><span class="n">notes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">note</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">note</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">report</span><span class="o">.</span><span class="n">notes</span><span class="p">:</span>
+                <span class="n">report</span><span class="o">.</span><span class="n">notes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">note</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">accept_ai_restricted</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">lic</span><span class="o">.</span><span class="n">ai_training_ok</span><span class="p">:</span>
             <span class="n">res</span><span class="o">.</span><span class="n">notes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">CONSENT_NOTE</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">res</span><span class="o">.</span><span class="n">status</span> <span class="o">==</span> <span class="s2">"skipped_dup"</span><span class="p">:</span>
             <span class="n">_repair_stored</span><span class="p">(</span><span class="n">library</span><span class="p">,</span> <span class="n">res</span><span class="o">.</span><span class="n">id</span><span class="p">,</span> <span class="n">lic</span><span class="p">,</span> <span class="n">spec</span><span class="p">,</span> <span class="n">res</span><span class="p">)</span>
         <span class="n">report</span><span class="o">.</span><span class="n">record</span><span class="p">(</span><span class="n">res</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">report</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_names_a_version_of</span><span class="p">(</span><span class="n">stored_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">license_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Whether ``stored_id`` is a known version of the unversioned ``license_id``."""</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">.sources.sonniss</span><span class="w"> </span><span class="kn">import</span> <span class="n">SONNISS_GDC_UNVERSIONED</span><span class="p">,</span> <span class="n">SONNISS_GDC_VERSIONS</span>
+
+    <span class="k">return</span> <span class="n">license_id</span> <span class="o">==</span> <span class="n">SONNISS_GDC_UNVERSIONED</span> <span class="ow">and</span> <span class="n">stored_id</span> <span class="ow">in</span> <span class="p">{</span>
+        <span class="n">version</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">version</span> <span class="ow">in</span> <span class="n">SONNISS_GDC_VERSIONS</span>
+    <span class="p">}</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_repair_stored</span><span class="p">(</span><span class="n">library</span><span class="p">,</span> <span class="n">sound_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">lic</span><span class="p">,</span> <span class="n">spec</span><span class="p">,</span> <span class="n">res</span><span class="p">:</span> <span class="n">IngestResult</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
@@ -884,8 +898,8 @@ window.runMermaid = runMermaid;</script>
     <span class="k">if</span> <span class="n">rec</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">return</span>
     <span class="n">stored_id</span> <span class="o">=</span> <span class="n">rec</span><span class="o">.</span><span class="n">license</span><span class="o">.</span><span class="n">license_id</span> <span class="ow">or</span> <span class="s2">""</span>
-    <span class="k">if</span> <span class="n">stored_id</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="n">lic</span><span class="o">.</span><span class="n">license_id</span> <span class="o">+</span> <span class="s2">"-"</span><span class="p">):</span>
-        <span class="k">return</span>  <span class="c1"># a version of this licence (Sonniss-GDC-2.0): the unversioned id is no news</span>
+    <span class="k">if</span> <span class="n">_names_a_version_of</span><span class="p">(</span><span class="n">stored_id</span><span class="p">,</span> <span class="n">lic</span><span class="o">.</span><span class="n">license_id</span><span class="p">):</span>
+        <span class="k">return</span>  <span class="c1"># Sonniss-GDC-2.0 is stored: the unversioned id is no news</span>
     <span class="c1"># the corpus is the authority (widen=True); the stored lineage (edits) is kept</span>
     <span class="n">new</span><span class="p">,</span> <span class="n">change</span> <span class="o">=</span> <span class="n">restamped_license</span><span class="p">(</span><span class="n">rec</span><span class="o">.</span><span class="n">license</span><span class="p">,</span> <span class="n">lic</span><span class="p">)</span>
     <span class="n">changes</span> <span class="o">=</span> <span class="p">[</span><span class="n">change</span><span class="p">]</span> <span class="k">if</span> <span class="n">change</span> <span class="k">else</span> <span class="p">[]</span>

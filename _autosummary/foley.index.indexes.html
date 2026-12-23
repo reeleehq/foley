@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=72cb009e"></script>
+    <script src="../_static/documentation_options.js?v=b9429053"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.173" />
+  <meta name="docsearch:version" content="0.0.174" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -585,8 +585,8 @@ written as an efficient batch. Vector search is exact cosine (no ANN index is
 built at this tier; adding one is a scale-time optimization). Fusion is done
 by <a class="reference internal" href="foley.index.search.html#module-foley.index.search" title="foley.index.search"><code class="xref py py-mod docutils literal notranslate"><span class="pre">foley.index.search</span></code></a>, not by LanceDB’s native hybrid reranker, so
 ranking matches every other backend.</p>
-<p>One-table constraint: the vector column is mandatory, so **every indexed row
-needs a vector**. <code class="docutils literal notranslate"><span class="pre">SoundLibrary.add</span></code> enforces this (it raises without an
+<p>One-table constraint: the vector column is mandatory, so <strong>every indexed row
+needs a vector</strong>. <code class="docutils literal notranslate"><span class="pre">SoundLibrary.add</span></code> enforces this (it raises without an
 embedding source), so the façade path is safe; a bare <code class="docutils literal notranslate"><span class="pre">index()</span></code> with no
 matching <code class="docutils literal notranslate"><span class="pre">upsert()</span></code> stages a text-only row that stays unflushed (never
 keyword-searchable). For a keyword-only library with no embeddings, use

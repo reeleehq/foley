@@ -11,8 +11,8 @@ and the **provenance** record — report 10 §1.3.
 
 **Manifest-first**: the run-artifact is pure stdlib and exists on a bare
 `pip install foley`; OpenTelemetry is an *optional mirror* behind the
-`foley[obs]` extra (vendor-neutral GenAI spans for Langfuse/Datadog/…). \*\*Off by
-default\*\*: `import foley` stays dol-only and a plain façade call is a byte-for-byte
+`foley[obs]` extra (vendor-neutral GenAI spans for Langfuse/Datadog/…). **Off by
+default**: `import foley` stays dol-only and a plain façade call is a byte-for-byte
 no-op until `foley.obs.enable()` / `$FOLEY_OBS=1` / `with foley.obs.run(...)`.
 Sensitive prompt/query/narration text is **redacted** (salted content hash) by default.
 

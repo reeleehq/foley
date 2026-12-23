@@ -16,20 +16,24 @@ downloads or bundles it. The licence is versioned by download date: assert
 2026-08-27 ([`sonniss_license_id()`](#foley.sources.sonniss.sonniss_license_id) maps a date to the id). `ingest` refuses it
 without consent for AI-restricted corpora: use `ingest-library` with a
 `foley-license.toml` (`license = "Sonniss-GDC-2.0"`, `ai_training = true`).
+`foley bootstrap` reads the date itself, from a `downloaded-on.txt`
+(`YYYY-MM-DD`) in the bundle’s root, which [`record_download_date()`](#foley.sources.sonniss.record_download_date) writes;
+without one, or with one it cannot use, the clips get the unversioned id.
 
 ### Module Attributes
 
-| [`SONNISS_GDC_VERSIONS`](#foley.sources.sonniss.SONNISS_GDC_VERSIONS)   | The Sonniss licence versions, as `(effective date, licence id)`, oldest first: a bundle is governed by the version in force on its DOWNLOAD date (sonniss.com/gdc-bundle-license, "Which Version Applies").           |
-|-------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| [`DOWNLOAD_DATE_FILE`](#foley.sources.sonniss.DOWNLOAD_DATE_FILE)     | The file in a bundle's root that holds its download date (`YYYY-MM-DD`); foley never downloads the bundle, so the person who did says when ([`record_download_date()`](#foley.sources.sonniss.record_download_date)). |
-| [`SONNISS`](#foley.sources.sonniss.SONNISS)                | The Sonniss Ring-2 adapter (ai_training_ok=False → quarantined by default).                                                                                                                                           |
+| [`SONNISS_GDC_UNVERSIONED`](#foley.sources.sonniss.SONNISS_GDC_UNVERSIONED)   | The licence id of a bundle no known version is said to govern.                                                                                                                                                        |
+|----------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`SONNISS_GDC_VERSIONS`](#foley.sources.sonniss.SONNISS_GDC_VERSIONS)      | The Sonniss licence versions, as `(effective date, licence id)`, oldest first: a bundle is governed by the version in force on its DOWNLOAD date (sonniss.com/gdc-bundle-license, "Which Version Applies").           |
+| [`DOWNLOAD_DATE_FILE`](#foley.sources.sonniss.DOWNLOAD_DATE_FILE)        | The file in a bundle's root that holds its download date (`YYYY-MM-DD`); foley never downloads the bundle, so the person who did says when ([`record_download_date()`](#foley.sources.sonniss.record_download_date)). |
+| [`SONNISS`](#foley.sources.sonniss.SONNISS)                   | The Sonniss Ring-2 adapter (ai_training_ok=False → quarantined by default).                                                                                                                                           |
 
 ### Functions
 
-| [`read_download_date`](#foley.sources.sonniss.read_download_date)(root)          | The date recorded in the tree at `root`; `None` when absent or unreadable (the licence then stays the unversioned `Sonniss-GDC`: fail closed on the version).   |
-|------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| [`record_download_date`](#foley.sources.sonniss.record_download_date)(root[, on])  | Write the download date of the Sonniss tree at `root` (today when `on` is `None`), so ingest stamps the licence version in force that day (foley#346).          |
-| [`sonniss_license_id`](#foley.sources.sonniss.sonniss_license_id)(downloaded_on) | The licence id for a Sonniss bundle downloaded on `downloaded_on`.                                                                                              |
+| [`read_download_date`](#foley.sources.sonniss.read_download_date)(root)          | The date recorded in the tree at `root`; `None` when absent, unreadable or after today (the licence then stays the unversioned `Sonniss-GDC`: fail closed on the version).   |
+|------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`record_download_date`](#foley.sources.sonniss.record_download_date)(root[, on])  | Write the download date of the Sonniss tree at `root` (today when `on` is `None`), so ingest stamps the licence version in force that day (foley#346).                       |
+| [`sonniss_license_id`](#foley.sources.sonniss.sonniss_license_id)(downloaded_on) | The licence id for a Sonniss bundle downloaded on `downloaded_on`.                                                                                                           |
 
 ### Classes
 
@@ -44,6 +48,10 @@ downloads the bundle, so the person who did says when ([`record_download_date()`
 ### foley.sources.sonniss.SONNISS *= SonnissCorpus(name='sonniss', ring=2, default_license_id='Sonniss-GDC', source='sonniss', rights_verified=True, tag_hints_from_path=False)*
 
 The Sonniss Ring-2 adapter (ai_training_ok=False → quarantined by default).
+
+### foley.sources.sonniss.SONNISS_GDC_UNVERSIONED *= 'Sonniss-GDC'*
+
+The licence id of a bundle no known version is said to govern.
 
 ### foley.sources.sonniss.SONNISS_GDC_VERSIONS *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[date](https://docs.python.org/3/library/datetime.html#datetime.date), [str](https://docs.python.org/3/builtins/stdtypes.html#str)], ...]* *= ((datetime.date(2026, 8, 27), 'Sonniss-GDC-2.0'),)*
 
@@ -75,8 +83,9 @@ Stamp the corpus’s uniform license (derived via the licensing SSOT).
 
 ### foley.sources.sonniss.read_download_date(root)
 
-The date recorded in the tree at `root`; `None` when absent or unreadable
-(the licence then stays the unversioned `Sonniss-GDC`: fail closed on the version).
+The date recorded in the tree at `root`; `None` when absent, unreadable or
+after today (the licence then stays the unversioned `Sonniss-GDC`: fail closed on
+the version). `foley bootstrap` notes a file it could not use on every clip.
 
 * **Return type:**
   [`date`](https://docs.python.org/3/library/datetime.html#datetime.date) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
@@ -85,6 +94,7 @@ The date recorded in the tree at `root`; `None` when absent or unreadable
 
 Write the download date of the Sonniss tree at `root` (today when `on` is
 `None`), so ingest stamps the licence version in force that day (foley#346).
+A date after today raises `ValueError` and writes nothing.
 
 ```pycon
 >>> import tempfile
@@ -103,7 +113,8 @@ datetime.date(2026, 9, 1)
 The licence id for a Sonniss bundle downloaded on `downloaded_on`.
 
 The unversioned `Sonniss-GDC` when the date is unknown or older than the
-oldest version read: nothing says which version governs it.
+oldest version read: nothing says which version governs it. A date after today
+raises `ValueError`.
 
 ```pycon
 >>> sonniss_license_id("2026-09-01"), sonniss_license_id("2026-08-26")

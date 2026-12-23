@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=72cb009e"></script>
+    <script src="../_static/documentation_options.js?v=b9429053"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.173" />
+  <meta name="docsearch:version" content="0.0.174" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -618,8 +618,8 @@ its lifetime (default <a class="reference internal" href="foley.cost.html#foley.
 <dt class="sig sig-object py" id="foley.agent.mcp.make_http_app">
 <span class="sig-prename descclassname"><span class="pre">foley.agent.mcp.</span></span><span class="sig-name descname"><span class="pre">make_http_app</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">auth</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'/mcp'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">json_response</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">server_kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/foley/agent/mcp.html#make_http_app"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#foley.agent.mcp.make_http_app" title="Link to this definition">#</a></dt>
 <dd><p>Build a bearer-auth-gated ASGI app serving the foley MCP tools over streamable HTTP.</p>
-<p>HTTP exposes the tool surface to the network, so <code class="docutils literal notranslate"><span class="pre">auth</span></code> is **required and
-fail-closed**: pass <code class="docutils literal notranslate"><span class="pre">auth={'bearer_tokens':</span> <span class="pre">[...]}</span></code> (accepted tokens, each at least
+<p>HTTP exposes the tool surface to the network, so <code class="docutils literal notranslate"><span class="pre">auth</span></code> is <strong>required and
+fail-closed</strong>: pass <code class="docutils literal notranslate"><span class="pre">auth={'bearer_tokens':</span> <span class="pre">[...]}</span></code> (accepted tokens, each at least
 <a class="reference internal" href="#foley.agent.mcp.MIN_TOKEN_CHARS" title="foley.agent.mcp.MIN_TOKEN_CHARS"><code class="xref py py-data docutils literal notranslate"><span class="pre">MIN_TOKEN_CHARS</span></code></a> long, see <a class="reference internal" href="#foley.agent.mcp.accepted_tokens" title="foley.agent.mcp.accepted_tokens"><code class="xref py py-func docutils literal notranslate"><span class="pre">accepted_tokens()</span></code></a>) — a request without a
 matching <code class="docutils literal notranslate"><span class="pre">Authorization:</span> <span class="pre">Bearer</span> <span class="pre">&lt;token&gt;</span></code> header gets a <code class="docutils literal notranslate"><span class="pre">401</span></code>. The returned app (a Starlette/ASGI callable) mounts in any ASGI host (uvicorn,
 gunicorn, a parent FastAPI). <code class="docutils literal notranslate"><span class="pre">py2mcp</span></code> / <code class="docutils literal notranslate"><span class="pre">fastmcp</span></code> are imported lazily inside

@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=72cb009e"></script>
+    <script src="../_static/documentation_options.js?v=b9429053"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.173" />
+  <meta name="docsearch:version" content="0.0.174" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -1102,12 +1102,14 @@ bounded by its parent’s licence, not its grandparent’s.</p>
 <li><p><strong>license</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – The <code class="docutils literal notranslate"><span class="pre">license_id</span></code> to stamp (a <code class="docutils literal notranslate"><span class="pre">LICENSE_FLAGS</span></code> row; default
 <code class="docutils literal notranslate"><span class="pre">'unknown'</span></code>), or <a class="reference internal" href="#foley.index.ingest.FROM_LICENSE_URL" title="foley.index.ingest.FROM_LICENSE_URL"><code class="xref py py-data docutils literal notranslate"><span class="pre">FROM_LICENSE_URL</span></code></a> to re-derive each record from
 its own <code class="docutils literal notranslate"><span class="pre">license_url</span></code>.</p></li>
-<li><p><strong>ids</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>]]</span>) – Re-stamp exactly these sound ids (overrides <code class="docutils literal notranslate"><span class="pre">where</span></code> / <code class="docutils literal notranslate"><span class="pre">select</span></code>).</p></li>
+<li><p><strong>ids</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>]]</span>) – Re-stamp exactly these sound ids (overrides <code class="docutils literal notranslate"><span class="pre">where</span></code> / <code class="docutils literal notranslate"><span class="pre">select</span></code>); an
+empty list re-stamps nothing.</p></li>
 <li><p><strong>where</strong> – A predicate <code class="docutils literal notranslate"><span class="pre">LicenseRecord</span> <span class="pre">-&gt;</span> <span class="pre">bool</span></code> choosing the records (overrides
 <code class="docutils literal notranslate"><span class="pre">select</span></code>).</p></li>
 <li><p><strong>select</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – A <a class="reference internal" href="#foley.index.ingest.LEGACY_SELECTORS" title="foley.index.ingest.LEGACY_SELECTORS"><code class="xref py py-data docutils literal notranslate"><span class="pre">LEGACY_SELECTORS</span></code></a> name (default <code class="docutils literal notranslate"><span class="pre">'legacy-user-owned'</span></code>).</p></li>
 <li><p><strong>from_license</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>]</span>) – Choose the records stored under this <code class="docutils literal notranslate"><span class="pre">license_id</span></code> (for example
-<code class="docutils literal notranslate"><span class="pre">'Sonniss-GDC'</span></code> to move a bundle to <code class="docutils literal notranslate"><span class="pre">Sonniss-GDC-2.0</span></code>); overrides <code class="docutils literal notranslate"><span class="pre">select</span></code>.</p></li>
+<code class="docutils literal notranslate"><span class="pre">'Sonniss-GDC'</span></code> to move a bundle to <code class="docutils literal notranslate"><span class="pre">Sonniss-GDC-2.0</span></code>); overrides <code class="docutils literal notranslate"><span class="pre">select</span></code>.
+<code class="docutils literal notranslate"><span class="pre">ids</span></code> and <code class="docutils literal notranslate"><span class="pre">where</span></code> override it, with a warning.</p></li>
 <li><p><strong>apply</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a></span>) – Write the change. <code class="docutils literal notranslate"><span class="pre">False</span></code> (default) only reports what would change.</p></li>
 </ul>
 </dd>
@@ -1118,7 +1120,7 @@ its own <code class="docutils literal notranslate"><span class="pre">license_url
 <dd class="field-odd"><p>The ids that were (or, in a dry run, would be) re-stamped.</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">license</span></code> or <code class="docutils literal notranslate"><span class="pre">select</span></code> is unknown.</p>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">license</span></code>, <code class="docutils literal notranslate"><span class="pre">from_license</span></code> or <code class="docutils literal notranslate"><span class="pre">select</span></code> is unknown.</p>
 </dd>
 </dl>
 </dd></dl>

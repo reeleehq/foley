@@ -553,8 +553,8 @@ built at this tier; adding one is a scale-time optimization). Fusion is done
 by [`foley.index.search`](foley.index.search.html.md#module-foley.index.search), not by LanceDB’s native hybrid reranker, so
 ranking matches every other backend.
 
-One-table constraint: the vector column is mandatory, so \*\*every indexed row
-needs a vector\*\*. `SoundLibrary.add` enforces this (it raises without an
+One-table constraint: the vector column is mandatory, so **every indexed row
+needs a vector**. `SoundLibrary.add` enforces this (it raises without an
 embedding source), so the façade path is safe; a bare `index()` with no
 matching `upsert()` stages a text-only row that stays unflushed (never
 keyword-searchable). For a keyword-only library with no embeddings, use
@@ -1376,7 +1376,7 @@ Fuse several ranked id lists into one, by reciprocal rank.
   `[(id, fused_score), ...]` sorted by fused score descending, ties
   broken by `id` ascending (so the fusion is fully deterministic).
 
-### foley.index.resolve_catid(\*, tags=(), caption=None, audioset_labels=(), filename=None, catid=None, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'from', 'by', 'might', 'their', 'that', 'them', 'have', 'no', 'was', 'if', 'our', 'than', 'must', 'to', 'any', 'which', 'these', 'some', 'a', 'could', 'the', 'what', 'most', 'when', 'those', 'into', 'he', 'who', 'there', 'other', 'him', 'are', 'too', 'i', 'were', 'me', 'does', 'us', 'with', 'also', 'is', 'should', 'same', 'will', 'not', 'own', 'few', 'onto', 'all', 'for', 'we', 'you', 'on', 'or', 'has', 'been', 'my', 'its', 'an', 'under', 'here', 'his', 'they', 'had', 'be', 'your', 'can', 'am', 'in', 'of', 'such', 'how', 'may', 'her', 'do', 'at', 'it', 'and', 'without', 'did', 'being', 'so', 'every', 'this', 'she', 'just', 'would', 'nor', 'about', 'only', 'each', 'but', 'very', 'then', 'more', 'where', 'why', 'as'}), ambiguous_words=frozenset({'light', 'catch', 'set', 'long', 'tone', 'open', 'side', 'drop', 'meeting', 'out', 'hold', 'over', 'handle', 'large', 'shot', 'general', 'small', 'big', 'off', 'little', 'beat', 'misc', 'hit', 'way', 'blue', 'day', 'piece', 'time', 'night', 'fall', 'work', 'person', 'arc', 'break', 'place', 'part', 'up', 'run', 'quiet', 'thing', 'release', 'down', 'bang', 'sound', 'heavy'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
+### foley.index.resolve_catid(\*, tags=(), caption=None, audioset_labels=(), filename=None, catid=None, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'am', 'no', 'all', 'same', 'how', 'in', 'him', 'i', 'any', 'might', 'does', 'from', 'without', 'your', 'then', 'own', 'could', 'so', 'some', 'too', 'by', 'few', 'her', 'would', 'she', 'me', 'those', 'it', 'you', 'its', 'was', 'us', 'his', 'are', 'such', 'for', 'should', 'each', 'onto', 'they', 'very', 'or', 'who', 'can', 'that', 'this', 'when', 'with', 'an', 'nor', 'is', 'on', 'at', 'into', 'every', 'to', 'will', 'be', 'about', 'he', 'than', 'under', 'being', 'why', 'what', 'may', 'must', 'were', 'and', 'more', 'my', 'just', 'other', 'their', 'if', 'also', 'not', 'the', 'had', 'which', 'only', 'of', 'been', 'these', 'do', 'them', 'we', 'here', 'did', 'a', 'our', 'has', 'most', 'but', 'where', 'have', 'there', 'as'}), ambiguous_words=frozenset({'small', 'up', 'fall', 'light', 'meeting', 'open', 'break', 'sound', 'hold', 'quiet', 'set', 'part', 'misc', 'release', 'general', 'handle', 'person', 'piece', 'thing', 'drop', 'shot', 'little', 'tone', 'place', 'long', 'heavy', 'off', 'big', 'night', 'blue', 'catch', 'work', 'over', 'day', 'large', 'way', 'arc', 'run', 'time', 'beat', 'down', 'bang', 'side', 'out', 'hit'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
 
 Resolve inputs to a best UCS CatID by the staged precedence.
 
@@ -1448,19 +1448,21 @@ bounded by its parent’s licence, not its grandparent’s.
   * **license** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – The `license_id` to stamp (a `LICENSE_FLAGS` row; default
     `'unknown'`), or `FROM_LICENSE_URL` to re-derive each record from
     its own `license_url`.
-  * **ids** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]]) – Re-stamp exactly these sound ids (overrides `where` / `select`).
+  * **ids** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]]) – Re-stamp exactly these sound ids (overrides `where` / `select`); an
+    empty list re-stamps nothing.
   * **where** – A predicate `LicenseRecord -> bool` choosing the records (overrides
     `select`).
   * **select** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – A `LEGACY_SELECTORS` name (default `'legacy-user-owned'`).
   * **from_license** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – Choose the records stored under this `license_id` (for example
     `'Sonniss-GDC'` to move a bundle to `Sonniss-GDC-2.0`); overrides `select`.
+    `ids` and `where` override it, with a warning.
   * **apply** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – Write the change. `False` (default) only reports what would change.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 * **Returns:**
   The ids that were (or, in a dry run, would be) re-stamped.
 * **Raises:**
-  [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – If `license` or `select` is unknown.
+  [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – If `license`, `from_license` or `select` is unknown.
 
 ### foley.index.scan_folder(root, \*, previous=None, id_fn=<function partial_content_id>, extensions=frozenset({'.aif', '.aifc', '.aiff', '.bwf', '.flac', '.m4a', '.mp3', '.ogg', '.opus', '.wav', '.wave'}), tags=None, unreadable=None)
 

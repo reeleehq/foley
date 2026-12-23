@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=72cb009e"></script>
+    <script src="../_static/documentation_options.js?v=b9429053"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.173" />
+  <meta name="docsearch:version" content="0.0.174" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -530,17 +530,23 @@ downloads or bundles it. The licence is versioned by download date: assert
 <code class="docutils literal notranslate"><span class="pre">foley</span> <span class="pre">ingest</span> <span class="pre">--license</span> <span class="pre">Sonniss-GDC-2.0</span></code> for a bundle downloaded on or after
 2026-08-27 (<a class="reference internal" href="#foley.sources.sonniss.sonniss_license_id" title="foley.sources.sonniss.sonniss_license_id"><code class="xref py py-func docutils literal notranslate"><span class="pre">sonniss_license_id()</span></code></a> maps a date to the id). <code class="docutils literal notranslate"><span class="pre">ingest</span></code> refuses it
 without consent for AI-restricted corpora: use <code class="docutils literal notranslate"><span class="pre">ingest-library</span></code> with a
-<code class="docutils literal notranslate"><span class="pre">foley-license.toml</span></code> (<code class="docutils literal notranslate"><span class="pre">license</span> <span class="pre">=</span> <span class="pre">&quot;Sonniss-GDC-2.0&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">ai_training</span> <span class="pre">=</span> <span class="pre">true</span></code>).</p>
+<code class="docutils literal notranslate"><span class="pre">foley-license.toml</span></code> (<code class="docutils literal notranslate"><span class="pre">license</span> <span class="pre">=</span> <span class="pre">&quot;Sonniss-GDC-2.0&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">ai_training</span> <span class="pre">=</span> <span class="pre">true</span></code>).
+<code class="docutils literal notranslate"><span class="pre">foley</span> <span class="pre">bootstrap</span></code> reads the date itself, from a <code class="docutils literal notranslate"><span class="pre">downloaded-on.txt</span></code>
+(<code class="docutils literal notranslate"><span class="pre">YYYY-MM-DD</span></code>) in the bundle’s root, which <a class="reference internal" href="#foley.sources.sonniss.record_download_date" title="foley.sources.sonniss.record_download_date"><code class="xref py py-func docutils literal notranslate"><span class="pre">record_download_date()</span></code></a> writes;
+without one, or with one it cannot use, the clips get the unversioned id.</p>
 <p class="rubric">Module Attributes</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="#foley.sources.sonniss.SONNISS_GDC_VERSIONS" title="foley.sources.sonniss.SONNISS_GDC_VERSIONS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SONNISS_GDC_VERSIONS</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#foley.sources.sonniss.SONNISS_GDC_UNVERSIONED" title="foley.sources.sonniss.SONNISS_GDC_UNVERSIONED"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SONNISS_GDC_UNVERSIONED</span></code></a></p></td>
+<td><p>The licence id of a bundle no known version is said to govern.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#foley.sources.sonniss.SONNISS_GDC_VERSIONS" title="foley.sources.sonniss.SONNISS_GDC_VERSIONS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SONNISS_GDC_VERSIONS</span></code></a></p></td>
 <td><p>The Sonniss licence versions, as <code class="docutils literal notranslate"><span class="pre">(effective</span> <span class="pre">date,</span> <span class="pre">licence</span> <span class="pre">id)</span></code>, oldest first: a bundle is governed by the version in force on its DOWNLOAD date (sonniss.com/gdc-bundle-license, &quot;Which Version Applies&quot;).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#foley.sources.sonniss.DOWNLOAD_DATE_FILE" title="foley.sources.sonniss.DOWNLOAD_DATE_FILE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DOWNLOAD_DATE_FILE</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#foley.sources.sonniss.DOWNLOAD_DATE_FILE" title="foley.sources.sonniss.DOWNLOAD_DATE_FILE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DOWNLOAD_DATE_FILE</span></code></a></p></td>
 <td><p>The file in a bundle's root that holds its download date (<code class="docutils literal notranslate"><span class="pre">YYYY-MM-DD</span></code>); foley never downloads the bundle, so the person who did says when (<a class="reference internal" href="#foley.sources.sonniss.record_download_date" title="foley.sources.sonniss.record_download_date"><code class="xref py py-func docutils literal notranslate"><span class="pre">record_download_date()</span></code></a>).</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#foley.sources.sonniss.SONNISS" title="foley.sources.sonniss.SONNISS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SONNISS</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#foley.sources.sonniss.SONNISS" title="foley.sources.sonniss.SONNISS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SONNISS</span></code></a></p></td>
 <td><p>The Sonniss Ring-2 adapter (ai_training_ok=False → quarantined by default).</p></td>
 </tr>
 </tbody>
@@ -550,7 +556,7 @@ without consent for AI-restricted corpora: use <code class="docutils literal not
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="#foley.sources.sonniss.read_download_date" title="foley.sources.sonniss.read_download_date"><code class="xref py py-obj docutils literal notranslate"><span class="pre">read_download_date</span></code></a>(root)</p></td>
-<td><p>The date recorded in the tree at <code class="docutils literal notranslate"><span class="pre">root</span></code>; <code class="docutils literal notranslate"><span class="pre">None</span></code> when absent or unreadable (the licence then stays the unversioned <code class="docutils literal notranslate"><span class="pre">Sonniss-GDC</span></code>: fail closed on the version).</p></td>
+<td><p>The date recorded in the tree at <code class="docutils literal notranslate"><span class="pre">root</span></code>; <code class="docutils literal notranslate"><span class="pre">None</span></code> when absent, unreadable or after today (the licence then stays the unversioned <code class="docutils literal notranslate"><span class="pre">Sonniss-GDC</span></code>: fail closed on the version).</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#foley.sources.sonniss.record_download_date" title="foley.sources.sonniss.record_download_date"><code class="xref py py-obj docutils literal notranslate"><span class="pre">record_download_date</span></code></a>(root[, on])</p></td>
 <td><p>Write the download date of the Sonniss tree at <code class="docutils literal notranslate"><span class="pre">root</span></code> (today when <code class="docutils literal notranslate"><span class="pre">on</span></code> is <code class="docutils literal notranslate"><span class="pre">None</span></code>), so ingest stamps the licence version in force that day (foley#346).</p></td>
@@ -581,6 +587,12 @@ downloads the bundle, so the person who did says when (<a class="reference inter
 <dt class="sig sig-object py" id="foley.sources.sonniss.SONNISS">
 <span class="sig-prename descclassname"><span class="pre">foley.sources.sonniss.</span></span><span class="sig-name descname"><span class="pre">SONNISS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">SonnissCorpus(name='sonniss',</span> <span class="pre">ring=2,</span> <span class="pre">default_license_id='Sonniss-GDC',</span> <span class="pre">source='sonniss',</span> <span class="pre">rights_verified=True,</span> <span class="pre">tag_hints_from_path=False)</span></span><a class="headerlink" href="#foley.sources.sonniss.SONNISS" title="Link to this definition">#</a></dt>
 <dd><p>The Sonniss Ring-2 adapter (ai_training_ok=False → quarantined by default).</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="foley.sources.sonniss.SONNISS_GDC_UNVERSIONED">
+<span class="sig-prename descclassname"><span class="pre">foley.sources.sonniss.</span></span><span class="sig-name descname"><span class="pre">SONNISS_GDC_UNVERSIONED</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'Sonniss-GDC'</span></span><a class="headerlink" href="#foley.sources.sonniss.SONNISS_GDC_UNVERSIONED" title="Link to this definition">#</a></dt>
+<dd><p>The licence id of a bundle no known version is said to govern.</p>
 </dd></dl>
 
 <dl class="py data">
@@ -626,8 +638,9 @@ FoleySet encode a Foley taxonomy in their directory structure.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="foley.sources.sonniss.read_download_date">
 <span class="sig-prename descclassname"><span class="pre">foley.sources.sonniss.</span></span><span class="sig-name descname"><span class="pre">read_download_date</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">root</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/foley/sources/sonniss.html#read_download_date"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#foley.sources.sonniss.read_download_date" title="Link to this definition">#</a></dt>
-<dd><p>The date recorded in the tree at <code class="docutils literal notranslate"><span class="pre">root</span></code>; <code class="docutils literal notranslate"><span class="pre">None</span></code> when absent or unreadable
-(the licence then stays the unversioned <code class="docutils literal notranslate"><span class="pre">Sonniss-GDC</span></code>: fail closed on the version).</p>
+<dd><p>The date recorded in the tree at <code class="docutils literal notranslate"><span class="pre">root</span></code>; <code class="docutils literal notranslate"><span class="pre">None</span></code> when absent, unreadable or
+after today (the licence then stays the unversioned <code class="docutils literal notranslate"><span class="pre">Sonniss-GDC</span></code>: fail closed on
+the version). <code class="docutils literal notranslate"><span class="pre">foley</span> <span class="pre">bootstrap</span></code> notes a file it could not use on every clip.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/datetime.html#datetime.date" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">date</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span></p>
@@ -639,7 +652,8 @@ FoleySet encode a Foley taxonomy in their directory structure.</p>
 <dt class="sig sig-object py" id="foley.sources.sonniss.record_download_date">
 <span class="sig-prename descclassname"><span class="pre">foley.sources.sonniss.</span></span><span class="sig-name descname"><span class="pre">record_download_date</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">root</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">on</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/foley/sources/sonniss.html#record_download_date"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#foley.sources.sonniss.record_download_date" title="Link to this definition">#</a></dt>
 <dd><p>Write the download date of the Sonniss tree at <code class="docutils literal notranslate"><span class="pre">root</span></code> (today when <code class="docutils literal notranslate"><span class="pre">on</span></code> is
-<code class="docutils literal notranslate"><span class="pre">None</span></code>), so ingest stamps the licence version in force that day (foley#346).</p>
+<code class="docutils literal notranslate"><span class="pre">None</span></code>), so ingest stamps the licence version in force that day (foley#346).
+A date after today raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> and writes nothing.</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">d</span> <span class="o">=</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">mkdtemp</span><span class="p">()</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">read_download_date</span><span class="p">(</span><span class="n">d</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span>
@@ -660,7 +674,8 @@ FoleySet encode a Foley taxonomy in their directory structure.</p>
 <span class="sig-prename descclassname"><span class="pre">foley.sources.sonniss.</span></span><span class="sig-name descname"><span class="pre">sonniss_license_id</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">downloaded_on</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/foley/sources/sonniss.html#sonniss_license_id"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#foley.sources.sonniss.sonniss_license_id" title="Link to this definition">#</a></dt>
 <dd><p>The licence id for a Sonniss bundle downloaded on <code class="docutils literal notranslate"><span class="pre">downloaded_on</span></code>.</p>
 <p>The unversioned <code class="docutils literal notranslate"><span class="pre">Sonniss-GDC</span></code> when the date is unknown or older than the
-oldest version read: nothing says which version governs it.</p>
+oldest version read: nothing says which version governs it. A date after today
+raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>.</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">sonniss_license_id</span><span class="p">(</span><span class="s2">"2026-09-01"</span><span class="p">),</span> <span class="n">sonniss_license_id</span><span class="p">(</span><span class="s2">"2026-08-26"</span><span class="p">)</span>
 <span class="go">('Sonniss-GDC-2.0', 'Sonniss-GDC')</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">sonniss_license_id</span><span class="p">(</span><span class="kc">None</span><span class="p">),</span> <span class="n">sonniss_license_id</span><span class="p">(</span><span class="s2">"2026-09-01T10:00:00"</span><span class="p">)</span>
@@ -725,6 +740,7 @@ oldest version read: nothing says which version governs it.</p>
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.sources.sonniss.DOWNLOAD_DATE_FILE"><code class="docutils literal notranslate"><span class="pre">DOWNLOAD_DATE_FILE</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.sources.sonniss.SONNISS"><code class="docutils literal notranslate"><span class="pre">SONNISS</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.sources.sonniss.SONNISS_GDC_UNVERSIONED"><code class="docutils literal notranslate"><span class="pre">SONNISS_GDC_UNVERSIONED</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.sources.sonniss.SONNISS_GDC_VERSIONS"><code class="docutils literal notranslate"><span class="pre">SONNISS_GDC_VERSIONS</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.sources.sonniss.SonnissCorpus"><code class="docutils literal notranslate"><span class="pre">SonnissCorpus</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#foley.sources.sonniss.SonnissCorpus.iter_clips"><code class="docutils literal notranslate"><span class="pre">SonnissCorpus.iter_clips()</span></code></a></li>

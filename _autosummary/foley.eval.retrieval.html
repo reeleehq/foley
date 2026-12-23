@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=72cb009e"></script>
+    <script src="../_static/documentation_options.js?v=b9429053"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.173" />
+  <meta name="docsearch:version" content="0.0.174" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -520,8 +520,8 @@
 <p>Tier-1 retrieval metrics + run assembly — pure stdlib, CI-safe, ranx-exact.</p>
 <p>The metrics (<code class="docutils literal notranslate"><span class="pre">nDCG&#64;10</span></code>, <code class="docutils literal notranslate"><span class="pre">Recall&#64;k</span></code>, <code class="docutils literal notranslate"><span class="pre">Precision&#64;k</span></code>, <code class="docutils literal notranslate"><span class="pre">mAP&#64;10</span></code>, <code class="docutils literal notranslate"><span class="pre">MRR&#64;10</span></code>)
 are hand-rolled in stdlib (no <code class="docutils literal notranslate"><span class="pre">ranx</span></code>/<code class="docutils literal notranslate"><span class="pre">numba</span></code>) so the nDCG PR gate runs in
-foley’s numpy-only CI with zero heavy deps — yet they are **numerically
-identical** to <code class="docutils literal notranslate"><span class="pre">ranx</span></code>/<code class="docutils literal notranslate"><span class="pre">pytrec_eval</span></code> (guarded by the opt-in
+foley’s numpy-only CI with zero heavy deps — yet they are <strong>numerically
+identical</strong> to <code class="docutils literal notranslate"><span class="pre">ranx</span></code>/<code class="docutils literal notranslate"><span class="pre">pytrec_eval</span></code> (guarded by the opt-in
 <code class="docutils literal notranslate"><span class="pre">tests/eval/test_metrics_vs_ranx.py</span></code> oracle). nDCG uses the <strong>linear</strong> Järvelin
 gain <code class="docutils literal notranslate"><span class="pre">Σ</span> <span class="pre">grade_i</span> <span class="pre">/</span> <span class="pre">log2(rank+1)</span></code> — the definition <code class="docutils literal notranslate"><span class="pre">ranx</span></code>’s <code class="docutils literal notranslate"><span class="pre">&quot;ndcg&#64;10&quot;</span></code> and
 <code class="docutils literal notranslate"><span class="pre">pytrec_eval</span></code>’s <code class="docutils literal notranslate"><span class="pre">ndcg_cut_10</span></code> actually implement (report 08 §1.1’s
@@ -628,8 +628,8 @@ so a run has <strong>no score ties</strong> and its ranking reproduces <code cla
 <span class="sig-prename descclassname"><span class="pre">foley.eval.retrieval.</span></span><span class="sig-name descname"><span class="pre">build_run</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">candidates</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/foley/eval/retrieval.html#build_run"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#foley.eval.retrieval.build_run" title="Link to this definition">#</a></dt>
 <dd><p>Turn an ordered <code class="docutils literal notranslate"><span class="pre">search()</span></code> result into a run row with distinct scores.</p>
 <p>Assigns each candidate a strictly-descending integer score
-(<code class="docutils literal notranslate"><span class="pre">len</span> <span class="pre">-</span> <span class="pre">rank</span></code>) in the order returned, so the run carries **no score
-ties** and <code class="xref py py-func docutils literal notranslate"><span class="pre">_ranked_ids()</span></code> reproduces the search ranking exactly — the
+(<code class="docutils literal notranslate"><span class="pre">len</span> <span class="pre">-</span> <span class="pre">rank</span></code>) in the order returned, so the run carries <strong>no score
+ties</strong> and <code class="xref py py-func docutils literal notranslate"><span class="pre">_ranked_ids()</span></code> reproduces the search ranking exactly — the
 determinism the gate relies on. The doc id is <code class="docutils literal notranslate"><span class="pre">candidate.sound.id</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>

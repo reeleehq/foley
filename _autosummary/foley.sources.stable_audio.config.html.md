@@ -7,8 +7,8 @@ Stdlib-only and declarative — imports neither `torch` nor `diffusers`, so
 only `config.py`; the adapter + the heavy ML stack load lazily on first
 generation). It declares the local `diffusers.StableAudioPipeline` backend, maps
 foley’s unified [`GENERATION_AFFORDANCES`](foley.base.html.md#foley.base.GENERATION_AFFORDANCES) onto the pipeline’s
-native `__call__` params, and — as required for every source — the \*\*license
-block\*\*: `default_license_id='Stability-Community'` with `cache_bytes_ok=True`
+native `__call__` params, and — as required for every source — the **license
+block**: `default_license_id='Stability-Community'` with `cache_bytes_ok=True`
 (generated audio is stored **by-value** — the generation flywheel).
 
 Commercial guardrail (report 02/07): the Stability AI Community License permits

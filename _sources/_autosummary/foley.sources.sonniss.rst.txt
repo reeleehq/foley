@@ -8,6 +8,7 @@ foley.sources.sonniss
 
    .. autosummary::
    
+      SONNISS_GDC_UNVERSIONED
       SONNISS_GDC_VERSIONS
       DOWNLOAD_DATE_FILE
       SONNISS

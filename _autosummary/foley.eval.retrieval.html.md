@@ -4,8 +4,8 @@ Tier-1 retrieval metrics + run assembly — pure stdlib, CI-safe, ranx-exact.
 
 The metrics (`nDCG@10`, `Recall@k`, `Precision@k`, `mAP@10`, `MRR@10`)
 are hand-rolled in stdlib (no `ranx`/`numba`) so the nDCG PR gate runs in
-foley’s numpy-only CI with zero heavy deps — yet they are \*\*numerically
-identical\*\* to `ranx`/`pytrec_eval` (guarded by the opt-in
+foley’s numpy-only CI with zero heavy deps — yet they are **numerically
+identical** to `ranx`/`pytrec_eval` (guarded by the opt-in
 `tests/eval/test_metrics_vs_ranx.py` oracle). nDCG uses the **linear** Järvelin
 gain `Σ grade_i / log2(rank+1)` — the definition `ranx`’s `"ndcg@10"` and
 `pytrec_eval`’s `ndcg_cut_10` actually implement (report 08 §1.1’s
@@ -73,8 +73,8 @@ Average precision (trec_eval `map`: divide by TOTAL relevant, not `min(R,k)`).
 Turn an ordered `search()` result into a run row with distinct scores.
 
 Assigns each candidate a strictly-descending integer score
-(`len - rank`) in the order returned, so the run carries \*\*no score
-ties\*\* and `_ranked_ids()` reproduces the search ranking exactly — the
+(`len - rank`) in the order returned, so the run carries **no score
+ties** and `_ranked_ids()` reproduces the search ranking exactly — the
 determinism the gate relies on. The doc id is `candidate.sound.id`.
 
 * **Parameters:**

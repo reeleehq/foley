@@ -2,8 +2,8 @@
 
 `decompose_context` — narrative passage → a sparse, salience-ranked event list.
 
-The moat of the SELECT stage (report 05 §2): turning prose into a \*tastefully sparse,
-correctly-diegetic\* [`SoundEvent`](foley.base.html.md#foley.base.SoundEvent) list is the hard, defensible part —
+The moat of the SELECT stage (report 05 §2): turning prose into a *tastefully sparse,
+correctly-diegetic* [`SoundEvent`](foley.base.html.md#foley.base.SoundEvent) list is the hard, defensible part —
 not the CLAP encoder. Two impls sit behind the [`Decomposer`](foley.agent.protocols.html.md#foley.agent.protocols.Decomposer)
 seam:
 

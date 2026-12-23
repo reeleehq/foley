@@ -528,8 +528,8 @@ clip lands at integer rank 1 (deterministic, cross-platform).
 Turn an ordered `search()` result into a run row with distinct scores.
 
 Assigns each candidate a strictly-descending integer score
-(`len - rank`) in the order returned, so the run carries \*\*no score
-ties\*\* and `_ranked_ids()` reproduces the search ranking exactly — the
+(`len - rank`) in the order returned, so the run carries **no score
+ties** and `_ranked_ids()` reproduces the search ranking exactly — the
 determinism the gate relies on. The doc id is `candidate.sound.id`.
 
 * **Parameters:**

@@ -2,14 +2,14 @@
 
 Set-level generation-fidelity — Fréchet Audio Distance (FAD) + Kernel Audio Distance (KAD).
 
-The distribution-level question (report 08 §4.2): \*is generator A’s output distribution
-closer to real SFX than generator B’s?\* — a **release-level backend comparison** over
-hundreds of samples, never a per-clip gate. Both metrics take `(n, d)` \*\*embedding
-arrays\*\*, so the hermetic-CI path and the real path differ only by which embedder
+The distribution-level question (report 08 §4.2): *is generator A’s output distribution
+closer to real SFX than generator B’s?* — a **release-level backend comparison** over
+hundreds of samples, never a per-clip gate. Both metrics take `(n, d)` **embedding
+arrays**, so the hermetic-CI path and the real path differ only by which embedder
 produced them (a fake in CI, PANNs Wavegram-Logmel / CLAP behind `foley[fit]` in prod —
 “FAD-P” is just [`frechet_distance()`](#foley.eval.fidelity.frechet_distance) fed PANNs embeddings). Every score carries a
-mandatory [`FidelityStamp`](#foley.eval.fidelity.FidelityStamp), because FAD/KAD numbers are \*\*not comparable across
-embeddings, toolkits, or versions\*\*.
+mandatory [`FidelityStamp`](#foley.eval.fidelity.FidelityStamp), because FAD/KAD numbers are **not comparable across
+embeddings, toolkits, or versions**.
 
 Pure numpy / stdlib — `numpy` is imported function-locally (`import foley` stays
 dol-only), and the PSD matrix-square-root trace is computed via `numpy.linalg.eigvals`

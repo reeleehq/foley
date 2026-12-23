@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=72cb009e"></script>
+    <script src="../_static/documentation_options.js?v=b9429053"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.173" />
+  <meta name="docsearch:version" content="0.0.174" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -518,14 +518,14 @@
   <section id="module-foley.eval.fidelity">
 <span id="foley-eval-fidelity"></span><h1>foley.eval.fidelity<a class="headerlink" href="#module-foley.eval.fidelity" title="Link to this heading">#</a></h1>
 <p>Set-level generation-fidelity — Fréchet Audio Distance (FAD) + Kernel Audio Distance (KAD).</p>
-<p>The distribution-level question (report 08 §4.2): *is generator A’s output distribution
-closer to real SFX than generator B’s?* — a <strong>release-level backend comparison</strong> over
-hundreds of samples, never a per-clip gate. Both metrics take <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">d)</span></code> **embedding
-arrays**, so the hermetic-CI path and the real path differ only by which embedder
+<p>The distribution-level question (report 08 §4.2): <em>is generator A’s output distribution
+closer to real SFX than generator B’s?</em> — a <strong>release-level backend comparison</strong> over
+hundreds of samples, never a per-clip gate. Both metrics take <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">d)</span></code> <strong>embedding
+arrays</strong>, so the hermetic-CI path and the real path differ only by which embedder
 produced them (a fake in CI, PANNs Wavegram-Logmel / CLAP behind <code class="docutils literal notranslate"><span class="pre">foley[fit]</span></code> in prod —
 “FAD-P” is just <a class="reference internal" href="#foley.eval.fidelity.frechet_distance" title="foley.eval.fidelity.frechet_distance"><code class="xref py py-func docutils literal notranslate"><span class="pre">frechet_distance()</span></code></a> fed PANNs embeddings). Every score carries a
-mandatory <a class="reference internal" href="#foley.eval.fidelity.FidelityStamp" title="foley.eval.fidelity.FidelityStamp"><code class="xref py py-class docutils literal notranslate"><span class="pre">FidelityStamp</span></code></a>, because FAD/KAD numbers are **not comparable across
-embeddings, toolkits, or versions**.</p>
+mandatory <a class="reference internal" href="#foley.eval.fidelity.FidelityStamp" title="foley.eval.fidelity.FidelityStamp"><code class="xref py py-class docutils literal notranslate"><span class="pre">FidelityStamp</span></code></a>, because FAD/KAD numbers are <strong>not comparable across
+embeddings, toolkits, or versions</strong>.</p>
 <p>Pure numpy / stdlib — <code class="docutils literal notranslate"><span class="pre">numpy</span></code> is imported function-locally (<code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">foley</span></code> stays
 dol-only), and the PSD matrix-square-root trace is computed via <code class="docutils literal notranslate"><span class="pre">numpy.linalg.eigvals</span></code>
 (there is <strong>no</strong> <code class="docutils literal notranslate"><span class="pre">scipy.linalg.sqrtm</span></code> in the numpy-only CI env). For numbers

@@ -7,8 +7,8 @@ the user (or an LLM) **previews**, **picks** and **rejects** them, and `plan` / 
 then consume the picks. [`SessionStore`](#foley.agent.session.SessionStore) holds that state in three namespaced `dol`
 stores under `FOLEY_DATA_DIR/sessions/{id}/` (swap in any Mapping for the cloud):
 
-* **candidates** — the full `Candidate.to_dict()` keyed by sound id; the \*rehydration
-  source\* so `plan` / `weave` can rebuild real [`Candidate`](foley.base.html.md#foley.base.Candidate) objects
+* **candidates** — the full `Candidate.to_dict()` keyed by sound id; the *rehydration
+  source* so `plan` / `weave` can rebuild real [`Candidate`](foley.base.html.md#foley.base.Candidate) objects
   from ids without the agent ever handling the heavy object. Internal — never exposed as
   writable MCP CRUD (protects the `from_dict` source).
 * **picks** — accepted sounds (+ optional layer/onset) that `plan` folds into a timeline.

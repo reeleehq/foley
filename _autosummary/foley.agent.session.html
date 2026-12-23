@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=72cb009e"></script>
+    <script src="../_static/documentation_options.js?v=b9429053"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.173" />
+  <meta name="docsearch:version" content="0.0.174" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -523,8 +523,8 @@ the user (or an LLM) <strong>previews</strong>, <strong>picks</strong> and <stro
 then consume the picks. <a class="reference internal" href="#foley.agent.session.SessionStore" title="foley.agent.session.SessionStore"><code class="xref py py-class docutils literal notranslate"><span class="pre">SessionStore</span></code></a> holds that state in three namespaced <code class="docutils literal notranslate"><span class="pre">dol</span></code>
 stores under <code class="docutils literal notranslate"><span class="pre">FOLEY_DATA_DIR/sessions/{id}/</span></code> (swap in any Mapping for the cloud):</p>
 <ul class="simple">
-<li><p><strong>candidates</strong> — the full <code class="docutils literal notranslate"><span class="pre">Candidate.to_dict()</span></code> keyed by sound id; the *rehydration
-source* so <code class="docutils literal notranslate"><span class="pre">plan</span></code> / <code class="docutils literal notranslate"><span class="pre">weave</span></code> can rebuild real <a class="reference internal" href="foley.base.html#foley.base.Candidate" title="foley.base.Candidate"><code class="xref py py-class docutils literal notranslate"><span class="pre">Candidate</span></code></a> objects
+<li><p><strong>candidates</strong> — the full <code class="docutils literal notranslate"><span class="pre">Candidate.to_dict()</span></code> keyed by sound id; the <em>rehydration
+source</em> so <code class="docutils literal notranslate"><span class="pre">plan</span></code> / <code class="docutils literal notranslate"><span class="pre">weave</span></code> can rebuild real <a class="reference internal" href="foley.base.html#foley.base.Candidate" title="foley.base.Candidate"><code class="xref py py-class docutils literal notranslate"><span class="pre">Candidate</span></code></a> objects
 from ids without the agent ever handling the heavy object. Internal — never exposed as
 writable MCP CRUD (protects the <code class="docutils literal notranslate"><span class="pre">from_dict</span></code> source).</p></li>
 <li><p><strong>picks</strong> — accepted sounds (+ optional layer/onset) that <code class="docutils literal notranslate"><span class="pre">plan</span></code> folds into a timeline.</p></li>

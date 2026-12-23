@@ -78,8 +78,8 @@ injectable library / runtime / byte-store, and hands the resolved tool functions
 
 Build a bearer-auth-gated ASGI app serving the foley MCP tools over streamable HTTP.
 
-HTTP exposes the tool surface to the network, so `auth` is \*\*required and
-fail-closed\*\*: pass `auth={'bearer_tokens': [...]}` (accepted tokens, each at least
+HTTP exposes the tool surface to the network, so `auth` is **required and
+fail-closed**: pass `auth={'bearer_tokens': [...]}` (accepted tokens, each at least
 [`MIN_TOKEN_CHARS`](#foley.agent.mcp.MIN_TOKEN_CHARS) long, see [`accepted_tokens()`](#foley.agent.mcp.accepted_tokens)) — a request without a
 matching `Authorization: Bearer <token>` header gets a `401`. The returned app (a Starlette/ASGI callable) mounts in any ASGI host (uvicorn,
 gunicorn, a parent FastAPI). `py2mcp` / `fastmcp` are imported lazily inside

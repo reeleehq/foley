@@ -12,8 +12,8 @@ the single gate that decides whether a sound is held *by value* or *by reference
 >   `LicenseRecord.cache_bytes_ok`.
 
 Both stores are plain `MutableMapping` objects built from `dol`. Local disk is
-the default (`dol.Files` / `dol.JsonFiles`); moving to the cloud is a \*\*store
-injection\*\* — pass any `dol` Mapping (e.g. an S3-backed store) for `sounds`
+the default (`dol.Files` / `dol.JsonFiles`); moving to the cloud is a **store
+injection** — pass any `dol` Mapping (e.g. an S3-backed store) for `sounds`
 and an S3/Postgres Mapping for `meta` — never a change to business logic.
 Content keys make local↔cloud copies idempotent and dedup-safe. Foundation does
 NOT implement the S3 store (a later `dol`-plugin concern); it only guarantees

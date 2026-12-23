@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=72cb009e"></script>
+    <script src="../_static/documentation_options.js?v=b9429053"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.173" />
+  <meta name="docsearch:version" content="0.0.174" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -530,8 +530,8 @@ Qwen2-Audio <a class="reference internal" href="#foley.agent.verify.AudioLMJudge
 <code class="docutils literal notranslate"><span class="pre">foley[agent]</span></code>; <code class="docutils literal notranslate"><span class="pre">anthropic</span></code> imported lazily.</p></li>
 </ul>
 <p>The ladder is AND-confirming: the <code class="docutils literal notranslate"><span class="pre">clap</span></code> gate must pass before a higher rung is asked
-to confirm. **This module is the extension point #10b (the Tier-2 fit-judge) plugs
-into** — a new <code class="docutils literal notranslate"><span class="pre">Judge</span></code> bound at <code class="docutils literal notranslate"><span class="pre">level=judge</span></code> via the <code class="docutils literal notranslate"><span class="pre">judge=</span></code> keyword, with its
+to confirm. <strong>This module is the extension point #10b (the Tier-2 fit-judge) plugs
+into</strong> — a new <code class="docutils literal notranslate"><span class="pre">Judge</span></code> bound at <code class="docutils literal notranslate"><span class="pre">level=judge</span></code> via the <code class="docutils literal notranslate"><span class="pre">judge=</span></code> keyword, with its
 own fit-precision metric; it does not touch retrieval ranking (the <a class="reference external" href="mailto:nDCG&#37;&#52;&#48;10">nDCG<span>&#64;</span>10</a> gate).</p>
 <p class="rubric">Module Attributes</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">

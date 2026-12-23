@@ -18,8 +18,8 @@ result.params  # {'bandwidth': ..., 'scale': 100}
 ```
 
 Two conventions differ from [`kernel_audio_distance()`](foley.eval.fidelity.html.md#foley.eval.fidelity.kernel_audio_distance), so
-the numbers agree only after accounting for them: kadtk reports the MMD² \*\*times
-100\*\*, and its default bandwidth is torch’s (lower) median of the pairwise distances
+the numbers agree only after accounting for them: kadtk reports the MMD² **times
+100**, and its default bandwidth is torch’s (lower) median of the pairwise distances
 between the **generated** set’s frames (foley’s numpy default pools both sets). The
 bandwidth used is returned in `result.params`; pass it as `bandwidth=` to score a
 second generator against the same reference on the same kernel. kadtk’s EnCodec

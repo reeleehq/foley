@@ -1,4 +1,4 @@
-> built 2026-12-18 10:04 UTC from caf7a1a (main) · foley 0.0.173. Details: build_info.json
+> built 2026-12-23 20:39 UTC from 7d327e8 (main) · foley 0.0.174. Details: build_info.json
 
 # index.html.md
 
@@ -12,8 +12,8 @@ It’s the SFX sibling of [`arioso`](https://github.com/thorwhalen/arioso) (a un
 
 > **Status: v1.** All four stages — source, index, select, weave — plus the MCP server
 > and the licensing/provenance, evaluation, and observability layers are implemented
-> (Epic #13 complete). The API below is live; see the [roadmap](misc/docs/roadmap.md)
-> for what’s next. Follow along in [`misc/docs/`](misc/docs/).
+> (Epic #13 complete). The API below is live; see the [roadmap]()
+> for what’s next. Follow along in [`misc/docs/`]().
 
 ## Install
 
@@ -26,17 +26,17 @@ foley agent-install                       # drop the agent kit into ./.claude (s
 
 foley is **zero-dep at its core** and grows by capability via optional extras — each imported lazily, so a bare install stays light. What each adds:
 
-| Extra                                               | Adds                                                                                                                                    |
-|-----------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------|
-| `audio`                                             | numpy/soundfile DSP + LUFS mastering                                                                                                    |
-| `clap`                                              | the CLAP text↔audio retrieval engine                                                                                                    |
-| `index` / `index-sqlite`                            | the hybrid vector+keyword index (LanceDB / sqlite-vec)                                                                                  |
-| `freesound` · `stable-audio` · `elevenlabs` · `fal` | live retrieve / generate sources (`fal`: the fal-hosted generators through `falaw`)                                                     |
-| `pyfxr`                                             | procedural sfxr-style cues (UI blips, lasers, coins): free, offline, seeded, no licence attached, not AI                                |
-| `agent` · `local-llm`                               | the SELECT LLM rungs (Claude / a local OpenAI-compatible endpoint)                                                                      |
-| `align` · `weave` · `provenance` · `c2pa`           | word timing (WhisperX), OTIO/rubberband, watermarking, signed C2PA                                                                      |
-| `mcp` · `obs`                                       | the MCP server · OpenTelemetry export                                                                                                   |
-| `fit`                                               | the Qwen2-Audio listen judge for Tier-2 fit eval; reference FAD and KAD run [fadtk and kadtk in their own venvs](misc/docs/fidelity.md) |
+| Extra                                               | Adds                                                                                                               |
+|-----------------------------------------------------|--------------------------------------------------------------------------------------------------------------------|
+| `audio`                                             | numpy/soundfile DSP + LUFS mastering                                                                               |
+| `clap`                                              | the CLAP text↔audio retrieval engine                                                                               |
+| `index` / `index-sqlite`                            | the hybrid vector+keyword index (LanceDB / sqlite-vec)                                                             |
+| `freesound` · `stable-audio` · `elevenlabs` · `fal` | live retrieve / generate sources (`fal`: the fal-hosted generators through `falaw`)                                |
+| `pyfxr`                                             | procedural sfxr-style cues (UI blips, lasers, coins): free, offline, seeded, no licence attached, not AI           |
+| `agent` · `local-llm`                               | the SELECT LLM rungs (Claude / a local OpenAI-compatible endpoint)                                                 |
+| `align` · `weave` · `provenance` · `c2pa`           | word timing (WhisperX), OTIO/rubberband, watermarking, signed C2PA                                                 |
+| `mcp` · `obs`                                       | the MCP server · OpenTelemetry export                                                                              |
+| `fit`                                               | the Qwen2-Audio listen judge for Tier-2 fit eval; reference FAD and KAD run [fadtk and kadtk in their own venvs]() |
 
 **Nothing paid runs unless you ask for it.** Having `ANTHROPIC_API_KEY` set does not switch the SELECT rungs to Claude: pass `llm="anthropic"` to `find()` / `score()` or set `FOLEY_LLM=anthropic` (`llm="local"` uses `FOLEY_LLM_BASE_URL`). By default they run the free deterministic fakes, or your local endpoint if one is configured. `with foley.offline():` (or `FOLEY_OFFLINE=1`) blocks every external source and LLM call foley makes, on every surface, raising `foley.runtime.EgressBlocked` (model weights are never downloaded offline: a model not already cached raises `foley.runtime.ModelNotCached`, naming the command to fetch it while online).
 
@@ -130,12 +130,12 @@ result = foley.weave("narration.wav", timeline, intended_use=use)  # ...naming e
 
 ## How it works — four stages
 
-| Stage      | What it does                                                                                                                                                                                                                                                                                   | Built on                                                                                                                                                                                          |
-|------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **Source** | your own files · Freesound (CC0, or CC-BY when you can credit) · keyless: Openverse, Wikimedia Commons, Internet Archive (opt-in; licences unverified) · generate (Stable Audio 3 local on CPU; Stable Audio Open local; ElevenLabs; fal: Stable Audio 3, Mirelo, Sonilo, ElevenLabs, MMAudio) | config-driven adapters, per-sound license tracking                                                                                                                                                |
-| **Index**  | probe → tag → caption → embed every sound; hybrid keyword+semantic search                                                                                                                                                                                                                      | PANNs · CLAP · LanceDB (local→cloud via `dol`); captions come from metadata until a learned captioner is plugged in                                                                               |
-| **Select** | decompose a narrative context → search → verify → generate-or-retrieve                                                                                                                                                                                                                         | CLAP retrieval + LLM decomposition + a verification ladder                                                                                                                                        |
-| **Weave**  | align to the voice, duck, place, master → mastered mix + editable timeline + captions + credits                                                                                                                                                                                                | word timing (WhisperX transcription with `foley[align]`, or [MFA / aeneas](misc/docs/aligners.md) aligning your script; otherwise evenly spaced script words; `notes` says which) · LUFS/EBU-R128 |
+| Stage      | What it does                                                                                                                                                                                                                                                                                   | Built on                                                                                                                                                                     |
+|------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **Source** | your own files · Freesound (CC0, or CC-BY when you can credit) · keyless: Openverse, Wikimedia Commons, Internet Archive (opt-in; licences unverified) · generate (Stable Audio 3 local on CPU; Stable Audio Open local; ElevenLabs; fal: Stable Audio 3, Mirelo, Sonilo, ElevenLabs, MMAudio) | config-driven adapters, per-sound license tracking                                                                                                                           |
+| **Index**  | probe → tag → caption → embed every sound; hybrid keyword+semantic search                                                                                                                                                                                                                      | PANNs · CLAP · LanceDB (local→cloud via `dol`); captions come from metadata until a learned captioner is plugged in                                                          |
+| **Select** | decompose a narrative context → search → verify → generate-or-retrieve                                                                                                                                                                                                                         | CLAP retrieval + LLM decomposition + a verification ladder                                                                                                                   |
+| **Weave**  | align to the voice, duck, place, master → mastered mix + editable timeline + captions + credits                                                                                                                                                                                                | word timing (WhisperX transcription with `foley[align]`, or [MFA / aeneas]() aligning your script; otherwise evenly spaced script words; `notes` says which) · LUFS/EBU-R128 |
 
 The selection tools publish as an **MCP server** (via `py2mcp`) so the same capabilities drive the agent, a CLI, and external hosts.
 
@@ -182,7 +182,7 @@ result.weave.audio  # mastered mix   result.weave.captions_vtt   # SDH captions
 result.weave.credits  # attribution    result.timeline             # still editable
 ```
 
-`foley.score(...)` is the stable contract `braidio`/`nw` call. The same surface is available as **MCP tools** (`foley_score`, `foley_guide`, `foley_search`, `foley_preview`, `foley_weave`, …) — serve them over stdio (`foley-mcp`) or authenticated HTTP (`foley-mcp --http --token …`) — and as **CLI commands** generated from the same verb table (`foley.agent.verbs.VERBS`), JSON in and out. To stand the HTTP server up for remote agents (Docker image, compose file, TLS, token rotation), see [Deploy the MCP server](misc/docs/deploy-mcp-http.md).
+`foley.score(...)` is the stable contract `braidio`/`nw` call. The same surface is available as **MCP tools** (`foley_score`, `foley_guide`, `foley_search`, `foley_preview`, `foley_weave`, …) — serve them over stdio (`foley-mcp`) or authenticated HTTP (`foley-mcp --http --token …`) — and as **CLI commands** generated from the same verb table (`foley.agent.verbs.VERBS`), JSON in and out. To stand the HTTP server up for remote agents (Docker image, compose file, TLS, token rotation), see [Deploy the MCP server]().
 
 ```default
 foley score "Rain on the roof, then thunder." --territory US
@@ -202,13 +202,13 @@ The **one rule** is restraint — most sentences need no sound. The design is gr
 
 foley’s design is grounded in five research reports (unified, cited):
 
-- [Design](misc/docs/design.md) · [Roadmap](misc/docs/roadmap.md)
-- [Research reports](misc/docs/research/) — sound sources, SFX generation, recognition/ tagging, embeddings/indexing, and the context-retrieval agent
-- [Deep-research prompt library](misc/docs/research/deep-research-prompts.md) — 12 ready-to-run prompts covering every dimension of the project
+- [Design]() · [Roadmap]()
+- [Research reports]() — sound sources, SFX generation, recognition/ tagging, embeddings/indexing, and the context-retrieval agent
+- [Deep-research prompt library]() — 12 ready-to-run prompts covering every dimension of the project
 
 ## Changelog
 
-Per-release changes are in [CHANGELOG.md](CHANGELOG.md).
+Per-release changes are in [CHANGELOG.md]().
 
 ## License
 
@@ -1411,8 +1411,8 @@ built at this tier; adding one is a scale-time optimization). Fusion is done
 by [`foley.index.search`](_autosummary/foley.index.search.html.md#module-foley.index.search), not by LanceDB’s native hybrid reranker, so
 ranking matches every other backend.
 
-One-table constraint: the vector column is mandatory, so \*\*every indexed row
-needs a vector\*\*. `SoundLibrary.add` enforces this (it raises without an
+One-table constraint: the vector column is mandatory, so **every indexed row
+needs a vector**. `SoundLibrary.add` enforces this (it raises without an
 embedding source), so the façade path is safe; a bare `index()` with no
 matching `upsert()` stages a text-only row that stays unflushed (never
 keyword-searchable). For a keyword-only library with no embeddings, use
@@ -3914,8 +3914,8 @@ Build the paid-generations cache (local files by default; any `dol` pair works).
 
 Build a bearer-auth-gated ASGI app serving the foley MCP tools over streamable HTTP.
 
-HTTP exposes the tool surface to the network, so `auth` is \*\*required and
-fail-closed\*\*: pass `auth={'bearer_tokens': [...]}` (accepted tokens, each at least
+HTTP exposes the tool surface to the network, so `auth` is **required and
+fail-closed**: pass `auth={'bearer_tokens': [...]}` (accepted tokens, each at least
 `MIN_TOKEN_CHARS` long, see `accepted_tokens()`) — a request without a
 matching `Authorization: Bearer <token>` header gets a `401`. The returned app (a Starlette/ASGI callable) mounts in any ASGI host (uvicorn,
 gunicorn, a parent FastAPI). `py2mcp` / `fastmcp` are imported lazily inside
@@ -4203,7 +4203,7 @@ Resample `samples` to `target_sr` (a no-op when already there).
 
 Lazy dependency: `soxr`.
 
-### foley.resolve_catid(\*, tags=(), caption=None, audioset_labels=(), filename=None, catid=None, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'from', 'by', 'might', 'their', 'that', 'them', 'have', 'no', 'was', 'if', 'our', 'than', 'must', 'to', 'any', 'which', 'these', 'some', 'a', 'could', 'the', 'what', 'most', 'when', 'those', 'into', 'he', 'who', 'there', 'other', 'him', 'are', 'too', 'i', 'were', 'me', 'does', 'us', 'with', 'also', 'is', 'should', 'same', 'will', 'not', 'own', 'few', 'onto', 'all', 'for', 'we', 'you', 'on', 'or', 'has', 'been', 'my', 'its', 'an', 'under', 'here', 'his', 'they', 'had', 'be', 'your', 'can', 'am', 'in', 'of', 'such', 'how', 'may', 'her', 'do', 'at', 'it', 'and', 'without', 'did', 'being', 'so', 'every', 'this', 'she', 'just', 'would', 'nor', 'about', 'only', 'each', 'but', 'very', 'then', 'more', 'where', 'why', 'as'}), ambiguous_words=frozenset({'light', 'catch', 'set', 'long', 'tone', 'open', 'side', 'drop', 'meeting', 'out', 'hold', 'over', 'handle', 'large', 'shot', 'general', 'small', 'big', 'off', 'little', 'beat', 'misc', 'hit', 'way', 'blue', 'day', 'piece', 'time', 'night', 'fall', 'work', 'person', 'arc', 'break', 'place', 'part', 'up', 'run', 'quiet', 'thing', 'release', 'down', 'bang', 'sound', 'heavy'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
+### foley.resolve_catid(\*, tags=(), caption=None, audioset_labels=(), filename=None, catid=None, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'am', 'no', 'all', 'same', 'how', 'in', 'him', 'i', 'any', 'might', 'does', 'from', 'without', 'your', 'then', 'own', 'could', 'so', 'some', 'too', 'by', 'few', 'her', 'would', 'she', 'me', 'those', 'it', 'you', 'its', 'was', 'us', 'his', 'are', 'such', 'for', 'should', 'each', 'onto', 'they', 'very', 'or', 'who', 'can', 'that', 'this', 'when', 'with', 'an', 'nor', 'is', 'on', 'at', 'into', 'every', 'to', 'will', 'be', 'about', 'he', 'than', 'under', 'being', 'why', 'what', 'may', 'must', 'were', 'and', 'more', 'my', 'just', 'other', 'their', 'if', 'also', 'not', 'the', 'had', 'which', 'only', 'of', 'been', 'these', 'do', 'them', 'we', 'here', 'did', 'a', 'our', 'has', 'most', 'but', 'where', 'have', 'there', 'as'}), ambiguous_words=frozenset({'small', 'up', 'fall', 'light', 'meeting', 'open', 'break', 'sound', 'hold', 'quiet', 'set', 'part', 'misc', 'release', 'general', 'handle', 'person', 'piece', 'thing', 'drop', 'shot', 'little', 'tone', 'place', 'long', 'heavy', 'off', 'big', 'night', 'blue', 'catch', 'work', 'over', 'day', 'large', 'way', 'arc', 'run', 'time', 'beat', 'down', 'bang', 'side', 'out', 'hit'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
 
 Resolve inputs to a best UCS CatID by the staged precedence.
 
@@ -4271,19 +4271,21 @@ bounded by its parent’s licence, not its grandparent’s.
   * **license** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – The `license_id` to stamp (a `LICENSE_FLAGS` row; default
     `'unknown'`), or `FROM_LICENSE_URL` to re-derive each record from
     its own `license_url`.
-  * **ids** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]]) – Re-stamp exactly these sound ids (overrides `where` / `select`).
+  * **ids** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]]) – Re-stamp exactly these sound ids (overrides `where` / `select`); an
+    empty list re-stamps nothing.
   * **where** – A predicate `LicenseRecord -> bool` choosing the records (overrides
     `select`).
   * **select** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – A `LEGACY_SELECTORS` name (default `'legacy-user-owned'`).
   * **from_license** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – Choose the records stored under this `license_id` (for example
     `'Sonniss-GDC'` to move a bundle to `Sonniss-GDC-2.0`); overrides `select`.
+    `ids` and `where` override it, with a warning.
   * **apply** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – Write the change. `False` (default) only reports what would change.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 * **Returns:**
   The ids that were (or, in a dry run, would be) re-stamped.
 * **Raises:**
-  [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – If `license` or `select` is unknown.
+  [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – If `license`, `from_license` or `select` is unknown.
 
 ### foley.run_qc(samples, sample_rate, `*`, thresholds=QCThresholds(clip_full_scale=0.999, clip_min_run=3, clip_reject_ratio=0.0001, clip_reject_run=10, true_peak_max_dbtp=-1.0, true_peak_oversample=None, dc_offset_fail=0.01, dc_offset_warn=0.001, silence_rms_dbfs=-60.0, snr_clean_db=20.0, snr_quiet_percentile=10.0, snr_frame_s=0.025, snr_hop_s=0.01, edge_rel_peak_dbfs=-40.0, edge_fade_s=0.01, lufs_gate_floor=-70.0, lufs_outlier_lu=6.0, duration_min_s=0.1, deliver_min_sample_rate=44100))
 
@@ -6125,8 +6127,8 @@ built at this tier; adding one is a scale-time optimization). Fusion is done
 by [`foley.index.search`](_autosummary/foley.index.search.html.md#module-foley.index.search), not by LanceDB’s native hybrid reranker, so
 ranking matches every other backend.
 
-One-table constraint: the vector column is mandatory, so \*\*every indexed row
-needs a vector\*\*. `SoundLibrary.add` enforces this (it raises without an
+One-table constraint: the vector column is mandatory, so **every indexed row
+needs a vector**. `SoundLibrary.add` enforces this (it raises without an
 embedding source), so the façade path is safe; a bare `index()` with no
 matching `upsert()` stages a text-only row that stays unflushed (never
 keyword-searchable). For a keyword-only library with no embeddings, use
@@ -6948,7 +6950,7 @@ Fuse several ranked id lists into one, by reciprocal rank.
   `[(id, fused_score), ...]` sorted by fused score descending, ties
   broken by `id` ascending (so the fusion is fully deterministic).
 
-### foley.index.resolve_catid(\*, tags=(), caption=None, audioset_labels=(), filename=None, catid=None, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'from', 'by', 'might', 'their', 'that', 'them', 'have', 'no', 'was', 'if', 'our', 'than', 'must', 'to', 'any', 'which', 'these', 'some', 'a', 'could', 'the', 'what', 'most', 'when', 'those', 'into', 'he', 'who', 'there', 'other', 'him', 'are', 'too', 'i', 'were', 'me', 'does', 'us', 'with', 'also', 'is', 'should', 'same', 'will', 'not', 'own', 'few', 'onto', 'all', 'for', 'we', 'you', 'on', 'or', 'has', 'been', 'my', 'its', 'an', 'under', 'here', 'his', 'they', 'had', 'be', 'your', 'can', 'am', 'in', 'of', 'such', 'how', 'may', 'her', 'do', 'at', 'it', 'and', 'without', 'did', 'being', 'so', 'every', 'this', 'she', 'just', 'would', 'nor', 'about', 'only', 'each', 'but', 'very', 'then', 'more', 'where', 'why', 'as'}), ambiguous_words=frozenset({'light', 'catch', 'set', 'long', 'tone', 'open', 'side', 'drop', 'meeting', 'out', 'hold', 'over', 'handle', 'large', 'shot', 'general', 'small', 'big', 'off', 'little', 'beat', 'misc', 'hit', 'way', 'blue', 'day', 'piece', 'time', 'night', 'fall', 'work', 'person', 'arc', 'break', 'place', 'part', 'up', 'run', 'quiet', 'thing', 'release', 'down', 'bang', 'sound', 'heavy'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
+### foley.index.resolve_catid(\*, tags=(), caption=None, audioset_labels=(), filename=None, catid=None, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'am', 'no', 'all', 'same', 'how', 'in', 'him', 'i', 'any', 'might', 'does', 'from', 'without', 'your', 'then', 'own', 'could', 'so', 'some', 'too', 'by', 'few', 'her', 'would', 'she', 'me', 'those', 'it', 'you', 'its', 'was', 'us', 'his', 'are', 'such', 'for', 'should', 'each', 'onto', 'they', 'very', 'or', 'who', 'can', 'that', 'this', 'when', 'with', 'an', 'nor', 'is', 'on', 'at', 'into', 'every', 'to', 'will', 'be', 'about', 'he', 'than', 'under', 'being', 'why', 'what', 'may', 'must', 'were', 'and', 'more', 'my', 'just', 'other', 'their', 'if', 'also', 'not', 'the', 'had', 'which', 'only', 'of', 'been', 'these', 'do', 'them', 'we', 'here', 'did', 'a', 'our', 'has', 'most', 'but', 'where', 'have', 'there', 'as'}), ambiguous_words=frozenset({'small', 'up', 'fall', 'light', 'meeting', 'open', 'break', 'sound', 'hold', 'quiet', 'set', 'part', 'misc', 'release', 'general', 'handle', 'person', 'piece', 'thing', 'drop', 'shot', 'little', 'tone', 'place', 'long', 'heavy', 'off', 'big', 'night', 'blue', 'catch', 'work', 'over', 'day', 'large', 'way', 'arc', 'run', 'time', 'beat', 'down', 'bang', 'side', 'out', 'hit'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
 
 Resolve inputs to a best UCS CatID by the staged precedence.
 
@@ -7020,19 +7022,21 @@ bounded by its parent’s licence, not its grandparent’s.
   * **license** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – The `license_id` to stamp (a `LICENSE_FLAGS` row; default
     `'unknown'`), or `FROM_LICENSE_URL` to re-derive each record from
     its own `license_url`.
-  * **ids** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]]) – Re-stamp exactly these sound ids (overrides `where` / `select`).
+  * **ids** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]]) – Re-stamp exactly these sound ids (overrides `where` / `select`); an
+    empty list re-stamps nothing.
   * **where** – A predicate `LicenseRecord -> bool` choosing the records (overrides
     `select`).
   * **select** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – A `LEGACY_SELECTORS` name (default `'legacy-user-owned'`).
   * **from_license** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – Choose the records stored under this `license_id` (for example
     `'Sonniss-GDC'` to move a bundle to `Sonniss-GDC-2.0`); overrides `select`.
+    `ids` and `where` override it, with a warning.
   * **apply** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – Write the change. `False` (default) only reports what would change.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 * **Returns:**
   The ids that were (or, in a dry run, would be) re-stamped.
 * **Raises:**
-  [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – If `license` or `select` is unknown.
+  [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – If `license`, `from_license` or `select` is unknown.
 
 ### foley.index.scan_folder(root, \*, previous=None, id_fn=<function partial_content_id>, extensions=frozenset({'.aif', '.aifc', '.aiff', '.bwf', '.flac', '.m4a', '.mp3', '.ogg', '.opus', '.wav', '.wave'}), tags=None, unreadable=None)
 
@@ -7226,7 +7230,7 @@ The result of resolving free tags/caption/labels to a UCS CatID.
 `subcategory` feeds `ucs_subcategory` on
 ingest, and `ucs_catid` on the query side.
 
-### *class* foley.index.taxonomy.KeywordResolver(\*, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'from', 'by', 'might', 'their', 'that', 'them', 'have', 'no', 'was', 'if', 'our', 'than', 'must', 'to', 'any', 'which', 'these', 'some', 'a', 'could', 'the', 'what', 'most', 'when', 'those', 'into', 'he', 'who', 'there', 'other', 'him', 'are', 'too', 'i', 'were', 'me', 'does', 'us', 'with', 'also', 'is', 'should', 'same', 'will', 'not', 'own', 'few', 'onto', 'all', 'for', 'we', 'you', 'on', 'or', 'has', 'been', 'my', 'its', 'an', 'under', 'here', 'his', 'they', 'had', 'be', 'your', 'can', 'am', 'in', 'of', 'such', 'how', 'may', 'her', 'do', 'at', 'it', 'and', 'without', 'did', 'being', 'so', 'every', 'this', 'she', 'just', 'would', 'nor', 'about', 'only', 'each', 'but', 'very', 'then', 'more', 'where', 'why', 'as'}), ambiguous_words=frozenset({'light', 'catch', 'set', 'long', 'tone', 'open', 'side', 'drop', 'meeting', 'out', 'hold', 'over', 'handle', 'large', 'shot', 'general', 'small', 'big', 'off', 'little', 'beat', 'misc', 'hit', 'way', 'blue', 'day', 'piece', 'time', 'night', 'fall', 'work', 'person', 'arc', 'break', 'place', 'part', 'up', 'run', 'quiet', 'thing', 'release', 'down', 'bang', 'sound', 'heavy'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
+### *class* foley.index.taxonomy.KeywordResolver(\*, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'am', 'no', 'all', 'same', 'how', 'in', 'him', 'i', 'any', 'might', 'does', 'from', 'without', 'your', 'then', 'own', 'could', 'so', 'some', 'too', 'by', 'few', 'her', 'would', 'she', 'me', 'those', 'it', 'you', 'its', 'was', 'us', 'his', 'are', 'such', 'for', 'should', 'each', 'onto', 'they', 'very', 'or', 'who', 'can', 'that', 'this', 'when', 'with', 'an', 'nor', 'is', 'on', 'at', 'into', 'every', 'to', 'will', 'be', 'about', 'he', 'than', 'under', 'being', 'why', 'what', 'may', 'must', 'were', 'and', 'more', 'my', 'just', 'other', 'their', 'if', 'also', 'not', 'the', 'had', 'which', 'only', 'of', 'been', 'these', 'do', 'them', 'we', 'here', 'did', 'a', 'our', 'has', 'most', 'but', 'where', 'have', 'there', 'as'}), ambiguous_words=frozenset({'small', 'up', 'fall', 'light', 'meeting', 'open', 'break', 'sound', 'hold', 'quiet', 'set', 'part', 'misc', 'release', 'general', 'handle', 'person', 'piece', 'thing', 'drop', 'shot', 'little', 'tone', 'place', 'long', 'heavy', 'off', 'big', 'night', 'blue', 'catch', 'work', 'over', 'day', 'large', 'way', 'arc', 'run', 'time', 'beat', 'down', 'bang', 'side', 'out', 'hit'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -7609,7 +7613,7 @@ True
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`UcsName`](_autosummary/foley.index.taxonomy.model.html.md#foley.index.taxonomy.model.UcsName)]
 
-### foley.index.taxonomy.resolve_catid(\*, tags=(), caption=None, audioset_labels=(), filename=None, catid=None, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'from', 'by', 'might', 'their', 'that', 'them', 'have', 'no', 'was', 'if', 'our', 'than', 'must', 'to', 'any', 'which', 'these', 'some', 'a', 'could', 'the', 'what', 'most', 'when', 'those', 'into', 'he', 'who', 'there', 'other', 'him', 'are', 'too', 'i', 'were', 'me', 'does', 'us', 'with', 'also', 'is', 'should', 'same', 'will', 'not', 'own', 'few', 'onto', 'all', 'for', 'we', 'you', 'on', 'or', 'has', 'been', 'my', 'its', 'an', 'under', 'here', 'his', 'they', 'had', 'be', 'your', 'can', 'am', 'in', 'of', 'such', 'how', 'may', 'her', 'do', 'at', 'it', 'and', 'without', 'did', 'being', 'so', 'every', 'this', 'she', 'just', 'would', 'nor', 'about', 'only', 'each', 'but', 'very', 'then', 'more', 'where', 'why', 'as'}), ambiguous_words=frozenset({'light', 'catch', 'set', 'long', 'tone', 'open', 'side', 'drop', 'meeting', 'out', 'hold', 'over', 'handle', 'large', 'shot', 'general', 'small', 'big', 'off', 'little', 'beat', 'misc', 'hit', 'way', 'blue', 'day', 'piece', 'time', 'night', 'fall', 'work', 'person', 'arc', 'break', 'place', 'part', 'up', 'run', 'quiet', 'thing', 'release', 'down', 'bang', 'sound', 'heavy'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
+### foley.index.taxonomy.resolve_catid(\*, tags=(), caption=None, audioset_labels=(), filename=None, catid=None, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'am', 'no', 'all', 'same', 'how', 'in', 'him', 'i', 'any', 'might', 'does', 'from', 'without', 'your', 'then', 'own', 'could', 'so', 'some', 'too', 'by', 'few', 'her', 'would', 'she', 'me', 'those', 'it', 'you', 'its', 'was', 'us', 'his', 'are', 'such', 'for', 'should', 'each', 'onto', 'they', 'very', 'or', 'who', 'can', 'that', 'this', 'when', 'with', 'an', 'nor', 'is', 'on', 'at', 'into', 'every', 'to', 'will', 'be', 'about', 'he', 'than', 'under', 'being', 'why', 'what', 'may', 'must', 'were', 'and', 'more', 'my', 'just', 'other', 'their', 'if', 'also', 'not', 'the', 'had', 'which', 'only', 'of', 'been', 'these', 'do', 'them', 'we', 'here', 'did', 'a', 'our', 'has', 'most', 'but', 'where', 'have', 'there', 'as'}), ambiguous_words=frozenset({'small', 'up', 'fall', 'light', 'meeting', 'open', 'break', 'sound', 'hold', 'quiet', 'set', 'part', 'misc', 'release', 'general', 'handle', 'person', 'piece', 'thing', 'drop', 'shot', 'little', 'tone', 'place', 'long', 'heavy', 'off', 'big', 'night', 'blue', 'catch', 'work', 'over', 'day', 'large', 'way', 'arc', 'run', 'time', 'beat', 'down', 'bang', 'side', 'out', 'hit'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
 
 Resolve inputs to a best UCS CatID by the staged precedence.
 
@@ -7928,7 +7932,7 @@ One term of a row found in the input.
 `words` are the term’s content lemmas (stop words dropped); `shared_by` is how
 many rows list the term.
 
-### *class* foley.index.taxonomy.resolver.KeywordResolver(\*, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'from', 'by', 'might', 'their', 'that', 'them', 'have', 'no', 'was', 'if', 'our', 'than', 'must', 'to', 'any', 'which', 'these', 'some', 'a', 'could', 'the', 'what', 'most', 'when', 'those', 'into', 'he', 'who', 'there', 'other', 'him', 'are', 'too', 'i', 'were', 'me', 'does', 'us', 'with', 'also', 'is', 'should', 'same', 'will', 'not', 'own', 'few', 'onto', 'all', 'for', 'we', 'you', 'on', 'or', 'has', 'been', 'my', 'its', 'an', 'under', 'here', 'his', 'they', 'had', 'be', 'your', 'can', 'am', 'in', 'of', 'such', 'how', 'may', 'her', 'do', 'at', 'it', 'and', 'without', 'did', 'being', 'so', 'every', 'this', 'she', 'just', 'would', 'nor', 'about', 'only', 'each', 'but', 'very', 'then', 'more', 'where', 'why', 'as'}), ambiguous_words=frozenset({'light', 'catch', 'set', 'long', 'tone', 'open', 'side', 'drop', 'meeting', 'out', 'hold', 'over', 'handle', 'large', 'shot', 'general', 'small', 'big', 'off', 'little', 'beat', 'misc', 'hit', 'way', 'blue', 'day', 'piece', 'time', 'night', 'fall', 'work', 'person', 'arc', 'break', 'place', 'part', 'up', 'run', 'quiet', 'thing', 'release', 'down', 'bang', 'sound', 'heavy'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
+### *class* foley.index.taxonomy.resolver.KeywordResolver(\*, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'am', 'no', 'all', 'same', 'how', 'in', 'him', 'i', 'any', 'might', 'does', 'from', 'without', 'your', 'then', 'own', 'could', 'so', 'some', 'too', 'by', 'few', 'her', 'would', 'she', 'me', 'those', 'it', 'you', 'its', 'was', 'us', 'his', 'are', 'such', 'for', 'should', 'each', 'onto', 'they', 'very', 'or', 'who', 'can', 'that', 'this', 'when', 'with', 'an', 'nor', 'is', 'on', 'at', 'into', 'every', 'to', 'will', 'be', 'about', 'he', 'than', 'under', 'being', 'why', 'what', 'may', 'must', 'were', 'and', 'more', 'my', 'just', 'other', 'their', 'if', 'also', 'not', 'the', 'had', 'which', 'only', 'of', 'been', 'these', 'do', 'them', 'we', 'here', 'did', 'a', 'our', 'has', 'most', 'but', 'where', 'have', 'there', 'as'}), ambiguous_words=frozenset({'small', 'up', 'fall', 'light', 'meeting', 'open', 'break', 'sound', 'hold', 'quiet', 'set', 'part', 'misc', 'release', 'general', 'handle', 'person', 'piece', 'thing', 'drop', 'shot', 'little', 'tone', 'place', 'long', 'heavy', 'off', 'big', 'night', 'blue', 'catch', 'work', 'over', 'day', 'large', 'way', 'arc', 'run', 'time', 'beat', 'down', 'bang', 'side', 'out', 'hit'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -8108,7 +8112,7 @@ weight: “car” (32 rows) a sixth, “doorknob” (one row) all of it.
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### foley.index.taxonomy.resolver.keyword_resolution(tags=(), caption=None, \*, table=None, policy=MatchPolicy(stop_words=frozenset({'from', 'by', 'might', 'their', 'that', 'them', 'have', 'no', 'was', 'if', 'our', 'than', 'must', 'to', 'any', 'which', 'these', 'some', 'a', 'could', 'the', 'what', 'most', 'when', 'those', 'into', 'he', 'who', 'there', 'other', 'him', 'are', 'too', 'i', 'were', 'me', 'does', 'us', 'with', 'also', 'is', 'should', 'same', 'will', 'not', 'own', 'few', 'onto', 'all', 'for', 'we', 'you', 'on', 'or', 'has', 'been', 'my', 'its', 'an', 'under', 'here', 'his', 'they', 'had', 'be', 'your', 'can', 'am', 'in', 'of', 'such', 'how', 'may', 'her', 'do', 'at', 'it', 'and', 'without', 'did', 'being', 'so', 'every', 'this', 'she', 'just', 'would', 'nor', 'about', 'only', 'each', 'but', 'very', 'then', 'more', 'where', 'why', 'as'}), ambiguous_words=frozenset({'light', 'catch', 'set', 'long', 'tone', 'open', 'side', 'drop', 'meeting', 'out', 'hold', 'over', 'handle', 'large', 'shot', 'general', 'small', 'big', 'off', 'little', 'beat', 'misc', 'hit', 'way', 'blue', 'day', 'piece', 'time', 'night', 'fall', 'work', 'person', 'arc', 'break', 'place', 'part', 'up', 'run', 'quiet', 'thing', 'release', 'down', 'bang', 'sound', 'heavy'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
+### foley.index.taxonomy.resolver.keyword_resolution(tags=(), caption=None, \*, table=None, policy=MatchPolicy(stop_words=frozenset({'am', 'no', 'all', 'same', 'how', 'in', 'him', 'i', 'any', 'might', 'does', 'from', 'without', 'your', 'then', 'own', 'could', 'so', 'some', 'too', 'by', 'few', 'her', 'would', 'she', 'me', 'those', 'it', 'you', 'its', 'was', 'us', 'his', 'are', 'such', 'for', 'should', 'each', 'onto', 'they', 'very', 'or', 'who', 'can', 'that', 'this', 'when', 'with', 'an', 'nor', 'is', 'on', 'at', 'into', 'every', 'to', 'will', 'be', 'about', 'he', 'than', 'under', 'being', 'why', 'what', 'may', 'must', 'were', 'and', 'more', 'my', 'just', 'other', 'their', 'if', 'also', 'not', 'the', 'had', 'which', 'only', 'of', 'been', 'these', 'do', 'them', 'we', 'here', 'did', 'a', 'our', 'has', 'most', 'but', 'where', 'have', 'there', 'as'}), ambiguous_words=frozenset({'small', 'up', 'fall', 'light', 'meeting', 'open', 'break', 'sound', 'hold', 'quiet', 'set', 'part', 'misc', 'release', 'general', 'handle', 'person', 'piece', 'thing', 'drop', 'shot', 'little', 'tone', 'place', 'long', 'heavy', 'off', 'big', 'night', 'blue', 'catch', 'work', 'over', 'day', 'large', 'way', 'arc', 'run', 'time', 'beat', 'down', 'bang', 'side', 'out', 'hit'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
 
 The keyword stage alone: the best row for `tags`/`caption`, banded.
 
@@ -8123,7 +8127,7 @@ The keyword stage alone: the best row for `tags`/`caption`, banded.
 * **Return type:**
   [`CatIdResolution`](_autosummary/foley.index.taxonomy.model.html.md#foley.index.taxonomy.model.CatIdResolution)
 
-### foley.index.taxonomy.resolver.resolve_catid(\*, tags=(), caption=None, audioset_labels=(), filename=None, catid=None, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'from', 'by', 'might', 'their', 'that', 'them', 'have', 'no', 'was', 'if', 'our', 'than', 'must', 'to', 'any', 'which', 'these', 'some', 'a', 'could', 'the', 'what', 'most', 'when', 'those', 'into', 'he', 'who', 'there', 'other', 'him', 'are', 'too', 'i', 'were', 'me', 'does', 'us', 'with', 'also', 'is', 'should', 'same', 'will', 'not', 'own', 'few', 'onto', 'all', 'for', 'we', 'you', 'on', 'or', 'has', 'been', 'my', 'its', 'an', 'under', 'here', 'his', 'they', 'had', 'be', 'your', 'can', 'am', 'in', 'of', 'such', 'how', 'may', 'her', 'do', 'at', 'it', 'and', 'without', 'did', 'being', 'so', 'every', 'this', 'she', 'just', 'would', 'nor', 'about', 'only', 'each', 'but', 'very', 'then', 'more', 'where', 'why', 'as'}), ambiguous_words=frozenset({'light', 'catch', 'set', 'long', 'tone', 'open', 'side', 'drop', 'meeting', 'out', 'hold', 'over', 'handle', 'large', 'shot', 'general', 'small', 'big', 'off', 'little', 'beat', 'misc', 'hit', 'way', 'blue', 'day', 'piece', 'time', 'night', 'fall', 'work', 'person', 'arc', 'break', 'place', 'part', 'up', 'run', 'quiet', 'thing', 'release', 'down', 'bang', 'sound', 'heavy'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
+### foley.index.taxonomy.resolver.resolve_catid(\*, tags=(), caption=None, audioset_labels=(), filename=None, catid=None, table=None, audioset_map=None, policy=MatchPolicy(stop_words=frozenset({'am', 'no', 'all', 'same', 'how', 'in', 'him', 'i', 'any', 'might', 'does', 'from', 'without', 'your', 'then', 'own', 'could', 'so', 'some', 'too', 'by', 'few', 'her', 'would', 'she', 'me', 'those', 'it', 'you', 'its', 'was', 'us', 'his', 'are', 'such', 'for', 'should', 'each', 'onto', 'they', 'very', 'or', 'who', 'can', 'that', 'this', 'when', 'with', 'an', 'nor', 'is', 'on', 'at', 'into', 'every', 'to', 'will', 'be', 'about', 'he', 'than', 'under', 'being', 'why', 'what', 'may', 'must', 'were', 'and', 'more', 'my', 'just', 'other', 'their', 'if', 'also', 'not', 'the', 'had', 'which', 'only', 'of', 'been', 'these', 'do', 'them', 'we', 'here', 'did', 'a', 'our', 'has', 'most', 'but', 'where', 'have', 'there', 'as'}), ambiguous_words=frozenset({'small', 'up', 'fall', 'light', 'meeting', 'open', 'break', 'sound', 'hold', 'quiet', 'set', 'part', 'misc', 'release', 'general', 'handle', 'person', 'piece', 'thing', 'drop', 'shot', 'little', 'tone', 'place', 'long', 'heavy', 'off', 'big', 'night', 'blue', 'catch', 'work', 'over', 'day', 'large', 'way', 'arc', 'run', 'time', 'beat', 'down', 'bang', 'side', 'out', 'hit'}), skip_categories=frozenset({'ARCHIVED'}), kind_weights=mappingproxy({'subcategory': 3.0, 'category': 3.0, 'synonym': 2.0}), phrase_bonus=1.0, synonym_weight=<function inverse_sqrt_share>, strong_confidence=0.8, single_confidence=0.6, weak_confidence=0.4, audioset_confidence=0.5))
 
 Resolve inputs to a best UCS CatID by the staged precedence.
 
@@ -8779,8 +8783,8 @@ built at this tier; adding one is a scale-time optimization). Fusion is done
 by [`foley.index.search`](_autosummary/foley.index.search.html.md#module-foley.index.search), not by LanceDB’s native hybrid reranker, so
 ranking matches every other backend.
 
-One-table constraint: the vector column is mandatory, so \*\*every indexed row
-needs a vector\*\*. `SoundLibrary.add` enforces this (it raises without an
+One-table constraint: the vector column is mandatory, so **every indexed row
+needs a vector**. `SoundLibrary.add` enforces this (it raises without an
 embedding source), so the façade path is safe; a bare `index()` with no
 matching `upsert()` stages a text-only row that stays unflushed (never
 keyword-searchable). For a keyword-only library with no embeddings, use
@@ -9448,19 +9452,21 @@ bounded by its parent’s licence, not its grandparent’s.
   * **license** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – The `license_id` to stamp (a `LICENSE_FLAGS` row; default
     `'unknown'`), or [`FROM_LICENSE_URL`](_autosummary/foley.index.ingest.html.md#foley.index.ingest.FROM_LICENSE_URL) to re-derive each record from
     its own `license_url`.
-  * **ids** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]]) – Re-stamp exactly these sound ids (overrides `where` / `select`).
+  * **ids** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]]) – Re-stamp exactly these sound ids (overrides `where` / `select`); an
+    empty list re-stamps nothing.
   * **where** – A predicate `LicenseRecord -> bool` choosing the records (overrides
     `select`).
   * **select** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – A [`LEGACY_SELECTORS`](_autosummary/foley.index.ingest.html.md#foley.index.ingest.LEGACY_SELECTORS) name (default `'legacy-user-owned'`).
   * **from_license** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – Choose the records stored under this `license_id` (for example
     `'Sonniss-GDC'` to move a bundle to `Sonniss-GDC-2.0`); overrides `select`.
+    `ids` and `where` override it, with a warning.
   * **apply** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – Write the change. `False` (default) only reports what would change.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 * **Returns:**
   The ids that were (or, in a dry run, would be) re-stamped.
 * **Raises:**
-  [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – If `license` or `select` is unknown.
+  [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – If `license`, `from_license` or `select` is unknown.
 
 
 # _autosummary/foley.index.inventory.html.md
@@ -10821,8 +10827,8 @@ Taggers — auto-fill a sound’s semantic labels on ingest (report 03).
 Two default taggers behind the [`Tagger`](_autosummary/foley.index.protocols.html.md#foley.index.protocols.Tagger) protocol:
 
 > * [`ClapZeroShotTagger`](_autosummary/foley.index.taggers.html.md#foley.index.taggers.ClapZeroShotTagger) — foley’s default. Scores a clip against a
->   custom/UCS label set by CLAP cosine (report 03 Part 2), \*\*reusing the same
->   embedder the Index already loads\*\* — so ingest never loads CLAP twice and
+>   custom/UCS label set by CLAP cosine (report 03 Part 2), **reusing the same
+>   embedder the Index already loads** — so ingest never loads CLAP twice and
 >   it needs no dependency beyond `foley[clap]`.
 > * [`PannsTagger`](_autosummary/foley.index.taggers.html.md#foley.index.taggers.PannsTagger) — PANNs CNN14 supervised tagging over the 527 AudioSet
 >   classes (report 03 Part 1); `foley[tag]`. The checkpoint auto-downloads
@@ -10972,8 +10978,8 @@ and the **provenance** record — report 10 §1.3.
 
 **Manifest-first**: the run-artifact is pure stdlib and exists on a bare
 `pip install foley`; OpenTelemetry is an *optional mirror* behind the
-`foley[obs]` extra (vendor-neutral GenAI spans for Langfuse/Datadog/…). \*\*Off by
-default\*\*: `import foley` stays dol-only and a plain façade call is a byte-for-byte
+`foley[obs]` extra (vendor-neutral GenAI spans for Langfuse/Datadog/…). **Off by
+default**: `import foley` stays dol-only and a plain façade call is a byte-for-byte
 no-op until `foley.obs.enable()` / `$FOLEY_OBS=1` / `with foley.obs.run(...)`.
 Sensitive prompt/query/narration text is **redacted** (salted content hash) by default.
 
@@ -11862,8 +11868,8 @@ Load and typed-rehydrate a [`RunManifest`](_autosummary/foley.obs.run_artifact.h
 The OpenTelemetry MIRROR seam for foley’s observability (#11).
 
 foley’s reproducible run-artifact (the [`RunManifest`](_autosummary/foley.obs.run_artifact.html.md#foley.obs.run_artifact.RunManifest))
-is built by the recorder from its own clock + id-factory, \*\*independent of any
-tracer\*\* — so a bare `pip install foley` still emits a complete manifest with zero
+is built by the recorder from its own clock + id-factory, **independent of any
+tracer** — so a bare `pip install foley` still emits a complete manifest with zero
 dependencies. This module is *only* the optional OpenTelemetry **mirror**: when the
 `foley[obs]` extra is installed, foley additionally emits vendor-neutral OTel GenAI
 spans (consumable by Langfuse / Datadog / Honeycomb / …); when it is not, a
@@ -12652,8 +12658,8 @@ escalates to the injected/​default judge for that rung and returns *its* verdi
 
 `decompose_context` — narrative passage → a sparse, salience-ranked event list.
 
-The moat of the SELECT stage (report 05 §2): turning prose into a \*tastefully sparse,
-correctly-diegetic\* [`SoundEvent`](_autosummary/foley.base.html.md#foley.base.SoundEvent) list is the hard, defensible part —
+The moat of the SELECT stage (report 05 §2): turning prose into a *tastefully sparse,
+correctly-diegetic* [`SoundEvent`](_autosummary/foley.base.html.md#foley.base.SoundEvent) list is the hard, defensible part —
 not the CLAP encoder. Two impls sit behind the [`Decomposer`](_autosummary/foley.agent.protocols.html.md#foley.agent.protocols.Decomposer)
 seam:
 
@@ -12901,8 +12907,8 @@ Offline / local-LLM SELECT rungs — OpenAI-compatible `Decomposer` / `Judge` / 
 The offline sibling of the Anthropic-backed SELECT rungs: instead of calling the hosted
 Claude API, these hit any **OpenAI-compatible** chat endpoint — an on-device server such as
 **Ollama** (`http://localhost:11434/v1`), **llama.cpp**’s server, or **vLLM** — so
-`foley.find` can run its LLM decomposition / judging / refinement with \*\*nothing leaving
-the device\*\* (report 12’s offline posture). They satisfy the same
+`foley.find` can run its LLM decomposition / judging / refinement with **nothing leaving
+the device** (report 12’s offline posture). They satisfy the same
 [`foley.agent.protocols`](_autosummary/foley.agent.protocols.html.md#module-foley.agent.protocols) seams and REUSE the exact system prompts + JSON schemas the
 Anthropic rungs use (one prompt SSOT), differing only in the transport.
 
@@ -13063,8 +13069,8 @@ injectable library / runtime / byte-store, and hands the resolved tool functions
 
 Build a bearer-auth-gated ASGI app serving the foley MCP tools over streamable HTTP.
 
-HTTP exposes the tool surface to the network, so `auth` is \*\*required and
-fail-closed\*\*: pass `auth={'bearer_tokens': [...]}` (accepted tokens, each at least
+HTTP exposes the tool surface to the network, so `auth` is **required and
+fail-closed**: pass `auth={'bearer_tokens': [...]}` (accepted tokens, each at least
 [`MIN_TOKEN_CHARS`](_autosummary/foley.agent.mcp.html.md#foley.agent.mcp.MIN_TOKEN_CHARS) long, see [`accepted_tokens()`](_autosummary/foley.agent.mcp.html.md#foley.agent.mcp.accepted_tokens)) — a request without a
 matching `Authorization: Bearer <token>` header gets a `401`. The returned app (a Starlette/ASGI callable) mounts in any ASGI host (uvicorn,
 gunicorn, a parent FastAPI). `py2mcp` / `fastmcp` are imported lazily inside
@@ -13639,8 +13645,8 @@ the user (or an LLM) **previews**, **picks** and **rejects** them, and `plan` / 
 then consume the picks. [`SessionStore`](_autosummary/foley.agent.session.html.md#foley.agent.session.SessionStore) holds that state in three namespaced `dol`
 stores under `FOLEY_DATA_DIR/sessions/{id}/` (swap in any Mapping for the cloud):
 
-* **candidates** — the full `Candidate.to_dict()` keyed by sound id; the \*rehydration
-  source\* so `plan` / `weave` can rebuild real [`Candidate`](_autosummary/foley.base.html.md#foley.base.Candidate) objects
+* **candidates** — the full `Candidate.to_dict()` keyed by sound id; the *rehydration
+  source* so `plan` / `weave` can rebuild real [`Candidate`](_autosummary/foley.base.html.md#foley.base.Candidate) objects
   from ids without the agent ever handling the heavy object. Internal — never exposed as
   writable MCP CRUD (protects the `from_dict` source).
 * **picks** — accepted sounds (+ optional layer/onset) that `plan` folds into a timeline.
@@ -14268,8 +14274,8 @@ accepted (report 05 §3). Three rungs, cheapest first:
   `foley[agent]`; `anthropic` imported lazily.
 
 The ladder is AND-confirming: the `clap` gate must pass before a higher rung is asked
-to confirm. \*\*This module is the extension point #10b (the Tier-2 fit-judge) plugs
-into\*\* — a new `Judge` bound at `level=judge` via the `judge=` keyword, with its
+to confirm. **This module is the extension point #10b (the Tier-2 fit-judge) plugs
+into** — a new `Judge` bound at `level=judge` via the `judge=` keyword, with its
 own fit-precision metric; it does not touch retrieval ranking (the [nDCG@10](mailto:nDCG@10) gate).
 
 ### Module Attributes
@@ -17587,8 +17593,8 @@ clip lands at integer rank 1 (deterministic, cross-platform).
 Turn an ordered `search()` result into a run row with distinct scores.
 
 Assigns each candidate a strictly-descending integer score
-(`len - rank`) in the order returned, so the run carries \*\*no score
-ties\*\* and `_ranked_ids()` reproduces the search ranking exactly — the
+(`len - rank`) in the order returned, so the run carries **no score
+ties** and `_ranked_ids()` reproduces the search ranking exactly — the
 determinism the gate relies on. The doc id is `candidate.sound.id`.
 
 * **Parameters:**
@@ -19125,14 +19131,14 @@ More frames than dimensions, or the covariance is singular and FAD meaningless.
 
 Set-level generation-fidelity — Fréchet Audio Distance (FAD) + Kernel Audio Distance (KAD).
 
-The distribution-level question (report 08 §4.2): \*is generator A’s output distribution
-closer to real SFX than generator B’s?\* — a **release-level backend comparison** over
-hundreds of samples, never a per-clip gate. Both metrics take `(n, d)` \*\*embedding
-arrays\*\*, so the hermetic-CI path and the real path differ only by which embedder
+The distribution-level question (report 08 §4.2): *is generator A’s output distribution
+closer to real SFX than generator B’s?* — a **release-level backend comparison** over
+hundreds of samples, never a per-clip gate. Both metrics take `(n, d)` **embedding
+arrays**, so the hermetic-CI path and the real path differ only by which embedder
 produced them (a fake in CI, PANNs Wavegram-Logmel / CLAP behind `foley[fit]` in prod —
 “FAD-P” is just [`frechet_distance()`](_autosummary/foley.eval.fidelity.html.md#foley.eval.fidelity.frechet_distance) fed PANNs embeddings). Every score carries a
-mandatory [`FidelityStamp`](_autosummary/foley.eval.fidelity.html.md#foley.eval.fidelity.FidelityStamp), because FAD/KAD numbers are \*\*not comparable across
-embeddings, toolkits, or versions\*\*.
+mandatory [`FidelityStamp`](_autosummary/foley.eval.fidelity.html.md#foley.eval.fidelity.FidelityStamp), because FAD/KAD numbers are **not comparable across
+embeddings, toolkits, or versions**.
 
 Pure numpy / stdlib — `numpy` is imported function-locally (`import foley` stays
 dol-only), and the PSD matrix-square-root trace is computed via `numpy.linalg.eigvals`
@@ -19238,11 +19244,11 @@ spread wide, so a value near 0 means “indistinguishable”, not “identical�
 
 Tier-2 fit evaluation — “does the accepted clip actually match the intent?” (report 08 §2/§5).
 
-The judge-based sibling of [`foley.eval.retrieval`](_autosummary/foley.eval.retrieval.html.md#module-foley.eval.retrieval). Where Tier-1 asks \*did we rank the
-right sound?\* (a per-PR nDCG gate), Tier-2 asks \*does the clip the pipeline accepted
-genuinely depict the event?\* — audited over a **seeded stratified sample** of the golden
-set by the authoritative fit-judge (report 08 §2). It is \*\*nightly / pre-release and
-cost-gated, never a silent per-PR gate\*\*: [`FitReport.gate()`](_autosummary/foley.eval.fit.html.md#foley.eval.fit.FitReport.gate) is a no-op unless the
+The judge-based sibling of [`foley.eval.retrieval`](_autosummary/foley.eval.retrieval.html.md#module-foley.eval.retrieval). Where Tier-1 asks *did we rank the
+right sound?* (a per-PR nDCG gate), Tier-2 asks *does the clip the pipeline accepted
+genuinely depict the event?* — audited over a **seeded stratified sample** of the golden
+set by the authoritative fit-judge (report 08 §2). It is **nightly / pre-release and
+cost-gated, never a silent per-PR gate**: [`FitReport.gate()`](_autosummary/foley.eval.fit.html.md#foley.eval.fit.FitReport.gate) is a no-op unless the
 caller passes an explicit `min_fit_precision` floor, and `foley eval-fit` is
 deliberately off the CI command path.
 
@@ -19569,8 +19575,8 @@ result.params  # {'bandwidth': ..., 'scale': 100}
 ```
 
 Two conventions differ from [`kernel_audio_distance()`](_autosummary/foley.eval.fidelity.html.md#foley.eval.fidelity.kernel_audio_distance), so
-the numbers agree only after accounting for them: kadtk reports the MMD² \*\*times
-100\*\*, and its default bandwidth is torch’s (lower) median of the pairwise distances
+the numbers agree only after accounting for them: kadtk reports the MMD² **times
+100**, and its default bandwidth is torch’s (lower) median of the pairwise distances
 between the **generated** set’s frames (foley’s numpy default pools both sets). The
 bandwidth used is returned in `result.params`; pass it as `bandwidth=` to score a
 second generator against the same reference on the same kernel. kadtk’s EnCodec
@@ -19957,8 +19963,8 @@ was made for another prompt). Embeddings are computed once per prompt and per cl
 
 Inter-rater reliability — Krippendorff’s α + the judge-vs-human calibration guardrail.
 
-Whatever judges foley’s fit — humans or an LLM/audio-LM — you must \*\*quantify agreement
-before trusting the scores\*\* (report 08 §2.3). This module is the numbers side of that
+Whatever judges foley’s fit — humans or an LLM/audio-LM — you must **quantify agreement
+before trusting the scores** (report 08 §2.3). This module is the numbers side of that
 guardrail: Krippendorff’s α, delegated to lacing (the most general reliability coefficient —
 any number of raters, ordinal/graded labels, missing-data tolerant), reused for BOTH
 human inter-rater reliability on the gold grades AND judge-vs-human calibration (the
@@ -20090,8 +20096,8 @@ Tier-1 retrieval metrics + run assembly — pure stdlib, CI-safe, ranx-exact.
 
 The metrics (`nDCG@10`, `Recall@k`, `Precision@k`, `mAP@10`, `MRR@10`)
 are hand-rolled in stdlib (no `ranx`/`numba`) so the nDCG PR gate runs in
-foley’s numpy-only CI with zero heavy deps — yet they are \*\*numerically
-identical\*\* to `ranx`/`pytrec_eval` (guarded by the opt-in
+foley’s numpy-only CI with zero heavy deps — yet they are **numerically
+identical** to `ranx`/`pytrec_eval` (guarded by the opt-in
 `tests/eval/test_metrics_vs_ranx.py` oracle). nDCG uses the **linear** Järvelin
 gain `Σ grade_i / log2(rank+1)` — the definition `ranx`’s `"ndcg@10"` and
 `pytrec_eval`’s `ndcg_cut_10` actually implement (report 08 §1.1’s
@@ -20159,8 +20165,8 @@ Average precision (trec_eval `map`: divide by TOTAL relevant, not `min(R,k)`).
 Turn an ordered `search()` result into a run row with distinct scores.
 
 Assigns each candidate a strictly-descending integer score
-(`len - rank`) in the order returned, so the run carries \*\*no score
-ties\*\* and `_ranked_ids()` reproduces the search ranking exactly — the
+(`len - rank`) in the order returned, so the run carries **no score
+ties** and `_ranked_ids()` reproduces the search ranking exactly — the
 determinism the gate relies on. The doc id is `candidate.sound.id`.
 
 * **Parameters:**
@@ -21169,8 +21175,8 @@ Render `credits` as a deterministic `CREDITS.md` document.
 Disclosure, watermarking & safety for AI-generated audio (#9b).
 
 The sibling of [`foley.provenance.credits`](_autosummary/foley.provenance.credits.html.md#module-foley.provenance.credits): where `credits` renders TASL
-attribution, this module makes a *generated* clip \*\*traceable, disclosed, and
-safe\*\* for a published product (report 07 §6–7):
+attribution, this module makes a *generated* clip **traceable, disclosed, and
+safe** for a published product (report 07 §6–7):
 
 * **AudioSeal watermark** — an imperceptible, detectable mark embedded on every
   generated clip so downstream systems (and foley itself) can verify it was
@@ -21330,7 +21336,7 @@ True if the prompt matched any trademark or recognizable-voice pattern.
 
 True if the prompt matched a branded-audio-logo entry.
 
-### foley.provenance.disclosure.TRADEMARK_REGISTRY *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[TrademarkEntry](_autosummary/foley.provenance.disclosure.html.md#foley.provenance.disclosure.TrademarkEntry), ...]* *= (TrademarkEntry(canonical='THX Deep Note', aliases=frozenset({'thx', 'deep note'})), TrademarkEntry(canonical='NBC chimes', aliases=frozenset({'nbc chime', 'nbc chimes', 'nbc three-note'})), TrademarkEntry(canonical='Netflix Ta-dum', aliases=frozenset({'ta dum', 'ta-dum', 'tudum', 'netflix intro', 'netflix chime', 'netflix sound'})), TrademarkEntry(canonical='MGM lion roar', aliases=frozenset({'metro-goldwyn-mayer lion', 'mgm lion', 'mgm roar'})), TrademarkEntry(canonical='20th Century Fox fanfare', aliases=frozenset({'20th century fox fanfare', 'fox fanfare', 'century fox intro'})), TrademarkEntry(canonical='Intel five-note bong', aliases=frozenset({'intel bong', 'intel chime', 'intel inside', 'intel jingle'})), TrademarkEntry(canonical="Homer Simpson D'oh", aliases=frozenset({'homer doh', "d'oh", 'homer simpson doh'})))*
+### foley.provenance.disclosure.TRADEMARK_REGISTRY *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[TrademarkEntry](_autosummary/foley.provenance.disclosure.html.md#foley.provenance.disclosure.TrademarkEntry), ...]* *= (TrademarkEntry(canonical='THX Deep Note', aliases=frozenset({'thx', 'deep note'})), TrademarkEntry(canonical='NBC chimes', aliases=frozenset({'nbc chime', 'nbc three-note', 'nbc chimes'})), TrademarkEntry(canonical='Netflix Ta-dum', aliases=frozenset({'ta-dum', 'netflix sound', 'tudum', 'netflix intro', 'ta dum', 'netflix chime'})), TrademarkEntry(canonical='MGM lion roar', aliases=frozenset({'metro-goldwyn-mayer lion', 'mgm lion', 'mgm roar'})), TrademarkEntry(canonical='20th Century Fox fanfare', aliases=frozenset({'20th century fox fanfare', 'century fox intro', 'fox fanfare'})), TrademarkEntry(canonical='Intel five-note bong', aliases=frozenset({'intel bong', 'intel inside', 'intel jingle', 'intel chime'})), TrademarkEntry(canonical="Homer Simpson D'oh", aliases=frozenset({'homer simpson doh', 'homer doh', "d'oh"})))*
 
 Seed registry of branded audio logos foley must not knowingly generate for
 commercial use (report 07 §7.2). Each entry maps a canonical mark to a set of
@@ -26641,8 +26647,8 @@ Disclosure/safety (#9b), all optional and degrading gracefully:
 
     A registered generate-source name. `None` (default):
     `default_generate_backend()`, the first backend the generation order
-    would try (a paid one only once paid generation is opted in), with \*\*no
-    fallback\*\*: this workhorse runs one backend; the fallback through the order
+    would try (a paid one only once paid generation is opted in), with **no
+    fallback**: this workhorse runs one backend; the fallback through the order
     is `generate_in_order()`, which the public [`foley.generate()`](_autosummary/foley.html.md#foley.generate) uses.
     Hosted: `'elevenlabs'`, and the fal endpoints `'fal_stable_audio_3'` |
     `'fal_elevenlabs'` | `'fal_sonilo'` | `'fal_mmaudio'` (`foley[fal]`
@@ -29164,8 +29170,8 @@ per-item copyright license each sound carries. See
 FSD50K — the labeled, commercial-safe backbone corpus (Ring 1).
 
 FSD50K (report 11 §1.1, Zenodo 4060432) is ~51 k Freesound clips with AudioSet
-labels. Its *compilation* is CC-BY-4.0, but \*\*each clip carries its own Freesound
-license\*\* (CC0 / CC-BY / CC-BY-NC / Sampling+), so licensing is resolved
+labels. Its *compilation* is CC-BY-4.0, but **each clip carries its own Freesound
+license** (CC0 / CC-BY / CC-BY-NC / Sampling+), so licensing is resolved
 **per-clip** from the shipped metadata, not stamped uniformly. The bootstrap
 Ring-1 policy then drops the non-commercial slice (CC-BY-NC / Sampling+) via the
 fail-closed commercial filter, keeping the ~85 % CC0/CC-BY backbone.
@@ -32547,20 +32553,24 @@ downloads or bundles it. The licence is versioned by download date: assert
 2026-08-27 ([`sonniss_license_id()`](_autosummary/foley.sources.sonniss.html.md#foley.sources.sonniss.sonniss_license_id) maps a date to the id). `ingest` refuses it
 without consent for AI-restricted corpora: use `ingest-library` with a
 `foley-license.toml` (`license = "Sonniss-GDC-2.0"`, `ai_training = true`).
+`foley bootstrap` reads the date itself, from a `downloaded-on.txt`
+(`YYYY-MM-DD`) in the bundle’s root, which [`record_download_date()`](_autosummary/foley.sources.sonniss.html.md#foley.sources.sonniss.record_download_date) writes;
+without one, or with one it cannot use, the clips get the unversioned id.
 
 ### Module Attributes
 
-| [`SONNISS_GDC_VERSIONS`](_autosummary/foley.sources.sonniss.html.md#foley.sources.sonniss.SONNISS_GDC_VERSIONS)   | The Sonniss licence versions, as `(effective date, licence id)`, oldest first: a bundle is governed by the version in force on its DOWNLOAD date (sonniss.com/gdc-bundle-license, "Which Version Applies").           |
-|-------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| [`DOWNLOAD_DATE_FILE`](_autosummary/foley.sources.sonniss.html.md#foley.sources.sonniss.DOWNLOAD_DATE_FILE)     | The file in a bundle's root that holds its download date (`YYYY-MM-DD`); foley never downloads the bundle, so the person who did says when ([`record_download_date()`](_autosummary/foley.sources.sonniss.html.md#foley.sources.sonniss.record_download_date)). |
-| [`SONNISS`](_autosummary/foley.sources.sonniss.html.md#foley.sources.sonniss.SONNISS)                | The Sonniss Ring-2 adapter (ai_training_ok=False → quarantined by default).                                                                                                                                           |
+| [`SONNISS_GDC_UNVERSIONED`](_autosummary/foley.sources.sonniss.html.md#foley.sources.sonniss.SONNISS_GDC_UNVERSIONED)   | The licence id of a bundle no known version is said to govern.                                                                                                                                                        |
+|----------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`SONNISS_GDC_VERSIONS`](_autosummary/foley.sources.sonniss.html.md#foley.sources.sonniss.SONNISS_GDC_VERSIONS)      | The Sonniss licence versions, as `(effective date, licence id)`, oldest first: a bundle is governed by the version in force on its DOWNLOAD date (sonniss.com/gdc-bundle-license, "Which Version Applies").           |
+| [`DOWNLOAD_DATE_FILE`](_autosummary/foley.sources.sonniss.html.md#foley.sources.sonniss.DOWNLOAD_DATE_FILE)        | The file in a bundle's root that holds its download date (`YYYY-MM-DD`); foley never downloads the bundle, so the person who did says when ([`record_download_date()`](_autosummary/foley.sources.sonniss.html.md#foley.sources.sonniss.record_download_date)). |
+| [`SONNISS`](_autosummary/foley.sources.sonniss.html.md#foley.sources.sonniss.SONNISS)                   | The Sonniss Ring-2 adapter (ai_training_ok=False → quarantined by default).                                                                                                                                           |
 
 ### Functions
 
-| [`read_download_date`](_autosummary/foley.sources.sonniss.html.md#foley.sources.sonniss.read_download_date)(root)          | The date recorded in the tree at `root`; `None` when absent or unreadable (the licence then stays the unversioned `Sonniss-GDC`: fail closed on the version).   |
-|------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| [`record_download_date`](_autosummary/foley.sources.sonniss.html.md#foley.sources.sonniss.record_download_date)(root[, on])  | Write the download date of the Sonniss tree at `root` (today when `on` is `None`), so ingest stamps the licence version in force that day (foley#346).          |
-| [`sonniss_license_id`](_autosummary/foley.sources.sonniss.html.md#foley.sources.sonniss.sonniss_license_id)(downloaded_on) | The licence id for a Sonniss bundle downloaded on `downloaded_on`.                                                                                              |
+| [`read_download_date`](_autosummary/foley.sources.sonniss.html.md#foley.sources.sonniss.read_download_date)(root)          | The date recorded in the tree at `root`; `None` when absent, unreadable or after today (the licence then stays the unversioned `Sonniss-GDC`: fail closed on the version).   |
+|------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`record_download_date`](_autosummary/foley.sources.sonniss.html.md#foley.sources.sonniss.record_download_date)(root[, on])  | Write the download date of the Sonniss tree at `root` (today when `on` is `None`), so ingest stamps the licence version in force that day (foley#346).                       |
+| [`sonniss_license_id`](_autosummary/foley.sources.sonniss.html.md#foley.sources.sonniss.sonniss_license_id)(downloaded_on) | The licence id for a Sonniss bundle downloaded on `downloaded_on`.                                                                                                           |
 
 ### Classes
 
@@ -32575,6 +32585,10 @@ downloads the bundle, so the person who did says when ([`record_download_date()`
 ### foley.sources.sonniss.SONNISS *= SonnissCorpus(name='sonniss', ring=2, default_license_id='Sonniss-GDC', source='sonniss', rights_verified=True, tag_hints_from_path=False)*
 
 The Sonniss Ring-2 adapter (ai_training_ok=False → quarantined by default).
+
+### foley.sources.sonniss.SONNISS_GDC_UNVERSIONED *= 'Sonniss-GDC'*
+
+The licence id of a bundle no known version is said to govern.
 
 ### foley.sources.sonniss.SONNISS_GDC_VERSIONS *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[date](https://docs.python.org/3/library/datetime.html#datetime.date), [str](https://docs.python.org/3/builtins/stdtypes.html#str)], ...]* *= ((datetime.date(2026, 8, 27), 'Sonniss-GDC-2.0'),)*
 
@@ -32606,8 +32620,9 @@ Stamp the corpus’s uniform license (derived via the licensing SSOT).
 
 ### foley.sources.sonniss.read_download_date(root)
 
-The date recorded in the tree at `root`; `None` when absent or unreadable
-(the licence then stays the unversioned `Sonniss-GDC`: fail closed on the version).
+The date recorded in the tree at `root`; `None` when absent, unreadable or
+after today (the licence then stays the unversioned `Sonniss-GDC`: fail closed on
+the version). `foley bootstrap` notes a file it could not use on every clip.
 
 * **Return type:**
   [`date`](https://docs.python.org/3/library/datetime.html#datetime.date) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
@@ -32616,6 +32631,7 @@ The date recorded in the tree at `root`; `None` when absent or unreadable
 
 Write the download date of the Sonniss tree at `root` (today when `on` is
 `None`), so ingest stamps the licence version in force that day (foley#346).
+A date after today raises `ValueError` and writes nothing.
 
 ```pycon
 >>> import tempfile
@@ -32634,7 +32650,8 @@ datetime.date(2026, 9, 1)
 The licence id for a Sonniss bundle downloaded on `downloaded_on`.
 
 The unversioned `Sonniss-GDC` when the date is unknown or older than the
-oldest version read: nothing says which version governs it.
+oldest version read: nothing says which version governs it. A date after today
+raises `ValueError`.
 
 ```pycon
 >>> sonniss_license_id("2026-09-01"), sonniss_license_id("2026-08-26")
@@ -32854,8 +32871,8 @@ Stdlib-only and declarative — imports neither `torch` nor `diffusers`, so
 only `config.py`; the adapter + the heavy ML stack load lazily on first
 generation). It declares the local `diffusers.StableAudioPipeline` backend, maps
 foley’s unified [`GENERATION_AFFORDANCES`](_autosummary/foley.base.html.md#foley.base.GENERATION_AFFORDANCES) onto the pipeline’s
-native `__call__` params, and — as required for every source — the \*\*license
-block\*\*: `default_license_id='Stability-Community'` with `cache_bytes_ok=True`
+native `__call__` params, and — as required for every source — the **license
+block**: `default_license_id='Stability-Community'` with `cache_bytes_ok=True`
 (generated audio is stored **by-value** — the generation flywheel).
 
 Commercial guardrail (report 02/07): the Stability AI Community License permits
@@ -33363,8 +33380,8 @@ the single gate that decides whether a sound is held *by value* or *by reference
 >   `LicenseRecord.cache_bytes_ok`.
 
 Both stores are plain `MutableMapping` objects built from `dol`. Local disk is
-the default (`dol.Files` / `dol.JsonFiles`); moving to the cloud is a \*\*store
-injection\*\* — pass any `dol` Mapping (e.g. an S3-backed store) for `sounds`
+the default (`dol.Files` / `dol.JsonFiles`); moving to the cloud is a **store
+injection** — pass any `dol` Mapping (e.g. an S3-backed store) for `sounds`
 and an S3/Postgres Mapping for `meta` — never a change to business logic.
 Content keys make local↔cloud copies idempotent and dedup-safe. Foundation does
 NOT implement the S3 store (a later `dol`-plugin concern); it only guarantees
@@ -33784,18 +33801,16 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-18 10:04 UTC** from commit caf7a1a on branch main, for **foley 0.0.173** (from pyproject.toml).
+This documentation was built on **2026-12-23 20:39 UTC** from commit 7d327e8 on branch main, for **foley 0.0.174** (from pyproject.toml).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.0.173) is behind the latest release on PyPI (0.0.174): `pip install foley` gives newer code than these docs describe.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | caf7a1a3e8a915ac74c570a7f077b3297537363e |
+| Commit              | 7d327e8920c6c66b73c35ac54e6353580f7a58e8 |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -33806,15 +33821,15 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | reeleehq/foley                                                                |
-| Run          | 50271727302                                                                   |
+| Run          | 51432465853                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | caf7a1a3e8a915ac74c570a7f077b3297537363e (in the history of the built commit) |
+| Event commit | 7d327e8920c6c66b73c35ac54e6353580f7a58e8 (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.26  |
+| epythet  | 0.2.32  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -33833,14 +33848,14 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.0.174, newer than the documented version (0.0.173).
+Latest release: 0.0.174, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/foley && cd foley
-git checkout caf7a1a3e8a915ac74c570a7f077b3297537363e
-pip install "epythet==0.2.26"
+git checkout 7d327e8920c6c66b73c35ac54e6353580f7a58e8
+pip install "epythet==0.2.32"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 

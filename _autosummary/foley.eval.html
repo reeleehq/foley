@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=72cb009e"></script>
+    <script src="../_static/documentation_options.js?v=b9429053"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.173" />
+  <meta name="docsearch:version" content="0.0.174" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -1323,8 +1323,8 @@ clip lands at integer rank 1 (deterministic, cross-platform).</p>
 <span class="sig-prename descclassname"><span class="pre">foley.eval.</span></span><span class="sig-name descname"><span class="pre">build_run</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">candidates</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/foley/eval/retrieval.html#build_run"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#foley.eval.build_run" title="Link to this definition">#</a></dt>
 <dd><p>Turn an ordered <code class="docutils literal notranslate"><span class="pre">search()</span></code> result into a run row with distinct scores.</p>
 <p>Assigns each candidate a strictly-descending integer score
-(<code class="docutils literal notranslate"><span class="pre">len</span> <span class="pre">-</span> <span class="pre">rank</span></code>) in the order returned, so the run carries **no score
-ties** and <code class="xref py py-func docutils literal notranslate"><span class="pre">_ranked_ids()</span></code> reproduces the search ranking exactly — the
+(<code class="docutils literal notranslate"><span class="pre">len</span> <span class="pre">-</span> <span class="pre">rank</span></code>) in the order returned, so the run carries <strong>no score
+ties</strong> and <code class="xref py py-func docutils literal notranslate"><span class="pre">_ranked_ids()</span></code> reproduces the search ranking exactly — the
 determinism the gate relies on. The doc id is <code class="docutils literal notranslate"><span class="pre">candidate.sound.id</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>

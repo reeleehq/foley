@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=72cb009e"></script>
+    <script src="../_static/documentation_options.js?v=b9429053"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.173" />
+  <meta name="docsearch:version" content="0.0.174" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -518,11 +518,11 @@
   <section id="module-foley.eval.fit">
 <span id="foley-eval-fit"></span><h1>foley.eval.fit<a class="headerlink" href="#module-foley.eval.fit" title="Link to this heading">#</a></h1>
 <p>Tier-2 fit evaluation — “does the accepted clip actually match the intent?” (report 08 §2/§5).</p>
-<p>The judge-based sibling of <a class="reference internal" href="foley.eval.retrieval.html#module-foley.eval.retrieval" title="foley.eval.retrieval"><code class="xref py py-mod docutils literal notranslate"><span class="pre">foley.eval.retrieval</span></code></a>. Where Tier-1 asks *did we rank the
-right sound?* (a per-PR nDCG gate), Tier-2 asks *does the clip the pipeline accepted
-genuinely depict the event?* — audited over a <strong>seeded stratified sample</strong> of the golden
-set by the authoritative fit-judge (report 08 §2). It is **nightly / pre-release and
-cost-gated, never a silent per-PR gate**: <a class="reference internal" href="#foley.eval.fit.FitReport.gate" title="foley.eval.fit.FitReport.gate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">FitReport.gate()</span></code></a> is a no-op unless the
+<p>The judge-based sibling of <a class="reference internal" href="foley.eval.retrieval.html#module-foley.eval.retrieval" title="foley.eval.retrieval"><code class="xref py py-mod docutils literal notranslate"><span class="pre">foley.eval.retrieval</span></code></a>. Where Tier-1 asks <em>did we rank the
+right sound?</em> (a per-PR nDCG gate), Tier-2 asks <em>does the clip the pipeline accepted
+genuinely depict the event?</em> — audited over a <strong>seeded stratified sample</strong> of the golden
+set by the authoritative fit-judge (report 08 §2). It is <strong>nightly / pre-release and
+cost-gated, never a silent per-PR gate</strong>: <a class="reference internal" href="#foley.eval.fit.FitReport.gate" title="foley.eval.fit.FitReport.gate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">FitReport.gate()</span></code></a> is a no-op unless the
 caller passes an explicit <code class="docutils literal notranslate"><span class="pre">min_fit_precision</span></code> floor, and <code class="docutils literal notranslate"><span class="pre">foley</span> <span class="pre">eval-fit</span></code> is
 deliberately off the CI command path.</p>
 <p>Discipline: it <strong>reuses</strong> the Tier-1 golden builders (<code class="docutils literal notranslate"><span class="pre">load_golden</span></code> /

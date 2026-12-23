@@ -8,8 +8,8 @@ It’s the SFX sibling of [`arioso`](https://github.com/thorwhalen/arioso) (a un
 
 > **Status: v1.** All four stages — source, index, select, weave — plus the MCP server
 > and the licensing/provenance, evaluation, and observability layers are implemented
-> (Epic #13 complete). The API below is live; see the [roadmap](misc/docs/roadmap.md)
-> for what’s next. Follow along in [`misc/docs/`](misc/docs/).
+> (Epic #13 complete). The API below is live; see the [roadmap]()
+> for what’s next. Follow along in [`misc/docs/`]().
 
 ## Install
 
@@ -22,17 +22,17 @@ foley agent-install                       # drop the agent kit into ./.claude (s
 
 foley is **zero-dep at its core** and grows by capability via optional extras — each imported lazily, so a bare install stays light. What each adds:
 
-| Extra                                               | Adds                                                                                                                                    |
-|-----------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------|
-| `audio`                                             | numpy/soundfile DSP + LUFS mastering                                                                                                    |
-| `clap`                                              | the CLAP text↔audio retrieval engine                                                                                                    |
-| `index` / `index-sqlite`                            | the hybrid vector+keyword index (LanceDB / sqlite-vec)                                                                                  |
-| `freesound` · `stable-audio` · `elevenlabs` · `fal` | live retrieve / generate sources (`fal`: the fal-hosted generators through `falaw`)                                                     |
-| `pyfxr`                                             | procedural sfxr-style cues (UI blips, lasers, coins): free, offline, seeded, no licence attached, not AI                                |
-| `agent` · `local-llm`                               | the SELECT LLM rungs (Claude / a local OpenAI-compatible endpoint)                                                                      |
-| `align` · `weave` · `provenance` · `c2pa`           | word timing (WhisperX), OTIO/rubberband, watermarking, signed C2PA                                                                      |
-| `mcp` · `obs`                                       | the MCP server · OpenTelemetry export                                                                                                   |
-| `fit`                                               | the Qwen2-Audio listen judge for Tier-2 fit eval; reference FAD and KAD run [fadtk and kadtk in their own venvs](misc/docs/fidelity.md) |
+| Extra                                               | Adds                                                                                                               |
+|-----------------------------------------------------|--------------------------------------------------------------------------------------------------------------------|
+| `audio`                                             | numpy/soundfile DSP + LUFS mastering                                                                               |
+| `clap`                                              | the CLAP text↔audio retrieval engine                                                                               |
+| `index` / `index-sqlite`                            | the hybrid vector+keyword index (LanceDB / sqlite-vec)                                                             |
+| `freesound` · `stable-audio` · `elevenlabs` · `fal` | live retrieve / generate sources (`fal`: the fal-hosted generators through `falaw`)                                |
+| `pyfxr`                                             | procedural sfxr-style cues (UI blips, lasers, coins): free, offline, seeded, no licence attached, not AI           |
+| `agent` · `local-llm`                               | the SELECT LLM rungs (Claude / a local OpenAI-compatible endpoint)                                                 |
+| `align` · `weave` · `provenance` · `c2pa`           | word timing (WhisperX), OTIO/rubberband, watermarking, signed C2PA                                                 |
+| `mcp` · `obs`                                       | the MCP server · OpenTelemetry export                                                                              |
+| `fit`                                               | the Qwen2-Audio listen judge for Tier-2 fit eval; reference FAD and KAD run [fadtk and kadtk in their own venvs]() |
 
 **Nothing paid runs unless you ask for it.** Having `ANTHROPIC_API_KEY` set does not switch the SELECT rungs to Claude: pass `llm="anthropic"` to `find()` / `score()` or set `FOLEY_LLM=anthropic` (`llm="local"` uses `FOLEY_LLM_BASE_URL`). By default they run the free deterministic fakes, or your local endpoint if one is configured. `with foley.offline():` (or `FOLEY_OFFLINE=1`) blocks every external source and LLM call foley makes, on every surface, raising `foley.runtime.EgressBlocked` (model weights are never downloaded offline: a model not already cached raises `foley.runtime.ModelNotCached`, naming the command to fetch it while online).
 
@@ -126,12 +126,12 @@ result = foley.weave("narration.wav", timeline, intended_use=use)  # ...naming e
 
 ## How it works — four stages
 
-| Stage      | What it does                                                                                                                                                                                                                                                                                   | Built on                                                                                                                                                                                          |
-|------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **Source** | your own files · Freesound (CC0, or CC-BY when you can credit) · keyless: Openverse, Wikimedia Commons, Internet Archive (opt-in; licences unverified) · generate (Stable Audio 3 local on CPU; Stable Audio Open local; ElevenLabs; fal: Stable Audio 3, Mirelo, Sonilo, ElevenLabs, MMAudio) | config-driven adapters, per-sound license tracking                                                                                                                                                |
-| **Index**  | probe → tag → caption → embed every sound; hybrid keyword+semantic search                                                                                                                                                                                                                      | PANNs · CLAP · LanceDB (local→cloud via `dol`); captions come from metadata until a learned captioner is plugged in                                                                               |
-| **Select** | decompose a narrative context → search → verify → generate-or-retrieve                                                                                                                                                                                                                         | CLAP retrieval + LLM decomposition + a verification ladder                                                                                                                                        |
-| **Weave**  | align to the voice, duck, place, master → mastered mix + editable timeline + captions + credits                                                                                                                                                                                                | word timing (WhisperX transcription with `foley[align]`, or [MFA / aeneas](misc/docs/aligners.md) aligning your script; otherwise evenly spaced script words; `notes` says which) · LUFS/EBU-R128 |
+| Stage      | What it does                                                                                                                                                                                                                                                                                   | Built on                                                                                                                                                                     |
+|------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **Source** | your own files · Freesound (CC0, or CC-BY when you can credit) · keyless: Openverse, Wikimedia Commons, Internet Archive (opt-in; licences unverified) · generate (Stable Audio 3 local on CPU; Stable Audio Open local; ElevenLabs; fal: Stable Audio 3, Mirelo, Sonilo, ElevenLabs, MMAudio) | config-driven adapters, per-sound license tracking                                                                                                                           |
+| **Index**  | probe → tag → caption → embed every sound; hybrid keyword+semantic search                                                                                                                                                                                                                      | PANNs · CLAP · LanceDB (local→cloud via `dol`); captions come from metadata until a learned captioner is plugged in                                                          |
+| **Select** | decompose a narrative context → search → verify → generate-or-retrieve                                                                                                                                                                                                                         | CLAP retrieval + LLM decomposition + a verification ladder                                                                                                                   |
+| **Weave**  | align to the voice, duck, place, master → mastered mix + editable timeline + captions + credits                                                                                                                                                                                                | word timing (WhisperX transcription with `foley[align]`, or [MFA / aeneas]() aligning your script; otherwise evenly spaced script words; `notes` says which) · LUFS/EBU-R128 |
 
 The selection tools publish as an **MCP server** (via `py2mcp`) so the same capabilities drive the agent, a CLI, and external hosts.
 
@@ -178,7 +178,7 @@ result.weave.audio  # mastered mix   result.weave.captions_vtt   # SDH captions
 result.weave.credits  # attribution    result.timeline             # still editable
 ```
 
-`foley.score(...)` is the stable contract `braidio`/`nw` call. The same surface is available as **MCP tools** (`foley_score`, `foley_guide`, `foley_search`, `foley_preview`, `foley_weave`, …) — serve them over stdio (`foley-mcp`) or authenticated HTTP (`foley-mcp --http --token …`) — and as **CLI commands** generated from the same verb table (`foley.agent.verbs.VERBS`), JSON in and out. To stand the HTTP server up for remote agents (Docker image, compose file, TLS, token rotation), see [Deploy the MCP server](misc/docs/deploy-mcp-http.md).
+`foley.score(...)` is the stable contract `braidio`/`nw` call. The same surface is available as **MCP tools** (`foley_score`, `foley_guide`, `foley_search`, `foley_preview`, `foley_weave`, …) — serve them over stdio (`foley-mcp`) or authenticated HTTP (`foley-mcp --http --token …`) — and as **CLI commands** generated from the same verb table (`foley.agent.verbs.VERBS`), JSON in and out. To stand the HTTP server up for remote agents (Docker image, compose file, TLS, token rotation), see [Deploy the MCP server]().
 
 ```default
 foley score "Rain on the roof, then thunder." --territory US
@@ -198,13 +198,13 @@ The **one rule** is restraint — most sentences need no sound. The design is gr
 
 foley’s design is grounded in five research reports (unified, cited):
 
-- [Design](misc/docs/design.md) · [Roadmap](misc/docs/roadmap.md)
-- [Research reports](misc/docs/research/) — sound sources, SFX generation, recognition/ tagging, embeddings/indexing, and the context-retrieval agent
-- [Deep-research prompt library](misc/docs/research/deep-research-prompts.md) — 12 ready-to-run prompts covering every dimension of the project
+- [Design]() · [Roadmap]()
+- [Research reports]() — sound sources, SFX generation, recognition/ tagging, embeddings/indexing, and the context-retrieval agent
+- [Deep-research prompt library]() — 12 ready-to-run prompts covering every dimension of the project
 
 ## Changelog
 
-Per-release changes are in [CHANGELOG.md](CHANGELOG.md).
+Per-release changes are in [CHANGELOG.md]().
 
 ## License
 

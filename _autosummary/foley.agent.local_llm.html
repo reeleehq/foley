@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=72cb009e"></script>
+    <script src="../_static/documentation_options.js?v=b9429053"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.173" />
+  <meta name="docsearch:version" content="0.0.174" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -521,8 +521,8 @@
 <p>The offline sibling of the Anthropic-backed SELECT rungs: instead of calling the hosted
 Claude API, these hit any <strong>OpenAI-compatible</strong> chat endpoint — an on-device server such as
 <strong>Ollama</strong> (<code class="docutils literal notranslate"><span class="pre">http://localhost:11434/v1</span></code>), <strong>llama.cpp</strong>’s server, or <strong>vLLM</strong> — so
-<code class="docutils literal notranslate"><span class="pre">foley.find</span></code> can run its LLM decomposition / judging / refinement with **nothing leaving
-the device** (report 12’s offline posture). They satisfy the same
+<code class="docutils literal notranslate"><span class="pre">foley.find</span></code> can run its LLM decomposition / judging / refinement with <strong>nothing leaving
+the device</strong> (report 12’s offline posture). They satisfy the same
 <a class="reference internal" href="foley.agent.protocols.html#module-foley.agent.protocols" title="foley.agent.protocols"><code class="xref py py-mod docutils literal notranslate"><span class="pre">foley.agent.protocols</span></code></a> seams and REUSE the exact system prompts + JSON schemas the
 Anthropic rungs use (one prompt SSOT), differing only in the transport.</p>
 <p>Zero-config wiring: set <code class="docutils literal notranslate"><span class="pre">FOLEY_LLM_BASE_URL</span></code> (+ optionally <code class="docutils literal notranslate"><span class="pre">FOLEY_LLM_MODEL</span></code> /

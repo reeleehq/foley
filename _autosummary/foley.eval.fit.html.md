@@ -2,11 +2,11 @@
 
 Tier-2 fit evaluation — “does the accepted clip actually match the intent?” (report 08 §2/§5).
 
-The judge-based sibling of [`foley.eval.retrieval`](foley.eval.retrieval.html.md#module-foley.eval.retrieval). Where Tier-1 asks \*did we rank the
-right sound?\* (a per-PR nDCG gate), Tier-2 asks \*does the clip the pipeline accepted
-genuinely depict the event?\* — audited over a **seeded stratified sample** of the golden
-set by the authoritative fit-judge (report 08 §2). It is \*\*nightly / pre-release and
-cost-gated, never a silent per-PR gate\*\*: [`FitReport.gate()`](#foley.eval.fit.FitReport.gate) is a no-op unless the
+The judge-based sibling of [`foley.eval.retrieval`](foley.eval.retrieval.html.md#module-foley.eval.retrieval). Where Tier-1 asks *did we rank the
+right sound?* (a per-PR nDCG gate), Tier-2 asks *does the clip the pipeline accepted
+genuinely depict the event?* — audited over a **seeded stratified sample** of the golden
+set by the authoritative fit-judge (report 08 §2). It is **nightly / pre-release and
+cost-gated, never a silent per-PR gate**: [`FitReport.gate()`](#foley.eval.fit.FitReport.gate) is a no-op unless the
 caller passes an explicit `min_fit_precision` floor, and `foley eval-fit` is
 deliberately off the CI command path.
 

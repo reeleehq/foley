@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=72cb009e"></script>
+    <script src="../_static/documentation_options.js?v=b9429053"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.173" />
+  <meta name="docsearch:version" content="0.0.174" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -1403,8 +1403,8 @@ AI origin + license is written for every stored generation and referenced by
 <li><p><strong>prompt</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – The natural-language sound description.</p></li>
 <li><p><strong>backend</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>]</span>) – <p>A registered generate-source name. <code class="docutils literal notranslate"><span class="pre">None</span></code> (default):
 <code class="xref py py-func docutils literal notranslate"><span class="pre">default_generate_backend()</span></code>, the first backend the generation order
-would try (a paid one only once paid generation is opted in), with **no
-fallback**: this workhorse runs one backend; the fallback through the order
+would try (a paid one only once paid generation is opted in), with <strong>no
+fallback</strong>: this workhorse runs one backend; the fallback through the order
 is <code class="xref py py-func docutils literal notranslate"><span class="pre">generate_in_order()</span></code>, which the public <a class="reference internal" href="foley.html#foley.generate" title="foley.generate"><code class="xref py py-func docutils literal notranslate"><span class="pre">foley.generate()</span></code></a> uses.
 Hosted: <code class="docutils literal notranslate"><span class="pre">'elevenlabs'</span></code>, and the fal endpoints <code class="docutils literal notranslate"><span class="pre">'fal_stable_audio_3'</span></code> |
 <code class="docutils literal notranslate"><span class="pre">'fal_elevenlabs'</span></code> | <code class="docutils literal notranslate"><span class="pre">'fal_sonilo'</span></code> | <code class="docutils literal notranslate"><span class="pre">'fal_mmaudio'</span></code> (<code class="docutils literal notranslate"><span class="pre">foley[fal]</span></code></p>

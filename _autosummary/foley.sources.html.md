@@ -661,8 +661,8 @@ Disclosure/safety (#9b), all optional and degrading gracefully:
 
     A registered generate-source name. `None` (default):
     `default_generate_backend()`, the first backend the generation order
-    would try (a paid one only once paid generation is opted in), with \*\*no
-    fallback\*\*: this workhorse runs one backend; the fallback through the order
+    would try (a paid one only once paid generation is opted in), with **no
+    fallback**: this workhorse runs one backend; the fallback through the order
     is `generate_in_order()`, which the public [`foley.generate()`](foley.html.md#foley.generate) uses.
     Hosted: `'elevenlabs'`, and the fal endpoints `'fal_stable_audio_3'` |
     `'fal_elevenlabs'` | `'fal_sonilo'` | `'fal_mmaudio'` (`foley[fal]`

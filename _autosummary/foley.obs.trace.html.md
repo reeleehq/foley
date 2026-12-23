@@ -3,8 +3,8 @@
 The OpenTelemetry MIRROR seam for foley’s observability (#11).
 
 foley’s reproducible run-artifact (the [`RunManifest`](foley.obs.run_artifact.html.md#foley.obs.run_artifact.RunManifest))
-is built by the recorder from its own clock + id-factory, \*\*independent of any
-tracer\*\* — so a bare `pip install foley` still emits a complete manifest with zero
+is built by the recorder from its own clock + id-factory, **independent of any
+tracer** — so a bare `pip install foley` still emits a complete manifest with zero
 dependencies. This module is *only* the optional OpenTelemetry **mirror**: when the
 `foley[obs]` extra is installed, foley additionally emits vendor-neutral OTel GenAI
 spans (consumable by Langfuse / Datadog / Honeycomb / …); when it is not, a

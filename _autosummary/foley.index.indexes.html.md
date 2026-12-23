@@ -52,8 +52,8 @@ built at this tier; adding one is a scale-time optimization). Fusion is done
 by [`foley.index.search`](foley.index.search.html.md#module-foley.index.search), not by LanceDB’s native hybrid reranker, so
 ranking matches every other backend.
 
-One-table constraint: the vector column is mandatory, so \*\*every indexed row
-needs a vector\*\*. `SoundLibrary.add` enforces this (it raises without an
+One-table constraint: the vector column is mandatory, so **every indexed row
+needs a vector**. `SoundLibrary.add` enforces this (it raises without an
 embedding source), so the façade path is safe; a bare `index()` with no
 matching `upsert()` stages a text-only row that stays unflushed (never
 keyword-searchable). For a keyword-only library with no embeddings, use

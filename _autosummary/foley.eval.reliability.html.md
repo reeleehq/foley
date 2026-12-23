@@ -2,8 +2,8 @@
 
 Inter-rater reliability — Krippendorff’s α + the judge-vs-human calibration guardrail.
 
-Whatever judges foley’s fit — humans or an LLM/audio-LM — you must \*\*quantify agreement
-before trusting the scores\*\* (report 08 §2.3). This module is the numbers side of that
+Whatever judges foley’s fit — humans or an LLM/audio-LM — you must **quantify agreement
+before trusting the scores** (report 08 §2.3). This module is the numbers side of that
 guardrail: Krippendorff’s α, delegated to lacing (the most general reliability coefficient —
 any number of raters, ordinal/graded labels, missing-data tolerant), reused for BOTH
 human inter-rater reliability on the gold grades AND judge-vs-human calibration (the

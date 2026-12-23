@@ -5,8 +5,8 @@ Offline / local-LLM SELECT rungs — OpenAI-compatible `Decomposer` / `Judge` / 
 The offline sibling of the Anthropic-backed SELECT rungs: instead of calling the hosted
 Claude API, these hit any **OpenAI-compatible** chat endpoint — an on-device server such as
 **Ollama** (`http://localhost:11434/v1`), **llama.cpp**’s server, or **vLLM** — so
-`foley.find` can run its LLM decomposition / judging / refinement with \*\*nothing leaving
-the device\*\* (report 12’s offline posture). They satisfy the same
+`foley.find` can run its LLM decomposition / judging / refinement with **nothing leaving
+the device** (report 12’s offline posture). They satisfy the same
 [`foley.agent.protocols`](foley.agent.protocols.html.md#module-foley.agent.protocols) seams and REUSE the exact system prompts + JSON schemas the
 Anthropic rungs use (one prompt SSOT), differing only in the transport.
 

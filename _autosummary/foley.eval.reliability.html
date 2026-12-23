@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=72cb009e"></script>
+    <script src="../_static/documentation_options.js?v=b9429053"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.173" />
+  <meta name="docsearch:version" content="0.0.174" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -518,8 +518,8 @@
   <section id="module-foley.eval.reliability">
 <span id="foley-eval-reliability"></span><h1>foley.eval.reliability<a class="headerlink" href="#module-foley.eval.reliability" title="Link to this heading">#</a></h1>
 <p>Inter-rater reliability — Krippendorff’s α + the judge-vs-human calibration guardrail.</p>
-<p>Whatever judges foley’s fit — humans or an LLM/audio-LM — you must **quantify agreement
-before trusting the scores** (report 08 §2.3). This module is the numbers side of that
+<p>Whatever judges foley’s fit — humans or an LLM/audio-LM — you must <strong>quantify agreement
+before trusting the scores</strong> (report 08 §2.3). This module is the numbers side of that
 guardrail: Krippendorff’s α, delegated to lacing (the most general reliability coefficient —
 any number of raters, ordinal/graded labels, missing-data tolerant), reused for BOTH
 human inter-rater reliability on the gold grades AND judge-vs-human calibration (the

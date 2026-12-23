@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../_static/documentation_options.js?v=72cb009e"></script>
+    <script src="../../../_static/documentation_options.js?v=b9429053"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.173" />
+  <meta name="docsearch:version" content="0.0.174" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -742,6 +742,7 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">import</span><span class="w"> </span><span class="nn">functools</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">io</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">field</span><span class="p">,</span> <span class="n">replace</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span><span class="p">,</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Iterator</span><span class="p">,</span> <span class="n">Literal</span><span class="p">,</span> <span class="n">Optional</span>
@@ -841,7 +842,9 @@ window.runMermaid = runMermaid;</script>
 
     <span class="n">root</span><span class="p">:</span> <span class="nb">str</span>
     <span class="n">results</span><span class="p">:</span> <span class="s2">"list[IngestResult]"</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>
-    <span class="n">notes</span><span class="p">:</span> <span class="nb">list</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>  <span class="c1"># run-level notes (dropped search params)</span>
+    <span class="n">notes</span><span class="p">:</span> <span class="nb">list</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
+        <span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span>
+    <span class="p">)</span>  <span class="c1"># run-level notes (dropped search params, licence doubts)</span>
 
     <span class="c1">#: The exception behind the last ``error`` result, kept so a raising façade can</span>
     <span class="c1">#: chain it (``raise ... from``); a plain attribute, never serialized.</span>
@@ -1808,24 +1811,39 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">        license: The ``license_id`` to stamp (a ``LICENSE_FLAGS`` row; default</span>
 <span class="sd">            ``'unknown'``), or :data:`FROM_LICENSE_URL` to re-derive each record from</span>
 <span class="sd">            its own ``license_url``.</span>
-<span class="sd">        ids: Re-stamp exactly these sound ids (overrides ``where`` / ``select``).</span>
+<span class="sd">        ids: Re-stamp exactly these sound ids (overrides ``where`` / ``select``); an</span>
+<span class="sd">            empty list re-stamps nothing.</span>
 <span class="sd">        where: A predicate ``LicenseRecord -&gt; bool`` choosing the records (overrides</span>
 <span class="sd">            ``select``).</span>
 <span class="sd">        select: A :data:`LEGACY_SELECTORS` name (default ``'legacy-user-owned'``).</span>
 <span class="sd">        from_license: Choose the records stored under this ``license_id`` (for example</span>
 <span class="sd">            ``'Sonniss-GDC'`` to move a bundle to ``Sonniss-GDC-2.0``); overrides ``select``.</span>
+<span class="sd">            ``ids`` and ``where`` override it, with a warning.</span>
 <span class="sd">        apply: Write the change. ``False`` (default) only reports what would change.</span>
 
 <span class="sd">    Returns:</span>
 <span class="sd">        The ids that were (or, in a dry run, would be) re-stamped.</span>
 
 <span class="sd">    Raises:</span>
-<span class="sd">        ValueError: If ``license`` or ``select`` is unknown.</span>
+<span class="sd">        ValueError: If ``license``, ``from_license`` or ``select`` is unknown.</span>
 <span class="sd">    """</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">.library</span><span class="w"> </span><span class="kn">import</span> <span class="n">default_library</span>
 
     <span class="k">if</span> <span class="n">license</span> <span class="o">!=</span> <span class="n">FROM_LICENSE_URL</span> <span class="ow">and</span> <span class="n">license</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">LICENSE_FLAGS</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"unknown license id </span><span class="si">{</span><span class="n">license</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">from_license</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">from_license</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">LICENSE_FLAGS</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"unknown license id </span><span class="si">{</span><span class="n">from_license</span><span class="si">!r}</span><span class="s2"> (from_license); choose records "</span>
+                <span class="s2">"stored under another id with ids= or where="</span>
+            <span class="p">)</span>
+        <span class="n">winner</span> <span class="o">=</span> <span class="s2">"ids"</span> <span class="k">if</span> <span class="n">ids</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="s2">"where"</span> <span class="k">if</span> <span class="n">where</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span>
+        <span class="k">if</span> <span class="n">winner</span><span class="p">:</span>
+            <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"from_license=</span><span class="si">{</span><span class="n">from_license</span><span class="si">!r}</span><span class="s2"> is ignored: </span><span class="si">{</span><span class="n">winner</span><span class="si">}</span><span class="s2"> already says "</span>
+                <span class="s2">"which sounds to re-stamp"</span><span class="p">,</span>
+                <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+            <span class="p">)</span>
     <span class="k">if</span> <span class="n">where</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">from_license</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">where</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">lic</span><span class="p">:</span> <span class="n">lic</span><span class="o">.</span><span class="n">license_id</span> <span class="o">==</span> <span class="n">from_license</span>  <span class="c1"># noqa: E731</span>
     <span class="k">if</span> <span class="n">where</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
@@ -1833,7 +1851,7 @@ window.runMermaid = runMermaid;</script>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"select must be one of </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">LEGACY_SELECTORS</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
         <span class="n">where</span> <span class="o">=</span> <span class="n">LEGACY_SELECTORS</span><span class="p">[</span><span class="n">select</span><span class="p">]</span>
     <span class="n">lib</span> <span class="o">=</span> <span class="n">library</span> <span class="k">if</span> <span class="n">library</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">default_library</span><span class="p">()</span>
-    <span class="n">wanted</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">ids</span><span class="p">)</span> <span class="k">if</span> <span class="n">ids</span> <span class="k">else</span> <span class="kc">None</span>
+    <span class="n">wanted</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">ids</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">set</span><span class="p">(</span><span class="n">ids</span><span class="p">)</span>
     <span class="n">changed</span><span class="p">:</span> <span class="s2">"list[str]"</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">for</span> <span class="n">sid</span> <span class="ow">in</span> <span class="nb">list</span><span class="p">(</span><span class="n">lib</span><span class="o">.</span><span class="n">meta</span><span class="p">):</span>
         <span class="n">rec</span> <span class="o">=</span> <span class="n">lib</span><span class="o">.</span><span class="n">meta</span><span class="p">[</span><span class="n">sid</span><span class="p">]</span>
