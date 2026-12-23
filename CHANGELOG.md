@@ -4,6 +4,10 @@ All notable changes to this project are documented in this file.
 
 The format is inspired by [Keep a Changelog](https://keepachangelog.com/); each section corresponds to a git version tag (which is also the release published to PyPI). Entries are commit subjects and PR titles, verbatim.
 
+## [0.0.175] - 2026-12-23
+
+- Sonniss: refuse download dates after today, note an unusable date file, stricter restamp ([#349](https://github.com/reeleehq/foley/issues/349)) ([#353](https://github.com/reeleehq/foley/pull/353))
+
 ## [0.0.174] - 2026-12-18
 
 - Mark weak search matches; Commons busy error; skill: one sound for an edit ([#352](https://github.com/reeleehq/foley/pull/352))
